@@ -35,10 +35,12 @@ const kurz = x => String(x).replace(/[^A-Za-z0-9]/g, ''), LANG = Object.fromEntr
 Object.assign(LANG, ANZEIGE);  // alte Adressen wie #team-STEEL funktionieren weiter
 const url = (...p) => '#' + p.map(kurz).join('-');
 
+const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne eigenes Logo: Wappen mit Kuerzel
 function logo(t, px = 28) {
   const x = T[t]; if (!x) return '';
-  if (x.logo) { const src = x.aktiv ? x.logo.replace('/teams/', px > 110 ? '/teams3d/' : '/teams3d-klein/') : x.logo;  // aktive Teams in 3D, sonst das bisherige Logo
-    return `<img class="logo" src="${esc(src)}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(x.logo)}'">`; }
+  const alt = x.logo || (OHNE_LOGO.includes(t) ? `img/teams3d-klein/${t}.png` : '');  // alle Teams in 3D, bei fehlender 3D-Datei das bisherige Logo
+  if (alt) { const src = alt.replace(/teams(3d-klein)?(?=\/)/, px > 110 ? 'teams3d' : 'teams3d-klein');
+    return `<img class="logo" src="${esc(src)}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(alt)}'">`; }
   return `<svg class="logo" viewBox="0 0 100 112" width="${px}" height="${px}" aria-hidden="true"><path d="M50 3 95 16v44c0 25-21 40-45 49C26 100 5 85 5 60V16Z" fill="${esc(x.bg)}" stroke="${esc(x.fg)}" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-size="33" font-weight="700" fill="${esc(x.fg)}">${esc(x.k)}</text></svg>`;
 }
 const team = (t, name, px) => t ? `<a class="t" href="${url('team', t)}">${logo(t, px)}<span class="tn">${esc(name || t)}</span></a>` : '–';
