@@ -1,4 +1,4 @@
-# Holt Ergebnisse, Kader und Transfers von Sleeper und waehlt MOTW, TNF und MNF. Zeiten in UTC.
+# Holt Ergebnisse, Kader und Transfers von Sleeper und waehlt MOTW, TNF und MNF. Alle Zeiten in UTC.
 name: Sleeper aktualisieren
 on:
   schedule:
