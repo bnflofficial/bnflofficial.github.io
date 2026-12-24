@@ -46,6 +46,11 @@ function logo(t, px = 28) {
   return `<svg class="logo" viewBox="0 0 100 112" width="${px}" height="${px}" aria-hidden="true"><path d="M50 3 95 16v44c0 25-21 40-45 49C26 100 5 85 5 60V16Z" fill="${esc(x.bg)}" stroke="${esc(x.fg)}" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-size="33" font-weight="700" fill="${esc(x.fg)}">${esc(x.k)}</text></svg>`;
 }
 const team = (t, name, px) => t ? `<a class="t" href="${url('team', t)}">${logo(t, px)}<span class="tn">${esc(name || t)}</span></a>` : '–';
+// Ein Stil fuer alle Teams: tz = Balken in Teamfarbe mit gezoomtem Logo, tk = Kachel mit Logo oben und Name im auslaufenden Logo
+const tz = (t, extra = '') => t ? `<a class="t tb" style="${farbe(t)}" href="${url('team', t)}">${logo(t, 104)}<span class="tn">${esc(t)}${extra}</span></a>` : '–';
+const tk = (t, text, extra = '', k = '') => t ? `<a class="tk ${k}" style="${farbe(t)}" href="${url('team', t)}">${logo(t, 104)}<span class="tn">${text || esc(t)}</span>${extra}</a>` : '–';
+const LIGAFARBE = {NORTH: '#4472C4', SOUTH: '#FFC000', WEST: '#70AD47', EAST: '#FF3737', AFC: '#1F48F5', BFC: '#FF0066'};
+const ligaKopf = (k, titel) => `<h2 class="lk" style="--tb:${LIGAFARBE[k] || '#39425f'}"><img class="logo" src="img/liga3d/${k}.png" alt=""><span>${titel}</span></h2>`;
 const teamOhne = (t, name) => `<span class="t">${logo(t)}<span class="tn">${esc(name || t)}</span></span>`;
 
 // ---------- Auswertung
@@ -108,10 +113,28 @@ function typen(g) {
 }
 const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' && g.bb ? `<img class="bbl" src="img/bowls3d/${g.s}.png" alt="Logo ${bowl(g.s)}" loading="lazy" onerror="this.onerror=null;this.className='';this.src='img/neon/BNFL.png'">` : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.png" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
 const ton = g => (l => l.length ? `;--t1:${TON[l[0]][0]};--t2:${l[1] ? TON[l[1]][0] : TON[l[0]][1] || TON[l[0]][0]}` : '')(typen(g));
+// Team of the Week aus der Mappe: 10 Spieler je Woche seit 2021, Schlüssel "Saison|Woche"
+const TW = {}; D.totw.forEach(([pos, t, n, p, w, s]) => (TW[s + '|' + w] ??= []).push({pos, t, n, p, w, s}));
+// 2024 spielte das Team der VIPERS noch als LOB. Die Nominierungen gehören den VIPERS, das Spiel steht unter LOB.
+const imSpiel = x => x.s === 2024 && x.t === 'VIPERS' ? 'LOB' : x.t;
+const twVon = (g, t) => (TW[g.s + '|' + g.w] || []).filter(x => imSpiel(x) === t);
+function twKachel(g) {
+  const l = [g.a, g.b].map(t => twVon(g, t)); if (g.offen || !l[0].length && !l[1].length) return '';
+  return `<div class="tw"><em>Team of the Week</em>${l.map(y => `<ul>${y.map(x => `<li>${posi(x.pos)}<span>${esc(x.n)}</span><b>${zahl(x.p, 1)}</b></li>`).join('')}</ul>`).join('')}</div>`;
+}
+function totw(s, w) {
+  const l = TW[s + '|' + w]; if (!l) return ''; const hi = Math.max(...l.map(x => x.p));
+  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t)}" ${x.p === hi ? 'class="best"' : ''}>${posi(x.pos)}<b>${zahl(x.p)}</b><strong>${esc(x.n)}</strong><small>${logo(x.t, 22)}${esc(x.t)}</small></a>`).join('')}</div>`;
+}
+function totwTeam(t) {
+  const l = Object.values(TW).flat().filter(x => x.t === t); if (!l.length) return '';
+  const js = uniq(l.map(x => x.s)).sort((a, b) => b - a);
+  return `<section class="band"><div class="kopf"><h2>Team of the Week</h2><p class="leise" style="margin:0">${l.length} Nominierungen seit ${js[js.length - 1]}</p></div>${js.map((s, i) => { const y = l.filter(x => x.s === s).sort((a, b) => b.w - a.w); return `<details class="twj" ${i ? '' : 'open'}><summary>${s}<span>${y.length} ${y.length === 1 ? 'Nominierung' : 'Nominierungen'}</span></summary><ul style="${farbe(t)}">${y.map(x => `<li><a href="${url('saison', s, 'spiele', x.w)}"><i>W${x.w}</i>${posi(x.pos)}<span>${esc(x.n)}</span><b>${zahl(x.p)}</b></a></li>`).join('')}</ul></details>`; }).join('')}</section>`;
+}
 function spiel(g, mitSaison) {
   const z = (t, n, p, o) => `<div class="seite${!g.offen && p < o ? ' v' : ''}">${logo(t, 100)}<span class="tn">${esc(n || t)}</span><small title="Bilanz vor dem Spiel">${vorher(t, g)}</small>${g.offen ? liveB(g, t) : `<b>${t === g.a ? pkt(p, g.s) + hoch(g, t) : hoch(g, t) + pkt(p, g.s)}</b>`}</div>`;
   const info = [mitSaison ? g.s : '', 'Week ' + g.w, g.typ !== 'RS' ? runde(g.s, g.w, g.typ) : ''].filter(Boolean).join(', ');
-  return `<a class="spiel${typen(g).length ? ' typ' : ''}" style="--a:${esc(T[g.a]?.bg)};--b:${esc(T[g.b]?.bg)}${ton(g)}" href="${url('duell', g.a, g.b)}">${z(g.a, g.na, g.pa, g.pb)}${z(g.b, g.nb, g.pb, g.pa)}<p>${esc(info)}${pickText(g) ? ` <span class="chip pick">${pickText(g)}</span>` : ''}${(g.tag || '').split(' ').filter(x => TAG[x]).map(x => `<span class="chip">${TAG[x]}</span>`).join('')}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</p>${mitte(g)}</a>`;
+  return `<a class="spiel${typen(g).length ? ' typ' : ''}" style="--a:${esc(T[g.a]?.bg)};--b:${esc(T[g.b]?.bg)}${ton(g)}" href="${url('duell', g.a, g.b)}">${z(g.a, g.na, g.pa, g.pb)}${z(g.b, g.nb, g.pb, g.pa)}<p>${esc(info)}${pickText(g) ? ` <span class="chip pick">${pickText(g)}</span>` : ''}${(g.tag || '').split(' ').filter(x => TAG[x]).map(x => `<span class="chip">${TAG[x]}</span>`).join('')}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</p>${mitte(g)}${twKachel(g)}</a>`;
 }
 const spiele = (l, m) => l.length ? `<div class="spiele">${l.map(g => spiel(g, m)).join('')}</div>` : '<p class="leise">Noch keine Spiele.</p>';
 function duellTafel(g) {
@@ -183,7 +206,9 @@ const spName = id => { const [n, p, v] = sp(id); return `${posi(p)}<span class="
 const datum = ms => new Date(ms).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'});
 function stars(s, w) {
   const x = SL?.w[s]?.[w]; if (!x) return '';
-  const l = Object.entries(x).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: sp(id)[1]}))).sort((a, b) => b.p - a.p);
+  // Nur Teams, die laut Mappe in dieser Woche ein Spiel hatten (nicht: Freilos oder ausgeschieden)
+  const dabei = new Set(G.filter(g => g.s === +s && g.w === +w).flatMap(g => [g.a, g.b]));
+  const l = Object.entries(x).filter(([t]) => dabei.has(t)).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: sp(id)[1]}))).sort((a, b) => b.p - a.p);
   return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map((y, i) => `<a href="${url('team', y.t)}" style="${farbe(y.t)}" ${i ? '' : 'class="best"'}>${posi(y.pos)}<b>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22)}${esc(y.t)}</small></a>`).join('')}</div>`;
 }
 const letzteStars = () => Math.max(0, ...Object.keys(SL?.w[jetzt] || {}).map(Number));
@@ -199,8 +224,8 @@ function transfers(s) {
   const l = SL?.transfers[s]; if (!l?.length) return '<p>Für diese Saison gibt es keine Transfers von Sleeper.</p>';
   const tr = l.filter(x => x[1] === 'trade'), rest = l.filter(x => x[1] !== 'trade'), ART = {waiver: 'Waiver', free_agent: 'Free Agent', commissioner: 'Commissioner'};
   const pick = ([j, r, o], t) => `<li><span class="pos">Pick</span><span class="sn">Draft ${j}, Runde ${r}${o && o !== t ? `<small>von ${esc(o)}</small>` : ''}</span></li>`;
-  return `<h2>Trades (${tr.length})</h2>${tr.length ? `<div class="trades">${tr.map(([z, , w, teile]) => `<div class="trade" style="--a:${esc(T[teile[0]?.[0]]?.bg)};--b:${esc(T[teile[1]?.[0]]?.bg)}"><p>${datum(z)}, Week ${w}</p><div>${teile.map(([t, rein, , p]) => `<div>${team(t)}<small>bekommen</small><ul>${rein.map(id => `<li>${spName(id)}</li>`).join('')}${p.map(x => pick(x, t)).join('')}${rein.length + p.length ? '' : '<li>nichts</li>'}</ul></div>`).join('')}</div></div>`).join('')}</div>` : '<p class="leise">Keine Trades.</p>'}
-  <h2 style="margin-top:44px">Waiver und Free Agents (${rest.length})</h2>${uniq(rest.map(x => x[2])).sort((a, b) => b - a).map((w, i) => { const r = rest.filter(x => x[2] === w); return `<details ${i ? '' : 'open'}><summary>Week ${w}<small>${r.length} Wechsel</small></summary><ul class="wechsel">${r.flatMap(([z, art, , teile]) => teile.map(([t, rein, raus]) => `<li><span>${datum(z)}</span>${team(t)}<div>${rein.map(id => `<p><i class="plus" title="Zugang">+</i>${spName(id)}</p>`).join('')}${raus.map(id => `<p class="ab"><i class="minus" title="Abgang">−</i>${spName(id)}</p>`).join('')}</div><small>${ART[art] || ''}</small></li>`)).join('')}</ul></details>`; }).join('')}`;
+  return `<h2>Trades (${tr.length})</h2>${tr.length ? `<div class="trades">${tr.map(([z, , w, teile]) => `<div class="trade" style="--a:${esc(T[teile[0]?.[0]]?.bg)};--b:${esc(T[teile[1]?.[0]]?.bg)}"><p>${datum(z)}, Week ${w}</p><div>${teile.map(([t, rein, , p]) => `<div>${tz(t)}<small>bekommen</small><ul>${rein.map(id => `<li>${spName(id)}</li>`).join('')}${p.map(x => pick(x, t)).join('')}${rein.length + p.length ? '' : '<li>nichts</li>'}</ul></div>`).join('')}</div></div>`).join('')}</div>` : '<p class="leise">Keine Trades.</p>'}
+  <h2 style="margin-top:44px">Waiver und Free Agents (${rest.length})</h2>${uniq(rest.map(x => x[2])).sort((a, b) => b - a).map((w, i) => { const r = rest.filter(x => x[2] === w); return `<details ${i ? '' : 'open'}><summary>Week ${w}<small>${r.length} Wechsel</small></summary><ul class="wechsel">${r.flatMap(([z, art, , teile]) => teile.map(([t, rein, raus]) => `<li><span>${datum(z)}</span>${tz(t)}<div>${rein.map(id => `<p><i class="plus" title="Zugang">+</i>${spName(id)}</p>`).join('')}${raus.map(id => `<p class="ab"><i class="minus" title="Abgang">−</i>${spName(id)}</p>`).join('')}</div><small>${ART[art] || ''}</small></li>`)).join('')}</ul></details>`; }).join('')}`;
 }
 // 2025 und 2026 kommen von Sleeper, 2020 bis 2024 aus dem Ordner Draft (drafts.js). Runde 98: ohne Rundenangabe, 99: Keeper und Pre-Draft
 const DR = benenne(window.DRAFTS || {});
@@ -251,7 +276,7 @@ S.start = () => {
   <section class="duelle">${tafel.map(g => duellTafel(g)).join('')}</section><p class="leise livestand" data-livestand hidden></p>
   ${rest.length ? `<section class="band"><h2>Außerdem in Week ${tafel[0].w}</h2>${spiele(rest)}</section>` : ''}
   <section class="band f"><div class="kopf"><h2>Ergebnisse aus Week ${letzte}</h2><a href="${url('saison', jetzt, 'spiele')}">Alle Spiele ${jetzt}</a></div>${spiele(last)}</section>
-  ${letzteStars() ? `<section class="band"><h2>Spieler der Woche, Week ${letzteStars()}</h2>${stars(jetzt, letzteStars())}</section>` : ''}
+  ${TW[jetzt + '|' + letzte] ? `<section class="band"><h2>Team of the Week, Week ${letzte}</h2>${totw(jetzt, letzte)}</section>` : letzteStars() ? `<section class="band"><h2>Spieler der Woche, Week ${letzteStars()}</h2>${stars(jetzt, letzteStars())}</section>` : ''}
   <section class="band"><div class="kopf"><h2>Divisionen ${jetzt}</h2><a href="${url('saison', jetzt)}">Ganze Tabelle</a></div><div class="g2">${['NORTH', 'WEST', 'SOUTH', 'EAST'].map(d => { const l = gruppe(tab, jetzt, d); return l.length ? `<div><h3><span class="balken ${d}"></span>${l[0].c ? l[0].c + ' ' : ''}${d}</h3>${tabHTML(l, true)}</div>` : ''; }).join('')}</div>${legende(jetzt)}</section>
   <section class="band b"><h2>Bestmarken der Saison ${jetzt}</h2>${zahlen([
     [`Höchster Score: ${esc(sieger(top))} in Week ${top.w}`, pkt(Math.max(top.pa, top.pb), jetzt)],
@@ -272,8 +297,8 @@ S.saison = (s, teil = 'tabelle', arg) => {
     const c = D.cotw.filter(x => x[0] === s && x[1] === w);
     inhalt = `<nav class="wahl wochen" aria-label="Woche">${wochen.map(x => `<a href="${url('saison', s, 'spiele', x)}" ${x === w ? 'aria-current="true"' : ''}>${x}</a>`).join('')}</nav>
       ${teile.map(([t, g]) => `<h2 style="margin-top:26px">Week ${w}${t === 'RS' ? '' : ', ' + esc(runde(s, w, t))}</h2>${spiele(g)}`).join('')}
-      ${SL?.w[s]?.[w] ? `<h2 style="margin-top:34px">Spieler der Woche</h2>${stars(s, w)}` : ''}
-      ${c.length ? `<p style="margin-top:20px">Coach of the Week: ${c.map(x => team(x[3]) + ' ' + esc(x[2])).join(' &nbsp; ')}</p>` : ''}`;
+      ${TW[s + '|' + w] ? `<h2 style="margin-top:34px">Team of the Week</h2>${totw(s, w)}` : SL?.w[s]?.[w] ? `<h2 style="margin-top:34px">Spieler der Woche</h2>${stars(s, w)}` : ''}
+      ${c.length ? `<h2 style="margin-top:34px">Coach of the Week</h2><div class="cotw">${c.map(x => tz(x[3], `<small>${esc(x[2])}</small>`)).join('')}</div>` : ''}`;
   } else if (teil === 'playoffs') {
     const po = alle.filter(g => g.typ === 'PO'), dO = alle.filter(g => g.typ === 'DO');
     const block = (l, typ) => uniq(l.map(g => g.w)).sort((a, b) => b - a).map(w => `<h3 style="margin-top:24px">${esc(typ === 'DO' ? 'Week ' + w : runde(s, w, typ) + ', Week ' + w)}</h3>${spiele(l.filter(g => g.w === w))}`).join('');
@@ -283,7 +308,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
   } else {
     const confs = ['AFC', 'BFC'].filter(c => tab.some(r => r.c === c)), divs = ['NORTH', 'SOUTH', 'WEST', 'EAST'].filter(d => tab.some(r => r.d === d));
     // Jede Conference bildet eine Spalte, darunter stehen ihre Divisionen; ohne Conferences stehen die Divisionen nebeneinander
-    const block = (k, titel) => `<div><h2><img class="logo" src="img/liga/${k}.png" alt="" width="40" height="50"> ${titel}</h2>${tabHTML(gruppe(tab, s, k), true)}</div>`;
+    const block = (k, titel) => `<div>${ligaKopf(k, titel)}${tabHTML(gruppe(tab, s, k), true)}</div>`;
     const inConf = c => divs.filter(d => tab.find(r => r.d === d).c === c), rest = divs.filter(d => !confs.some(c => inConf(c).includes(d)));
     inhalt = `${tabHTML(tab)}${legende(s)}<p class="leise">Farbbalken: ${divs.map(d => `<span class="balken ${d}" style="height:16px;margin-left:8px"></span>${d}`).join(' ')}</p>
      ${confs.length ? `<div class="g2" style="margin-top:36px">${confs.map(c => `<div class="spalte">${block(c, `${c === 'AFC' ? 'Altenriet' : 'Brezel'} Football Conference`)}${inConf(c).map(d => block(d, d)).join('')}</div>`).join('')}</div>` : ''}
@@ -298,7 +323,7 @@ S.teams = () => {
   const karte = t => { const r = stat(t.n, von(t.n)); return `<a href="${url('team', t.n)}" style="${farbe(t.n)}">${logo(t.n, 104)}<b>${esc(t.n)}<small>${bil(r.w, r.l, r.x)}</small></b></a>`; };
   const divs = ['NORTH', 'SOUTH', 'WEST', 'EAST'], alt = D.teams.filter(t => !t.aktiv);
   return `<section class="band b"><h1>Teams</h1><p>${D.teams.filter(t => t.aktiv).length} aktive Franchises, ${alt.length} ehemalige. Die Bilanz zählt alle Spiele seit 2018.</p></section>
-  ${divs.map((d, i) => `<section class="band ${i % 2 ? 'f' : ''}"><h2><img class="logo" src="img/liga/${d}.png" alt="" width="40" height="50"> ${d}</h2><div class="teams">${D.teams.filter(t => t.aktiv && DIV[jetzt][t.n]?.d === d).map(karte).join('')}</div></section>`).join('')}
+  ${divs.map((d, i) => `<section class="band ${i % 2 ? 'f' : ''}">${ligaKopf(d, d)}<div class="teams">${D.teams.filter(t => t.aktiv && DIV[jetzt][t.n]?.d === d).map(karte).join('')}</div></section>`).join('')}
   <section class="band"><h2>Ehemalige</h2><div class="teams">${alt.map(karte).join('')}</div></section>`;
 };
 
@@ -318,6 +343,7 @@ S.team = t => {
    <div><h2>Punkte</h2>${zahlen([['Schnitt pro Spiel', zahl(r.avg, 1)], ['Gegen pro Spiel', zahl(r.pa / r.n, 1)], ['Höchster Score', zahl(r.hi, 2)], ['Punkte gesamt', zahl(r.pf, 0)]])}
    ${pz.length ? `<h2 style="margin-top:36px">Primetime und Coach-Awards</h2><table><tbody>${[['Match of the Week', bil(pz[0], pz[1])], ['Monday Night', bil(pz[2], pz[3])], ['Thursday Night', bil(pz[4], pz[5])], ['Coach of the Week', pz[6]], ['Coach of the Month', pz[7]]].map(x => `<tr><td class="l">${x[0]}</td><td><b>${x[1] ?? 0}</b></td></tr>`).join('')}</tbody></table>` : ''}</div></div></section>
   <section class="band f"><h2>Spiele ${js[0]}</h2>${spiele(aktuell.sort((a, b) => b.w - a.w))}</section>
+  ${totwTeam(t)}
   ${kader(t)}
   <section class="band"><div class="g2"><div><h2>Bilanz gegen alle Gegner</h2><table><thead><tr><th class="l">Gegner</th><th>Bilanz</th><th>Quote</th><th>Diff.</th></tr></thead><tbody>${h2h.map(x => `<tr class="eins" style="${farbe(x.o)}"><td class="l"><a class="t" href="${url('duell', t, x.o)}">${logo(x.o)}<span class="tn">${esc(x.o)}</span></a></td><td><b>${bil(x.w, x.l, x.x)}</b></td><td>${proz(x.q)}</td><td class="${x.diff < 0 ? 'minus' : 'plus'}">${x.diff > 0 ? '+' : ''}${zahl(x.diff, 1)}</td></tr>`).join('')}</tbody></table></div>
    <div>${mvp.length ? `<h2>MVPs und Coach of the Year</h2><table><tbody>${mvp.map(x => `<tr><td class="l">${x[0]}</td><td class="l">${x[1]}</td><td><b>${esc(x[2])}</b></td></tr>`).join('')}</tbody></table>` : ''}
@@ -343,14 +369,21 @@ S.rekorde = () => {
   const rows = D.teams.filter(t => R.alle || t.aktiv).map(t => ({...stat(t.n, von(t.n).filter(g => R.typ === 'ALLE' || g.typ === R.typ)), bb: titelVon(t.n).filter(x => x[2] === 4).length})).filter(r => r.n).sort((a, b) => (R.ab ? 1 : -1) * (b[R.sort] - a[R.sort]) || b.q - a.q);
   const f = {w: r => `<b>${r.w}</b>`, bb: r => pokaleVon(r.t), q: r => proz(r.q), pf: r => zahl(r.pf, 0), avg: r => zahl(r.avg, 1), diff: r => `<span class="${r.diff < 0 ? 'minus' : 'plus'}">${r.diff > 0 ? '+' : ''}${zahl(r.diff, 0)}</span>`, hi: r => zahl(r.hi, 2)};
   const l = D.rekorde.filter(x => x[0] === R.aera), gr = uniq(l.map(x => x[1])), TITELR = {'SPIEL-REKORDE': 'Spiele', 'SAISON- & KARRIERE-REKORDE': 'Saison und Karriere', 'DIVISION- & CONFERENCE-REKORDE': 'Divisionen und Conferences'};
+  const RUND = {NORTH: 1, SOUTH: 1, WEST: 1, EAST: 1, AFC: 1, BFC: 1};
+  // Zahl gross und angeschnitten, Nachkommastellen klein daneben
+  const gross = v => { const [, a, b] = String(v).match(/^([^,]*)(.*)$/); return `<b class="rz${a.length > 4 ? ' lang' : a.length > 3 ? ' drei vier' : a.length > 2 ? ' drei' : ''}"><i>${esc(a)}</i>${b ? `<small>${esc(b)}</small>` : ''}</b>`; };
+  const karte = ([, , n, t, v, s, w, , i]) => {
+    const [vorn, ...hinten] = String(i || '').split(/\s+·\s+/), viele = T[t] || RUND[t] ? [] : vorn.split(' / ').filter(x => T[x]);
+    const wert = typeof v === 'number' ? zahl(v, Number.isInteger(v) ? 0 : 2) : v, info = viele.length ? hinten.join(', ') : i;
+    const wer = T[t] ? team(t) : RUND[t] ? `<span class="t"><img class="logo" src="img/liga3d/${t}.png" alt=""><span class="tn">${t}</span></span>` : `<span class="mehr"><span>${viele.map(x => `<a href="${url('team', x)}" title="${esc(x)}">${logo(x, 40)}</a>`).join('')}</span><span class="tn">${viele.length > 3 ? esc(t) : esc(viele.join(', '))}</span></span>`;
+    return `<li style="${T[t] ? farbe(t) : viele.length ? farbe(viele[0]) : `--tb:${{NORTH: '#4472C4', SOUTH: '#FFC000', WEST: '#70AD47', EAST: '#FF3737', AFC: '#1F48F5', BFC: '#FF0066'}[t] || '#39425f'}`}"><p>${esc(n.replace('Brezel-Bowl-Titel', 'Brezel Bowls'))}</p><div>${wer}${n === 'Meiste Brezel-Bowl-Titel' ? pokale(Array(v).fill([R.aera === 'alt', 'Brezel Bowl'])) : gross(wert)}</div><small>${esc([s, w && 'Week ' + w, String(info || '').replace(/\s+\|\s+/g, ', ')].filter(Boolean).join(', '))}</small></li>`;
+  };
   const knopf = (k, v, n) => `<button type="button" data-r="${k}" data-v="${v}" aria-pressed="${String(R[k]) === String(v)}">${n}</button>`;
   return `<section class="band b"><h1>Rekorde</h1><p>${zahl(G.length, 0)} Spiele aus ${uniq(G.map(g => g.s)).length} Saisons.</p></section>
   <section class="band"><div class="kopf"><h2>Ewige Tabelle</h2><div class="wahl">${knopf('typ', 'ALLE', 'Alle Spiele')}${knopf('typ', 'RS', TYP.RS)}${knopf('typ', 'PO', TYP.PO)}${knopf('typ', 'DO', TYP.DO)}<button type="button" data-r="alle" data-v="${!R.alle}" aria-pressed="${R.alle}">Mit Ehemaligen</button></div></div>
-  <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Team</th>${sp.map(([k, n]) => `<th ${R.sort === k ? `aria-sort="${R.ab ? 'descending' : 'ascending'}"` : ''}><button type="button" data-sort="${k}">${n}</button></th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr style="${farbe(r.t)}"><td class="l">${i + 1}</td><td class="l">${team(r.t)}</td>${sp.map(([k]) => `<td>${f[k] ? f[k](r) : r[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <div class="scroll"><table class="ewig"><thead><tr><th>#</th><th class="l">Team</th>${sp.map(([k, n]) => `<th ${R.sort === k ? `aria-sort="${R.ab ? 'descending' : 'ascending'}"` : ''}><button type="button" data-sort="${k}">${n}</button></th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr style="${farbe(r.t)}"><td class="rang">${i + 1}</td><td class="wer">${team(r.t)}</td>${sp.map(([k, n]) => `<td data-l="${n}" class="${k === R.sort ? "sort" : ""}">${k === 'w' || k === 'l' ? `<span class="gz">${r[k]}</span>` : f[k] ? f[k](r) : r[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
   <section class="band f"><div class="kopf"><h2>Liga-Rekorde</h2><div class="wahl">${knopf('aera', 'neu', 'Seit 2020')}${knopf('aera', 'alt', '2018 und 2019')}</div></div>
-  <div class="g2">${gr.map(g => `<div><h3>${esc(TITELR[g] || 'Weitere Rekorde')}</h3><ul class="rek">${l.filter(x => x[1] === g).map(([, , n, t, v, s, w, , i]) => {
-    const wert = typeof v === 'number' ? zahl(v, Number.isInteger(v) ? 0 : 2) : v;
-    return `<li><span>${esc(n.replace('Brezel-Bowl-Titel', 'Brezel Bowls'))}<br>${T[t] ? team(t) : esc(t)}</span><b>${n === 'Meiste Brezel-Bowl-Titel' ? pokale(Array(v).fill([R.aera === 'alt', 'Brezel Bowl'])) : esc(wert)}</b><small>${esc([s, w && 'Week ' + w, i].filter(Boolean).join(', '))}</small></li>`; }).join('')}</ul></div>`).join('')}</div></section>`;
+  ${gr.map(g => `<h3 class="rkopf">${esc(TITELR[g] || 'Weitere Rekorde')}</h3><ul class="rek">${l.filter(x => x[1] === g).map(karte).join('')}</ul>`).join('')}</section>`;
 };
 
 S.ruhmeshalle = () => {
@@ -358,14 +391,15 @@ S.ruhmeshalle = () => {
   const zt = t => t ? team(t) : '–', cnt = {}; D.totw.forEach(([pos, t, n, p]) => { const c = cnt[n] ??= {n, z: 0, hi: 0, t: {}}; c.z++; c.hi = Math.max(c.hi, p); c.t[t] = 1; });
   const top = [...D.totw].sort((a, b) => b[3] - a[3]).slice(0, 12), oft = Object.values(cnt).sort((a, b) => b.z - a.z || b.hi - a.hi).slice(0, 12);
   const fr = D.teams.map(t => { const l = titelVon(t.n); return {t: t.n, z: [4, 3, 2, 1].map(k => l.filter(x => x[2] === k).length)}; }).filter(x => sum(x.z, y => y)).sort((a, b) => { for (let i = 0; i < 4; i++) if (a.z[i] !== b.z[i]) return b.z[i] - a.z[i]; return 0; });
+  const mvpKachel = y => String(y).split(' / ').map(z => { const [, n, t] = z.match(/^(.*?) \(([^)]*)\)$/) || [, z]; return T[t] ? tk(t, esc(n), `<small>${esc(t)}</small>`) : esc(z); }).join('');
   return `<section class="band b"><h1>Ruhmeshalle</h1><p>Alle Sieger des Brezel Bowl seit 2018.</p><div style="margin-top:22px">${banner()}</div></section>
-  <section class="band"><h2>Titel je Saison</h2><table class="titel"><thead><tr><th>Saison</th><th class="l">Brezel Bowl</th><th>Regular Season</th><th class="NORTH">North</th><th class="SOUTH">South</th><th class="WEST">West</th><th class="EAST">East</th></tr></thead><tbody>${js.map(s => { const x = TITEL[s], f = G.find(g => g.s === s && g.bb), zeile = (t, p, k) => `<div class="${k}">${zt(t)}<b>${f ? pkt(p, s) : ''}</b></div>`; return `<tr><th scope="row"><a href="${url('saison', s, 'playoffs')}">${s}</a></th><td class="bb" style="--c:${esc(T[x.bb]?.bg || '#39425f')}">${x.bb ? zeile(x.bb, f && Math.max(f.pa, f.pb), 'sieg') + zeile(x.fin, f && Math.min(f.pa, f.pb), 'fin') : '<span class="leise">Noch offen</span>'}</td><td class="RS" data-l="Regular Season">${zt(x.rs)}</td>${['NORTH', 'SOUTH', 'WEST', 'EAST'].map(d => `<td class="${d}" data-l="${d}">${zt(x.div[d])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></section>
+  <section class="band"><h2>Titel je Saison</h2><table class="titel"><thead><tr><th>Saison</th><th class="l">Brezel Bowl</th><th>Regular Season</th><th class="NORTH">North</th><th class="SOUTH">South</th><th class="WEST">West</th><th class="EAST">East</th></tr></thead><tbody>${js.map(s => { const x = TITEL[s], f = G.find(g => g.s === s && g.bb), zeile = (t, p, k) => tk(t, '', `<b>${f ? pkt(p, s) : ''}</b>`, k); return `<tr><th scope="row"><a href="${url('saison', s, 'playoffs')}">${s}</a></th><td class="bb" style="--c:${esc(T[x.bb]?.bg || '#39425f')}">${x.bb ? zeile(x.bb, f && Math.max(f.pa, f.pb), 'sieg') + zeile(x.fin, f && Math.min(f.pa, f.pb), 'fin') : '<span class="leise">Noch offen</span>'}</td><td class="RS" data-l="Regular Season">${tk(x.rs)}</td>${['NORTH', 'SOUTH', 'WEST', 'EAST'].map(d => `<td class="${d}" data-l="${d}">${tk(x.div[d])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></section>
 
   <section class="band f"><h2>Titel je Franchise</h2><table class="fran"><thead><tr><th class="l">Team</th><th>Brezel Bowl</th><th>Regular Season</th><th>Conference</th><th>Division</th><th>Gesamt</th></tr></thead><tbody>${fr.map(x => `<tr class="eins" style="${farbe(x.t)}"><td class="wer">${team(x.t)}</td>${x.z.map((n, i) => `<td class="z${i}${n ? '' : ' leer'}" data-l="${['Brezel Bowl', 'Reg. Season', 'Conference', 'Division'][i]}">${i ? n ? `<span class="gz">${n}</span>` : '–' : pokaleVon(x.t)}</td>`).join('')}<td class="ges" data-l="Gesamt"><span class="gz">${sum(x.z, y => y)}</span></td></tr>`).join('')}</tbody></table></section>
 
-  <section class="band"><h2>MVPs und Coach of the Year</h2><div class="scroll"><table><thead><tr><th class="l">Saison</th><th class="l">Coach</th><th class="l">QB</th><th class="l">RB</th><th class="l">WR</th><th class="l">TE</th><th class="l">Rookie</th><th class="l">Brezel-Bowl-MVP</th></tr></thead><tbody>${[...D.mvp].reverse().map(x => `<tr><td class="l">${x[0]}</td>${x.slice(1).map(y => `<td class="l">${esc(m(y)).replace(/ \(/g, '<br><span class="leise">').replace(/\)/g, '</span>').replace(/ \/ /g, '<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-   ${D.cotm.length ? `<h2 style="margin-top:40px">Coach of the Month</h2><div class="scroll"><table><tbody>${uniq(D.cotm.map(x => x[0])).reverse().map(s => `<tr><td class="l">${s}</td>${D.cotm.filter(x => x[0] === s).map(x => `<td class="l"><span class="leise">${esc({'SEP.': 'September', 'OKT.': 'Oktober', 'NOV.': 'November'}[x[1]] || x[1])}</span><br>${team(x[2])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</section>
-  <section class="band f"><h2>Team of the Week seit 2021</h2><div class="g2"><div><h3>Meiste Nominierungen</h3><table><thead><tr><th class="l">Spieler</th><th>Anzahl</th><th>Bestwert</th></tr></thead><tbody>${oft.map(x => `<tr><td class="l">${esc(x.n)}</td><td><b>${x.z}</b></td><td>${zahl(x.hi)}</td></tr>`).join('')}</tbody></table><p class="leise">Gezählt nach Nachnamen, gleichnamige Spieler sind zusammengefasst.</p></div><div><h3>Beste Einzelleistungen</h3><table><thead><tr><th class="l">Spieler</th><th class="l">Team</th><th>Punkte</th><th>Wann</th></tr></thead><tbody>${top.map(x => `<tr><td class="l">${esc(x[2])}</td><td class="l">${zt(x[1])}</td><td><b>${zahl(x[3])}</b></td><td>${x[5]}, W${x[4]}</td></tr>`).join('')}</tbody></table></div></div></section>
+  <section class="band"><h2>MVPs und Coach of the Year</h2><table class="titel mvp"><thead><tr><th class="l">Saison</th><th class="l">Coach</th><th class="l">QB</th><th class="l">RB</th><th class="l">WR</th><th class="l">TE</th><th class="l">Rookie</th><th class="l">Brezel-Bowl-MVP</th></tr></thead><tbody>${[...D.mvp].reverse().map(x => `<tr><th scope="row"><a href="${url('saison', x[0])}">${x[0]}</a></th>${x.slice(1).map((y, i) => `<td data-l="${['Coach', 'QB', 'RB', 'WR', 'TE', 'Rookie', 'Bowl-MVP'][i]}">${mvpKachel(m(y))}</td>`).join('')}</tr>`).join('')}</tbody></table>
+   ${D.cotm.length ? `<h2 style="margin-top:40px">Coach of the Month</h2><div class="cotm">${uniq(D.cotm.map(x => x[0])).reverse().map(s => `<div><b>${s}</b>${D.cotm.filter(x => x[0] === s).map(x => tz(x[2], `<small>${esc({'SEP.': 'September', 'OKT.': 'Oktober', 'NOV.': 'November'}[x[1]] || x[1])}</small>`)).join('')}</div>`).join('')}</div>` : ''}</section>
+  <section class="band f"><h2>Team of the Week seit 2021</h2><div class="g2"><div><h3>Meiste Nominierungen</h3><table><thead><tr><th class="l">Spieler</th><th>Anzahl</th><th>Bestwert</th></tr></thead><tbody>${oft.map(x => `<tr><td class="l">${esc(x.n)}</td><td><b>${x.z}</b></td><td>${zahl(x.hi)}</td></tr>`).join('')}</tbody></table><p class="leise">Gezählt nach Nachnamen, gleichnamige Spieler sind zusammengefasst.</p></div><div><h3>Beste Einzelleistungen</h3><table><thead><tr><th class="l">Spieler</th><th class="l">Team</th><th>Punkte</th><th>Wann</th></tr></thead><tbody>${top.map(x => `<tr style="${farbe(x[1])}"><td class="l">${esc(x[2])}</td><td class="l">${zt(x[1])}</td><td><b>${zahl(x[3])}</b></td><td>${x[5]}, W${x[4]}</td></tr>`).join('')}</tbody></table></div></div></section>
   <section class="band"><h2>Poster</h2><div class="poster">${js.flatMap(s => TITEL[s].bb ? [['champion', `Champion ${s}`], ['duell', `${bowl(s)}, ${s}`], ['mvp', `Bowl-MVP ${s}`]].filter(([a]) => a !== 'mvp' || s >= 2020).map(([a, n]) => bild(s, a, n)) : []).join('')}</div></section>`;
 };
 

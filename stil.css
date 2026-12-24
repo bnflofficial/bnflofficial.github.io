@@ -141,9 +141,6 @@ select option,select optgroup{background:#141c3a;color:#fff}
 .teiler{display:flex;height:16px;border-radius:99px;overflow:hidden;gap:3px}.teiler i{background:var(--c);box-shadow:inset 0 1px 0 #ffffff70,inset 0 0 0 1px #ffffff40}
 
 /* Rekorde */
-.rek{list-style:none;margin:0;padding:0}
-.rek li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:11px 0;border-bottom:1px solid var(--linie)}
-.rek b{font-size:23px;line-height:1.1;text-align:right}.rek small{color:var(--leise);font-size:14px;grid-column:1/3}
 
 /* Ruhmeshalle */
 .banner{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);gap:14px;overflow-x:auto;padding:4px 4px 10px}
@@ -223,18 +220,14 @@ details{border-top:1px solid #ffffff1c}summary{cursor:pointer;padding:13px 4px;f
 .titel tbody th,.titel td{border:0;padding:9px 6px;text-align:center;vertical-align:middle}
 .titel tbody th{font-size:19px;font-weight:700;background:#ffffff14;border-radius:16px 0 0 16px}.titel tbody th a{color:#fff;text-decoration:none}.titel tbody th a:hover{text-decoration:underline}
 .titel .bb{text-align:left;padding:9px 16px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 58%,transparent),color-mix(in srgb,var(--c) 16%,transparent)),#ffffff0a}
-.titel .bb div{display:flex;align-items:center;justify-content:space-between;gap:10px}.titel .bb div+div{margin-top:5px}.titel .bb b{font-size:17px}
-.titel .fin{opacity:.68;font-size:14px}.titel .bb .fin b{font-size:14px;font-weight:500}.titel .fin .logo{width:24px;height:24px;margin-inline:3px}
-.titel td[data-l] .t{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.1}.titel td[data-l] .logo{width:36px;height:36px}
+
 .titel td:last-child{border-radius:0 16px 16px 0}
 @media(max-width:800px){
  .titel,.titel tbody{display:block}.titel thead{display:none}
  .titel tr{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;border:1px solid #ffffff21;margin-top:14px}
  .titel tbody th,.titel .bb,.titel .RS{grid-column:1/-1}.titel tbody tr>th{background-color:#ffffff0d}.titel tbody th{text-align:left;padding:8px 14px;border-radius:0}.titel tbody th,.titel td,.titel td:last-child{border-radius:0}
  .titel .bb{padding:8px 14px 10px}.titel .bb::before{content:"Brezel Bowl";display:block;font-size:11px;margin-bottom:3px;color:#e6ebf8}
- .titel td[data-l]{text-align:left;padding:8px 10px 9px 14px}
- .titel td[data-l]::before{content:attr(data-l);display:block;font-size:11px;margin-bottom:3px;color:color-mix(in srgb,var(--k) 72%,#fff)}
- .titel td[data-l] .t{flex-direction:row;gap:7px}.titel td[data-l] .logo{width:28px;height:28px}
+ .titel td[data-l]::before{content:attr(data-l);font-size:11px;color:color-mix(in srgb,var(--k) 72%,#fff)}
 }
 /* Titel je Franchise: Kacheln je Team, enge Spalten, grosse Zahlen */
 .fran{border-collapse:separate;border-spacing:0 6px;table-layout:fixed}
@@ -267,3 +260,129 @@ details{border-top:1px solid #ffffff1c}summary{cursor:pointer;padding:13px 4px;f
 }
 /* Brezel Bowl: das Logo der jeweiligen Ausgabe in 3D */
 .mitte img.bbl{width:84px;height:78px;filter:drop-shadow(0 0 1px #ffffff80) drop-shadow(0 4px 10px #000b)}.duell .mitte img.bbl{width:clamp(84px,12vw,160px);height:clamp(84px,12vw,150px)}
+/* Team of the Week */
+.pFX{background:#ff8ad84d}
+.stars.zehn{grid-template-columns:repeat(5,1fr)}
+@media(max-width:900px){.stars.zehn{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}@media(max-width:640px){.stars.zehn{grid-template-columns:1fr 1fr}}
+.spiel{align-content:start;grid-template-rows:auto auto 1fr}
+.tw{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:0 12px;padding:8px 12px 11px;font-size:12px}
+.tw em{grid-column:1/-1;font-style:normal;text-align:center;font-size:10px;letter-spacing:.06em;color:#f6cd6b;margin-bottom:5px}
+.tw ul{list-style:none;margin:0;padding:0;min-width:0;display:grid;gap:4px;align-content:start}
+.tw li{display:flex;align-items:center;gap:5px;min-width:0}.tw li span:not(.pos){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tw li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.tw .pos{min-width:27px;padding:0 3px;font-size:9px;line-height:15px;border-radius:5px}
+.twj{border-top:1px solid var(--linie)}.twj summary{display:flex;align-items:center;gap:12px;padding:13px 2px;cursor:pointer;font-weight:700;font-size:19px;list-style:none}.twj summary::-webkit-details-marker{display:none}.twj summary span{margin-left:auto;font-size:13px;font-weight:400;color:#c3cbe0}.twj summary::after{content:"";width:8px;height:8px;border:solid #c3cbe0;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0}.twj[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.twj ul{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:7px}
+.twj li a{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:13px;text-decoration:none;color:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 34%,transparent),transparent 80%),#ffffff0b}.twj li a:hover{background-color:#ffffff1f}.twj i{font-style:normal;font-size:13px;color:#c3cbe0;min-width:30px}.twj li span:not(.pos){font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.twj li b{margin-left:auto}
+/* Rekorde im Stil der Ruhmeshalle: Zeilen als Kacheln, grosse angeschnittene Zahlen */
+.ewig{border-collapse:separate;border-spacing:0 6px}
+.ewig thead th{border:0;padding:0 8px 3px;text-align:center;font-size:13px;color:#c3cbe0}.ewig thead th.l{text-align:left}.ewig th[aria-sort] button{color:#ffd977}
+@media(min-width:1101px){.ewig tbody tr:hover{background:none}}.ewig tbody tr:hover td{filter:brightness(1.16)}
+.ewig tbody tr[style]>td{border:0;padding:0 8px;height:54px;text-align:center;font-size:18px;font-weight:700;background:#ffffff0b;border-radius:0}
+.ewig tbody tr[style]>td.rang{border-radius:16px 0 0 16px;font-size:20px;width:46px}.ewig tbody tr[style]>td:last-child{border-radius:0 16px 16px 0}
+.ewig tbody tr[style]>td.wer{padding:0;text-align:left;font-size:17px;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 58%,transparent),transparent),#ffffff0b}
+.ewig .wer>.t{display:flex;height:54px;padding:0 16px 0 88px;border-radius:0}.ewig .wer>.t .logo{width:104px;height:104px;margin-top:-52px;left:-10px}
+.ewig .gz{height:54px;font-size:80px;min-width:92px}.ewig tbody tr>td.sort,.ewig tbody tr>td.sort span{color:#ffd977}.ewig .pokale img{height:42px;margin-block:0}
+.rkopf{margin:30px 0 12px;font-size:20px}
+.rek{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.rek li{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 52%,transparent),transparent 72%),#ffffff0d}
+.rek li>p{margin:0;max-width:none;padding:9px 14px 8px;font-size:13.5px;line-height:1.25;color:#e6ebf8;background:#0b122855;min-height:2.5em;display:flex;align-items:center;flex:1 0 auto}
+.rek li>div{display:flex;align-items:stretch;justify-content:space-between;height:66px;padding-right:14px;gap:8px}
+.rek li>small{padding:8px 14px 9px;font-size:12px;line-height:1.35;color:#c3cbe0;background:#0b122833;min-height:3.9em}
+.rek .t{position:relative;padding-left:92px;overflow:hidden;gap:0;flex:1;min-width:0}.rek .t .logo{scale:1;position:absolute;left:-12px;top:50%;width:118px;height:118px;margin-top:-59px;object-fit:contain;filter:none;-webkit-mask:linear-gradient(90deg,#000 52%,#0000 92%);mask:linear-gradient(90deg,#000 52%,#0000 92%)}
+.rek .tn{position:relative;font-weight:700;color:#fff;font-size:16px;text-shadow:0 0 3px #000,0 1px 4px #000d,0 0 9px #000a}
+.mehr{display:flex;flex-direction:column;justify-content:center;gap:3px;padding-left:12px;min-width:0}.mehr a{display:inline-block}.mehr a+a{margin-left:-7px}.mehr .logo{width:36px;height:36px}.mehr .tn{font-size:13px}
+.rz{display:flex;align-items:center;color:#ffd977;height:66px;overflow:hidden;line-height:1}.rz i{font-style:normal;font-size:104px;letter-spacing:-.04em;-webkit-mask:linear-gradient(#000 45%,#0009);mask:linear-gradient(#000 45%,#0009)}.rz small{font-size:19px;margin-left:5px;white-space:nowrap}
+.rz.lang i{font-size:44px;-webkit-mask:none;mask:none}
+.rek .pokale{align-self:center}.rek .pokale img{height:52px;width:auto;margin-block:0}
+.tw ul+ul li{flex-direction:row-reverse}.tw ul+ul li b{margin:0 auto 0 0}.tw .pos{flex:none}
+.rek li>div{height:60px}.rz{height:60px;flex:none}.rek .t{padding-left:82px}.rek .t .logo{width:108px;height:108px;margin-top:-54px}.rek .tn{font-size:15px}
+.rz.drei i{font-size:88px}.rz.drei.lang i{font-size:88px}.rz small{font-size:17px;margin-left:3px}
+@media(max-width:700px){.rek .t{padding-left:68px}.rek .t .logo{width:92px;height:92px;margin-top:-46px;left:-14px}.rek .tn{font-size:14px}.rek li>div{height:50px}.rz{height:50px}.rz i{font-size:86px}.rz.drei i{font-size:70px}.rz.lang i{font-size:33px}.rz small{font-size:14px}
+ .ewig tbody tr[style]>td{height:48px;font-size:16px}.ewig .wer>.t{height:48px;padding:0 8px 0 58px}.ewig .wer>.t .logo{width:80px;height:80px;margin-top:-40px;left:-12px}.ewig .gz{height:48px;font-size:66px;min-width:70px}.ewig tbody tr[style]>td.rang{width:30px;font-size:16px;padding:0 5px}.ewig tbody tr[style]>td.wer{font-size:14px}}
+/* Ewige Tabelle am Handy: eine Karte je Team, Kopfzeile bleibt als Sortierung */
+@media(max-width:1100px){.ewig,.ewig tbody{display:block;width:100%;min-width:0}.ewig tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+ .ewig thead{display:block}.ewig thead tr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.ewig thead th{padding:0}.ewig thead th:not(:has(button)){display:none}
+ .ewig thead th button{display:block;padding:7px 11px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff1f;font-size:12px}.ewig thead th[aria-sort] button{border-color:#ffd97799}
+ .ewig tbody tr[style],.ewig tbody tr[style]:hover{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-radius:16px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 46%,transparent),transparent 78%),#ffffff0d}
+ .ewig tbody tr[style]>td{display:flex;flex-direction:column;align-items:center;justify-content:center;grid-column:span 2;height:auto;min-width:0;padding:6px 2px 8px;font-size:14px;background:none;border-radius:0}
+ .ewig tbody tr[style]>td[data-l]::before{content:attr(data-l);font-size:10px;font-weight:400;line-height:1.5;color:#c3cbe0}
+ .ewig tbody tr[style]>td.rang{grid-column:span 1;width:auto;border-radius:0}.ewig tbody tr[style]>td.wer{grid-column:span 7;align-items:stretch;padding:0;background:none}
+ .ewig tbody tr[style]>td:nth-child(3),.ewig tbody tr[style]>td:nth-child(4){grid-column:span 4;padding:0}
+ .ewig tbody tr[style]>td:nth-child(3)::before,.ewig tbody tr[style]>td:nth-child(4)::before{padding-top:4px}
+ .ewig .pokale img{height:28px}}
+.rz.vier i{font-size:72px}@media(max-width:700px){.rz.vier i{font-size:58px}}
+@media(max-width:400px){.rek .t{padding-left:60px}.rek .tn{font-size:13px}.rz.drei i{font-size:58px}.rz.vier i{font-size:48px}}
+@media(max-width:350px){.rek .t{padding-left:54px}.rek .tn{font-size:12px}.rek li>div{padding-right:10px;gap:4px}.rz i{font-size:66px}.rz.drei i{font-size:46px}.rz.vier i{font-size:38px}.rz.lang i{font-size:27px}.rz small{font-size:12px}}
+@media(min-width:701px) and (max-width:819px){.rz.drei i{font-size:74px}.rz.vier i{font-size:62px}}
+/* Steht links vom Team noch etwas (z. B. der Rang), laeuft die Teamfarbe dorthin weiter und das Logo blendet auf beiden Seiten aus */
+tr:not(.eins)[style]>td:nth-child(2):has(>.t),tr:not(.eins)[style]>td:nth-child(2)>.t{border-radius:0}
+tr:not(.eins)[style]>td:nth-child(2)>.t .logo{-webkit-mask:linear-gradient(90deg,#0000 11%,#0005 22%,#000c 36%,#000 48%,#000 56%,#0000 92%);mask:linear-gradient(90deg,#0000 11%,#0005 22%,#000c 36%,#000 48%,#000 56%,#0000 92%)}
+tr:not(.eins)[style]:has(>td:nth-child(2)>.t)>td:first-child{border-radius:12px 0 0 12px;background:linear-gradient(270deg,color-mix(in srgb,var(--tb) 30%,transparent),transparent)}
+@media(min-width:1101px){.ewig tr:not(.eins)[style]:has(>td:nth-child(2)>.t)>td:first-child{border-radius:16px 0 0 16px;background:linear-gradient(270deg,color-mix(in srgb,var(--tb) 58%,transparent),color-mix(in srgb,var(--tb) 10%,transparent)),#ffffff0b}}
+@media(max-width:1100px){.ewig tr:not(.eins)[style]:has(>td:nth-child(2)>.t)>td:first-child{border-radius:0;background:none}}
+/* ===== Ein Stil fuer alle Teams ===== */
+/* Balken: Teamfarbe laeuft aus, Logo gezoomt und angeschnitten */
+.tb{position:relative;display:flex;align-items:center;height:52px;padding:0 12px 0 82px;gap:0;overflow:hidden;border-radius:14px;min-width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 58%,transparent),transparent),#ffffff0b}
+.tb:hover{background-color:#ffffff1f}a.tb:hover{text-decoration:none}
+.tb .logo,.lk .logo{scale:1;position:absolute;left:-10px;top:50%;width:104px;height:104px;margin-top:-52px;object-fit:contain;filter:none;-webkit-mask:linear-gradient(90deg,#000 48%,#0000 90%);mask:linear-gradient(90deg,#000 48%,#0000 90%)}
+.tb .tn,.lk span,.tk .tn{position:relative;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 1px 4px #000d,0 0 9px #000a}
+.tb .tn{line-height:1.15;min-width:0}.tb small{display:block;font-size:12px;font-weight:400;color:#d5dcef}
+/* Kachel: Logo mittig gezoomt, oben sichtbar, unten laeuft es unter dem Namen aus */
+.tk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;height:92px;padding:0 3px 15px;overflow:hidden;text-decoration:none;color:#fff;text-align:center;font-size:13.5px;line-height:1.12;min-width:0}
+.tk .logo{scale:1;position:absolute;left:50%;top:-5px;width:122px;height:122px;margin-left:-61px;object-fit:contain;filter:none;transition:transform .25s;-webkit-mask:linear-gradient(#000 30%,#0006 47%,#0002 62%,#0000 74%);mask:linear-gradient(#000 30%,#0006 47%,#0002 62%,#0000 74%)}
+.tk:hover .logo{transform:scale(1.06)}.tk .tn{max-width:100%;overflow-wrap:anywhere}.tk small{display:block;font-size:11px;font-weight:400;color:#d5dcef}.tk b{position:relative;font-size:16px;text-shadow:0 0 3px #000,0 1px 4px #000d}
+/* Ueberschriften der Ligen */
+.lk{position:relative;display:flex!important;align-items:center;height:62px;padding:0 14px 0 92px;overflow:hidden;border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 50%,transparent),transparent 85%),#ffffff0b}
+.lk .logo{width:112px;height:112px;margin-top:-56px}.lk span{line-height:1.05}
+/* Titel je Saison und MVPs */
+.titel tbody td,.titel tbody .bb{padding:0}.titel .bb{text-align:center}.titel .bb .leise{display:block;padding:0 16px}
+.titel .bb:has(.tk){display:table-cell}.titel .bb .tk{display:inline-flex;width:50%;vertical-align:top}.titel .fin{opacity:.72}.titel .fin b{font-size:14px;font-weight:500}.titel .bb .sieg{font-size:15.5px}.titel .bb .sieg b{color:#ffd977;font-size:18px}
+.titel .bb .tk{padding-bottom:9px}
+.titel thead th.l{text-align:center;padding-left:6px}.mvp thead th:nth-child(2){width:auto}.mvp td{--k:#8fa3d8}.mvp .tk{padding-bottom:12px}
+@media(max-width:800px){.titel tbody td[data-l]{position:relative;padding:0;text-align:center}.titel tbody td[data-l]::before{position:absolute;z-index:1;left:0;right:0;top:5px;margin:0;text-align:center;text-shadow:0 0 3px #000,0 1px 4px #000}
+ .tk{height:100px;font-size:14px}.tk .logo{top:4px}.titel tbody .bb{padding:8px 0 0}.titel .bb::before{text-align:center;margin:0}.titel tbody th{text-align:center}.titel .bb .leise{padding:10px}
+ .mvp tr>td:last-child:nth-child(even){grid-column:1/-1}}
+/* Alle uebrigen Tabellen: Zeilen als Kacheln wie in Rekorde und Ruhmeshalle */
+main table:not([class]){border-collapse:separate;border-spacing:0 5px}
+main table:not([class]) thead th{border:0;padding-block:0 3px;font-size:13px;color:#c3cbe0}
+main table:not([class]) tbody tr:hover{background:none}main table:not([class]) tbody tr:hover>td{filter:brightness(1.16)}
+main table:not([class]) tbody tr>td{border:0;height:48px;padding-block:0;background-color:#ffffff0b!important}
+main table:not([class]) tbody tr>td:first-child{border-radius:14px 0 0 14px!important}main table:not([class]) tbody tr>td:last-child{border-radius:0 14px 14px 0!important}
+main table:not([class]) tr[style]>td>.t{height:48px;display:inline-flex}main table:not([class]) tr[style]>td>.t .logo{width:96px;height:96px;margin-top:-48px}
+main table:not([class]) tr:not(.eins)[style]>td:nth-child(2):has(>.t){background-image:linear-gradient(90deg,color-mix(in srgb,var(--tb) 50%,transparent),transparent)}
+main table:not([class]) tr:not(.eins)[style]:has(>td:nth-child(2)>.t)>td:first-child{background-image:linear-gradient(270deg,color-mix(in srgb,var(--tb) 50%,transparent),color-mix(in srgb,var(--tb) 9%,transparent))}
+main table:not([class]) tr.eins[style]>td:first-child{background-image:linear-gradient(90deg,color-mix(in srgb,var(--tb) 56%,transparent),transparent)}
+@media(max-width:640px){main table:not([class]) tbody tr>td{height:44px}main table:not([class]) tr[style]>td>.t{height:44px}main table:not([class]) tr[style]>td>.t .logo{width:80px;height:80px;margin-top:-40px}}
+/* Coach of the Week und Month */
+.cotw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;max-width:760px}
+.cotm{display:grid;gap:8px}.cotm>div{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:8px;align-items:center}.cotm>div>b{text-align:center;font-size:19px}
+@media(max-width:700px){.cotm>div{grid-template-columns:1fr}.cotm>div>b{text-align:left;margin-top:8px}}
+/* Spielerkarten der Woche: Logo gross in der Ecke */
+.stars a{position:relative;overflow:hidden;isolation:isolate;min-height:122px;grid-template-rows:auto auto 1fr}
+.stars small{font-size:13px}.stars small .logo{scale:1;position:absolute;z-index:-1;right:-22px;bottom:-26px;width:118px;height:118px;filter:none;-webkit-mask:linear-gradient(115deg,#0000 16%,#0007 46%,#000 68%);mask:linear-gradient(115deg,#0000 16%,#0007 46%,#000 68%)}
+.stars strong,.stars small,.stars b{text-shadow:0 0 3px #000,0 1px 4px #000d}
+/* Transfers und Draft */
+.trade .tb{margin-bottom:8px;height:48px;padding-left:70px;background-image:linear-gradient(90deg,color-mix(in srgb,var(--tb) 40%,transparent),transparent)}.trade .tb .logo{left:-14px;width:96px;height:96px;margin-top:-48px}
+.wechsel{display:grid;gap:6px}.wechsel li{grid-template-columns:auto 190px 1fr auto;padding:0 12px 0 0;border:0;border-radius:14px;background:#ffffff0b;overflow:hidden}.wechsel li>span:first-child{min-width:58px;text-align:right}.wechsel .tb{align-self:stretch;height:auto;min-height:48px;border-radius:0;background-color:transparent}.wechsel li>div{padding-block:6px}
+.wechsel li>.tb{order:-1}
+.draft li{position:relative;overflow:hidden;min-height:48px;padding:5px 74px 5px 12px;isolation:isolate;background:linear-gradient(270deg,color-mix(in srgb,var(--tb) 55%,transparent),transparent 78%),#ffffff0b}
+.draft a{position:absolute;inset:0 0 0 auto;width:100px;margin:0;z-index:-1}.draft a .logo{scale:1;position:absolute;right:-12px;top:50%;width:96px;height:96px;margin-top:-48px;filter:none;-webkit-mask:linear-gradient(270deg,#000 44%,#0000 88%);mask:linear-gradient(270deg,#000 44%,#0000 88%)}
+.kader ul,ul.kader{display:grid;gap:5px}.kader li{border:0;border-radius:13px;padding:8px 12px;background:#ffffff0b}
+@media(max-width:640px){.wechsel li{grid-template-columns:minmax(0,1fr) auto;gap:0 10px}.wechsel .tb{min-height:44px}.wechsel li>div{padding:4px 12px 9px}}
+/* Rekorde, die sich mehrere Teams teilen: Logos nebeneinander angeschnitten */
+.mehr{position:relative;flex:1;padding:0 0 5px 12px;justify-content:flex-end;overflow:hidden}.mehr>span:first-child{position:absolute;inset:0;display:flex}.mehr a,.mehr a+a{position:relative;flex:1;max-width:84px;margin:0;overflow:hidden}
+.mehr .logo{scale:1;position:absolute;left:50%;top:-6px;width:88px;height:88px;margin-left:-44px;filter:none;-webkit-mask:linear-gradient(#000 34%,#0005 60%,#0000 80%),linear-gradient(90deg,#0000 2%,#000 30%,#000 70%,#0000 98%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 34%,#0005 60%,#0000 80%),linear-gradient(90deg,#0000 2%,#000 30%,#000 70%,#0000 98%);mask-composite:intersect}
+.mehr .tn{pointer-events:none;line-height:1.1}
+.titel.mvp tbody tr>td{background-color:#ffffff0d}
+.draft{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.draft li small,.draft .sn small{white-space:nowrap}
+@media(min-width:641px){.wechsel li{grid-template-columns:200px 50px 1fr auto}}
+.lk{height:auto;min-height:62px;padding-block:7px;font-size:clamp(18px,1.9vw,24px)}
+@media(max-width:800px){.titel tbody td[data-l]{padding-top:21px}.titel tbody td[data-l]::before{top:6px}.tk{height:94px}.tk .logo{top:0}
+ .mvp td:has(.tk+.tk){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.mvp tr:has(.tk+.tk)>td:last-child:nth-child(even){grid-column:auto}}
+@media(max-width:1100px){.g2 table:not([class]) :is(th,td){padding-inline:6px}}
+@media(max-width:560px){.trade>div{grid-template-columns:1fr}
+ main .g2 table:not([class]) :is(th,td),main .spalte .scroll table:not([class]) :is(th,td){padding-inline:4px;font-size:13px}main .g2 table:not([class]) tr[style]>td>.t{padding-left:44px}main .g2 table:not([class]) tr[style]>td>.t .tn{font-size:13px}main .g2 table:not([class]) thead th{font-size:11px}}
+@media(max-width:350px){main .g2 table:not([class]) :is(th,td),main .spalte .scroll table:not([class]) :is(th,td){padding-inline:2px;font-size:12px}main .g2 table:not([class]) tr[style]>td>.t{padding-left:34px}main .g2 table:not([class]) tr[style]>td>.t .tn{font-size:11.5px}.g2 .champ{font-size:10px;padding:0 3px;margin-left:3px}}
+main table:not([class]) tbody tr.eins[style]>td:nth-child(2){border-radius:0}
+@media(max-width:560px){main .g2 table:not([class]) :is(th,td){padding-inline:3px}main .g2 table:not([class]) tr[style]>td>.t{padding-left:38px}}
+@media(max-width:350px){main .g2 table:not([class]) :is(th,td){padding-inline:2px;font-size:11px}main .g2 table:not([class]) tr[style]>td>.t{padding-left:26px}main .g2 table:not([class]) tr[style]>td>.t .tn{font-size:11px}}
