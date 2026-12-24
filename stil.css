@@ -3,7 +3,11 @@
 --glas:#ffffff12;--glas2:#ffffff0d;--rand:#ffffff24;--linie:#ffffff1a;--licht:inset 0 1px 0 #ffffff2e,0 10px 34px #0000003d;--r:26px;--p1:#3a2be0;--p2:#1c6fd6}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:96px;background:var(--bg)}
-body{margin:0;color:var(--ink);font:17px/1.5 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+/* DESIGNER, schmaler gezogen und in zwei Staerken (erzeugt aus der Originalschrift), durchgehend Grossbuchstaben */
+@font-face{font-family:Designer;src:url(schrift/designer-normal.ttf) format("truetype");font-weight:100 500;font-display:swap;size-adjust:88%;unicode-range:U+20-22,U+24-27,U+2A-FFFF}
+@font-face{font-family:Designer;src:url(schrift/designer-fett.ttf) format("truetype");font-weight:600 900;font-display:swap;size-adjust:88%;unicode-range:U+20-22,U+24-27,U+2A-FFFF}
+button,select,option,input,optgroup{text-transform:inherit;letter-spacing:inherit}
+body{margin:0;color:var(--ink);text-transform:uppercase;letter-spacing:.015em;font:17px/1.5 Designer,Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 /* Farbiges Licht hinter dem Glas */
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:
  radial-gradient(60vmax 46vmax at 8% -6%,color-mix(in srgb,var(--p1) 62%,transparent),transparent 72%),
