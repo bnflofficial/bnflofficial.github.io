@@ -115,13 +115,19 @@ const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x 
 const ton = g => (l => l.length ? `;--t1:${TON[l[0]][0]};--t2:${l[1] ? TON[l[1]][0] : TON[l[0]][1] || TON[l[0]][0]}` : '')(typen(g));
 // Team of the Week aus der Mappe: 10 Spieler je Woche seit 2021, Schlüssel "Saison|Woche"
 const TW = {}; D.totw.forEach(([pos, t, n, p, w, s, lila]) => (TW[s + '|' + w] ??= []).push({pos, t, n, p, w, s, lila}));
+// Brezel-Bowl-MVP aus D.mvp, z. B. "Maye (LOR)": gehoert zum Bowl-Spiel seiner Saison
+const BBMVP = s => { const [, n, k] = (D.mvp.find(m => m[0] === s)?.[7] || '').match(/^(.*?) \((\w+)\)$/) || []; return n && {n, t: K[k], w: G.find(g => g.s === s && g.bb)?.w}; };
+D.mvp.forEach(m => { const b = BBMVP(m[0]); b && TW[m[0] + '|' + b.w]?.filter(x => x.t === b.t && x.n.toLowerCase() === b.n.toLowerCase()).forEach(x => { x.mvp = true; }); });
+const pwBild = (d, t) => `<img class="pw" src="img/typ/${d}.png" alt="${t}" title="${t}">`, mvpBild = pwBild('BBMVP', 'Brezel Bowl MVP');
 // Player of the Week: in der Mappe lila hinterlegt (siebter Wert in D.totw)
-const potw = x => x.lila ? ' class="potw" title="Player of the Week"' : '', schild = x => x.lila ? '<img class="pw" src="img/typ/POTW.png" alt="Player of the Week">' : '';
+const potw = x => x.lila || x.mvp ? ` class="potw${x.mvp ? ' bbmvp' : ''}"` : '', schild = x => x.lila || x.mvp ? `<span class="pws">${x.lila ? pwBild('POTW', 'Player of the Week') : ''}${x.mvp ? mvpBild : ''}</span>` : '';
 // 2024 spielte das Team der VIPERS noch als LOB. Die Nominierungen gehören den VIPERS, das Spiel steht unter LOB.
 const imSpiel = x => x.s === 2024 && x.t === 'VIPERS' ? 'LOB' : x.t;
 const twVon = (g, t) => (TW[g.s + '|' + g.w] || []).filter(x => imSpiel(x) === t);
 function twKachel(g) {
-  const l = [g.a, g.b].map(t => twVon(g, t)); if (g.offen || !l[0].length && !l[1].length) return '';
+  const l = [g.a, g.b].map(t => twVon(g, t)), b = g.bb && !g.offen && BBMVP(g.s);
+  if (b && !l.flat().some(x => x.mvp)) return `<div class="tw"><em>Brezel Bowl MVP</em>${[g.a, g.b].map(t => `<ul>${t === b.t ? `<li class="potw bbmvp"><span>${esc(b.n)}</span><span class="pws">${mvpBild}</span></li>` : ''}</ul>`).join('')}</div>`;
+  if (g.offen || !l[0].length && !l[1].length) return '';
   return `<div class="tw"><em>Team of the Week</em>${l.map(y => `<ul>${y.map(x => `<li${potw(x)}>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b>${zahl(x.p, 1)}</b></li>`).join('')}</ul>`).join('')}</div>`;
 }
 function totw(s, w) {
@@ -131,7 +137,7 @@ function totw(s, w) {
 function totwTeam(t) {
   const l = Object.values(TW).flat().filter(x => x.t === t); if (!l.length) return '';
   const js = uniq(l.map(x => x.s)).sort((a, b) => b - a);
-  return `<section class="band"><div class="kopf"><h2>Team of the Week</h2><p class="leise" style="margin:0">${l.length} Nominierungen seit ${js[js.length - 1]}${(z => z ? `, <span class="potwl">${z}× Player of the Week</span>` : '')(l.filter(x => x.lila).length)}</p></div>${js.map((s, i) => { const y = l.filter(x => x.s === s).sort((a, b) => b.w - a.w); return `<details class="twj" ${i ? '' : 'open'}><summary>${s}<span>${y.length} ${y.length === 1 ? 'Nominierung' : 'Nominierungen'}</span></summary><ul style="${farbe(t)}">${y.map(x => `<li${potw(x)}><a href="${url('saison', s, 'spiele', x.w)}"><i>W${x.w}</i>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b>${zahl(x.p)}</b></a></li>`).join('')}</ul></details>`; }).join('')}</section>`;
+  return `<section class="band"><div class="kopf"><h2>Team of the Week</h2><p class="leise" style="margin:0">${l.length} Nominierungen seit ${js[js.length - 1]}${(z => z ? `, <span class="potwl">${z}× Player of the Week</span>` : '')(l.filter(x => x.lila).length)}${(z => z ? `, <span class="potwl bbl2">${z}× Brezel Bowl MVP</span>` : '')(D.mvp.filter(m => BBMVP(m[0])?.t === t).length)}</p></div>${js.map((s, i) => { const y = l.filter(x => x.s === s).sort((a, b) => b.w - a.w); return `<details class="twj" ${i ? '' : 'open'}><summary>${s}<span>${y.length} ${y.length === 1 ? 'Nominierung' : 'Nominierungen'}</span></summary><ul style="${farbe(t)}">${y.map(x => `<li${potw(x)}><a href="${url('saison', s, 'spiele', x.w)}"><i>W${x.w}</i>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b>${zahl(x.p)}</b></a></li>`).join('')}</ul></details>`; }).join('')}</section>`;
 }
 function spiel(g, mitSaison) {
   const z = (t, n, p, o) => `<div class="seite${!g.offen && p < o ? ' v' : ''}">${logo(t, 100)}<span class="tn">${esc(n || t)}</span><small title="Bilanz vor dem Spiel">${vorher(t, g)}</small>${g.offen ? liveB(g, t) : `<b>${t === g.a ? pkt(p, g.s) + hoch(g, t) : hoch(g, t) + pkt(p, g.s)}</b>`}</div>`;
@@ -452,5 +458,12 @@ document.addEventListener('click', e => {
   if (wieder) { zeige(true); main.querySelector(wieder)?.focus({preventScroll: true}); }
 });
 document.getElementById('stand').textContent = `Datenstand ${new Date(D.stand).toLocaleString('de-DE', {dateStyle: 'long', timeStyle: 'short'})} Uhr`;
+// Weihnachten: leichter Schnee, Lichterkette und Muetze, nur vom 1. Dezember bis 6. Januar
+const wt = new Date(); if (wt.getMonth() === 11 || wt.getMonth() === 0 && wt.getDate() <= 6) {
+  const zuf = (a, b) => a + Math.random() * (b - a), kopf = document.querySelector('header');
+  document.documentElement.classList.add('xmas');
+  kopf.insertAdjacentHTML('beforeend', `<span class="lichter" aria-hidden="true">${'<i></i>'.repeat(20)}</span>`);
+  document.body.insertAdjacentHTML('beforeend', `<div class="schnee" aria-hidden="true">${Array.from({length: 26}, () => { const g = zuf(2.5, 6.5), d = zuf(13, 26); return `<i style="left:${zuf(0, 100).toFixed(1)}%;width:${g.toFixed(1)}px;height:${g.toFixed(1)}px;opacity:${zuf(.3, .7).toFixed(2)};--x:${zuf(-60, 60).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${zuf(0, d).toFixed(1)}s"></i>`; }).join('')}</div>`);
+}
 zeige(); ladeLive(); setInterval(ladeLive, 60000); document.addEventListener('visibilitychange', ladeLive);
 }
