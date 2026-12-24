@@ -1,0 +1,17 @@
+{
+  "name": "BNFL",
+  "short_name": "BNFL",
+  "description": "Tabellen, Ergebnisse, Rekorde und Ruhmeshalle der Fantasy-Football-Liga BNFL.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0f22",
+  "theme_color": "#0a0f22",
+  "icons": [
+    {"src": "img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "img/app/icon-512-rund.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
