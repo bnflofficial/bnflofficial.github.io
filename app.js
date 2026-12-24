@@ -148,7 +148,7 @@ function spiel(g, mitSaison) {
 function baumSpiel(g, o = {}) {
   const z = t => {
     const n = (t === g.a ? g.na : g.nb) || t, p = pf(g, t), v = !g.offen && siegt(g, t) < 0, frei = o.frei?.(t), pick = o.pick?.(g, t);
-    return `<span class="bz${v ? ' v' : g.offen ? '' : ' s'}" style="${farbe(t)}">${logo(t, 104)}<span class="bn"><b title="${esc(n)}"><i>${esc(n)}</i><abbr>${esc(T[t]?.k || n)}</abbr></b>${frei ? '<small>Freilos</small>' : ''}${pick ? `<small class="pk">Pick ${pick}</small>` : ''}</span>${g.offen ? liveB(g, t).replace('<b', '<b class="bp"') : `<b class="bp">${pkt(p, g.s)}</b>`}</span>`;
+    return `<span class="bz${v ? ' v' : g.offen ? '' : ' s'}" style="${farbe(t)}">${logo(t, 104)}<span class="bn"><b title="${esc(n)}"><i>${esc(n)}</i><abbr>${esc(T[t]?.k || n)}</abbr></b>${frei ? '<small>Bye</small>' : ''}${pick ? `<small class="pk">Pick ${pick}</small>` : ''}</span>${g.offen ? liveB(g, t).replace('<b', '<b class="bp"') : `<b class="bp">${pkt(p, g.s)}</b>`}</span>`;
   };
   return `<a class="bs${g.bb || g.typ === 'PO' && g.w === 17 ? ' final' : ''}" href="${url('duell', g.a, g.b)}">${z(g.a)}${z(g.b)}</a>`;
 }
