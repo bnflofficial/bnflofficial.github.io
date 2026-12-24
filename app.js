@@ -208,11 +208,16 @@ function legende(s) {
   const conf = Object.values(DIV[s] || {}).some(x => x.c), ds = ['NORTH', 'SOUTH', 'WEST', 'EAST'].filter(d => TITEL[s]?.div[d]);
   return `<p class="legende leise">${conf ? '<span><i class="platz afc"></i>Playoffs (AFC)</span><span><i class="platz bfc"></i>Playoffs (BFC)</span>' : '<span><i class="platz afc"></i>Playoffs</span>'}<span><i class="platz raus"></i>Playoffs verpasst</span>${ds.length ? `<span>${ds.map(d => `<b class="champ">${d[0]}C</b>`).join('')} Division Champ</span>` : ''}</p>`;
 }
-function tabHTML(rows, kurz) {
+// Spaltenkopf mit Kurzform fuer schmale Tabellen
+const kf = (lang, kurz) => `<th title="${lang}"><span class="lg">${lang}</span><span class="ku">${kurz}</span></th>`;
+// kurz: nur W, L und Punkte. art: 'C' dazu Con Tot., 'D' dazu Division Record
+const conTot = r => bil(...r.sp.D.map((x, i) => x + r.sp.C[i]));
+function tabHTML(rows, kurz, art = '') {
+  const gross = !kurz || art;
   if (!rows.length) return '<p class="leise">Noch keine Tabelle.</p>';
   const conf = !!rows[0].c;
-  return `<div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Team</th><th>W</th><th>L</th>${rows.some(r => r.x) ? '<th>T</th>' : ''}${kurz ? '' : `<th>Quote</th><th>Division</th>${conf ? '<th>Conference</th><th>Inter-Conf.</th>' : '<th>Inter-Div.</th>'}`}<th>Punkte</th>${kurz ? '' : '<th>Gegen</th><th>Diff.</th>'}</tr></thead><tbody>${rows.map((r, i) =>
-    `<tr style="${farbe(r.t)}"><td class="l">${kurz ? '' : `<span class="balken ${esc(r.d)}" title="${esc(r.d)}"></span>`}${platz(r.t, r.s, i + 1)}</td><td class="l">${team(r.t, nameIn(r.t, r.s))}${champ(r.t, r.s)}</td><td><b>${r.w}</b></td><td>${r.l}</td>${rows.some(r => r.x) ? `<td>${r.x}</td>` : ''}${kurz ? '' : `<td>${proz(r.q)}</td><td>${bil(...r.sp.D)}</td>${conf ? `<td>${bil(...r.sp.C)}</td>` : ''}<td>${bil(...r.sp.I)}</td>`}<td>${zahl(r.pf, 2)}</td>${kurz ? '' : `<td>${zahl(r.pa, 2)}</td><td class="${r.diff < 0 ? 'minus' : 'plus'}">${r.diff > 0 ? '+' : ''}${zahl(r.diff, 2)}</td>`}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll${kurz ? '' : ' voll'}${gross ? ' gzt' : ''}"><table><thead><tr><th class="l">#</th><th class="l">Team</th><th>W</th><th>L</th>${rows.some(r => r.x) ? '<th>T</th>' : ''}${kurz ? '' : `<th>Quote</th>${kf('Division', 'Div.')}${conf ? `${kf('Conference', 'Conf.')}<th title="Division und Conference zusammen">Con Tot.</th>${kf('Inter-Conf.', 'Inter')}` : kf('Inter-Div.', 'Inter')}`}${art === 'C' ? '<th title="Division und Conference zusammen">Con Tot.</th>' : art === 'D' ? kf('Division', 'Div.') : ''}<th>Punkte</th>${kurz ? '' : '<th>Gegen</th><th>Diff.</th>'}</tr></thead><tbody>${rows.map((r, i) =>
+    `<tr style="${farbe(r.t)}"><td class="l">${kurz ? '' : `<span class="balken ${esc(r.d)}" title="${esc(r.d)}"></span>`}${platz(r.t, r.s, i + 1)}</td><td class="l">${team(r.t, nameIn(r.t, r.s))}${champ(r.t, r.s)}</td><td><b>${gross ? `<span class="gz">${r.w}</span>` : r.w}</b></td><td>${gross ? `<span class="gz">${r.l}</span>` : r.l}</td>${rows.some(r => r.x) ? `<td>${r.x}</td>` : ''}${kurz ? '' : `<td>${proz(r.q)}</td><td>${bil(...r.sp.D)}</td>${conf ? `<td>${bil(...r.sp.C)}</td><td class="ct">${conTot(r)}</td>` : ''}<td>${bil(...r.sp.I)}</td>`}${art ? `<td>${art === 'C' ? conTot(r) : bil(...r.sp.D)}</td>` : ''}<td>${zahl(r.pf, 2)}</td>${kurz ? '' : `<td>${zahl(r.pa, 2)}</td><td class="${r.diff < 0 ? 'minus' : 'plus'}">${r.diff > 0 ? '+' : ''}${zahl(r.diff, 2)}</td>`}</tr>`).join('')}</tbody></table></div>`;
 }
 const NAMEN = {}; for (const g of G) { (NAMEN[g.s] ??= {})[g.a] = g.na; NAMEN[g.s][g.b] = g.nb; }
 const nameIn = (t, s) => { const n = NAMEN[s]?.[t]; return n && n.length > 3 ? n : t; };
@@ -358,7 +363,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
   } else {
     const confs = ['AFC', 'BFC'].filter(c => tab.some(r => r.c === c)), divs = ['NORTH', 'SOUTH', 'WEST', 'EAST'].filter(d => tab.some(r => r.d === d));
     // Jede Conference bildet eine Spalte, darunter stehen ihre Divisionen; ohne Conferences stehen die Divisionen nebeneinander
-    const block = (k, titel) => `<div>${ligaKopf(k, titel)}${tabHTML(gruppe(tab, s, k), true)}</div>`;
+    const block = (k, titel) => `<div>${ligaKopf(k, titel)}${tabHTML(gruppe(tab, s, k), true, k === 'AFC' || k === 'BFC' ? 'C' : 'D')}</div>`;
     const inConf = c => divs.filter(d => tab.find(r => r.d === d).c === c), rest = divs.filter(d => !confs.some(c => inConf(c).includes(d)));
     inhalt = `${tabHTML(tab)}${legende(s)}<p class="leise">Farbbalken: ${divs.map(d => `<span class="balken ${d}" style="height:16px;margin-left:8px"></span>${d}`).join(' ')}</p>
      ${confs.length ? `<div class="g2" style="margin-top:36px">${confs.map(c => `<div class="spalte">${block(c, `${c === 'AFC' ? 'Altenriet' : 'Brezel'} Football Conference`)}${inConf(c).map(d => block(d, d)).join('')}</div>`).join('')}</div>` : ''}

@@ -486,3 +486,32 @@ tr:not(.eins)[style]>td:nth-child(2)>.t .logo{-webkit-mask:linear-gradient(90deg
 .banner{isolation:isolate}
 /* CARDS: in schmalen Zeilen den Kopf zeigen statt der Bildmitte */
 :is(tr[style]>td>.t,.rek .t,.tb,.lk,.bz,.draft a) .logo[src*="/CARDS."]{scale:.82!important;translate:0 15%}
+/* Saisontabellen: groessere Zahlen, Zeilenhoehe bleibt. Groesse richtet sich nach der Breite der Tabelle */
+.gzt{container-type:inline-size}
+main .voll table:not([class]) tbody td:nth-child(n+3){font-size:clamp(18px,2.18cqw,21px);line-height:1;padding-inline:clamp(3px,.55cqw,9px)}
+main .voll table:not([class]) tbody td:nth-child(n+3):nth-child(-n+4){font-size:clamp(20px,2.5cqw,23px)}
+main .gzt:not(.voll) table:not([class]) tbody td:nth-child(n+3){font-size:clamp(15px,4.9cqw,20px);line-height:1}
+main .gzt:not(.voll) table:not([class]) tbody td:nth-child(n+3):nth-child(-n+4){font-size:clamp(17px,5.6cqw,22px)}
+@media(max-width:800px){main .voll table:not([class]) :is(tbody td,th):nth-child(n+3){padding-inline:7px}}
+/* W und L wie in der Ewigen Tabelle: Ziffern fuellen die Zeile, Siege in Gold */
+main .gzt table:not([class]) tbody td:nth-child(3),main .gzt table:not([class]) tbody td:nth-child(4){padding-inline:clamp(2px,.7cqw,8px)}
+main .gzt table:not([class]) thead th:nth-child(3),main .gzt table:not([class]) thead th:nth-child(4){text-align:center;padding-inline:2px}
+.gzt .gz{height:48px;font-size:clamp(26px,12.6cqw,70px);font-weight:700}.gzt td:nth-child(3) .gz{color:#ffd977}
+.gzt.voll .gz{font-size:clamp(44px,6.4cqw,70px)}
+@media(max-width:640px){.gzt .gz{height:44px}.gzt.voll .gz{font-size:62px}}
+.ku{display:none}
+@container (max-width:1050px){.voll .lg{display:none}.voll .ku{display:inline}main .voll table:not([class]) :is(tbody td,thead th):nth-child(n+5){padding-inline:4px}}
+@container (min-width:640px) and (max-width:900px){main .voll table:not([class]) tbody td:nth-child(n+5){font-size:17px;letter-spacing:0}main .voll table:not([class]) :is(td,th):nth-child(-n+2){padding-right:3px}}
+/* Saisontabellen: alle Werte mittig unter der Ueberschrift */
+main .gzt table:not([class]) :is(td,th):nth-child(n+3){text-align:center}
+@container (max-width:480px){.gzt .lg{display:none}.gzt .ku{display:inline}}
+@container (max-width:425px){
+ main .gzt.gzt:not(.voll) table:not([class]) thead th{white-space:normal;line-height:1.15;font-size:10.5px}
+ main .gzt.gzt:not(.voll) table:not([class]) :is(td,th){padding-inline:2px}
+ main .gzt.gzt:not(.voll) table:not([class]) tbody td:nth-child(n+5){font-size:clamp(11px,4.35cqw,16px);letter-spacing:-.01em}
+ .gzt:not(.voll) .gz{font-size:clamp(24px,10.8cqw,44px)}
+ main .gzt.gzt:not(.voll) .platz{min-width:0;width:22px;padding-inline:0;font-size:12px}
+ main .gzt.gzt:not(.voll) tr[style]>td>.t{padding-left:clamp(20px,11cqw,40px)}main .gzt.gzt:not(.voll) tr[style]>td>.t .tn{font-size:clamp(10.5px,4.1cqw,14px)}
+ .gzt:not(.voll) .champ{font-size:9.5px;padding:0 3px;margin-left:3px}
+}
+@container (min-width:426px) and (max-width:545px){.gzt:not(.voll) .gz{font-size:11cqw}main .gzt.gzt:not(.voll) table:not([class]) :is(td,th){padding-inline:4px}main .gzt.gzt:not(.voll) tr[style]>td>.t .tn{font-size:15px}main .gzt.gzt:not(.voll) tr[style]>td>.t{padding-left:52px}main .gzt.gzt:not(.voll) table:not([class]) tbody td:nth-child(n+5){font-size:18px}}
