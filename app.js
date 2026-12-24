@@ -1,6 +1,6 @@
 'use strict';
 {
-// Anzeigenamen: In der Mappe (und damit in daten.js) heissen die Teams weiter wie links, die Website zeigt den Namen rechts.
+// Anzeigenamen: In daten.js heissen die Teams weiter wie links, die Website zeigt den Namen rechts.
 // Spieler und NFL-Defenses (Team of the Week, Sleeper) bleiben unberuehrt.
 const ANZEIGE = {STEEL: 'STEELBIRDS', BOLTS: 'HEFEBOLTS', LION: 'LIONHAWKS', CLAWS: 'SNOWCLAWS', EAGLES: 'STONEEAGLES', HAWKS: 'GOHAWKS', SAUFEN: 'SAUFENRIET'};
 const ALT = new RegExp(`(?<![A-Za-z])(${Object.keys(ANZEIGE).join('|')})(?![A-Za-z])`, 'g'), neu = s => s.startsWith('img/') ? s : s.replace(ALT, n => ANZEIGE[n]);
@@ -10,9 +10,9 @@ const D = {...benenne({...window.BNFL, totw: []}), totw: window.BNFL.totw.map(x 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uniq = a => [...new Set(a)], sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const T = Object.fromEntries(D.teams.map(t => [t.n, t]));
-if (T.STEELBIRDS) T.STEELBIRDS.bg = '#096b3a';  // Grün aus dem Logo statt Anthrazit aus der Mappe
+if (T.STEELBIRDS) T.STEELBIRDS.bg = '#096b3a';  // Grün aus dem Logo statt Anthrazit aus daten.js
 const K = Object.fromEntries(D.teams.map(t => [t.k, t.n]));
-// Massgebend ist die Mappe. Einzige Ausnahme: diese zwei Ergebnisse aus 2025, auf Wunsch nach Sleeper korrigiert
+// Diese zwei Ergebnisse aus 2025, auf Wunsch nach Sleeper korrigiert
 [[2025, 4, 'GOHAWKS', 104.18], [2025, 8, 'GOHAWKS', 191.5]].forEach(([s, w, t, p]) => { const g = D.spiele.find(g => g[0] === s && g[1] === w && (g[3] === t || g[4] === t)); if (g) g[g[3] === t ? 5 : 6] = p; });
 const G = D.spiele.map(([s, w, typ, a, b, pa, pb, bb, na, nb, tag]) => ({s, w, typ, a, b, pa, pb, bb, na, nb, tag}));
 const O = D.offen.map(([s, w, typ, a, b, tag]) => ({s, w, typ, a, b, na: a, nb: b, tag, offen: true}));
@@ -35,7 +35,7 @@ const kurz = x => String(x).replace(/[^A-Za-z0-9]/g, ''), LANG = Object.fromEntr
 Object.assign(LANG, ANZEIGE);  // alte Adressen wie #team-STEEL funktionieren weiter
 const url = (...p) => '#' + p.map(kurz).join('-');
 
-const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in der Mappe: 3D-Logo liegt nur in img/teams3d(-klein)
+const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in daten.js: 3D-Logo liegt nur in img/teams3d(-klein)
 // Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (sichtbare Flaeche, flache Logos etwas groesser)
 const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96};
 function logo(t, px = 28) {
@@ -92,8 +92,8 @@ function hoch(g, t) {
   const d = g.offen || t !== (g.pa > g.pb ? g.a : g.b) ? 0 : Math.round(Math.abs(g.pa - g.pb) * 100) / 100, n = d > 100 ? 100 : d > 50 ? 50 : 0;
   return n ? `<img class="hoch" src="img/liga3d/${n}.png" alt="Sieg mit mehr als ${n} Punkten Vorsprung" title="${pkt(d, g.s)} Punkte Vorsprung" width="22" height="24">` : '';
 }
-// Draftoff: um welchen Pick es geht, wie in den Saison-Blaettern der Mappe ("1st Pick Match" usw.). Rueckgabe: [Pick] oder [1, 4] fuer die Vorrunde um Pick 1 bis 4.
-// Bis 2024: Vorrunde, dann Sieger um Pick 1 und Verlierer um Pick 3. Ab 2025 dazu Pick 5 und 7 (Week 15) sowie 9 und 11 (Week 16), in der Reihenfolge der Mappe.
+// Draftoff: um welchen Pick es geht, wie in den Saisons ("1st Pick Match" usw.). Rueckgabe: [Pick] oder [1, 4] fuer die Vorrunde um Pick 1 bis 4.
+// Bis 2024: Vorrunde, dann Sieger um Pick 1 und Verlierer um Pick 3. Ab 2025 dazu Pick 5 und 7 (Week 15) sowie 9 und 11 (Week 16), in fester Reihenfolge.
 const PICK = new Map();
 for (const s of new Set([...G, ...O].map(g => g.s))) {
   const l = [...G, ...O].filter(g => g.s === s && g.typ === 'DO'), w1 = Math.min(...l.map(g => g.w));
@@ -113,13 +113,13 @@ function typen(g) {
 }
 const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' && g.bb ? `<img class="bbl" src="img/bowls3d/${g.s}.png" alt="Logo ${bowl(g.s)}" loading="lazy" onerror="this.onerror=null;this.className='';this.src='img/neon/BNFL.png'">` : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.png" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
 const ton = g => (l => l.length ? `;--t1:${TON[l[0]][0]};--t2:${l[1] ? TON[l[1]][0] : TON[l[0]][1] || TON[l[0]][0]}` : '')(typen(g));
-// Team of the Week aus der Mappe: 10 Spieler je Woche seit 2021, Schlüssel "Saison|Woche"
+// Team of the Week aus daten.js: 10 Spieler je Woche seit 2021, Schlüssel "Saison|Woche"
 const TW = {}; D.totw.forEach(([pos, t, n, p, w, s, lila]) => (TW[s + '|' + w] ??= []).push({pos, t, n, p, w, s, lila}));
 // Brezel-Bowl-MVP aus D.mvp, z. B. "Maye (LOR)": gehoert zum Bowl-Spiel seiner Saison
 const BBMVP = s => { const [, n, k] = (D.mvp.find(m => m[0] === s)?.[7] || '').match(/^(.*?) \((\w+)\)$/) || []; return n && {n, t: K[k], w: G.find(g => g.s === s && g.bb)?.w}; };
 D.mvp.forEach(m => { const b = BBMVP(m[0]); b && TW[m[0] + '|' + b.w]?.filter(x => x.t === b.t && x.n.toLowerCase() === b.n.toLowerCase()).forEach(x => { x.mvp = true; }); });
 const pwBild = (d, t) => `<img class="pw" src="img/typ/${d}.png" alt="${t}" title="${t}">`, mvpBild = pwBild('BBMVP', 'Brezel Bowl MVP');
-// Player of the Week: in der Mappe lila hinterlegt (siebter Wert in D.totw)
+// Player of the Week (siebter Wert in D.totw)
 const potw = x => x.lila || x.mvp ? ` class="potw${x.mvp ? ' bbmvp' : ''}"` : '', schild = x => x.lila || x.mvp ? `<span class="pws">${x.lila ? pwBild('POTW', 'Player of the Week') : ''}${x.mvp ? mvpBild : ''}</span>` : '';
 // 2024 spielte das Team der VIPERS noch als LOB. Die Nominierungen gehören den VIPERS, das Spiel steht unter LOB.
 const imSpiel = x => x.s === 2024 && x.t === 'VIPERS' ? 'LOB' : x.t;
@@ -252,7 +252,7 @@ const spName = id => { const [n, p, v] = sp(id); return `${posi(p)}<span class="
 const datum = ms => new Date(ms).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'});
 function stars(s, w) {
   const x = SL?.w[s]?.[w]; if (!x) return '';
-  // Nur Teams, die laut Mappe in dieser Woche ein Spiel hatten (nicht: Freilos oder ausgeschieden)
+  // Nur Teams, die laut Spielplan in dieser Woche ein Spiel hatten (nicht: Freilos oder ausgeschieden)
   const dabei = new Set(G.filter(g => g.s === +s && g.w === +w).flatMap(g => [g.a, g.b]));
   const l = Object.entries(x).filter(([t]) => dabei.has(t)).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: sp(id)[1]}))).sort((a, b) => b.p - a.p);
   return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map(y => `<a href="${url('team', y.t)}" style="${farbe(y.t)}">${posi(y.pos)}<b>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22)}${esc(y.t)}</small></a>`).join('')}</div>`;
@@ -281,7 +281,7 @@ function draft(s) {
   const rd = uniq(l.map(x => x[1])), hat = r => rd.includes(r), kopf = r => r === 99 ? 'Keeper und Pre-Draft' : r === 98 ? 'Ohne Rundenangabe' : 'Runde ' + r;
   return `<h2>Draft ${s}</h2><p class="leise">${l.length} Picks, ${rd.filter(r => r < 98).length} Runden${l.some(x => x[4]) ? `. <span class="chip">K</span> steht für Keeper` : ''}${hat(99) ? '. Keeper und die Pre-Draft-Picks neuer Teams stehen am Ende' : ''}${hat(98) ? '. Bei einigen Picks ist die Runde nicht überliefert, sie stehen am Ende' : ''}.</p>${rd.map((r, i) => { const p = l.filter(x => x[1] === r); return `<details ${i < 2 ? 'open' : ''}><summary>${kopf(r)}</summary><ol class="draft">${p.map(([nr, , t, id, k], j) => `<li style="${farbe(t)}">${r < 98 ? `<em>${r}.${String(j + 1).padStart(2, '0')}</em>` : ''}${spName(id)}${k ? '<span class="chip" title="Keeper">K</span>' : ''}<a href="${url('team', t)}" title="${esc(t)}" aria-label="${esc(t)}">${logo(t, 28)}</a></li>`).join('')}</ol></details>`; }).join('')}`;
 }
-// Live-Punkte kommen direkt von Sleeper. Sobald das Ergebnis in der Mappe steht, gilt die Mappe.
+// Live-Punkte kommen direkt von Sleeper. Sobald das Endergebnis feststeht, gilt dieses.
 const LIVE = {w: 0, p: {}, laeuft: false, zeit: null};
 const liveB = (g, t) => `<b data-live="${g.s === jetzt ? g.w + '|' + esc(t) : ''}"></b>`;
 function zeigeLive() {
@@ -297,7 +297,7 @@ async function ladeLive() {
     const [st, m] = await Promise.all([hole('state/nfl'), hole(`league/${id}/matchups/${w}`)]);
     LIVE.p = Object.fromEntries(m.map(x => [SL.roster[jetzt][x.roster_id], +(x.custom_points ?? x.points ?? 0)]));
     LIVE.w = w; LIVE.zeit = new Date(); LIVE.laeuft = +st.season === jetzt && st.season_type === 'regular' && st.week === w; zeigeLive();
-  } catch {}  // ohne Sleeper bleibt die Seite einfach bei den Daten aus der Mappe
+  } catch {}  // ohne Sleeper bleibt die Seite einfach bei den Daten aus daten.js
 }
 
 // ---------- Seiten
