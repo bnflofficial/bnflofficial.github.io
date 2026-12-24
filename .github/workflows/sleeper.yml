@@ -1,0 +1,53 @@
+# Holt Ergebnisse, Kader und Transfers von Sleeper und waehlt MOTW, TNF und MNF. Zeiten in UTC.
+name: Sleeper aktualisieren
+on:
+  schedule:
+    - cron: '23 * * 1,9-12 *'
+    - cron: '23 5 * 2-8 *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['daten.js', '.github/**']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: sleeper
+jobs:
+  sleeper:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Datum
+        id: tag
+        shell: bash
+        run: echo "tag=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      # Die Spielerliste ist gross, deshalb nur einmal am Tag laden
+      - uses: actions/cache@v6
+        with:
+          path: spieler-cache
+          key: spieler-${{ steps.tag.outputs.tag }}
+      - name: Daten von Sleeper holen
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force spieler-cache | Out-Null
+          .\.github\sleeper.ps1 -Cache (Join-Path $PWD 'spieler-cache\spieler.json')
+      - name: Speichern und veroeffentlichen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ohne() { sed -E 's/"stand":"[^"]*"//'; }
+          git show HEAD:sleeper.js > alt.tmp
+          if [ "$(wc -c < sleeper.js)" -lt "$(( $(wc -c < alt.tmp) / 2 ))" ]; then echo "Unvollstaendige Daten, nichts gespeichert."; exit 1; fi
+          stand=$(grep -oE '"stand":"[^"]*"' alt.tmp | head -1 | cut -d'"' -f4)
+          alter=$(( ( $(date +%s) - $(date -d "$stand" +%s) ) / 86400 ))
+          # Mindestens alle fuenf Tage speichern, sonst schaltet GitHub den Zeitplan nach 60 ruhigen Tagen ab
+          if cmp -s <(ohne < alt.tmp) <(ohne < sleeper.js) && [ "$alter" -lt 5 ]; then echo "Keine Aenderungen."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sleeper.js
+          git commit -q -m "Sleeper $(TZ=Europe/Berlin date '+%Y-%m-%d %H:%M')"
+          git push -q || { git pull -q --rebase && git push -q; }
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
