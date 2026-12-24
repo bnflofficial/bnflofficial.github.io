@@ -476,3 +476,11 @@ tr:not(.eins)[style]>td:nth-child(2)>.t .logo{-webkit-mask:linear-gradient(90deg
 @container (min-width:165px){.stars small .logo{-webkit-mask:none;mask:none}}
 @media(max-width:800px){tr:not(.eins)[style]>td:nth-child(2)>.t .logo.logo{left:-1px}}
 @media(max-width:350px){.draft a .logo{-webkit-mask:linear-gradient(270deg,#000 60%,#0000 96%);mask:linear-gradient(270deg,#000 60%,#0000 96%)}}
+/* Champion-Banner als 3D-Stoff an der Stange */
+.banner{gap:clamp(20px,2.4vw,30px);grid-auto-columns:minmax(112px,1fr);padding:16px 18px 30px}
+.banner button{position:relative}.banner button.stoff{overflow:visible;border-radius:0;box-shadow:none}
+.banner .stoff canvas{visibility:visible}.banner button canvas{visibility:hidden;position:absolute;left:-11%;top:-5%;width:122%;height:113%;pointer-events:none}
+.banner .stoff img{opacity:0}
+.banner .stoff::before{content:"";position:absolute;z-index:1;left:-7%;right:-7%;top:-6px;height:9px;border-radius:9px;background:radial-gradient(circle at 5px 3px,#fff6d8,#e9b84e 45%,#7d5310) left/11px 100% no-repeat,radial-gradient(circle at 5px 3px,#fff6d8,#e9b84e 45%,#7d5310) right/11px 100% no-repeat,linear-gradient(#8a6420,#ffe9ae 32%,#d9a441 58%,#6b4710);box-shadow:0 5px 8px #0007}
+.banner .stoff::after{content:"";position:absolute;z-index:-1;inset:5% 2% -3% 8%;background:#0009;filter:blur(14px)}
+.banner{isolation:isolate}

@@ -467,6 +467,67 @@ addEventListener('message', e => {
 
 // ---------- Navigation
 let letzteSeite = '';
+// ---------- Champion-Banner als 3D-Stoff im Wind. Eine gemeinsame WebGL-Flaeche rechnet, jedes Banner bekommt eine Kopie.
+// Ohne WebGL bleibt das normale Bild stehen; bei "weniger Bewegung" haengt der Stoff still.
+const wind = (() => {
+  let gl, flaeche, orte, aus = false, lauf = 0, zuletzt = 0, liste = [];
+  const still = matchMedia('(prefers-reduced-motion:reduce)'), NX = 20, NY = 40, stoffe = new Map();
+  const VS = `attribute vec2 p;uniform float t,f;varying vec2 q;varying vec3 n;
+    float h(vec2 c){float a=pow(c.y,1.15);return a*(.042*sin(c.x*3.2+c.y*4.8-t*1.4+f)+.011*sin(c.x*5.6-c.y*7.5-t*2.1+f*2.3)+.05*sin(t*.55+f*1.7)-.02);}
+    void main(){q=p;float z=h(p),e=.01;
+      vec2 d=vec2((h(p+vec2(e,0.))-z)/(e*.5),(h(p+vec2(0.,e))-z)/e);n=vec3(-d.x,d.y,1.);
+      float a=p.y*p.y;vec2 o=vec2(p.x-.5+a*.02*sin(t*.8+f),p.y-abs(d.y)*.03*p.y);
+      gl_Position=vec4(o.x*2./1.22,1.-(.05+o.y)*2./1.13,0.,1.-z*1.25);}`;
+  const FS = `precision mediump float;uniform sampler2D s;varying vec2 q;varying vec3 n;
+    float l(vec2 c){return dot(texture2D(s,c).rgb,vec3(.3,.55,.15));}
+    void main(){vec3 c=texture2D(s,q,-.7).rgb;vec2 e=vec2(.0045,.00225);
+      vec2 b=vec2(l(q-vec2(e.x,0.))-l(q+vec2(e.x,0.)),l(q+vec2(0.,e.y))-l(q-vec2(0.,e.y)));
+      vec3 N=normalize(n*vec3(1.5,1.5,1.)+vec3(b*.55,0.)),L=normalize(vec3(-.45,.5,.95));
+      float d=max(dot(N,L),0.),g=pow(max(dot(N,normalize(L+vec3(0.,0.,1.))),0.),26.);
+      vec2 r=min(q,1.-q)*vec2(.5,1.);float k=smoothstep(0.,.018,min(r.x,r.y));
+      gl_FragColor=vec4(c*(.3+.88*d)*(.78+.22*k)*mix(.72,1.,smoothstep(0.,.05,q.y))+g*.13,1.);}`;
+  function bereit() {
+    if (gl || aus) return !!gl && !aus;
+    flaeche = document.createElement('canvas'); gl = flaeche.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: true});
+    if (!gl) { aus = true; return false; }
+    flaeche.addEventListener('webglcontextlost', () => { aus = true; liste.forEach(x => x.b.classList.remove('stoff')); });
+    const pr = gl.createProgram();
+    for (const [typ, text] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const sh = gl.createShader(typ); gl.shaderSource(sh, text); gl.compileShader(sh); gl.attachShader(pr, sh); }
+    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn('Banner:', gl.getProgramInfoLog(pr)); gl = null; aus = true; return false; }
+    gl.useProgram(pr); const netz = [];
+    for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) for (const [i, j] of [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]) netz.push((x + i) / NX, (y + j) / NY);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(netz), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+    orte = {t: gl.getUniformLocation(pr, 't'), f: gl.getUniformLocation(pr, 'f')}; return true;
+  }
+  function stoff(img) {
+    if (stoffe.has(img.src)) return stoffe.get(img.src);
+    const c = document.createElement('canvas'); c.width = 512; c.height = 1024; c.getContext('2d').drawImage(img, 0, 0, 512, 1024);
+    const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    stoffe.set(img.src, tx); return tx;
+  }
+  function malen(x, t) {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(x.c.clientWidth * dpr), h = Math.round(x.c.clientHeight * dpr); if (!w || !h) return;
+    if (x.c.width !== w || x.c.height !== h) { x.c.width = w; x.c.height = h; }
+    if (flaeche.width !== w || flaeche.height !== h) { flaeche.width = w; flaeche.height = h; }
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindTexture(gl.TEXTURE_2D, stoff(x.img)); gl.uniform1f(orte.t, t); gl.uniform1f(orte.f, x.f); gl.drawArrays(gl.TRIANGLES, 0, NX * NY * 6);
+    const k = x.c.getContext('2d'); k.clearRect(0, 0, w, h); k.drawImage(flaeche, 0, 0); x.b.classList.add('stoff'); x.fertig = true;
+  }
+  const seher = new IntersectionObserver(l => { l.forEach(e => { const x = liste.find(x => x.b === e.target); if (x) x.da = e.isIntersecting; }); start(); }, {rootMargin: '60px'});
+  function bild(jetzt) {
+    lauf = 0; if (aus) return; const da = liste.filter(x => x.da && x.b.isConnected); if (!da.length) return;
+    if (jetzt - zuletzt > 30 || still.matches) { zuletzt = jetzt;
+      try { da.forEach(x => { if (x.img.complete && x.img.naturalWidth && !(still.matches && x.fertig)) malen(x, still.matches ? 3 : jetzt / 1000); }); } catch (e) { aus = true; liste.forEach(x => x.b.classList.remove('stoff')); return; } }
+    if (!still.matches || da.some(x => !x.fertig)) start();
+  }
+  const start = () => { if (!lauf && !aus) lauf = requestAnimationFrame(bild); };
+  return () => {
+    seher.disconnect(); liste = []; const l = main.querySelectorAll('.banner button'); if (!l.length || !bereit()) return;
+    l.forEach((b, i) => { const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); b.append(c); liste.push({b, c, img: b.querySelector('img'), f: i * 1.9, da: false}); seher.observe(b); });
+  };
+})();
 function zeige(behalten) {
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
   main.innerHTML = S[k](...p.slice(1).map(x => x || undefined));
@@ -481,7 +542,7 @@ function zeige(behalten) {
   const w = main.querySelector('.wochen [aria-current]'); if (w) w.parentNode.scrollLeft = w.offsetLeft - w.parentNode.offsetLeft - 120;
   const m = document.querySelector('header nav'), akt = m.querySelector('[aria-current]'); if (akt) m.scrollLeft = akt.offsetLeft - m.offsetLeft - 90; else m.scrollLeft = 0;
   letzteSeite = k;
-  zeigeLive();
+  zeigeLive(); wind();
 }
 addEventListener('hashchange', () => { if (location.hash !== '#inhalt') zeige(); });
 document.addEventListener('change', e => {
