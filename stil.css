@@ -265,3 +265,5 @@ details{border-top:1px solid #ffffff1c}summary{cursor:pointer;padding:13px 4px;f
  .titel tbody .bb{background-image:radial-gradient(52% 50% at 50% 50%,color-mix(in srgb,var(--c) 66%,transparent),color-mix(in srgb,var(--c) 36%,transparent) 55%,transparent)}
  .titel tbody td[data-l]{background-image:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--k) 24%,transparent),transparent)}
 }
+/* Brezel Bowl: das Logo der jeweiligen Ausgabe in 3D */
+.mitte img.bbl{width:84px;height:78px;filter:drop-shadow(0 0 1px #ffffff80) drop-shadow(0 4px 10px #000b)}.duell .mitte img.bbl{width:clamp(84px,12vw,160px);height:clamp(84px,12vw,150px)}

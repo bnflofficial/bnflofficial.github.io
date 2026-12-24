@@ -106,7 +106,7 @@ function typen(g) {
   const po = g.typ === 'DO' ? 'DRAFTOFFS' : g.typ !== 'PO' ? '' : g.w === 17 ? 'BNFL' : g.w === 16 && DIV[g.s]?.[g.a]?.c || 'PLAYOFFS';
   return [...(po ? [po] : []), ...(g.tag || '').split(' ').filter(x => TAG[x])];
 }
-const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.png" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
+const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' && g.bb ? `<img class="bbl" src="img/bowls3d/${g.s}.png" alt="Logo ${bowl(g.s)}" loading="lazy" onerror="this.onerror=null;this.className='';this.src='img/neon/BNFL.png'">` : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.png" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
 const ton = g => (l => l.length ? `;--t1:${TON[l[0]][0]};--t2:${l[1] ? TON[l[1]][0] : TON[l[0]][1] || TON[l[0]][0]}` : '')(typen(g));
 function spiel(g, mitSaison) {
   const z = (t, n, p, o) => `<div class="seite${!g.offen && p < o ? ' v' : ''}">${logo(t, 100)}<span class="tn">${esc(n || t)}</span><small title="Bilanz vor dem Spiel">${vorher(t, g)}</small>${g.offen ? liveB(g, t) : `<b>${t === g.a ? pkt(p, g.s) + hoch(g, t) : hoch(g, t) + pkt(p, g.s)}</b>`}</div>`;
