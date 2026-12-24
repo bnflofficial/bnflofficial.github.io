@@ -1,7 +1,8 @@
 'use strict';
 // Fuellt fehlende Ergebnisse aus Sleeper und rechnet Tabellen, Titel und Rekorde nach. Laeuft vor app.js.
 // Vorhandene Ergebnisse, Markierungen und Titel in daten.js gehen immer vor.
-window.ergaenze = (B, SL) => {
+window.ergaenze = (B, SL, AW) => {
+  awards(B, AW);
   if (!B || !SL?.w) return {gefuellt: 0};
   const uniq = a => [...new Set(a)], sum = (a, f) => a.reduce((s, x) => s + f(x), 0), r2 = x => Math.round(x * 100) / 100;
   const RS = s => B.spiele.filter(g => g[0] === s && g[2] === 'RS'), DIV = {};
@@ -187,6 +188,16 @@ window.ergaenze = (B, SL) => {
   }
 };
 
+// Awards aus awards.js, nur wo in daten.js noch nichts steht. Bilanz je Team: Feld 6 Coach of the Week, Feld 7 Coach of the Month
+function awards(B, AW) {
+  if (!B || !AW) return;
+  const zaehle = (t, i) => { const p = B.primetime[t] ??= Array(11).fill(0); p[i] = (p[i] || 0) + 1; }, wochen = new Set(B.totw.map(x => x[5] + '|' + x[4]));
+  B.totw.push(...(AW.totw || []).filter(x => !wochen.has(x[5] + '|' + x[4])));
+  for (const x of AW.cotw || []) if (!B.cotw.some(y => y[0] === x[0] && y[1] === x[1] && y[2] === x[2])) { B.cotw.push(x); zaehle(x[3], 6); }
+  for (const x of AW.cotm || []) if (!B.cotm.some(y => y[0] === x[0] && y[1] === x[1])) { B.cotm.push(x); zaehle(x[2], 7); }
+  for (const [s, i, n] of AW.mvp || []) { let z = B.mvp.find(y => y[0] === s); if (!z) B.mvp.push(z = [s, ...Array(7).fill(null)]); z[i] ??= n; }
+}
+
 // Ist sleeper.js aelter als drei Stunden, holt die Seite inzwischen beendete Wochen selbst. Danach startet app.js.
 (async () => {
   const B = window.BNFL, SL = window.SLEEPER, quelle = document.currentScript.src, api = 'https://api.sleeper.app/';
@@ -208,6 +219,6 @@ window.ergaenze = (B, SL) => {
   const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 4000);
   try { await nachladen(ab.signal); } catch (e) { console.warn('Sleeper:', e); } clearTimeout(uhr);
   // Geht beim Rechnen etwas schief, bleibt der Stand aus daten.js unveraendert
-  try { const k = structuredClone(B); window.AUTO = window.ergaenze(k, SL); if (window.AUTO.gefuellt || SL?.wahl) window.BNFL = k; } catch (e) { console.warn('Auswertung:', e); }
+  try { const k = structuredClone(B); window.AUTO = window.ergaenze(k, SL, window.AWARDS); window.BNFL = k; } catch (e) { console.warn('Auswertung:', e); }
   const a = document.createElement('script'); a.src = quelle.replace('auto.js', 'app.js'); document.body.append(a);
 })();
