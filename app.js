@@ -190,12 +190,12 @@ function trikots(t) {
   const f = T[t].aktiv && T[t].logo?.match(/([^\/]+)\.png$/)?.[1]; if (!f) return '';
   return `<section class="band trikotband" style="${farbe(t)}"><h2>Trikots</h2><div class="trikots">${[['home', 'Home'], ['away', 'Away'], ['third', 'Third']].map(([k, n]) => `<button type="button" data-gross="img/trikots/gross/${f}-${k}.webp" aria-label="${n}-Trikot ${esc(t)} vergrößern"><img src="img/trikots/${f}-${k}.webp" alt="${n}-Trikot ${esc(t)}" height="460" onerror="this.parentNode.remove()"><b>${n}</b></button>`).join('')}</div></section>`;
 }
-// Bowl-Logo je gewonnenem Titel; Logo: img/bowls/JAHR.png
+// Bowl-Logo je gewonnenem Titel; Logo: img/bowls3d/JAHR.png
 function vitrine(t, tl) {
   const js = tl.filter(x => x[2] === 4).map(x => x[0]).sort((a, b) => a - b); if (!js.length) return '';
   return `<section class="band f"><h2>${js.length > 1 ? js.length + '× Brezel Bowl' : 'Champion im Brezel Bowl'}</h2><div class="vitrine">${js.map(s => {
     const g = G.find(x => x.s === s && x.bb);
-    return `<a href="${url('saison', s, 'playoffs')}"><span><img src="img/bowls/${s}.png" alt="Logo ${bowl(s)}" onerror="this.remove()"></span><b>${bowl(s)}</b><small>Saison ${s}${g ? `, ${pkt(pf(g, t), s)} : ${pkt(pa(g, t), s)} gegen ${esc(g.a === t ? g.nb : g.na)}` : ''}</small></a>`; }).join('')}</div></section>`;
+    return `<a href="${url('saison', s, 'playoffs')}"><span><img src="img/bowls3d/${s}.png" alt="Logo ${bowl(s)}" onerror="this.remove()"></span><b>${bowl(s)}</b><small>Saison ${s}${g ? `, ${pkt(pf(g, t), s)} : ${pkt(pa(g, t), s)} gegen ${esc(g.a === t ? g.nb : g.na)}` : ''}</small></a>`; }).join('')}</div></section>`;
 }
 
 // ---------- Sleeper: Live-Punkte, Spieler der Woche, Kader, Transfers, Draft
