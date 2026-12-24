@@ -2,7 +2,7 @@
 :root{color-scheme:dark;--bg:#0a1022;--ink:#f2f5ff;--leise:#b3bdd6;--link:#b9c4ff;--rot:#ff8aa5;--gold:#f6cd6b;
 --glas:#ffffff12;--glas2:#ffffff0d;--rand:#ffffff24;--linie:#ffffff1a;--licht:inset 0 1px 0 #ffffff2e,0 10px 34px #0000003d;--r:26px;--p1:#3a2be0;--p2:#1c6fd6}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:96px;background:var(--bg)}
+html{scroll-padding-top:96px;background:var(--bg);overflow-x:hidden;overscroll-behavior-x:none}
 /* DESIGNER, schmaler gezogen und in zwei Staerken (erzeugt aus der Originalschrift), durchgehend Grossbuchstaben */
 @font-face{font-family:Designer;src:url(schrift/designer-normal.ttf) format("truetype");font-weight:100 500;font-display:swap;size-adjust:88%;unicode-range:U+20-22,U+24-27,U+2A-FFFF}
 @font-face{font-family:Designer;src:url(schrift/designer-fett.ttf) format("truetype");font-weight:600 900;font-display:swap;size-adjust:88%;unicode-range:U+20-22,U+24-27,U+2A-FFFF}
@@ -45,7 +45,6 @@ p{margin:.5em 0;max-width:68ch}.leise,.b .leise{color:var(--leise)}
 .duell>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:clamp(26px,4vw,48px) 12px 66px;background:radial-gradient(82% 100% at 18% 24%,color-mix(in srgb,var(--tb) 50%,transparent),color-mix(in srgb,var(--tb) 16%,transparent) 58%,transparent)}
 .duell>span+span{background:radial-gradient(82% 100% at 82% 24%,color-mix(in srgb,var(--tb) 50%,transparent),color-mix(in srgb,var(--tb) 16%,transparent) 58%,transparent)}
 .duell .logo{width:min(25vw,150px);height:min(25vw,150px)}
-.duell .conf{position:absolute;left:50%;top:calc(50% - 26px);transform:translate(-50%,-50%);width:clamp(54px,8vw,92px);height:clamp(66px,10vw,112px);object-fit:contain;filter:drop-shadow(0 0 1.5px #ffffffb0) drop-shadow(0 8px 18px #0008);pointer-events:none}
 .duell b{font-size:clamp(19px,2.2vw,28px);line-height:1}.duell small{font-size:15px;color:#dfe5f6}
 .duell em{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#ffffff24;border:1px solid #ffffff38;box-shadow:inset 0 1px 0 #ffffff40;font-style:normal;padding:5px 17px;border-radius:99px;white-space:nowrap;font-size:15px}
 .duell:hover em{background:#ffffff3d}
@@ -197,6 +196,72 @@ details{border-top:1px solid #ffffff1c}summary{cursor:pointer;padding:13px 4px;f
 .draft li{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:14px;border:1px solid #ffffff17;font-size:15px;background:linear-gradient(270deg,color-mix(in srgb,var(--tb) 40%,transparent),transparent 70%),#0b122870}.draft em{font-style:normal;font-size:13px;color:#aab4d0;min-width:34px;font-variant-numeric:tabular-nums}.draft a{margin-left:auto;display:flex}.draft .chip{margin:0}
 @media(max-width:640px){.stars{grid-template-columns:1fr 1fr}.wechsel li{grid-template-columns:1fr auto;gap:4px 10px}.wechsel li>span{order:1}.wechsel li>.t{order:0}.wechsel li>div{grid-column:1/-1;order:2}.wechsel li>small{display:none}}
 /* Hohe Siege: 50 und 100 */
-.hoch{height:46px;width:auto;filter:drop-shadow(0 3px 6px #0008)}
-.spiel .hoch{position:absolute;left:50%;top:14px;transform:translateX(-50%);height:52px}
-.duell .hoch{position:absolute;top:16px;left:50%;transform:translateX(-50%);height:64px}
+.pick{color:#7dffbd;border-color:#2fe08a80;background:#0fae6326}
+/* 50er und 100er klein neben der Punktzahl des Siegers */
+.hoch{height:23px;width:auto;vertical-align:-3px;margin:0 6px;filter:drop-shadow(0 2px 4px #0009)}.duell .hoch{height:28px;vertical-align:-8px}
+/* Logos des Spieltyps in der Mitte */
+.mitte{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;justify-content:center;gap:2px;pointer-events:none}
+.mitte img{width:62px;height:60px;object-fit:contain;filter:drop-shadow(0 0 1px #ffffff90) drop-shadow(0 3px 9px #0009)}.mitte.n2 img{width:48px;height:50px}
+.duell .mitte{top:calc(50% - 26px);transform:translate(-50%,-50%)}.duell .mitte img{width:clamp(58px,8vw,100px);height:clamp(66px,10vw,112px)}.duell .mitte.n2{flex-direction:column}.duell .mitte.n2 img{height:clamp(50px,6vw,72px)}
+/* Farbton des Spieltyps: Rand, Schein aus der Mitte und Fusszeile, die Teamfarben bleiben aussen */
+.typ{border-color:color-mix(in srgb,var(--t1) 62%,transparent);box-shadow:inset 0 1px 0 #ffffff1f,0 0 20px -6px color-mix(in srgb,var(--t1) 70%,transparent)}
+.spiel.typ{background:radial-gradient(46% 95% at 50% 12%,color-mix(in srgb,var(--t1) 36%,transparent),transparent),linear-gradient(100deg,color-mix(in srgb,var(--a) 48%,transparent),transparent 52%),linear-gradient(260deg,color-mix(in srgb,var(--b) 48%,transparent),transparent 52%),#0b1228a6}
+.spiel.typ:hover{border-color:var(--t1)}
+.spiel.typ p{background:linear-gradient(90deg,color-mix(in srgb,var(--t1) 30%,transparent),color-mix(in srgb,var(--t2) 30%,transparent));border-top-color:color-mix(in srgb,var(--t1) 50%,transparent);color:#e6ebf8}
+.duell.typ::after{content:"";position:absolute;inset:0;background:radial-gradient(34% 80% at 50% 45%,color-mix(in srgb,var(--t1) 30%,transparent),transparent);pointer-events:none}.duell .mitte,.duell em{z-index:1}
+.mitte img[src*=MNF]{filter:brightness(1.55) saturate(1.1) drop-shadow(0 0 1px #ffffffb0) drop-shadow(0 3px 9px #0009)}
+/* Trophaeen statt Zahl in den Tabellen */
+.pokale{display:inline-flex;vertical-align:middle}.pokale img{height:36px;width:auto;margin:-3px 0 -3px -5px;filter:drop-shadow(-1px 0 2px #000b)}.pokale img:first-child{margin-left:0}
+/* Handy: die Seite selbst bleibt seitlich fest, gewischt wird nur innerhalb breiter Kacheln, Tabellen und Menues */
+.g2>*,.scroll{min-width:0;max-width:100%}
+.scroll,nav,.wochen,.banner{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+/* Titel je Saison: eine Kachel pro Jahr, Bereiche farblich getrennt */
+.titel{border-collapse:separate;border-spacing:0 8px;table-layout:fixed;--n:#4f8df0;--s:#f0b929;--w:#5fbf5a;--e:#f0474f;--rs:#c8b96a}
+.titel .NORTH{--k:var(--n)}.titel .SOUTH{--k:var(--s)}.titel .WEST{--k:var(--w)}.titel .EAST{--k:var(--e)}.titel .RS{--k:var(--rs)}
+.titel thead th[class],.titel thead th{background:none;padding:0 6px 2px;border:0;text-align:center;font-size:13px;color:#c3cbe0}.titel thead th.l{text-align:left;padding-left:16px}.titel thead th:first-child{width:72px}.titel thead th:nth-child(2){width:29%}
+.titel thead .NORTH,.titel thead .SOUTH,.titel thead .WEST,.titel thead .EAST{color:color-mix(in srgb,var(--k) 72%,#fff)}
+.titel tbody th,.titel td{border:0;padding:9px 6px;text-align:center;vertical-align:middle}
+.titel tbody th{font-size:19px;font-weight:700;background:#ffffff14;border-radius:16px 0 0 16px}.titel tbody th a{color:#fff;text-decoration:none}.titel tbody th a:hover{text-decoration:underline}
+.titel .bb{text-align:left;padding:9px 16px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 58%,transparent),color-mix(in srgb,var(--c) 16%,transparent)),#ffffff0a}
+.titel .bb div{display:flex;align-items:center;justify-content:space-between;gap:10px}.titel .bb div+div{margin-top:5px}.titel .bb b{font-size:17px}
+.titel .fin{opacity:.68;font-size:14px}.titel .bb .fin b{font-size:14px;font-weight:500}.titel .fin .logo{width:24px;height:24px;margin-inline:3px}
+.titel td[data-l] .t{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.1}.titel td[data-l] .logo{width:36px;height:36px}
+.titel td:last-child{border-radius:0 16px 16px 0}
+@media(max-width:800px){
+ .titel,.titel tbody{display:block}.titel thead{display:none}
+ .titel tr{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;border:1px solid #ffffff21;margin-top:14px}
+ .titel tbody th,.titel .bb,.titel .RS{grid-column:1/-1}.titel tbody tr>th{background-color:#ffffff0d}.titel tbody th{text-align:left;padding:8px 14px;border-radius:0}.titel tbody th,.titel td,.titel td:last-child{border-radius:0}
+ .titel .bb{padding:8px 14px 10px}.titel .bb::before{content:"Brezel Bowl";display:block;font-size:11px;margin-bottom:3px;color:#e6ebf8}
+ .titel td[data-l]{text-align:left;padding:8px 10px 9px 14px}
+ .titel td[data-l]::before{content:attr(data-l);display:block;font-size:11px;margin-bottom:3px;color:color-mix(in srgb,var(--k) 72%,#fff)}
+ .titel td[data-l] .t{flex-direction:row;gap:7px}.titel td[data-l] .logo{width:28px;height:28px}
+}
+/* Titel je Franchise: Kacheln je Team, enge Spalten, grosse Zahlen */
+.fran{border-collapse:separate;border-spacing:0 6px;table-layout:fixed}
+.fran thead th{border:0;white-space:normal;padding:0 4px 4px;text-align:center;vertical-align:bottom;font-size:13px;color:#c3cbe0}.fran thead th.l{text-align:left;padding-left:14px;width:36%}
+.fran tbody tr,.fran tbody tr:hover{background:none}.fran tbody td{border:0;padding:0 4px;height:58px;text-align:center;font-size:28px;font-weight:700;line-height:1;background:#ffffff0b}
+.fran tbody tr:hover td{filter:brightness(1.16)}
+.fran tbody tr.eins[style]>td.wer{padding:0;text-align:left;font-size:18px;border-radius:16px 0 0 16px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 62%,transparent),transparent),#ffffff0b}
+.fran .wer>.t{display:flex;height:58px;padding-left:96px;border-radius:16px 0 0 16px}.fran .wer>.t .logo{width:112px;height:112px;margin-top:-56px;left:-10px}
+.fran td.leer{color:#8b95b3;font-size:18px;font-weight:400}.fran tbody .ges{color:#ffd977;font-size:31px;border-radius:0 16px 16px 0}
+.fran .pokale img{height:46px;margin-block:0}.fran .pokale img+img{margin-left:-6px}
+@media(max-width:800px){
+ .fran,.fran tbody{display:block}.fran thead{display:none}
+ .fran tr{display:grid;grid-template-columns:repeat(4,1fr);border-radius:18px;overflow:hidden;border:1px solid #ffffff21;margin-top:12px}
+ .fran tbody td{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:70px;padding:0 2px;font-size:25px}
+ .fran tbody td[data-l]::before{content:attr(data-l);font-size:10px;font-weight:500;color:#c3cbe0;letter-spacing:0}
+ .fran tbody tr.eins[style]>td.wer{grid-column:1/4;grid-row:1;display:block;height:56px;border-radius:0;font-size:17px}.fran .wer>.t{height:56px;padding-left:88px;border-radius:0}
+ .fran tbody .ges{grid-column:4;grid-row:1;height:56px;border-radius:0;font-size:25px;gap:3px}.fran .pokale img{height:34px}.fran td.leer{font-size:17px}
+}
+/* Zahlen wie die Logos: gross und oben/unten angeschnitten, Zeile ohne getrennte Spaltenfarben */
+.fran tbody tr.eins[style]>td.z0{background:#ffffff0b;border-radius:0}
+.gz{display:flex;align-items:center;justify-content:center;height:58px;overflow:hidden;font-size:min(116px,11.5vw);line-height:1;letter-spacing:-.04em;-webkit-mask:linear-gradient(#000 45%,#0009);mask:linear-gradient(#000 45%,#0009)}
+@media(max-width:800px){.fran td .gz{height:46px;font-size:86px;width:100%}.fran tbody td[data-l]{justify-content:flex-start;padding-top:8px;gap:5px;overflow:hidden}.fran tbody .ges .gz{height:36px;font-size:66px}.fran tbody td.leer::after{content:"";flex:0}.fran tbody td.leer{line-height:2.2}.fran tbody td[data-l]::before{line-height:1}}
+/* Titel je Saison: durchgehende Zeile, Farben laufen an den Raendern weich aus */
+.titel tbody tr>th,.titel tbody tr>td[class]{background-color:#ffffff0d}
+.titel tbody .bb{background-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 52%,transparent) 26%,color-mix(in srgb,var(--c) 34%,transparent) 55%,transparent)}
+.titel tbody td[data-l]{border:0;background-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k) 15%,transparent) 50%,transparent)}
+@media(max-width:800px){
+ .titel tbody .bb{background-image:radial-gradient(52% 50% at 50% 50%,color-mix(in srgb,var(--c) 66%,transparent),color-mix(in srgb,var(--c) 36%,transparent) 55%,transparent)}
+ .titel tbody td[data-l]{background-image:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--k) 24%,transparent),transparent)}
+}
