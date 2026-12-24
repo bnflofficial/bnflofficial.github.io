@@ -78,6 +78,7 @@ function titelVon(t) {
     if (x.afc === t || x.bfc === t) r.push([+s, 'Conference-Champion', 2, x.afc === t ? 'AFC' : 'BFC']);
     for (const [d, v] of Object.entries(x.div)) if (v === t) r.push([+s, 'Division-Champion ' + d, 1, d]);
   }
+  for (const m of D.mvp) for (const x of (m[1] || '').split(' / ')) if (K[x.match(/\((\w+)\)/)?.[1]] === t) r.push([m[0], 'Coach of the Year', 0]);
   return r;
 }
 
@@ -224,7 +225,7 @@ const banner = () => `<div class="banner">${Object.keys(TITEL).filter(s => TITEL
 // Titelsammlung der Teamseite: je Titel ein Logo, nach Art gruppiert und leicht ueberlappend
 function sammlung(tl) {
   const jahr = (a, b) => a[0] - b[0];
-  const gr = [[4, 'Brezel Bowl', x => `bowls/trophy${x[0] < 2020 ? '-bronze' : ''}`], [2, 'Conference', x => 'liga3d/' + x[3]], [3, 'Regular Season', () => 'liga3d/RS'], [1, 'Division', x => 'liga3d/' + x[3]]]
+  const gr = [[4, 'Brezel Bowl', x => `bowls/trophy${x[0] < 2020 ? '-bronze' : ''}`], [2, 'Conference', x => 'liga3d/' + x[3]], [3, 'Regular Season', () => 'liga3d/RS'], [1, 'Division', x => 'liga3d/' + x[3]], [0, 'Coach of the Year', () => 'typ/COTY']]
     .map(([k, n, bild]) => [n, tl.filter(x => x[2] === k).sort(jahr), bild]).filter(g => g[1].length);
   return gr.length ? `<div class="sammlung">${gr.map(([n, l, bild]) => `<div><span>${l.map(x => `<img src="img/${bild(x)}.png" alt="${esc(x[1])} ${x[0]}" title="${esc(x[1])}, Saison ${x[0]}">`).join('')}</span><small><b>${l.length}×</b> ${n}</small></div>`).join('')}</div>` : '<p class="leise ohne">Noch kein Titel.</p>';
 }
