@@ -29,7 +29,9 @@ h1{font-size:clamp(34px,5vw,54px)}h2{font-size:clamp(23px,2.6vw,31px);margin-bot
 p{margin:.5em 0;max-width:68ch}.leise,.b .leise{color:var(--leise)}
 .kopf{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}.kopf h1,.kopf h2{margin:0}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:32px 40px}
-.logo{display:inline-block;object-fit:contain;flex:none;vertical-align:middle}
+.spalte{display:grid;gap:36px;align-content:start;min-width:0}.spalte>div{min-width:0}.spalte h2{display:flex;align-items:center;gap:8px}
+@media(max-width:640px){.spalte .scroll table :is(th,td){padding-inline:2px}.spalte .scroll table .tn{font-size:14px}}
+.logo{scale:var(--k,1);display:inline-block;object-fit:contain;flex:none;vertical-align:middle}
 .t .logo{filter:drop-shadow(0 0 1px #ffffffd0)}
 .duell .logo,.teams .logo,.held .logo,.vs .logo,.marke img,footer img{filter:drop-shadow(0 0 1.5px #ffffffb0) drop-shadow(0 8px 18px #0006)}
 
@@ -72,7 +74,7 @@ tr.eins[style]>td:first-child{border-radius:12px 0 0 12px;background:linear-grad
 /* Teamzelle: Logo gezoomt und angeschnitten am Anfang des Balkens, das Logo laeuft unter dem Namen aus */
 tr:not(.eins)[style]>td:nth-child(2),tr.eins[style]>td:first-child{padding-block:0;padding-left:0}
 tr[style]>td>.t{position:relative;height:44px;padding-left:62px;overflow:hidden;border-radius:12px 0 0 12px;gap:0}
-tr[style]>td>.t .logo{position:absolute;left:-9px;top:50%;width:88px;height:88px;margin-top:-44px;filter:none;-webkit-mask:linear-gradient(90deg,#000 52%,#0000 92%);mask:linear-gradient(90deg,#000 52%,#0000 92%)}
+tr[style]>td>.t .logo{scale:1;position:absolute;left:-9px;top:50%;width:88px;height:88px;margin-top:-44px;filter:none;-webkit-mask:linear-gradient(90deg,#000 52%,#0000 92%);mask:linear-gradient(90deg,#000 52%,#0000 92%)}
 tr[style]>td>.t .tn{position:relative;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 1px 4px #000d,0 0 9px #000a}
 tbody tr:hover{background:#ffffff0f}
 th button{all:unset;cursor:pointer;color:inherit;padding:6px 0}th button:focus-visible{outline:3px solid #f6cd6b}th[aria-sort] button{color:#fff;font-weight:700}
@@ -119,8 +121,16 @@ select option,select optgroup{background:#141c3a;color:#fff}
 .sammlung{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:20px 46px;padding-top:22px;border-top:1px solid #ffffff1f}.sammlung>div{min-width:0}
 .sammlung span{display:flex;align-items:flex-end;height:76px}.sammlung img{height:74px;width:auto;margin-left:-24px;filter:drop-shadow(-2px 0 3px #0009) drop-shadow(0 4px 8px #0006);transition:transform .15s}.sammlung img:first-child{margin-left:0}.sammlung img[src*=trophy]{margin-left:-8px}.sammlung img[src*=trophy]:first-child{margin-left:0}
 .sammlung img:hover{transform:translateY(-5px)}.sammlung small{display:block;margin-top:9px;font-size:14px;color:#dfe5f6}.held .ohne{flex:1 1 100%;margin:0}
-(max-width:640px){.sammlung{gap:18px 26px}.sammlung span{height:60px}.sammlung img{height:58px;margin-left:-20px}}
+@media(max-width:640px){.sammlung{gap:18px 26px}.sammlung span{height:60px}.sammlung img{height:58px;margin-left:-20px}}
 .vitrine b{font-size:22px}.vitrine small{font-size:15px;color:var(--leise)}
+
+/* Trikots */
+.trikotband{background:radial-gradient(90% 120% at 50% 100%,color-mix(in srgb,var(--tb) 42%,transparent),transparent 75%),var(--glas)}
+.trikots{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,2vw,28px);max-width:980px;margin-inline:auto}
+.trikots button{background:none;border:0;padding:0;font:inherit;color:var(--ink);cursor:zoom-in;display:grid;justify-items:center;gap:14px;min-width:0;border-radius:18px}
+.trikots img{width:100%;height:auto;max-height:360px;object-fit:contain;filter:drop-shadow(0 0 1px #ffffff80) drop-shadow(0 18px 22px #0009);transition:transform .25s}
+.trikots button:hover img{transform:translateY(-6px) scale(1.03)}.trikots b{padding:3px 16px;border-radius:99px;background:#ffffff1c;border:1px solid #ffffff2e;font-size:15px}
+@media(prefers-reduced-motion:reduce){.trikots img{transition:none}}
 
 /* Duellseite */
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;margin:24px 0}

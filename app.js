@@ -36,11 +36,13 @@ Object.assign(LANG, ANZEIGE);  // alte Adressen wie #team-STEEL funktionieren we
 const url = (...p) => '#' + p.map(kurz).join('-');
 
 const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne eigenes Logo: Wappen mit Kuerzel
+// Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (sichtbare Flaeche, flache Logos etwas groesser)
+const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 0.91, CARDS: 0.91};
 function logo(t, px = 28) {
   const x = T[t]; if (!x) return '';
   const alt = x.logo || (OHNE_LOGO.includes(t) ? `img/teams3d-klein/${t}.png` : '');  // alle Teams in 3D, bei fehlender 3D-Datei das bisherige Logo
   if (alt) { const src = alt.replace(/teams(3d-klein)?(?=\/)/, px > 110 ? 'teams3d' : 'teams3d-klein');
-    return `<img class="logo" src="${esc(src)}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(alt)}'">`; }
+    return `<img class="logo" src="${esc(src)}" style="--k:${GROESSE[alt.match(/([^\/]+)\.png$/)?.[1]] || 1}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(alt)}'">`; }
   return `<svg class="logo" viewBox="0 0 100 112" width="${px}" height="${px}" aria-hidden="true"><path d="M50 3 95 16v44c0 25-21 40-45 49C26 100 5 85 5 60V16Z" fill="${esc(x.bg)}" stroke="${esc(x.fg)}" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-size="33" font-weight="700" fill="${esc(x.fg)}">${esc(x.k)}</text></svg>`;
 }
 const team = (t, name, px) => t ? `<a class="t" href="${url('team', t)}">${logo(t, px)}<span class="tn">${esc(name || t)}</span></a>` : '–';
@@ -135,6 +137,11 @@ function sammlung(tl) {
   const gr = [[4, 'Brezel Bowl', x => `bowls/trophy${x[0] < 2020 ? '-bronze' : ''}`], [2, 'Conference', x => 'liga3d/' + x[3]], [3, 'Regular Season', () => 'liga3d/RS'], [1, 'Division', x => 'liga3d/' + x[3]]]
     .map(([k, n, bild]) => [n, tl.filter(x => x[2] === k).sort(jahr), bild]).filter(g => g[1].length);
   return gr.length ? `<div class="sammlung">${gr.map(([n, l, bild]) => `<div><span>${l.map(x => `<img src="img/${bild(x)}.png" alt="${esc(x[1])} ${x[0]}" title="${esc(x[1])}, Saison ${x[0]}">`).join('')}</span><small><b>${l.length}×</b> ${n}</small></div>`).join('')}</div>` : '<p class="leise ohne">Noch kein Titel.</p>';
+}
+// Trikots der aktiven Teams: img/trikots/NAME-home|away|third.webp (NAME wie bei der Logo-Datei), grosse Fassung in img/trikots/gross
+function trikots(t) {
+  const f = T[t].aktiv && T[t].logo?.match(/([^\/]+)\.png$/)?.[1]; if (!f) return '';
+  return `<section class="band trikotband" style="${farbe(t)}"><h2>Trikots</h2><div class="trikots">${[['home', 'Home'], ['away', 'Away'], ['third', 'Third']].map(([k, n]) => `<button type="button" data-gross="img/trikots/gross/${f}-${k}.webp" aria-label="${n}-Trikot ${esc(t)} vergrößern"><img src="img/trikots/${f}-${k}.webp" alt="${n}-Trikot ${esc(t)}" height="460" onerror="this.parentNode.remove()"><b>${n}</b></button>`).join('')}</div></section>`;
 }
 // Bowl-Logo je gewonnenem Titel; Logo: img/bowls/JAHR.png
 function vitrine(t, tl) {
@@ -251,9 +258,12 @@ S.saison = (s, teil = 'tabelle', arg) => {
   } else if (teil === 'draft') { inhalt = draft(s);
   } else {
     const confs = ['AFC', 'BFC'].filter(c => tab.some(r => r.c === c)), divs = ['NORTH', 'SOUTH', 'WEST', 'EAST'].filter(d => tab.some(r => r.d === d));
+    // Jede Conference bildet eine Spalte, darunter stehen ihre Divisionen; ohne Conferences stehen die Divisionen nebeneinander
+    const block = (k, titel) => `<div><h2><img class="logo" src="img/liga/${k}.png" alt="" width="40" height="50"> ${titel}</h2>${tabHTML(gruppe(tab, s, k), true)}</div>`;
+    const inConf = c => divs.filter(d => tab.find(r => r.d === d).c === c), rest = divs.filter(d => !confs.some(c => inConf(c).includes(d)));
     inhalt = `${tabHTML(tab)}${legende(s)}<p class="leise">Farbbalken: ${divs.map(d => `<span class="balken ${d}" style="height:16px;margin-left:8px"></span>${d}`).join(' ')}</p>
-     ${confs.length ? `<div class="g2" style="margin-top:36px">${confs.map(c => `<div><h2><img class="logo" src="img/liga/${c}.png" alt="" width="40" height="50"> ${c === 'AFC' ? 'Altenriet' : 'Brezel'} Football Conference</h2>${tabHTML(gruppe(tab, s, c), true)}</div>`).join('')}</div>` : ''}
-     <div class="g2" style="margin-top:36px">${divs.map(d => `<div><h2><img class="logo" src="img/liga/${d}.png" alt="" width="40" height="50"> ${d}</h2>${tabHTML(gruppe(tab, s, d), true)}</div>`).join('')}</div>`;
+     ${confs.length ? `<div class="g2" style="margin-top:36px">${confs.map(c => `<div class="spalte">${block(c, `${c === 'AFC' ? 'Altenriet' : 'Brezel'} Football Conference`)}${inConf(c).map(d => block(d, d)).join('')}</div>`).join('')}</div>` : ''}
+     ${rest.length ? `<div class="g2" style="margin-top:36px">${rest.map(d => block(d, d)).join('')}</div>` : ''}`;
   }
   const t = TITEL[s];
   return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p>${t?.bb ? `${esc(t.bb)} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(t.rs)}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
@@ -278,6 +288,7 @@ S.team = t => {
   const mvp = D.mvp.flatMap(m => ['Coach of the Year', 'MVP QB', 'MVP RB', 'MVP WR', 'MVP TE', 'MVP Rookie', 'Brezel-Bowl-MVP'].flatMap((n, i) => (m[i + 1] || '').split(' / ').filter(x => K[x.match(/\((\w+)\)/)?.[1]] === t).map(x => [m[0], n, x.replace(/ \(\w+\)/, '')]))).reverse();
   const aktuell = [...l.filter(g => g.s === js[0]), ...von(t, O).filter(g => g.s === js[0])];
   return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p></div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)]])}${sammlung(tl)}</div></section>
+  ${trikots(t)}
   ${vitrine(t, tl)}
   <section class="band"><div class="g2"><div><h2>Saison für Saison</h2><ul class="jahre">${js.map(s => { const x = stat(t, l.filter(g => g.s === s && g.typ === 'RS')), e = tl.filter(y => y[0] === s).sort((a, b) => b[2] - a[2]).map(y => y[1]); return `<li><a href="${url('saison', s)}">${s}</a><i title="${proz(x.q)}"><i style="width:${x.q * 100}%"></i></i><b>${bil(x.w, x.l, x.x)}</b>${e.length ? `<small>${esc(e.join(', '))}</small>` : ''}</li>`; }).join('')}</ul><p class="leise">Balken: Siegquote der Regular Season</p></div>
    <div><h2>Punkte</h2>${zahlen([['Schnitt pro Spiel', zahl(r.avg, 1)], ['Gegen pro Spiel', zahl(r.pa / r.n, 1)], ['Höchster Score', zahl(r.hi, 2)], ['Punkte gesamt', zahl(r.pf, 0)]])}
