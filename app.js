@@ -114,22 +114,24 @@ function typen(g) {
 const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' && g.bb ? `<img class="bbl" src="img/bowls3d/${g.s}.png" alt="Logo ${bowl(g.s)}" loading="lazy" onerror="this.onerror=null;this.className='';this.src='img/neon/BNFL.png'">` : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.png" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
 const ton = g => (l => l.length ? `;--t1:${TON[l[0]][0]};--t2:${l[1] ? TON[l[1]][0] : TON[l[0]][1] || TON[l[0]][0]}` : '')(typen(g));
 // Team of the Week aus der Mappe: 10 Spieler je Woche seit 2021, Schlüssel "Saison|Woche"
-const TW = {}; D.totw.forEach(([pos, t, n, p, w, s]) => (TW[s + '|' + w] ??= []).push({pos, t, n, p, w, s}));
+const TW = {}; D.totw.forEach(([pos, t, n, p, w, s, lila]) => (TW[s + '|' + w] ??= []).push({pos, t, n, p, w, s, lila}));
+// Player of the Week: in der Mappe lila hinterlegt (siebter Wert in D.totw)
+const potw = x => x.lila ? ' class="potw" title="Player of the Week"' : '', schild = x => x.lila ? '<img class="pw" src="img/typ/POTW.png" alt="Player of the Week">' : '';
 // 2024 spielte das Team der VIPERS noch als LOB. Die Nominierungen gehören den VIPERS, das Spiel steht unter LOB.
 const imSpiel = x => x.s === 2024 && x.t === 'VIPERS' ? 'LOB' : x.t;
 const twVon = (g, t) => (TW[g.s + '|' + g.w] || []).filter(x => imSpiel(x) === t);
 function twKachel(g) {
   const l = [g.a, g.b].map(t => twVon(g, t)); if (g.offen || !l[0].length && !l[1].length) return '';
-  return `<div class="tw"><em>Team of the Week</em>${l.map(y => `<ul>${y.map(x => `<li>${posi(x.pos)}<span>${esc(x.n)}</span><b>${zahl(x.p, 1)}</b></li>`).join('')}</ul>`).join('')}</div>`;
+  return `<div class="tw"><em>Team of the Week</em>${l.map(y => `<ul>${y.map(x => `<li${potw(x)}>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b>${zahl(x.p, 1)}</b></li>`).join('')}</ul>`).join('')}</div>`;
 }
 function totw(s, w) {
-  const l = TW[s + '|' + w]; if (!l) return ''; const hi = Math.max(...l.map(x => x.p));
-  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t)}" ${x.p === hi ? 'class="best"' : ''}>${posi(x.pos)}<b>${zahl(x.p)}</b><strong>${esc(x.n)}</strong><small>${logo(x.t, 22)}${esc(x.t)}</small></a>`).join('')}</div>`;
+  const l = TW[s + '|' + w]; if (!l) return '';
+  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t)}"${potw(x)}>${posi(x.pos)}<b>${zahl(x.p)}</b><strong>${esc(x.n)}</strong>${schild(x)}<small>${logo(x.t, 22)}${esc(x.t)}</small></a>`).join('')}</div>`;
 }
 function totwTeam(t) {
   const l = Object.values(TW).flat().filter(x => x.t === t); if (!l.length) return '';
   const js = uniq(l.map(x => x.s)).sort((a, b) => b - a);
-  return `<section class="band"><div class="kopf"><h2>Team of the Week</h2><p class="leise" style="margin:0">${l.length} Nominierungen seit ${js[js.length - 1]}</p></div>${js.map((s, i) => { const y = l.filter(x => x.s === s).sort((a, b) => b.w - a.w); return `<details class="twj" ${i ? '' : 'open'}><summary>${s}<span>${y.length} ${y.length === 1 ? 'Nominierung' : 'Nominierungen'}</span></summary><ul style="${farbe(t)}">${y.map(x => `<li><a href="${url('saison', s, 'spiele', x.w)}"><i>W${x.w}</i>${posi(x.pos)}<span>${esc(x.n)}</span><b>${zahl(x.p)}</b></a></li>`).join('')}</ul></details>`; }).join('')}</section>`;
+  return `<section class="band"><div class="kopf"><h2>Team of the Week</h2><p class="leise" style="margin:0">${l.length} Nominierungen seit ${js[js.length - 1]}${(z => z ? `, <span class="potwl">${z}× Player of the Week</span>` : '')(l.filter(x => x.lila).length)}</p></div>${js.map((s, i) => { const y = l.filter(x => x.s === s).sort((a, b) => b.w - a.w); return `<details class="twj" ${i ? '' : 'open'}><summary>${s}<span>${y.length} ${y.length === 1 ? 'Nominierung' : 'Nominierungen'}</span></summary><ul style="${farbe(t)}">${y.map(x => `<li${potw(x)}><a href="${url('saison', s, 'spiele', x.w)}"><i>W${x.w}</i>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b>${zahl(x.p)}</b></a></li>`).join('')}</ul></details>`; }).join('')}</section>`;
 }
 function spiel(g, mitSaison) {
   const z = (t, n, p, o) => `<div class="seite${!g.offen && p < o ? ' v' : ''}">${logo(t, 100)}<span class="tn">${esc(n || t)}</span><small title="Bilanz vor dem Spiel">${vorher(t, g)}</small>${g.offen ? liveB(g, t) : `<b>${t === g.a ? pkt(p, g.s) + hoch(g, t) : hoch(g, t) + pkt(p, g.s)}</b>`}</div>`;
@@ -209,7 +211,7 @@ function stars(s, w) {
   // Nur Teams, die laut Mappe in dieser Woche ein Spiel hatten (nicht: Freilos oder ausgeschieden)
   const dabei = new Set(G.filter(g => g.s === +s && g.w === +w).flatMap(g => [g.a, g.b]));
   const l = Object.entries(x).filter(([t]) => dabei.has(t)).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: sp(id)[1]}))).sort((a, b) => b.p - a.p);
-  return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map((y, i) => `<a href="${url('team', y.t)}" style="${farbe(y.t)}" ${i ? '' : 'class="best"'}>${posi(y.pos)}<b>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22)}${esc(y.t)}</small></a>`).join('')}</div>`;
+  return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map(y => `<a href="${url('team', y.t)}" style="${farbe(y.t)}">${posi(y.pos)}<b>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22)}${esc(y.t)}</small></a>`).join('')}</div>`;
 }
 const letzteStars = () => Math.max(0, ...Object.keys(SL?.w[jetzt] || {}).map(Number));
 function kader(t) {
