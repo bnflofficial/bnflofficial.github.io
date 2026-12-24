@@ -144,6 +144,44 @@ function spiel(g, mitSaison) {
   const info = [mitSaison ? g.s : '', 'Week ' + g.w, g.typ !== 'RS' ? runde(g.s, g.w, g.typ) : ''].filter(Boolean).join(', ');
   return `<a class="spiel${typen(g).length ? ' typ' : ''}" style="--a:${esc(T[g.a]?.bg)};--b:${esc(T[g.b]?.bg)}${ton(g)}" href="${url('duell', g.a, g.b)}">${z(g.a, g.na, g.pa, g.pb)}${z(g.b, g.nb, g.pb, g.pa)}<p>${esc(info)}${pickText(g) ? ` <span class="chip pick">${pickText(g)}</span>` : ''}${(g.tag || '').split(' ').filter(x => TAG[x]).map(x => `<span class="chip">${TAG[x]}</span>`).join('')}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</p>${mitte(g)}${twKachel(g)}</a>`;
 }
+// ---------- Turnierbaum: Playoffs von der ersten Runde bis zum Brezel Bowl, Draftoff mit Siegern rechts und Verlierern links
+function baumSpiel(g, o = {}) {
+  const z = t => {
+    const n = (t === g.a ? g.na : g.nb) || t, p = pf(g, t), v = !g.offen && siegt(g, t) < 0, frei = o.frei?.(t), pick = o.pick?.(g, t);
+    return `<span class="bz${v ? ' v' : g.offen ? '' : ' s'}" style="${farbe(t)}">${logo(t, 104)}<span class="bn"><b title="${esc(n)}"><i>${esc(n)}</i><abbr>${esc(T[t]?.k || n)}</abbr></b>${frei ? '<small>Freilos</small>' : ''}${pick ? `<small class="pk">Pick ${pick}</small>` : ''}</span>${g.offen ? liveB(g, t).replace('<b', '<b class="bp"') : `<b class="bp">${pkt(p, g.s)}</b>`}</span>`;
+  };
+  return `<a class="bs${g.bb || g.typ === 'PO' && g.w === 17 ? ' final' : ''}" href="${url('duell', g.a, g.b)}">${z(g.a)}${z(g.b)}</a>`;
+}
+const baumLeer = final => `<span class="bs leer${final ? ' final' : ''}"><span class="bz">Offen</span><span class="bz">Offen</span></span>`;
+function baumPO(s) {
+  const l = [...G, ...O].filter(g => g.s === s && g.typ === 'PO'); if (!l.length) return '';
+  const w0 = Math.min(...l.map(g => g.w)), conf = g => DIV[s]?.[g.a]?.c || '', hat = (g, t) => g.a === t || g.b === t;
+  const soll = {17: 1, 16: 2, 15: 4, 14: 4}, runden = [];
+  for (let w = w0; w <= 17; w++) {
+    const e = l.filter(g => g.w === w).sort((a, b) => conf(a).localeCompare(conf(b))).map(g => ({g, k: []}));
+    while (w > w0 && e.length < soll[w]) e.push({k: []});  // noch nicht angesetzte Spiele
+    const vor = runden.length ? [...runden[runden.length - 1].e] : [], nimm = i => i < 0 ? [] : vor.splice(i, 1);
+    e.filter(x => x.g).forEach(x => [x.g.a, x.g.b].forEach(t => x.k.push(...nimm(vor.findIndex(y => y.g && hat(y.g, t))))));
+    const frei = e.filter(x => !x.g), je = Math.ceil(vor.length / (frei.length || 1)); frei.forEach(x => x.k.push(...vor.splice(0, je)));
+    runden.push({w, e});
+  }
+  // Freilos: das Team steigt erst nach der ersten Runde ein
+  const freilos = g => t => g.w > w0 && !l.some(x => x.w < g.w && hat(x, t));
+  // Baumhaelfte je Conference: nur wenn alle Spiele darin zur selben Conference gehoeren
+  const alle = x => [...(x.g ? [x.g] : []), ...x.k.flatMap(alle)], bowlSpiel = runden[runden.length - 1].e[0];
+  const seite = x => { const c = uniq(alle(x).flatMap(g => [g.a, g.b]).map(t => DIV[s]?.[t]?.c || '')); return bowlSpiel.k.includes(x) && c.length === 1 ? c[0] : ''; };
+  const ast = x => `<div class="ast${seite(x) ? ` conf ${seite(x)}` : ''}">${seite(x) ? `<img class="cl" src="img/liga3d/${seite(x)}.png" alt="${seite(x)}" title="${seite(x)}">` : ''}${x.k.length ? `<div class="aeste">${x.k.map(ast).join('')}</div>` : ''}${x.g ? baumSpiel(x.g, {frei: freilos(x.g)}) : baumLeer(x === bowlSpiel)}</div>`;
+  const kurzname = {14: 'Wild Card', 15: s >= 2022 ? 'Divisional' : '1. Runde', 16: s >= 2022 ? 'Conf. Finals' : 'Halbfinale', 17: 'Bowl'};
+  return `<div class="baum" style="--n:${runden.length}"><div class="bk">${runden.map(r => `<span><i>${esc(runde(s, r.w, 'PO'))}</i><abbr>${kurzname[r.w]}</abbr></span>`).join('')}</div><div class="bw"><img class="bblogo" src="img/bowls3d/${s}.png" alt="Logo ${bowl(s)}" onerror="this.remove()">${ast(bowlSpiel)}</div></div>`;
+}
+function baumDO(s) {
+  const l = [...G, ...O].filter(g => g.s === s && g.typ === 'DO'), um = p => l.filter(g => PICK.get(g)?.join() === String(p)), vor = um('1,4'); if (vor.length !== 2) return '';
+  // Welcher Pick es geworden ist: der Sieger bekommt den genannten, der Verlierer den direkt danach
+  const pick = (g, t) => { const p = PICK.get(g); return !g.offen && p?.length === 1 ? p[0] + (siegt(g, t) > 0 ? 0 : 1) : 0; };
+  const feld = g => g ? baumSpiel(g, {pick}) : baumLeer();
+  const rest = l.filter(g => PICK.get(g)?.length === 1 && PICK.get(g)[0] > 4).sort((a, b) => PICK.get(a)[0] - PICK.get(b)[0]);
+  return `<div class="baum do" style="--n:3"><div class="bk"><span>Verlierer: Pick 3</span><span>Vorrunde</span><span>Sieger: Pick 1</span></div><div class="bw"><div class="ast">${feld(um(3)[0])}<div class="aeste beide">${vor.map(g => `<div class="ast">${feld(g)}</div>`).join('')}</div>${feld(um(1)[0])}</div></div>${rest.length ? `<div class="bplatz">${rest.map(g => `<div><h4>Um Pick ${PICK.get(g)[0]}</h4>${feld(g)}</div>`).join('')}</div>` : ''}</div>`;
+}
 const spiele = (l, m) => l.length ? `<div class="spiele">${l.map(g => spiel(g, m)).join('')}</div>` : '<p class="leise">Noch keine Spiele.</p>';
 function duellTafel(g) {
   const seite = (t, p) => `<span style="${farbe(t)}">${logo(t, 170)}<b>${esc(t)}</b><small>${g.offen ? 'Bilanz ' + vorher(t, g) : `${pkt(p, g.s)} (${vorher(t, g)})${hoch(g, t)}`}</small>${g.offen ? liveB(g, t) : ''}</span>`;
@@ -264,6 +302,8 @@ async function ladeLive() {
 
 // ---------- Seiten
 const S = {};
+// Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
+const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 S.start = () => {
   const tab = tabS(jetzt), t = TITEL[jetzt], offen = O.filter(g => g.s === jetzt);
   const letzte = Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)), last = G.filter(g => g.s === jetzt && g.w === letzte);
@@ -280,7 +320,8 @@ S.start = () => {
   const sg = G.filter(g => g.s === jetzt), top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
   const sieger = g => g.pa > g.pb ? g.a : g.b, verl = g => g.pa > g.pb ? g.b : g.a;
   const rest = offen.filter(g => !tafel.includes(g) && g.w === tafel[0].w);
-  return `<section class="band b"><h1>${esc(kopf)}</h1><p>${esc(text)}</p></section>
+  return `${roadTo(!!t?.bb)}
+  <section class="band b"><h1>${esc(kopf)}</h1><p>${esc(text)}</p></section>
   <section class="duelle">${tafel.map(g => duellTafel(g)).join('')}</section><p class="leise livestand" data-livestand hidden></p>
   ${rest.length ? `<section class="band"><h2>Außerdem in Week ${tafel[0].w}</h2>${spiele(rest)}</section>` : ''}
   <section class="band f"><div class="kopf"><h2>Ergebnisse aus Week ${letzte}</h2><a href="${url('saison', jetzt, 'spiele')}">Alle Spiele ${jetzt}</a></div>${spiele(last)}</section>
@@ -310,7 +351,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
   } else if (teil === 'playoffs') {
     const po = alle.filter(g => g.typ === 'PO'), dO = alle.filter(g => g.typ === 'DO');
     const block = (l, typ) => uniq(l.map(g => g.w)).sort((a, b) => b - a).map(w => `<h3 style="margin-top:24px">${esc(typ === 'DO' ? 'Week ' + w : runde(s, w, typ) + ', Week ' + w)}</h3>${spiele(l.filter(g => g.w === w))}`).join('');
-    inhalt = po.length ? `<h2>Playoffs</h2>${block(po, 'PO')}${dO.length ? `<h2 style="margin-top:44px">Draftoff</h2><p class="leise">Hier geht es um die Draft-Reihenfolge: Der Sieger bekommt den genannten Pick, der Verlierer den direkt danach.</p>${block(dO, 'DO')}` : ''}` : '<p>Die Playoffs dieser Saison stehen noch nicht fest.</p>';
+    inhalt = po.length ? `<h2>Playoffs</h2>${baumPO(s)}${block(po, 'PO')}${dO.length ? `<h2 style="margin-top:44px">Draftoff</h2><p class="leise">Hier geht es um die Draft-Reihenfolge: Der Sieger bekommt den genannten Pick, der Verlierer den direkt danach.</p>${baumDO(s)}${block(dO, 'DO')}` : ''}` : '<p>Die Playoffs dieser Saison stehen noch nicht fest.</p>';
   } else if (teil === 'transfers') { inhalt = transfers(s);
   } else if (teil === 'draft') { inhalt = draft(s);
   } else {
