@@ -35,9 +35,9 @@ const kurz = x => String(x).replace(/[^A-Za-z0-9]/g, ''), LANG = Object.fromEntr
 Object.assign(LANG, ANZEIGE);  // alte Adressen wie #team-STEEL funktionieren weiter
 const url = (...p) => '#' + p.map(kurz).join('-');
 
-const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne eigenes Logo: Wappen mit Kuerzel
+const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in der Mappe: 3D-Logo liegt nur in img/teams3d(-klein)
 // Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (sichtbare Flaeche, flache Logos etwas groesser)
-const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 0.91, CARDS: 0.91};
+const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96};
 function logo(t, px = 28) {
   const x = T[t]; if (!x) return '';
   const alt = x.logo || (OHNE_LOGO.includes(t) ? `img/teams3d-klein/${t}.png` : '');  // alle Teams in 3D, bei fehlender 3D-Datei das bisherige Logo

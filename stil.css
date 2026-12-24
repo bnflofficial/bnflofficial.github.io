@@ -484,3 +484,5 @@ tr:not(.eins)[style]>td:nth-child(2)>.t .logo{-webkit-mask:linear-gradient(90deg
 .banner .stoff::before{content:"";position:absolute;z-index:1;left:-7%;right:-7%;top:-6px;height:9px;border-radius:9px;background:radial-gradient(circle at 5px 3px,#fff6d8,#e9b84e 45%,#7d5310) left/11px 100% no-repeat,radial-gradient(circle at 5px 3px,#fff6d8,#e9b84e 45%,#7d5310) right/11px 100% no-repeat,linear-gradient(#8a6420,#ffe9ae 32%,#d9a441 58%,#6b4710);box-shadow:0 5px 8px #0007}
 .banner .stoff::after{content:"";position:absolute;z-index:-1;inset:5% 2% -3% 8%;background:#0009;filter:blur(14px)}
 .banner{isolation:isolate}
+/* CARDS: in schmalen Zeilen den Kopf zeigen statt der Bildmitte */
+:is(tr[style]>td>.t,.rek .t,.tb,.lk,.bz,.draft a) .logo[src*="/CARDS."]{scale:.82!important;translate:0 15%}
