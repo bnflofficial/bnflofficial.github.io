@@ -2,8 +2,8 @@
 {
 // Anzeigenamen: In der Mappe (und damit in daten.js) heissen die Teams weiter wie links, die Website zeigt den Namen rechts.
 // Spieler und NFL-Defenses (Team of the Week, Sleeper) bleiben unberuehrt.
-const ANZEIGE = {STEEL: 'STEELBIRDS', BOLTS: 'HEFEBOLTS', LION: 'LIONHAWKS', CLAWS: 'SNOWCLAWS', EAGLES: 'STONEEAGLES', HAWKS: 'GOHAWKS'};
-const neu = s => s.startsWith('img/') ? s : s.replace(/(?<![A-Za-z])(STEEL|BOLTS|LION|CLAWS|EAGLES|HAWKS)(?![A-Za-z])/g, n => ANZEIGE[n]);
+const ANZEIGE = {STEEL: 'STEELBIRDS', BOLTS: 'HEFEBOLTS', LION: 'LIONHAWKS', CLAWS: 'SNOWCLAWS', EAGLES: 'STONEEAGLES', HAWKS: 'GOHAWKS', SAUFEN: 'SAUFENRIET'};
+const ALT = new RegExp(`(?<![A-Za-z])(${Object.keys(ANZEIGE).join('|')})(?![A-Za-z])`, 'g'), neu = s => s.startsWith('img/') ? s : s.replace(ALT, n => ANZEIGE[n]);
 const benenne = x => typeof x === 'string' ? neu(x) : Array.isArray(x) ? x.map(benenne) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [neu(k), benenne(v)])) : x;
 const SL = window.SLEEPER && {...benenne({...window.SLEEPER, spieler: {}}), spieler: window.SLEEPER.spieler};  // Zusatzdaten von Sleeper, ohne sleeper.js laeuft die Seite trotzdem
 const D = {...benenne({...window.BNFL, totw: []}), totw: window.BNFL.totw.map(x => x.map((v, i) => i === 1 ? benenne(v) : v))}, main = document.getElementById('inhalt');
