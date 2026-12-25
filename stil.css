@@ -625,3 +625,11 @@ button:disabled{opacity:.42;cursor:not-allowed!important}
 .lteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:12px}.lteams button{display:grid;justify-items:center;gap:8px;padding:16px 8px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;border-radius:20px;border:1px solid color-mix(in srgb,var(--tb) 60%,#ffffff40);background:linear-gradient(165deg,color-mix(in srgb,var(--tb) 58%,transparent),#ffffff0a);transition:transform .2s}.lteams button:hover{transform:translateY(-3px)}.lteams .logo{width:82px;height:82px}.lcom{margin-top:22px;justify-content:flex-end}
 .pin{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}.pin label{display:grid;gap:6px;font-size:15px}.pin input{width:210px;font:700 28px Consolas,monospace;letter-spacing:.3em;text-align:center;min-height:56px;padding:6px 10px;border-radius:16px;border:1px solid #ffffff66;background:#0a1022b3;color:var(--ink)}.pin .knopf{min-height:56px}
 @media(prefers-reduced-motion:reduce){.lteams button{transition:none}}
+/* Login-Anzeige in der Kopfzeile: gruener Punkt heisst eingeloggt */
+#wer{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border-radius:99px;border:1px solid transparent;color:#c3cbe0;font-size:14px;text-decoration:none}#wer[hidden]{display:none}#wer:hover{background:#ffffff1a;color:#fff}
+#wer svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#wer .logo{width:36px;height:36px;filter:drop-shadow(0 0 1px #ffffffb0)}
+#wer.an{padding:3px 9px;color:#fff;background:#ffffff14;border-color:#ffffff2e}#wer.an span{padding:0 9px 0 5px}
+#wer.an::after{content:"";position:absolute;right:3px;top:3px;width:10px;height:10px;border-radius:50%;background:#3fd46f;border:2px solid #1b2347}
+@media(max-width:1000px){#wer{order:1;margin-left:auto;min-height:40px}header nav{order:2}}
+@media(max-width:640px){header{column-gap:8px}#wer{padding-inline:8px}}
+@media(min-width:1001px) and (max-width:1160px){header{flex-wrap:wrap;border-radius:26px;padding:8px 10px}.marke{padding-left:8px}header nav{width:100%;margin:0;order:2}#wer{order:1;margin-left:auto}}

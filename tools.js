@@ -43,7 +43,15 @@ window.TOOLS = A => {
       if (r <= 0 && !e.dataset.um) { e.dataset.um = 1; const auto = e.dataset.show; setTimeout(async () => { if (auto) { await holeKeeper(+auto); } if (!main().querySelector('form')) zeige(true); if (auto && C.keeper[auto] && location.hash.startsWith('#keeperday')) show(+auto); }, 1200); } });
   }
   const main = () => document.getElementById('inhalt');
-  setInterval(ticke, 1000); X.nachher = ticke;
+  setInterval(ticke, 1000); // Anzeige oben: eingeloggt als Team (Logo) oder Commish, sonst Login
+  let geladen = false;
+  const zeigeWer = () => {
+    const a = document.getElementById('wer'); if (!a) return; a.hidden = !C?.bereit || !geladen; if (a.hidden) return;
+    const w = C.wer, t = w?.team, art = !w ? 'aus' : t || 'commish'; if (a.dataset.art === art) return; a.dataset.art = art; a.className = w ? 'an' : '';
+    a.href = !w ? '#anmelden' : t ? '#coach' : '#verwaltung'; a.title = !w ? 'Nicht eingeloggt' : `Eingeloggt als ${t || 'Commissioner'}`; a.setAttribute('aria-label', !w ? 'Nicht eingeloggt, zum Coach-Login' : `Eingeloggt als ${t || 'Commissioner'}, ${t ? 'zu meinen Keepern' : 'zur Verwaltung'}`);
+    a.innerHTML = !w ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>Login</span>' : t ? logo(t, 60) : '<span>Commish</span>';
+  };
+  X.nachher = () => { ticke(); zeigeWer(); };
 
   // ---------- Playoff-Chance: ab Week 10, seit dem heutigen Format mit 16 Teams und 12 Playoff-Plaetzen
   const CH = {}, rsVon = s => [...G, ...O].filter(g => g.s === s && g.typ === 'RS');
@@ -228,6 +236,6 @@ window.TOOLS = A => {
     <div class="scroll dscroll" tabindex="0" role="region" aria-label="Draftboard ${s}"><div class="dboard" style="--n:${l.length}">${l.map(t => `<div class="dk" style="${farbe(t)}">${logo(t, 60)}<b>${esc(t)}</b></div>`).join('')}${k ? `<div class="dab"><span>Keeper</span></div>${keeperZeilen}` : ''}<div class="dab"><span>Draft</span></div>${runden}</div></div>`;
   };
   // Termine und Regeln nachladen. Formulare bleiben dabei unberuehrt.
-  X.start = () => { const a = document.getElementById('konto'); if (a) a.hidden = !C.bereit; C.lade().then(() => { if (!main().querySelector('form')) zeige(true); else if (C.wer && location.hash.startsWith('#anmelden')) zeige(true); else if (location.hash.match(/^#(verwaltung|coach)/)) zeige(true); }).catch(e => console.warn('Termine:', e)); };
+  X.start = () => { const a = document.getElementById('konto'); if (a) a.hidden = !C.bereit; C.lade().finally(() => { geladen = true; zeigeWer(); }).then(() => { if (!main().querySelector('form')) zeige(true); else if (C.wer && location.hash.startsWith('#anmelden')) zeige(true); else if (location.hash.match(/^#(verwaltung|coach)/)) zeige(true); }).catch(e => console.warn('Termine:', e)); };
   return X;
 };
