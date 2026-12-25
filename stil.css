@@ -563,7 +563,6 @@ main .gzt table:not([class]) :is(td,th):nth-child(n+3){text-align:center}
 .tfu{display:grid;gap:8px;justify-items:center;text-align:center}.tfu>small{color:#d3daec;font-size:14px}.folgt{font-size:18px;max-width:22ch}
 .uhr{display:flex;gap:8px}.uhr span{display:grid;justify-items:center;min-width:72px;padding:12px 8px 9px;border-radius:16px;background:#0a10228c;border:1px solid var(--rand);box-shadow:inset 0 1px 0 #ffffff2e}
 .uhr b{font-size:36px;line-height:1;font-variant-numeric:tabular-nums}.uhr small{margin-top:5px;font-size:12px;color:#c3cbe0}
-.tfd{margin-top:22px;border-top:1px solid #ffffff1c}
 .tfl{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
 .tfl li{--z:#ff6b7d;padding:14px 16px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1c;box-shadow:inset 0 3px 0 var(--z)}.tfl li.auf{--z:#3fd46f}
 .tfl li.an{background:color-mix(in srgb,var(--z) 20%,transparent);border-color:color-mix(in srgb,var(--z) 70%,transparent)}
@@ -633,3 +632,6 @@ button:disabled{opacity:.42;cursor:not-allowed!important}
 @media(max-width:1000px){#wer{order:1;margin-left:auto;min-height:40px}header nav{order:2}}
 @media(max-width:640px){header{column-gap:8px}#wer{padding-inline:8px}}
 @media(min-width:1001px) and (max-width:1160px){header{flex-wrap:wrap;border-radius:26px;padding:8px 10px}.marke{padding-left:8px}header nav{width:100%;margin:0;order:2}#wer{order:1;margin-left:auto}}
+/* Alle Tradefenster nebeneinander in einer Reihe */
+@media(min-width:920px){.tfl{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+.tfj{margin:24px 0 0;padding-top:18px;border-top:1px solid #ffffff1c}

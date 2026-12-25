@@ -33,10 +33,10 @@ window.TOOLS = A => {
   const spanne = p => `${p.von ? wann(p.von) : 'Termin folgt'} bis ${p.bis ? wann(p.k === 'off' || p.k === 'rs' ? p.bis - 1 : p.bis) : 'Termin folgt'}`;
   X.leiste = j => { const jetztP = phase(), l = phasen(j); return `<ol class="tfl">${l.map(p => `<li class="${p.offen ? 'auf' : 'zu'}${jetztP.j === j && jetztP.p.k === p.k ? ' an' : ''}"${jetztP.j === j && jetztP.p.k === p.k ? ' aria-current="step"' : ''}><b>${p.name}</b><span>${spanne(p)}</span><p>${p.text}</p></li>`).join('')}</ol>`; };
   X.fenster = (ganz, j) => {
-    const {p, l, j: pj} = phase(), n = l[l.indexOf(p) + 1] || {name: wtext.off[0], offen: true, k: 'off'}, tag = pj === (j || pj);
+    const {p, l, j: pj} = phase(), n = l[l.indexOf(p) + 1] || {name: wtext.off[0], offen: true, k: 'off'}, tag = pj === (j || pj), zeigJ = p.k === 'zu' ? pj + 1 : pj;  // sind Trades geschlossen, zaehlt schon die naechste Saison
     const was = !p.bis ? '' : n.k === 'kd' || p.k === 'kd' ? (p.k === 'kd' ? 'Keeperday in' : 'Schließt in') : p.offen && n.offen ? 'Endet mit dem Draft in' : p.offen ? 'Schließt in' : 'Öffnet in';
     const kopf = tag ? `<div class="tfk"><div><p class="tfs"><i></i>${p.offen ? 'Trades sind offen' : 'Trades sind geschlossen'}</p><h2>${p.name}</h2><p>${p.text}</p></div><div class="tfu">${p.bis ? `<small>${was}</small>${uhrHTML(p.bis)}<small>${wann(p.k === 'off' && p.bis !== termine(pj).keeperday || p.k === 'rs' ? p.bis - 1 : p.bis, p.k === 'kd' || p.k === 'vd')}</small>` : `<b class="folgt">${p.k === 'kd' ? 'Der Termin für den Keeperday folgt' : 'Der Termin für den Draft folgt'}</b>`}</div></div>` : `<h2>Tradefenster ${j}</h2>`;
-    return `<section class="band tf ${tag ? p.offen ? 'auf' : 'zu' : ''}">${kopf}${ganz ? X.leiste(j || pj) : `<details class="tfd"><summary>Alle Tradefenster ${pj}</summary>${X.leiste(pj)}</details>`}</section>`;
+    return `<section class="band tf ${tag ? p.offen ? 'auf' : 'zu' : ''}">${kopf}${ganz ? X.leiste(j || zeigJ) : `<h3 class="tfj">Alle Tradefenster ${zeigJ}</h3>${X.leiste(zeigJ)}`}</section>`;
   };
   function ticke() {
     document.querySelectorAll('[data-bis]').forEach(e => { const r = e.dataset.bis - C.uhr(), s = Math.max(0, Math.floor(r / 1000)), z = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]; e.querySelectorAll('b').forEach((b, i) => { const t = String(z[i]).padStart(2, '0'); if (b.textContent !== t) b.textContent = t; });

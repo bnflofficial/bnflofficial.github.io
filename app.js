@@ -379,7 +379,6 @@ S.start = () => {
   return `${roadTo(!!t?.bb)}
   <section class="band b"><h1>${esc(kopf)}</h1><p>${esc(text)}</p></section>
   <section class="duelle">${tafel.map(g => duellTafel(g)).join('')}</section><p class="leise livestand" data-livestand hidden></p>
-  ${X.fenster()}
   ${X.chanceStart()}
   ${rest.length ? `<section class="band"><h2>Außerdem in Week ${tafel[0].w}</h2>${spiele(rest)}</section>` : ''}
   <section class="band f"><div class="kopf"><h2>Ergebnisse aus Week ${letzte}</h2><a href="${url('saison', jetzt, 'spiele')}">Alle Spiele ${jetzt}</a></div>${spiele(last)}</section>
@@ -390,7 +389,8 @@ S.start = () => {
     [`Höchster Sieg: ${esc(sieger(hoch))} gegen ${esc(verl(hoch))}`, '+' + pkt(Math.abs(hoch.pa - hoch.pb), jetzt)],
     [`Knappster Sieg: ${esc(sieger(eng))} gegen ${esc(verl(eng))}`, '+' + pkt(Math.abs(eng.pa - eng.pb), jetzt)],
     ['Spiele seit 2018', zahl(G.length, 0)]])}</section>
-  <section class="band"><div class="kopf"><h2>Die Champions</h2><a href="#ruhmeshalle">Zur Ruhmeshalle</a></div>${banner()}</section>`;
+  <section class="band"><div class="kopf"><h2>Die Champions</h2><a href="#ruhmeshalle">Zur Ruhmeshalle</a></div>${banner()}</section>
+  ${X.fenster()}`;
 };
 
 S.draft = s => {
