@@ -44,7 +44,7 @@ const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAIN
 const RETRO = {
   BOLTS: [[2020, 2022, 'GLOVES', '#b01212'], [2023, 2023], [2024, 2025]], STEEL: [[2018, 2022, 'STEEL', '#e6d600'], [2023, 2024]], CLAWS: [[2024, 2024, 'BULLS', '#2f9aa0'], [2025, 2025, 'BULLS', '#2f9aa0']],
   HAWKS: [[2018, 2022], [2023, 2024]], MINERS: [[2018, 2022], [2023, 2024]], CAPTAINS: [[2023, 2023], [2024, 2024]], CHEESIES: [[2018, 2022], [2023, 2025]], GOTTLOB: [[2018, 2023]], HERBEARS: [[2023, 2024]],
-  LORDS: [[2023, 2024]], LOB: [[2020, 2022]], OWLS: [[2024, 2024]], PPE: [[2022, 2023]], RAVENS: [[2019, 2022], [2023, 2024]], EAGLES: [[2022, 2022], [2023, 2024]], TAMPA: [[2020, 2022]], VIPERS: [[2025, 2025]]};
+  LORDS: [[2023, 2024]], LOB: [[2020, 2023]], OWLS: [[2024, 2024]], PPE: [[2022, 2023]], RAVENS: [[2019, 2022], [2023, 2024]], EAGLES: [[2022, 2022], [2023, 2024]], TAMPA: [[2020, 2022]], VIPERS: [[2025, 2025]]};
 const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
 const damals = (t, s) => s && RETRO[datei(t)]?.find(r => s <= r[1]) || 0;  // 0: es gilt das aktuelle Logo
 const bg = (t, s) => damals(t, s)[3] || T[t]?.bg;
