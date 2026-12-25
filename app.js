@@ -40,10 +40,10 @@ const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in daten.js: 3D-Logo li
 const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96,
   'BOLTS-2020': 0.91, 'BOLTS-2023': 1.30, 'BOLTS-2024': 1.30, 'CAPTAINS-2023': 1.25, 'CAPTAINS-2024': 0.96, 'CHEESIES-2018': 1.05, 'CHEESIES-2023': 1.15, 'CLAWS-2024': 1.07, 'CLAWS-2025': 0.96, 'EAGLES-2022': 1.05, 'EAGLES-2023': 1.30, 'GOTTLOB-2018': 0.90, 'HAWKS-2018': 0.88, 'HAWKS-2023': 0.91, 'HERBEARS-2023': 1.02, 'LOB-2020': 1.12, 'LORDS-2023': 0.96, 'MINERS-2018': 0.88, 'MINERS-2023': 0.88, 'PPE-2022': 1.09, 'RAVENS-2019': 1.30, 'RAVENS-2023': 1.03, 'STEEL-2018': 0.98, 'STEEL-2023': 1.20, 'TAMPA-2020': 1.10, 'OWLS-2024': 1.18, 'VIPERS-2025': 1.15};
 // Fruehere Logos je Team: [erste Saison, letzte Saison, damaliger Name, damalige Farbe]. Danach gilt das aktuelle Logo. Datei: TEAM-ersteSaison.png
-// Name und Farbe stehen nur bei einem kompletten Rebrand, sonst gilt auch fuer alte Saisons die aktuelle Teamfarbe
+// Die Farbe steht nur bei einem kompletten Rebrand, sonst gilt auch fuer alte Saisons die aktuelle Teamfarbe
 const RETRO = {
   BOLTS: [[2020, 2022, 'GLOVES', '#b01212'], [2023, 2023], [2024, 2025]], STEEL: [[2018, 2022, 'STEEL', '#e6d600'], [2023, 2024]], CLAWS: [[2024, 2024, 'BULLS', '#2f9aa0'], [2025, 2025, 'BULLS', '#2f9aa0']],
-  HAWKS: [[2018, 2022], [2023, 2024]], MINERS: [[2018, 2022], [2023, 2024]], CAPTAINS: [[2023, 2023], [2024, 2024]], CHEESIES: [[2018, 2022], [2023, 2025]], GOTTLOB: [[2018, 2023]], HERBEARS: [[2023, 2024]],
+  HAWKS: [[2018, 2022], [2023, 2024]], MINERS: [[2018, 2022, 'FORTNINE'], [2023, 2024, 'FORTNINE']], CAPTAINS: [[2023, 2023], [2024, 2024]], CHEESIES: [[2018, 2022], [2023, 2025]], GOTTLOB: [[2018, 2023]], HERBEARS: [[2023, 2024]],
   LORDS: [[2023, 2024]], LOB: [[2020, 2023]], OWLS: [[2024, 2024]], PPE: [[2022, 2023]], RAVENS: [[2019, 2022], [2023, 2024]], EAGLES: [[2022, 2022], [2023, 2024]], TAMPA: [[2020, 2022]], VIPERS: [[2025, 2025]]};
 const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
 const damals = (t, s) => s && RETRO[datei(t)]?.find(r => s <= r[1]) || 0;  // 0: es gilt das aktuelle Logo
@@ -421,7 +421,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
      ${rest.length ? `<div class="g2" style="margin-top:36px">${rest.map(d => block(d, d)).join('')}</div>` : ''}`;
   }
   const t = TITEL[s];
-  return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p>${t?.bb ? `${esc(t.bb)} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(t.rs)}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
+  return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p>${t?.bb ? `${esc(nameIn(t.bb, s))} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(nameIn(t.rs, s))}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
   <section class="band"><nav class="wahl" aria-label="Ansicht" style="margin-bottom:24px">${[['tabelle', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(SL?.liga[s] || teil === 'transfers' ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length || teil === 'draft' ? [['draft', 'Draft']] : [])].map(([k, n]) => `<a href="${url('saison', s, k)}" ${k === teil ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>${inhalt}</section>`;
 };
 
