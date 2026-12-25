@@ -35,7 +35,7 @@ const kurz = x => String(x).replace(/[^A-Za-z0-9]/g, ''), LANG = Object.fromEntr
 Object.assign(LANG, ANZEIGE);  // alte Adressen wie #team-STEEL funktionieren weiter
 const url = (...p) => '#' + p.map(kurz).join('-');
 
-const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in daten.js: 3D-Logo liegt nur in img/teams3d(-klein)
+const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in daten.js: das Logo liegt nur in img/teams2d(-klein)
 // Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (sichtbare Flaeche, flache Logos etwas groesser)
 const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96,
   'BOLTS-2020': 0.91, 'BOLTS-2023': 1.30, 'BOLTS-2024': 1.30, 'CAPTAINS-2023': 1.25, 'CAPTAINS-2024': 0.96, 'CHEESIES-2018': 1.05, 'CHEESIES-2023': 1.15, 'CLAWS-2024': 1.07, 'CLAWS-2025': 0.96, 'EAGLES-2022': 1.05, 'EAGLES-2023': 1.30, 'GOTTLOB-2018': 0.90, 'HAWKS-2018': 0.88, 'HAWKS-2023': 0.91, 'HERBEARS-2023': 1.02, 'LOB-2020': 1.12, 'LORDS-2023': 0.96, 'MINERS-2018': 0.88, 'MINERS-2023': 0.88, 'PPE-2022': 1.09, 'RAVENS-2019': 1.30, 'RAVENS-2023': 1.03, 'STEEL-2018': 0.98, 'STEEL-2023': 1.20, 'TAMPA-2020': 1.10, 'OWLS-2024': 1.18, 'VIPERS-2025': 1.15};
@@ -49,12 +49,13 @@ const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
 const damals = (t, s) => s && RETRO[datei(t)]?.find(r => s <= r[1]) || 0;  // 0: es gilt das aktuelle Logo
 const bg = (t, s) => damals(t, s)[3] || T[t]?.bg;
 [...G, ...O].forEach(g => { g.na = damals(g.a, g.s)[2] || g.na; g.nb = damals(g.b, g.s)[2] || g.nb; });
-function logo(t, px = 28, s = 0) {  // s = Saison: dann das Logo aus diesem Jahr
+function logo(t, px = 28, s = 0, flach = false) {  // s = Saison: dann das Logo aus diesem Jahr; flach: immer 2D
   const x = T[t]; if (!x) return '';
-  const f = datei(t), r = damals(t, s);
-  const alt = r ? `img/teams3d-klein/${f}-${r[0]}.png` : x.logo || (OHNE_LOGO.includes(t) ? `img/teams3d-klein/${t}.png` : '');  // alle Teams in 3D, bei fehlender 3D-Datei das bisherige Logo
-  if (alt) { const src = alt.replace(/teams(3d-klein)?(?=\/)/, px > 110 ? 'teams3d' : 'teams3d-klein');
-    return `<img class="logo" src="${esc(src)}" style="--k:${GROESSE[alt.match(/([^\/]+)\.png$/)?.[1]] || 1}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(alt)}'">`; }
+  const r = damals(t, s), f = datei(t) || (OHNE_LOGO.includes(t) ? t : ''), name = r ? `${f}-${r[0]}` : f;
+  if (f) {  // 3D nur fuer das aktuelle Logo aktiver Teams, fruehere Logos und ehemalige Teams in 2D, in der Logo-Timeline alles in 2D
+    const art = !r && x.aktiv && !flach ? 'teams3d' : 'teams2d', klein = `img/${art}-klein/${name}.png`, src = px > 110 ? `img/${art}/${name}.png` : klein;
+    return `<img class="logo" src="${esc(src)}" style="--k:${GROESSE[name] || 1}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(klein)}'">`;
+  }
   return `<svg class="logo" viewBox="0 0 100 112" width="${px}" height="${px}" aria-hidden="true"><path d="M50 3 95 16v44c0 25-21 40-45 49C26 100 5 85 5 60V16Z" fill="${esc(x.bg)}" stroke="${esc(x.fg)}" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-size="33" font-weight="700" fill="${esc(x.fg)}">${esc(x.k)}</text></svg>`;
 }
 const team = (t, name, px, s) => t ? `<a class="t" href="${url('team', t)}">${logo(t, px, s)}<span class="tn">${esc(name || nameIn(t, s))}</span></a>` : '–';
@@ -257,8 +258,8 @@ function logoTimeline(t) {
   const spanne = (a, b) => a === b ? `${a}` : `${a}–${b}`;
   const l = [...alte.map(([a, b, n]) => ({s: a, j: spanne(a, b), n: n || t})), {s: 0, j: T[t].aktiv ? `Seit ${ab}` : spanne(ab, Math.max(ab, letzte)), n: t}];
   return `<section class="band ltl${ruhig ? ' pause' : ''}" style="--lt:${esc(bg(t, l[0].s))}"><div class="kopf"><h2>Logo-Timeline</h2><button type="button" class="ltlp" data-ltl="pause">${ruhig ? 'Abspielen' : 'Pause'}</button></div>
-  <div class="ltlb">${l.map((x, i) => `<figure class="${i ? '' : 'an'}" ${i ? 'aria-hidden="true"' : ''}>${logo(t, 220, x.s)}<figcaption><b>${x.j}</b><span>${esc(x.n)}</span></figcaption></figure>`).join('')}</div>
-  <ol class="ltls" style="--n:${l.length}">${l.map((x, i) => `<li><button type="button" data-ltl="${i}" data-farbe="${esc(bg(t, x.s))}" ${i ? '' : 'aria-current="true"'} aria-label="Logo ${x.j}, ${esc(x.n)}">${logo(t, 64, x.s)}<i><i></i></i><span>${x.j}</span></button></li>`).join('')}</ol></section>`;
+  <div class="ltlb">${l.map((x, i) => `<figure class="${i ? '' : 'an'}" ${i ? 'aria-hidden="true"' : ''}>${logo(t, 220, x.s, true)}<figcaption><b>${x.j}</b><span>${esc(x.n)}</span></figcaption></figure>`).join('')}</div>
+  <ol class="ltls" style="--n:${l.length}">${l.map((x, i) => `<li><button type="button" data-ltl="${i}" data-farbe="${esc(bg(t, x.s))}" ${i ? '' : 'aria-current="true"'} aria-label="Logo ${x.j}, ${esc(x.n)}">${logo(t, 64, x.s, true)}<i><i></i></i><span>${x.j}</span></button></li>`).join('')}</ol></section>`;
 }
 function ltlZeige(b, i) {
   b.querySelectorAll('.ltlb figure').forEach((f, j) => { f.classList.toggle('an', j === i); f.classList.toggle('weg', j < i); j === i ? f.removeAttribute('aria-hidden') : f.setAttribute('aria-hidden', 'true'); });
@@ -355,6 +356,8 @@ async function ladeLive() {
 
 // ---------- Seiten
 const S = {};
+// Tradefenster, Playoff-Chance, RKS, Keeperday und Verwaltung stehen in tools.js
+const X = window.TOOLS({S, T, D, G, O, SL, DIV, esc, uniq, url, logo, farbe, bg, nameIn, sp, posi, spName, bil, jetzt, zeige: b => zeige(b), tabS, gruppe, team, ligaKopf, draftVon, PICK, siegt});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 S.start = () => {
@@ -376,6 +379,8 @@ S.start = () => {
   return `${roadTo(!!t?.bb)}
   <section class="band b"><h1>${esc(kopf)}</h1><p>${esc(text)}</p></section>
   <section class="duelle">${tafel.map(g => duellTafel(g)).join('')}</section><p class="leise livestand" data-livestand hidden></p>
+  ${X.fenster()}
+  ${X.chanceStart()}
   ${rest.length ? `<section class="band"><h2>Außerdem in Week ${tafel[0].w}</h2>${spiele(rest)}</section>` : ''}
   <section class="band f"><div class="kopf"><h2>Ergebnisse aus Week ${letzte}</h2><a href="${url('saison', jetzt, 'spiele')}">Alle Spiele ${jetzt}</a></div>${spiele(last)}</section>
   ${TW[jetzt + '|' + letzte] ? `<section class="band"><h2>Team of the Week, Week ${letzte}</h2>${totw(jetzt, letzte)}</section>` : letzteStars() ? `<section class="band"><h2>Spieler der Woche, Week ${letzteStars()}</h2>${stars(jetzt, letzteStars())}</section>` : ''}
@@ -389,8 +394,8 @@ S.start = () => {
 };
 
 S.draft = s => {
-  s = +s; if (!draftJahre.includes(s)) s = draftJahre[0];
-  return `<section class="band b"><h1>Draft</h1><p>Alle Picks der Liga seit ${draftJahre[draftJahre.length - 1]}, Runde für Runde.</p><nav class="wahl" aria-label="Jahr" style="margin-top:18px">${draftJahre.map(x => `<a href="${url('draft', x)}" ${x === s ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav></section><section class="band dband">${draft(s)}</section>`;
+  s = +s; const js = X.vorschau ? [X.vorschau, ...draftJahre] : draftJahre; if (!js.includes(s)) s = draftJahre[0];
+  return `<section class="band b"><h1>Draft</h1><p>Alle Picks der Liga seit ${draftJahre[draftJahre.length - 1]}, Runde für Runde.</p><nav class="wahl" aria-label="Jahr" style="margin-top:18px">${js.map(x => `<a href="${url('draft', x)}" ${x === s ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav></section><section class="band dband">${s === X.vorschau ? X.draftVorschau(s) : draft(s)}</section>`;
 };
 S.saison = (s, teil = 'tabelle', arg) => {
   s = +s || jetzt; if (!saisons.includes(s)) s = jetzt;
@@ -410,6 +415,8 @@ S.saison = (s, teil = 'tabelle', arg) => {
     const block = (l, typ) => uniq(l.map(g => g.w)).sort((a, b) => b - a).map(w => `<h3 style="margin-top:24px">${esc(typ === 'DO' ? 'Week ' + w : runde(s, w, typ) + ', Week ' + w)}</h3>${spiele(l.filter(g => g.w === w))}`).join('');
     inhalt = po.length ? `<h2>Playoffs</h2>${baumPO(s)}${block(po, 'PO')}${dO.length ? `<h2 style="margin-top:44px">Draftoff</h2><p class="leise">Hier geht es um die Draft-Reihenfolge: Der Sieger bekommt den genannten Pick, der Verlierer den direkt danach.</p>${baumDO(s)}${block(dO, 'DO')}` : ''}` : '<p>Die Playoffs dieser Saison stehen noch nicht fest.</p>';
   } else if (teil === 'transfers') { inhalt = transfers(s);
+  } else if (teil === 'chance') { inhalt = X.chance(s, arg);
+  } else if (teil === 'rks' && X.hatRKS(s)) { inhalt = X.rks();
   } else if (teil === 'draft') { inhalt = draft(s);
   } else {
     const confs = ['AFC', 'BFC'].filter(c => tab.some(r => r.c === c)), divs = ['NORTH', 'SOUTH', 'WEST', 'EAST'].filter(d => tab.some(r => r.d === d));
@@ -422,7 +429,8 @@ S.saison = (s, teil = 'tabelle', arg) => {
   }
   const t = TITEL[s];
   return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p>${t?.bb ? `${esc(nameIn(t.bb, s))} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(nameIn(t.rs, s))}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
-  <section class="band"><nav class="wahl" aria-label="Ansicht" style="margin-bottom:24px">${[['tabelle', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(SL?.liga[s] || teil === 'transfers' ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length || teil === 'draft' ? [['draft', 'Draft']] : [])].map(([k, n]) => `<a href="${url('saison', s, k)}" ${k === teil ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>${inhalt}</section>`;
+  <section class="band"><nav class="wahl" aria-label="Ansicht" style="margin-bottom:24px">${[['tabelle', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] || teil === 'transfers' ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length || teil === 'draft' ? [['draft', 'Draft']] : [])].map(([k, n]) => `<a href="${url('saison', s, k)}" ${k === teil ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>${inhalt}</section>
+  ${s >= jetzt && teil === 'tabelle' ? X.fenster(true, s) : ''}`;
 };
 
 S.teams = () => {
@@ -512,7 +520,7 @@ S.ruhmeshalle = () => {
 };
 
 S.regeln = () => { const NAME = {'Tie Breaker': 'Tie Breaker', 'Dead Spot': 'Dead Spot'};
-  return `<section class="band b"><h1>Regelwerk</h1></section>${D.regeln.map((r, i) => `<section class="band ${i % 2 ? 'f' : ''}"><h2>${esc(NAME[r.t] || r.t)}</h2>${r.p.map(p => `<p class="regel">${esc(p)}</p>`).join('')}</section>`).join('')}`; };
+  return `<section class="band b"><h1>Regelwerk</h1></section>${X.regeln().map((r, i) => `<section class="band ${i % 2 ? 'f' : ''}"><h2>${esc(NAME[r.t] || r.t)}</h2>${r.p.split(/\n\n+/).map(p => `<p class="regel">${esc(p)}</p>`).join('')}</section>`).join('')}${X.fenster(true)}`; };
 
 // Instagram: das Profil wird erst nach Zustimmung geladen, weil dabei Daten an Instagram gehen
 const INSTA = 'https://www.instagram.com/bnflofficial/';
@@ -601,7 +609,7 @@ function zeige(behalten) {
   const w = main.querySelector('.wochen [aria-current]'); if (w) w.parentNode.scrollLeft = w.offsetLeft - w.parentNode.offsetLeft - 120;
   const m = document.querySelector('header nav'), akt = m.querySelector('[aria-current]'); if (akt) m.scrollLeft = akt.offsetLeft - m.offsetLeft - 90; else m.scrollLeft = 0;
   letzteSeite = k;
-  zeigeLive(); wind();
+  zeigeLive(); wind(); X.nachher();
 }
 addEventListener('hashchange', () => { if (location.hash !== '#inhalt') zeige(); });
 document.addEventListener('change', e => {
@@ -639,5 +647,5 @@ const wt = new Date(); if (wt.getMonth() === 11 || wt.getMonth() === 0 && wt.get
   kopf.insertAdjacentHTML('beforeend', `<span class="lichter" aria-hidden="true">${'<i></i>'.repeat(20)}</span>`);
   document.body.insertAdjacentHTML('beforeend', `<div class="schnee" aria-hidden="true">${Array.from({length: 26}, () => { const g = zuf(2.5, 6.5), d = zuf(13, 26); return `<i style="left:${zuf(0, 100).toFixed(1)}%;width:${g.toFixed(1)}px;height:${g.toFixed(1)}px;opacity:${zuf(.3, .7).toFixed(2)};--x:${zuf(-60, 60).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${zuf(0, d).toFixed(1)}s"></i>`; }).join('')}</div>`);
 }
-zeige(); ladeLive(); setInterval(ladeLive, 60000); document.addEventListener('visibilitychange', ladeLive);
+zeige(); X.start(); ladeLive(); setInterval(ladeLive, 60000); document.addEventListener('visibilitychange', ladeLive);
 }

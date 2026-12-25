@@ -117,7 +117,9 @@ foreach ($l in $ligen) {
     $st = @($r['starters'] | Where-Object { $_ -and $_ -ne '0' }); $ir = @($r['reserve'] | Where-Object { $_ })
     $bk = @($r['players'] | Where-Object { $_ -and $st -notcontains $_ -and $ir -notcontains $_ })
     foreach ($q in $st + $ir + $bk) { $ids[$q] = 1 }
-    $db.kader[$team[$r['roster_id']]] = @($st, $bk, $ir) } }
+    $db.kader[$team[$r['roster_id']]] = @($st, $bk, $ir) }
+    # Getauschte Picks der kommenden Drafts: [Saison, Runde, urspruengliches Team, neuer Besitzer]
+    $db.picks = @(foreach ($q in (Get-Api "league/$id/traded_picks")) { if ([int]$q['season'] -gt [int]$s -or -not $db.draft[$s]) { , @([int]$q['season'], [int]$q['round'], $team[$q['roster_id']], $team[$q['owner_id']]) } }) }
 }
 
 # Wie stark entscheidet ein Spiel ueber Playoffs und Division-Titel? Spielt den Rest der Regular Season 4000-mal durch.
@@ -226,7 +228,9 @@ try {
 # --- Spielernamen: die Liste ist gross, deshalb hoechstens einmal am Tag laden
 if (-not (Test-Path $cache) -or (Get-Item $cache).LastWriteTime -lt (Get-Date).AddHours(-24)) { $wc.DownloadFile('https://api.sleeper.app/v1/players/nfl', "$cache.neu"); Move-Item "$cache.neu" $cache -Force }
 $alle = $js.DeserializeObject([IO.File]::ReadAllText($cache, [Text.Encoding]::UTF8))
+$db.rookies = [ordered]@{}  # Spieler je Rookie-Jahrgang, fuer den Rookie Keeper Spot
 foreach ($q in ($ids.Keys | Sort-Object)) { $p = $alle[$q]; if (-not $p) { continue }
+  $rj = if ($p['metadata']) { "$($p['metadata']['rookie_year'])" }; if ($rj -and $db.liga[$rj]) { $db.rookies[$rj] = @($db.rookies[$rj] | Where-Object { $_ }) + $q }
   $pos = "$($p['position'])"; if ($pos -in 'DE', 'DT', 'NT') { $pos = 'DL' }
   $db.spieler[$q] = @("$($p['first_name']) $($p['last_name'])".Trim(), $pos, "$($p['team'])") }
 
