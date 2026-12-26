@@ -358,8 +358,12 @@ async function ladeLive() {
 const S = {};
 // Tradefenster, Playoff-Chance, RKS, Keeperday und Verwaltung stehen in tools.js
 const X = window.TOOLS({S, T, D, G, O, SL, DIV, esc, uniq, url, logo, farbe, bg, nameIn, sp, posi, spName, bil, jetzt, zeige: b => zeige(b), tabS, gruppe, team, ligaKopf, draftVon, PICK, siegt});
+// Trade-Center mit Evaluator, Team-Analyse und Kadern: steht in trade.js
+const TC = window.TC = window.TRADE({S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
-const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
+const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
+// Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
+const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo});
 S.start = () => {
   const tab = tabS(jetzt), t = TITEL[jetzt], offen = O.filter(g => g.s === jetzt);
   const letzte = Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)), last = G.filter(g => g.s === jetzt && g.w === letzte);
@@ -376,7 +380,7 @@ S.start = () => {
   const sg = G.filter(g => g.s === jetzt), top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
   const sieger = g => g.pa > g.pb ? g.a : g.b, verl = g => g.pa > g.pb ? g.b : g.a;
   const rest = offen.filter(g => !tafel.includes(g) && g.w === tafel[0].w);
-  return `${roadTo(!!t?.bb)}
+  return `${SG.banner(!!t?.bb)}
   <section class="band b"><h1>${esc(kopf)}</h1><p>${esc(text)}</p></section>
   <section class="duelle">${tafel.map(g => duellTafel(g)).join('')}</section><p class="leise livestand" data-livestand hidden></p>
   ${X.chanceStart()}
@@ -609,7 +613,7 @@ function zeige(behalten) {
   const w = main.querySelector('.wochen [aria-current]'); if (w) w.parentNode.scrollLeft = w.offsetLeft - w.parentNode.offsetLeft - 120;
   const m = document.querySelector('header nav'), akt = m.querySelector('[aria-current]'); if (akt) m.scrollLeft = akt.offsetLeft - m.offsetLeft - 90; else m.scrollLeft = 0;
   letzteSeite = k;
-  zeigeLive(); wind(); X.nachher();
+  zeigeLive(); wind(); X.nachher(); SG.start();
 }
 addEventListener('hashchange', () => { if (location.hash !== '#inhalt') zeige(); });
 document.addEventListener('change', e => {
