@@ -29,7 +29,7 @@ const proz = x => zahl(x * 100, 1) + ' %';
 const bil = (w, l, t) => `${w}-${l}${t ? '-' + t : ''}`;
 const runde = (s, w, typ) => typ === 'DO' ? 'Draftoff' : typ === 'RS' ? 'Regular Season'
   : w === 17 ? bowl(s) : s >= 2022 ? {14: 'Wild Card Round', 15: 'Divisional Round', 16: 'Conference Championships'}[w] : {15: '1. Runde', 16: 'Halbfinale'}[w];
-const farbe = (t, s) => `--tb:${esc(bg(t, s))};--tf:${esc(T[t]?.fg)}`;
+const farbe = (t, s) => `--tb:${esc(bg(t, s))};--tf:${esc(T[t]?.fg)};--t2:${esc(damals(t, s)[4] || T[t]?.fg)}`;
 // Adressen wie #saison-2025-playoffs oder #team-CHEESIES, damit sich jede Seite verlinken laesst
 const kurz = x => String(x).replace(/[^A-Za-z0-9]/g, ''), LANG = Object.fromEntries(D.teams.map(t => [kurz(t.n), t.n]));
 Object.assign(LANG, ANZEIGE);  // alte Adressen wie #team-STEEL funktionieren weiter
@@ -39,10 +39,10 @@ const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in daten.js: das Logo l
 // Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (sichtbare Flaeche, flache Logos etwas groesser)
 const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96,
   'BOLTS-2020': 0.91, 'BOLTS-2023': 1.30, 'BOLTS-2024': 1.30, 'CAPTAINS-2023': 1.25, 'CAPTAINS-2024': 0.96, 'CHEESIES-2018': 1.05, 'CHEESIES-2023': 1.15, 'CLAWS-2024': 1.07, 'CLAWS-2025': 0.96, 'EAGLES-2022': 1.05, 'EAGLES-2023': 1.30, 'GOTTLOB-2018': 0.90, 'HAWKS-2018': 0.88, 'HAWKS-2023': 0.91, 'HERBEARS-2023': 1.02, 'LOB-2020': 1.12, 'LORDS-2023': 0.96, 'MINERS-2018': 0.88, 'MINERS-2023': 0.88, 'PPE-2022': 1.09, 'RAVENS-2019': 1.30, 'RAVENS-2023': 1.03, 'STEEL-2018': 0.98, 'STEEL-2023': 1.20, 'TAMPA-2020': 1.10, 'OWLS-2024': 1.18, 'VIPERS-2025': 1.15};
-// Fruehere Logos je Team: [erste Saison, letzte Saison, damaliger Name, damalige Farbe]. Danach gilt das aktuelle Logo. Datei: TEAM-ersteSaison.png
+// Fruehere Logos je Team: [erste Saison, letzte Saison, damaliger Name, damalige Farbe, damalige Zweitfarbe]. Danach gilt das aktuelle Logo. Datei: TEAM-ersteSaison.png
 // Die Farbe steht nur bei einem kompletten Rebrand, sonst gilt auch fuer alte Saisons die aktuelle Teamfarbe
 const RETRO = {
-  BOLTS: [[2020, 2022, 'GLOVES', '#b01212'], [2023, 2023], [2024, 2025]], STEEL: [[2018, 2022, 'STEEL', '#e6d600'], [2023, 2024]], CLAWS: [[2024, 2024, 'BULLS', '#2f9aa0'], [2025, 2025, 'BULLS', '#2f9aa0']],
+  BOLTS: [[2020, 2022, 'GLOVES', '#b01212'], [2023, 2023], [2024, 2025]], STEEL: [[2018, 2022, 'STEEL', '#e6d600'], [2023, 2024]], CLAWS: [[2024, 2024, 'BULLS', '#2f9aa0', '#4a4a4a'], [2025, 2025, 'BULLS', '#2f9aa0', '#4a4a4a']],
   HAWKS: [[2018, 2022], [2023, 2024]], MINERS: [[2018, 2022, 'FORTNINE'], [2023, 2024, 'FORTNINE']], CAPTAINS: [[2023, 2023], [2024, 2024]], CHEESIES: [[2018, 2022], [2023, 2025]], GOTTLOB: [[2018, 2023]], HERBEARS: [[2023, 2024]],
   LORDS: [[2023, 2024]], LOB: [[2020, 2023]], OWLS: [[2024, 2024]], PPE: [[2022, 2023]], RAVENS: [[2019, 2022], [2023, 2024]], EAGLES: [[2022, 2022], [2023, 2024]], TAMPA: [[2020, 2022]], VIPERS: [[2025, 2025]]};
 const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
@@ -298,9 +298,9 @@ function kader(t) {
   const k = SL?.kader[t]; if (!k) return '';
   const s = Math.max(...Object.keys(SL.liga).map(Number)), sum = {};
   for (const w of Object.values(SL.w[s] || {})) for (const [id, p] of w[t]?.[2] || []) { const x = sum[id] ??= [0, 0]; x[0] += p; x[1]++; }
-  const liste = l => `<ul class="kader">${l.map(id => `<li>${spName(id)}<b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
+  const liste = (l, k2) => `<ul class="kader ${k2}" style="${farbe(t)}">${l.map(id => `<li>${spName(id)}<b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
   const bank = [...k[1]].sort((a, b) => POS.indexOf(sp(a)[1]) - POS.indexOf(sp(b)[1]) || (sum[b]?.[0] || 0) - (sum[a]?.[0] || 0));
-  return `<section class="band"><div class="hkz"><h2>Kader ${s}</h2><a class="knopf" href="${url('trade', 'kader', t)}">Kader und Stats</a></div><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0])}</div><div><h3>Bank</h3>${liste(bank)}${k[2].length ? `<h3 style="margin-top:22px">Verletztenliste</h3>${liste(k[2])}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
+  return `<section class="band"><div class="hkz"><h2>Kader ${s}</h2><a class="knopf" href="${url('trade', 'kader', t)}">Kader und Stats</a></div><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0], 'start')}</div><div><h3>Bank</h3>${liste(bank, 'ersatz')}${k[2].length ? `<h3 style="margin-top:22px">Verletztenliste</h3>${liste(k[2], 'ersatz')}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
 }
 function transfers(s) {
   const l = SL?.transfers[s]; if (!l?.length) return '<p>Für diese Saison gibt es keine Transfers von Sleeper.</p>';
@@ -390,6 +390,7 @@ const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, log
 const TC = window.TC = window.TRADE({spielerBild, draftVon, S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
 // NFL-Spielplan und Anstosszeiten der Spieler: steht in nfl.js
 window.NF = window.NFLPLAN({S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
+window.AUFCHECK = window.CHECK({S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
@@ -633,7 +634,7 @@ const wind = (() => {
   };
 })();
 // Unterreiter: Hauptpunkt im Menue und die Seiten, die dazugehoeren
-const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['duell', 'Duell']], draft: [['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], rekorde: [['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle']], regeln: [['regeln', 'Regeln'], ['instagram', 'Instagram']]};
+const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['duell', 'Duell'], ['aufstellung', 'Aufstellungs-Check']], draft: [['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], rekorde: [['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle']], regeln: [['regeln', 'Regeln'], ['instagram', 'Instagram']]};
 const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '';
 // Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
 const MENUE = (() => {
@@ -687,7 +688,7 @@ function zeige(behalten) {
   const w = main.querySelector('.wochen [aria-current]'); if (w) w.parentNode.scrollLeft = w.offsetLeft - w.parentNode.offsetLeft - 120;
   const m = document.querySelector('header nav'), akt = m.querySelector('[aria-current]'); if (akt) m.scrollLeft = akt.offsetLeft - m.offsetLeft - 90; else m.scrollLeft = 0;
   letzteSeite = k;
-  zeigeLive(); wind(); X.nachher(); SG.start();
+  zeigeLive(); wind(); X.nachher(); window.SP?.nachher(); SG.start();
 }
 addEventListener('hashchange', () => { MENUE.zu(); if (location.hash !== '#inhalt') zeige(); });
 document.addEventListener('change', e => {
@@ -727,5 +728,6 @@ const wt = new Date(); if (wt.getMonth() === 11 || wt.getMonth() === 0 && wt.get
 }
 // LED-Laufband mit Spielstaenden und Touchdowns: steht in lauf.js
 window.LB = window.LAUFBAND({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
+window.SP = window.PLAYS({NF, NFLF, esc, sp, zahl, zeige: b => zeige(b), LB});
 zeige(); X.start(); ladeLive(); setInterval(ladeLive, 60000); document.addEventListener('visibilitychange', ladeLive);
 }

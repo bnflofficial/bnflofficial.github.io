@@ -26,9 +26,16 @@ window.MATCH = ({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, 
   const zeilen = (g, A, B, n, platz, o) => Array.from({length: n}, (_, i) => { const x = A[i], y = B[i], d = x && y && (!g.offen || x[1] && y[1]) ? x[1] - y[1] : 0, p = platz?.[i]; return `<li>${seite(g, g.a, x, 'l', {...o, platz: p, tw: o.ta, sieg: d > 0})}<span class="mpl">${platz ? posi(platz[i]) : ''}</span>${seite(g, g.b, y, 'r', {...o, platz: p, tw: o.tb, sieg: d < 0})}</li>`; }).join('');
   const titel = g => [g.typ === 'PO' ? runde(g.s, g.w, g.typ) : g.typ === 'DO' ? 'Draftoff' : '', `Week ${g.w}`, `Saison ${g.s}`].filter(Boolean).join(', ');
 
+  // Wie viele Starter schon gespielt haben, gerade spielen oder noch kommen. ESPN ist schneller, Sleeper dient als Ersatz
+  function einsatz(g, t, x) {
+    if (!g.offen || !x?.t[t]) return ''; const z = {post: 0, in: 0, pre: 0}, l = [];
+    for (const [id] of x.t[t].st) { if (id === '0') continue; const [, q, v] = sp(id), k = q === 'DEF' ? id : v, y = g.s === jetzt && window.NF?.inWoche(g.w, k), s = y ? y.st : {complete: 'post', pre_game: 'pre'}[x.nfl[k]] || (x.nfl[k] ? 'in' : ''); if (z[s] == null) continue; z[s]++; l.push(s); }
+    l.sort((a, b) => 'post in pre'.indexOf(a) - 'post in pre'.indexOf(b));
+    return l.length ? `<em class="mei"><i aria-hidden="true">${l.map(s => `<u class="${s}"></u>`).join('')}</i><span><b>${z.post}</b> gespielt</span>${z.in ? `<span class="li"><b>${z.in}</b> live</span>` : ''}<span><b>${z.pre}</b> offen</span></em>` : '';
+  }
   function kopf(g, x) {
     const lp = g.offen && x && [g.a, g.b].some(t => x.t[t]?.punkte > 0), punkte = t => g.offen ? lp ? zahl(x.t[t]?.punkte) : '–' : pkt(t === g.a ? g.pa : g.pb, g.s), sieger = g.offen || g.pa === g.pb ? '' : g.pa > g.pb ? g.a : g.b;
-    const half = (t, k) => `<a class="mh ${k}${sieger ? sieger === t ? ' sieg' : ' verl' : ''}" style="${farbe(t, g.s)}" href="${url('team', t)}">${logo(t, 300, g.s)}<span><b>${esc((t === g.a ? g.na : g.nb) || nameIn(t, g.s))}</b><small>${vorher(t, g)} vor dem Spiel</small><strong>${punkte(t)}</strong></span></a>`;
+    const half = (t, k) => `<a class="mh ${k}${sieger ? sieger === t ? ' sieg' : ' verl' : ''}" style="${farbe(t, g.s)}" href="${url('team', t)}">${logo(t, 300, g.s)}<span><b>${esc((t === g.a ? g.na : g.nb) || nameIn(t, g.s))}</b><small>${vorher(t, g)} vor dem Spiel</small><strong>${punkte(t)}</strong>${einsatz(g, t, x)}</span></a>`;
     const chips = [pickText(g), ...(g.tag || '').split(' ').map(y => TAG[y])].filter(Boolean);
     return `<div class="mk">${half(g.a, 'l')}${half(g.b, 'r')}${mitte(g) || '<span class="mitte vs0">VS</span>'}</div><p class="mt">${esc(titel(g))}${chips.map(y => `<span class="chip">${y}</span>`).join('')}${lp ? `<span class="chip live${Object.values(x.nfl).some(y => !/pre_game|complete/.test(y)) ? ' an' : ''}">${Object.values(x.nfl).every(y => y === 'complete') ? 'Vorläufig' : 'Zwischenstand'}</span>` : ''}</p>`;
   }

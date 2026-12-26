@@ -112,8 +112,11 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     spalten = Math.ceil(b * d / P / fein);
     tafel.width = spalten * P; tafel.height = H * P; tafel.style.width = tafel.width * fein / d + 'px'; tafel.style.height = tafel.height * fein / d + 'px'; if (!buehne) { kasten.classList.toggle('flach', H * P * fein / d < 80); const h = kasten.offsetHeight; wurzel.style.setProperty('--band', h + 'px'); }
     // Schwarzes Raster mit runden Loechern macht aus jedem Pixel eine Leuchtdiode
+    maske = lochmaske(P, tafel.width, tafel.height); neuMalen = true;
+  }
+  function lochmaske(P, b, h) {
     const k = leer(P, P), x = k.getContext('2d'); if (P >= 5) { x.fillStyle = '#000000d0'; x.beginPath(); x.rect(0, 0, P, P); x.moveTo(P * .97, P / 2); x.arc(P / 2, P / 2, P * .47, 0, 7, true); x.fill('evenodd'); } else { x.fillStyle = '#00000088'; x.fillRect(P - 1, 0, 1, P); x.fillRect(0, P - 1, P - 1, 1); }
-    maske = leer(tafel.width, tafel.height); const m = maske.getContext('2d'); m.fillStyle = m.createPattern(k, 'repeat'); m.fillRect(0, 0, maske.width, maske.height); neuMalen = true;
+    const f = leer(b, h), m = f.getContext('2d'); m.fillStyle = m.createPattern(k, 'repeat'); m.fillRect(0, 0, b, h); return f;
   }
   const grund = () => { bild.fillStyle = '#0b0b12'; bild.fillRect(0, 0, tafel.width, tafel.height); bild.imageSmoothingEnabled = false; }, raster = () => bild.drawImage(maske, 0, 0);
   function maleBand() { grund(); for (let q = -(Math.floor(weg) % lang); q < spalten; q += lang) { const a = Math.max(0, -q), n = Math.min(lang - a, spalten - Math.max(0, q)); if (n > 0) bild.drawImage(band, a, 0, n, H, (q + a) * P, 0, n * P, H * P); } raster(); }
@@ -231,5 +234,5 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   }
   const beob = new ResizeObserver(() => { if (!buehne) masse(); }); beob.observe(platz); beob.observe(hauptbalken); addEventListener('resize', masse); addEventListener('bnfl-live', () => { bald(); hole(); }); document.addEventListener('visibilitychange', hole);
   baue(); masse(); hole(); const runde = async () => { await hole(); setTimeout(runde, laufend().length ? 5000 : 15000); }; setTimeout(runde, 5000); addEventListener('bnfl-punkte', bald); requestAnimationFrame(takt);
-  return {td: d => schlange.push(d), werte, ausZug, lies, passt, ton, get tds() { return tds; }};
+  return {td: d => schlange.push(d), werte, ausZug, lies, passt, ton, led: {H, text, breit, pixel, flaeche, leer, maske: lochmaske, GOLD, WEISS, ROT, GRUEN, GRAU}, get tds() { return tds; }};
 };
