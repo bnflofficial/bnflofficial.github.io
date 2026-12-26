@@ -300,7 +300,7 @@ function kader(t) {
   for (const w of Object.values(SL.w[s] || {})) for (const [id, p] of w[t]?.[2] || []) { const x = sum[id] ??= [0, 0]; x[0] += p; x[1]++; }
   const liste = l => `<ul class="kader">${l.map(id => `<li>${spName(id)}<b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
   const bank = [...k[1]].sort((a, b) => POS.indexOf(sp(a)[1]) - POS.indexOf(sp(b)[1]) || (sum[b]?.[0] || 0) - (sum[a]?.[0] || 0));
-  return `<section class="band"><h2>Kader ${s}</h2><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0])}</div><div><h3>Bank</h3>${liste(bank)}${k[2].length ? `<h3 style="margin-top:22px">Verletztenliste</h3>${liste(k[2])}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
+  return `<section class="band"><div class="hkz"><h2>Kader ${s}</h2><a class="knopf" href="${url('trade', 'kader', t)}">Kader und Stats</a></div><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0])}</div><div><h3>Bank</h3>${liste(bank)}${k[2].length ? `<h3 style="margin-top:22px">Verletztenliste</h3>${liste(k[2])}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
 }
 function transfers(s) {
   const l = SL?.transfers[s]; if (!l?.length) return '<p>Für diese Saison gibt es keine Transfers von Sleeper.</p>';
@@ -476,7 +476,7 @@ S.team = t => {
   const topS = Object.entries(spieler).sort((a, b) => b[1].length - a[1].length || Math.max(...b[1]) - Math.max(...a[1])).slice(0, 8);
   const mvp = D.mvp.flatMap(m => ['Coach of the Year', 'MVP QB', 'MVP RB', 'MVP WR', 'MVP TE', 'MVP Rookie', 'Brezel-Bowl-MVP'].flatMap((n, i) => (m[i + 1] || '').split(' / ').filter(x => K[x.match(/\((\w+)\)/)?.[1]] === t).map(x => [m[0], n, x.replace(/ \(\w+\)/, '')]))).reverse();
   const aktuell = [...l.filter(g => g.s === js[0]), ...von(t, O).filter(g => g.s === js[0])];
-  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p></div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)]])}${sammlung(tl)}</div></section>
+  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p>${SL?.kader?.[t] ? `<p class="hkad"><a class="knopf voll" href="${url('trade', 'kader', t)}">Kader und Stats</a></p>` : ''}</div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)]])}${sammlung(tl)}</div></section>
   ${logoTimeline(t)}
   ${trikots(t)}
   ${vitrine(t, tl)}

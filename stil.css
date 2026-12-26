@@ -1022,3 +1022,8 @@ main .voll.gew table:not([class]) tbody tr[style]>td:nth-child(2){border-radius:
 @media(min-width:760px) and (max-width:960px){body>header nav a{padding:9px 4.5px;font-size:13.5px}body>header nav a[aria-expanded]::after{width:5px;height:5px;margin-left:4px}}
 @media(max-width:1260px){.nfgs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:380px){.nfh{padding-left:62px}.nfh.r{padding-right:62px}.nfh b{font-size:12px}}
+/* Kader: Teamfarbe laeuft ohne Kante in die Zahlen aus */
+.tktab tbody td.w.w{border-radius:0}
+@media(min-width:761px){.tktab tbody th:not(:has(+.kt)){background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 72%,transparent),color-mix(in srgb,var(--tb) 46%,transparent) 42%,color-mix(in srgb,var(--tb) 14%,transparent) 76%,transparent),#ffffff0e}}
+.hkad{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.hkz{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}.hkz h2{margin:0}
