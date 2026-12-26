@@ -109,13 +109,13 @@ window.TOOLS = A => {
     }));
   })();
   const pickText = p => p.r ? `${p.r}. Runde${p.l.length > 1 ? ' (der hintere Pick)' : ''}` : 'kein Pick mehr';
-  const foto = id => { const [, p] = sp(id); return `<span class="sf ${p === 'DEF' ? 'def' : ''}"><img loading="lazy" alt="" src="${p === 'DEF' ? `https://sleepercdn.com/images/team_logos/nfl/${esc(id.toLowerCase())}.png` : `https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg`}" onerror="this.remove()"></span>`; };
+  const foto = (id, t) => `<span class="sf">${A.spielerBild(id, sp(id)[1], t || Object.keys(SL.kader || {}).find(x => SL.kader[x].flat().includes(id)))}</span>`;
   X.foto = foto;
   const RK = {t: ''};
   X.rks = () => {
     const l = rks(), s = rksSaison, ja = l.filter(x => x.ok), fertig = l[0]?.fertig, sort = (a, b) => a.pick.soll - b.pick.soll || sp(a.id)[0].localeCompare(sp(b.id)[0]), dat = ms => new Date(ms).toLocaleDateString('de-DE', {day: 'numeric', month: 'short'});
     const teams = Object.keys(SL.kader).sort().filter(t => !RK.t || t === RK.t);
-    const zeile = x => `<li class="${x.ok ? 'ja' : 'nein'}">${foto(x.id)}<div>${spName(x.id)}<small>${x.von}${x.seit ? `, im Kader seit ${dat(x.seit)}${x.art === 'trade' ? ' (Trade)' : ''}` : ', seit dem Draft im Kader'}</small></div><p>${x.ok ? `<small>kostet</small><b>${pickText(x.pick)}</b>${x.pick.r && x.pick.r !== x.pick.soll ? `<small>statt Runde ${x.pick.soll}</small>` : ''}` : '<b>Nein</b><small>kam nach Beginn von Week 6</small>'}</p></li>`;
+    const zeile = x => `<li class="${x.ok ? 'ja' : 'nein'}">${foto(x.id, x.t)}<div>${spName(x.id)}<small>${x.von}${x.seit ? `, im Kader seit ${dat(x.seit)}${x.art === 'trade' ? ' (Trade)' : ''}` : ', seit dem Draft im Kader'}</small></div><p>${x.ok ? `<small>kostet</small><b>${pickText(x.pick)}</b>${x.pick.r && x.pick.r !== x.pick.soll ? `<small>statt Runde ${x.pick.soll}</small>` : ''}` : '<b>Nein</b><small>kam nach Beginn von Week 6</small>'}</p></li>`;
     return `<div class="kopf"><h2>Rookie Keeper Spot ${s + 1}</h2><label>Team <select id="rksteam"><option value="">Alle Teams</option>${Object.keys(SL.kader).sort().map(t => `<option ${t === RK.t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
     <p>${ja.length} Rookies kommen ${fertig ? '' : 'nach heutigem Stand '}für den RKS infrage, ${l.length - ja.length} nicht. Ein Rookie muss vor Beginn von Week 6 im Kader gewesen sein und ohne Unterbrechung bis zum Saisonende bleiben.${fertig ? '' : ' Wer ihn vorher abgibt, verliert die Berechtigung.'}</p>
     <div class="rks">${teams.map(t => { const a = l.filter(x => x.t === t && x.ok).sort(sort), b = l.filter(x => x.t === t && !x.ok).sort(sort); return `<section style="${farbe(t)}"><h3>${logo(t, 60)}<a href="${url('team', t)}">${esc(t)}</a><small>${a.length} möglich</small></h3>${a.length + b.length ? `<ul>${[...a, ...b].map(zeile).join('')}</ul>` : '<p class="leise">Keine Rookies im Kader.</p>'}</section>`; }).join('')}</div>
@@ -126,8 +126,8 @@ window.TOOLS = A => {
   const kSaison = () => { const j = saisonVon(C.uhr()); return phase().p.k === 'zu' ? j + 1 : j; };
   const kaderVon = t => SL?.kader[t]?.flat() || [], POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'], ordne = l => [...l].sort((a, b) => POS.indexOf(sp(a)[1]) - POS.indexOf(sp(b)[1]) || sp(a)[0].localeCompare(sp(b)[0]));
   const holeKeeper = async s => { for (let i = 0; i < 3 && !await C.alleKeeper(s); i++) await new Promise(r => setTimeout(r, 1500)); };
-  const zeigTeam = (t, w, s) => `<section style="${farbe(t)}"><h3>${logo(t, 60)}<a href="${url('team', t)}">${esc(t)}</a></h3>${w && w.k.length + !!w.r ? `<div class="kkl">${w.k.map(id => kkarte(id)).join('')}${w.r ? kkarte(w.r, t, s) : ''}</div>` : '<p class="leise">Keine Keeper gemeldet.</p>'}</section>`;
-  const kkarte = (id, rt, s) => { const [n, p, v] = sp(id), r = rt && rks().find(x => x.id === id && x.t === rt); return `<div class="kk${rt ? ' rk' : ''}">${foto(id)}<b>${esc(n)}</b><small>${esc(p)}${v && p !== 'DEF' ? ', ' + esc(v) : ''}</small>${rt ? `<em>RKS${r ? ', ' + pickText(r.pick) : ''}</em>` : ''}</div>`; };
+  const zeigTeam = (t, w, s) => `<section style="${farbe(t)}"><h3>${logo(t, 60)}<a href="${url('team', t)}">${esc(t)}</a></h3>${w && w.k.length + !!w.r ? `<div class="kkl">${w.k.map(id => kkarte(id, '', s, t)).join('')}${w.r ? kkarte(w.r, t, s, t) : ''}</div>` : '<p class="leise">Keine Keeper gemeldet.</p>'}</section>`;
+  const kkarte = (id, rt, s, tm) => { const [n, p, v] = sp(id), r = rt && rks().find(x => x.id === id && x.t === rt); return `<div class="kk${rt ? ' rk' : ''}">${foto(id, tm)}<b>${esc(n)}</b><small>${esc(p)}${v && p !== 'DEF' ? ', ' + esc(v) : ''}</small>${rt ? `<em>RKS${r ? ', ' + pickText(r.pick) : ''}</em>` : ''}</div>`; };
   S.keeperday = () => {
     const s = kSaison(), {keeperday: kd} = termine(s), da = C.abgaben[s] || {}, vorbei = kd && C.uhr() >= kd, k = C.keeper[s], n = aktive.filter(t => da[t]).length;
     if (vorbei && !k) holeKeeper(s).then(() => { if (C.keeper[s] && location.hash.startsWith('#keeperday')) zeige(true); });
@@ -142,7 +142,7 @@ window.TOOLS = A => {
     const d = document.createElement('dialog'); d.id = 'kshow'; d.setAttribute('aria-label', `Keeperday ${s}`); document.body.append(d); let i = -1, uhr, pause = false;
     const zu = () => { clearTimeout(uhr); d.close(); d.remove(); };
     const male = () => { clearTimeout(uhr); if (i >= l.length) return zu(); const t = l[i], w = i < 0 ? null : k[t], n = w ? w.k.length + !!w.r : 0;
-      d.style.cssText = i < 0 ? '' : farbe(t); d.innerHTML = `<div class="ksb">${i < 0 ? `<div class="ksi"><img src="img/liga/BNFL.png" alt=""><h2>Keeperday ${s}</h2><p>${l.length} Teams, ${l.reduce((q, x) => q + k[x].k.length + !!k[x].r, 0)} Keeper</p></div>` : `<div class="kst2">${logo(t, 220)}<h2>${esc(t)}</h2></div><div class="ksk">${n ? w.k.map(id => kkarte(id)).join('') + (w.r ? kkarte(w.r, t, s) : '') : '<p>Keine Keeper gemeldet.</p>'}</div>`}</div>
+      d.style.cssText = i < 0 ? '' : farbe(t); d.innerHTML = `<div class="ksb">${i < 0 ? `<div class="ksi"><img src="img/liga/BNFL.png" alt=""><h2>Keeperday ${s}</h2><p>${l.length} Teams, ${l.reduce((q, x) => q + k[x].k.length + !!k[x].r, 0)} Keeper</p></div>` : `<div class="kst2">${logo(t, 220)}<h2>${esc(t)}</h2></div><div class="ksk">${n ? w.k.map(id => kkarte(id, '', s, t)).join('') + (w.r ? kkarte(w.r, t, s, t) : '') : '<p>Keine Keeper gemeldet.</p>'}</div>`}</div>
       <div class="ksf"><span>${i < 0 ? '' : `${i + 1} / ${l.length}`}</span><button type="button" data-ks="zurueck" ${i < 1 ? 'disabled' : ''}>Zurück</button><button type="button" data-ks="pause">${pause ? 'Abspielen' : 'Pause'}</button><button type="button" data-ks="weiter">${i === l.length - 1 ? 'Fertig' : 'Weiter'}</button><button type="button" data-ks="zu">Schließen</button></div>`;
       d.querySelectorAll('.kk').forEach((x, j) => x.style.setProperty('--i', j)); plan(n); };
     const plan = n => { if (!pause) uhr = setTimeout(() => { i++; male(); }, i < 0 ? 3200 : 5200 + 900 * (n || 0)); };
