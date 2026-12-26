@@ -153,10 +153,11 @@ function totwTeam(t) {
   const js = uniq(l.map(x => x.s)).sort((a, b) => b - a);
   return `<section class="band"><div class="kopf"><h2>Team of the Week</h2><p class="leise" style="margin:0">${l.length} Nominierungen seit ${js[js.length - 1]}${(z => z ? `, <span class="potwl">${z}× Player of the Week</span>` : '')(l.filter(x => x.lila).length)}${(z => z ? `, <span class="potwl bbl2">${z}× Brezel Bowl MVP</span>` : '')(D.mvp.filter(m => BBMVP(m[0])?.t === t).length)}</p></div>${js.map((s, i) => { const y = l.filter(x => x.s === s).sort((a, b) => b.w - a.w); return `<details class="twj" ${i ? '' : 'open'}><summary>${s}<span>${y.length} ${y.length === 1 ? 'Nominierung' : 'Nominierungen'}</span></summary><ul style="${farbe(t, s)}">${y.map(x => `<li${potw(x)}><a href="${url('saison', s, 'spiele', x.w)}"><i>W${x.w}</i>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b>${zahl(x.p)}</b></a></li>`).join('')}</ul></details>`; }).join('')}</section>`;
 }
+const mkey = g => esc([g.s, g.w, g.a, g.b].join('|'));  // Klick oeffnet das Match-Fenster (match.js)
 function spiel(g, mitSaison) {
   const z = (t, n, p, o) => `<div class="seite${!g.offen && p < o ? ' v' : ''}">${logo(t, 100, g.s)}<span class="tn">${esc(n || t)}</span><small title="Bilanz vor dem Spiel">${vorher(t, g)}</small>${g.offen ? liveB(g, t) : `<b>${t === g.a ? pkt(p, g.s) + hoch(g, t) : hoch(g, t) + pkt(p, g.s)}</b>`}</div>`;
   const info = [mitSaison ? g.s : '', 'Week ' + g.w, g.typ !== 'RS' ? runde(g.s, g.w, g.typ) : ''].filter(Boolean).join(', ');
-  return `<a class="spiel${typen(g).length ? ' typ' : ''}" style="--a:${esc(bg(g.a, g.s))};--b:${esc(bg(g.b, g.s))}${ton(g)}" href="${url('duell', g.a, g.b)}">${z(g.a, g.na, g.pa, g.pb)}${z(g.b, g.nb, g.pb, g.pa)}<p>${esc(info)}${pickText(g) ? ` <span class="chip pick">${pickText(g)}</span>` : ''}${(g.tag || '').split(' ').filter(x => TAG[x]).map(x => `<span class="chip">${TAG[x]}</span>`).join('')}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</p>${mitte(g)}${twKachel(g)}</a>`;
+  return `<a class="spiel${typen(g).length ? ' typ' : ''}" style="--a:${esc(bg(g.a, g.s))};--b:${esc(bg(g.b, g.s))}${ton(g)}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${z(g.a, g.na, g.pa, g.pb)}${z(g.b, g.nb, g.pb, g.pa)}<p>${esc(info)}${pickText(g) ? ` <span class="chip pick">${pickText(g)}</span>` : ''}${(g.tag || '').split(' ').filter(x => TAG[x]).map(x => `<span class="chip">${TAG[x]}</span>`).join('')}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</p>${mitte(g)}${twKachel(g)}</a>`;
 }
 // ---------- Turnierbaum: Playoffs von der ersten Runde bis zum Brezel Bowl, Draftoff mit Siegern rechts und Verlierern links
 function baumSpiel(g, o = {}) {
@@ -164,7 +165,7 @@ function baumSpiel(g, o = {}) {
     const n = (t === g.a ? g.na : g.nb) || t, p = pf(g, t), v = !g.offen && siegt(g, t) < 0, frei = o.frei?.(t), pick = o.pick?.(g, t);
     return `<span class="bz${v ? ' v' : g.offen ? '' : ' s'}" style="${farbe(t, g.s)}">${logo(t, 104, g.s)}<span class="bn"><b title="${esc(n)}"><i>${esc(n)}</i><abbr>${esc(damals(t, g.s)[2] ? n.slice(0, 3) : T[t]?.k || n)}</abbr></b>${frei ? '<small>Bye</small>' : ''}${pick ? `<small class="pk">Pick ${pick}</small>` : ''}</span>${g.offen ? liveB(g, t).replace('<b', '<b class="bp"') : `<b class="bp">${pkt(p, g.s)}</b>`}</span>`;
   };
-  return `<a class="bs${g.bb || g.typ === 'PO' && g.w === 17 ? ' final' : ''}" href="${url('duell', g.a, g.b)}">${z(g.a)}${z(g.b)}</a>`;
+  return `<a class="bs${g.bb || g.typ === 'PO' && g.w === 17 ? ' final' : ''}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${z(g.a)}${z(g.b)}</a>`;
 }
 const baumLeer = final => `<span class="bs leer${final ? ' final' : ''}"><span class="bz">Offen</span><span class="bz">Offen</span></span>`;
 function baumPO(s) {
@@ -200,7 +201,7 @@ const spiele = (l, m) => l.length ? `<div class="spiele">${l.map(g => spiel(g, m
 function duellTafel(g) {
   const seite = (t, p) => `<span style="${farbe(t, g.s)}">${logo(t, 170, g.s)}<b>${esc(nameIn(t, g.s))}</b><small>${g.offen ? 'Bilanz ' + vorher(t, g) : `${pkt(p, g.s)} (${vorher(t, g)})${hoch(g, t)}`}</small>${g.offen ? liveB(g, t) : ''}</span>`;
   const d = DIV[g.s]?.[g.a]?.c, txt = g.w === 16 && g.typ === 'PO' && d ? d + ' Championship' : g.typ === 'PO' ? runde(g.s, g.w, g.typ) : 'Week ' + g.w + (pickText(g) && ', ' + pickText(g));
-  return `<a class="duell${typen(g).length ? ' typ' : ''}" style="${ton(g).slice(1)}" href="${url('duell', g.a, g.b)}">${seite(g.a, g.pa)}${seite(g.b, g.pb)}${mitte(g)}<em>${esc(txt)}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</em></a>`;
+  return `<a class="duell${typen(g).length ? ' typ' : ''}" style="${ton(g).slice(1)}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${seite(g.a, g.pa)}${seite(g.b, g.pb)}${mitte(g)}<em>${esc(txt)}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</em></a>`;
 }
 const zahlen = l => `<dl class="zahlen">${l.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 // Status je Saison: Playoffs erreicht (AFC blau, BFC rot, vor 2022 blau), verpasst (grün), Division Champ (NC, SC, WC, EC).
@@ -374,6 +375,7 @@ const TC = window.TC = window.TRADE({spielerBild, draftVon, S, SL, X, esc, url, 
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
+window.MF = window.MATCH({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
 const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN});
