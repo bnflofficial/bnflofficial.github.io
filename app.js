@@ -358,13 +358,18 @@ async function ladeLive() {
 // ---------- Seiten
 const S = {};
 // Tradefenster, Playoff-Chance, RKS, Keeperday und Verwaltung stehen in tools.js
-// Spielerfoto unveraendert aus Sleeper, Defenses zeigen einen Kreis in den Farben ihres NFL-Teams mit Kuerzel (id ist dort das Teamkuerzel)
-// je Team: Flaeche, Ring, Schrift
+// Spielerfoto unveraendert aus Sleeper, Defenses zeigen das Kuerzel ihres NFL-Teams in 3D und in dessen Farben (id ist dort das Teamkuerzel)
+// je Team: Hauptfarbe, zweite Farbe, Schrift
 const NFLF = Object.fromEntries(`ARI 97233F FFB612 FFFFFF|ATL A71930 101010 FFFFFF|BAL 241773 9E7C0C FFFFFF|BUF 00338D C60C30 FFFFFF|CAR 0085CA 101820 FFFFFF|CHI 0B162A C83803 FFFFFF|CIN FB4F14 101010 101010|CLE 311D00 FF3C00 FFFFFF|DAL 003594 869397 FFFFFF|DEN FB4F14 002244 FFFFFF|DET 0076B6 B0B7BC FFFFFF|GB 203731 FFB612 FFFFFF|HOU 03202F A71930 FFFFFF|IND 002C5F FFFFFF FFFFFF|JAX 006778 D7A22A FFFFFF|KC E31837 FFB81C FFFFFF|LAC 0080C6 FFC20E FFFFFF|LAR 003594 FFA300 FFFFFF|LV 101010 A5ACAF FFFFFF|MIA 008E97 FC4C02 FFFFFF|MIN 4F2683 FFC62F FFFFFF|NE 002244 C60C30 FFFFFF|NO 101820 D3BC8D D3BC8D|NYG 0B2265 A71930 FFFFFF|NYJ 125740 FFFFFF FFFFFF|PHI 004C54 A5ACAF FFFFFF|PIT 101820 FFB612 FFB612|SEA 002244 69BE28 FFFFFF|SF AA0000 B3995D FFFFFF|TB D50A0A 34302B FFFFFF|TEN 4B92DB C8102E FFFFFF|WAS 5A1414 FFB612 FFB612`.split('|').map(z => { const [k, ...f] = z.split(' '); return [k, f.map(x => '#' + x)]; }));
+// Glanz auf den 3D-Kuerzeln der Defenses, einmal fuer die ganze Seite
+document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="dglanz" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#fff" stop-opacity=".62"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset=".52" stop-color="#000" stop-opacity=".02"/><stop offset=".95" stop-color="#000" stop-opacity=".3"/></linearGradient></svg>');
 function spielerBild(id, p, t, gross) {
   if (p === 'DEF') {
-    const k = id === 'JAC' ? 'JAX' : id, [a, b, c] = NFLF[k] || ['#26345f', '#8fa0d0', '#ffffff'];
-    return `<span class="bf def bko"><svg class="bh" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.5" fill="${b}"/><circle cx="50" cy="50" r="45.5" fill="${a}"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-size="${k.length > 2 ? 29 : 37}" font-weight="800" fill="${c}">${esc(k)}</text></svg></span>`;
+    const k = id === 'JAC' ? 'JAX' : id, [a, b] = NFLF[k] || ['#26345f', '#8fa0d0'];
+    // Fast schwarze Teamfarben (LV, NO, PIT) werden zur Kante, damit das Kuerzel auf dunklem Grund lesbar bleibt
+    // Gerade, hoch gestreckt und so gross, dass die untere Kante der Zeile die Buchstaben anschneidet wie bei den Spielerfotos
+    const [f, r] = /^#10/.test(a) ? [b, a] : [a, b], [fs, sy] = k.length > 2 ? [146, 1.5] : [196, 1.12], txt = (y, x) => `<text x="${172 + y}" y="${(262 + y) / sy}" ${x}>${esc(k)}</text>`;
+    return `<span class="bf def bko"><svg class="bh" viewBox="0 0 350 254" aria-hidden="true"><g text-anchor="middle" font-size="${fs}" font-weight="800" stroke-linejoin="round" transform="scale(1 ${sy})">${txt(5, `fill="#fff" stroke="#fff" stroke-width="25" opacity=".85"`)}${[12, 10, 8, 6, 4, 2].map(y => txt(y, `style="fill:color-mix(in srgb,${r} 58%,#000);stroke:color-mix(in srgb,${r} 58%,#000)" stroke-width="13"`)).join('')}${txt(0, `fill="${r}" stroke="${r}" stroke-width="13"`)}${txt(0, `fill="${f}"`)}${txt(0, 'fill="url(#dglanz)"')}</g></svg></span>`;
   }
   const an = `onload="this.closest('.bf').classList.add('bko')" onerror="this.closest('.bf').classList.add('bko');this.remove()"`;
   return `<span class="bf"><img class="bk" loading="lazy" alt="" src="https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg" ${an}></span>`;
@@ -372,6 +377,8 @@ function spielerBild(id, p, t, gross) {
 const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, logo, farbe, bg, nameIn, sp, posi, spName, bil, jetzt, zeige: b => zeige(b), tabS, gruppe, team, ligaKopf, draftVon, PICK, siegt});
 // Trade-Center mit Evaluator, Team-Analyse und Kadern: steht in trade.js
 const TC = window.TC = window.TRADE({spielerBild, draftVon, S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
+// NFL-Spielplan und Anstosszeiten der Spieler: steht in nfl.js
+window.NF = window.NFLPLAN({S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
@@ -448,7 +455,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
   }
   const t = TITEL[s];
   return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p>${t?.bb ? `${esc(nameIn(t.bb, s))} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(nameIn(t.rs, s))}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
-  <section class="band"><nav class="wahl" aria-label="Ansicht" style="margin-bottom:24px">${[['tabelle', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] || teil === 'transfers' ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length || teil === 'draft' ? [['draft', 'Draft']] : [])].map(([k, n]) => `<a href="${url('saison', s, k)}" ${k === teil ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>${inhalt}</section>
+  <section class="band"><nav class="wahl" aria-label="Ansicht" style="margin-bottom:24px">${[['tabelle', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] || teil === 'transfers' ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length || teil === 'draft' ? [['draft', 'Draft']] : [])].map(([k, n]) => `<a href="${url('saison', s, k)}" ${k === teil ? 'aria-current="page"' : ''}>${n}</a>`).join('')}${s === jetzt ? '' : ''}</nav>${inhalt}</section>
   ${s >= jetzt && teil === 'tabelle' ? X.fenster(true, s) : ''}`;
 };
 
@@ -622,13 +629,14 @@ const MENUE = (() => {
   const kopf = document.querySelector('body > header'), leiste = kopf.querySelector('nav'), feld = document.createElement('div');
   let offen = null, uhr = 0, finger = false; feld.className = 'menue'; feld.id = 'menue'; feld.hidden = true; kopf.append(feld);
   const punkte = {
-    saison: () => [['saison', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(jetzt) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(jetzt) ? [['rks', 'RKS']] : []), ...(SL?.liga[jetzt] ? [['transfers', 'Transfers']] : [])].map(([k, n]) => [k === 'saison' ? '#saison' : url('saison', jetzt, k), n]),
-    draft: () => [['#draft', 'Draft'], [url('trade'), 'Trade Evaluator'], [url('trade', 'analyse'), 'Team-Analyse'], [url('trade', 'kader'), 'Kader und Stats'], [url('trade', 'ranking'), 'Ranking'], ['#keeperday', 'Keeperday']]
+    saison: () => [['saison', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(jetzt) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(jetzt) ? [['rks', 'RKS']] : []), ...(SL?.liga[jetzt] ? [['transfers', 'Transfers']] : [])].map(([k, n]) => [k === 'saison' ? '#' + k : url('saison', jetzt, k), n]),
+    draft: () => [['#draft', 'Draft'], [url('trade'), 'Trade Evaluator'], [url('trade', 'analyse'), 'Team-Analyse'], [url('trade', 'kader'), 'Kader und Stats'], [url('trade', 'ranking'), 'Ranking'], ['#keeperday', 'Keeperday']],
+    nfl: () => { const s = NF.stand, ich = window.Cloud?.wer?.team; return [['#nfl', 'Diese Woche'], ...(s && s.w < 22 ? [[url('nfl', s.w + 1), 'Nächste Woche']] : []), ...(s && SL?.kader?.[ich] ? [[url('nfl', s.w, ich), 'Meine Spieler']] : []), [url('nfl', 19), 'Playoffs']]; }
   };
   const inhalt = k => {
-    const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, n]), hier = location.hash || '#start', an = l.filter(([h]) => hier === h || hier.startsWith(h + '-')).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
+    const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, n]), hier = location.hash || '#start', an = k === 'nfl' ? hier : l.filter(([h]) => hier === h || hier.startsWith(h + '-')).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
     const link = (h, n, x = '') => `<a href="${h}" ${x} ${h === an || hier === h ? 'aria-current="page"' : ''}>${n}</a>`;
-    return `<div class="mli">${l.map(([h, n]) => link(h, n)).join('')}</div>${k === 'saison' ? `<div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => link(url('saison', s, 'tabelle'), s)).join('')}</div>` : ''}${k === 'teams' ? `<div class="mte" role="group" aria-label="Alle Teams">${Object.keys(T).filter(t => T[t].aktiv).sort().map(t => link(url('team', t), `${logo(t, 90)}<span>${esc(t)}</span>`, `style="${farbe(t)}" aria-label="${esc(t)}"`)).join('')}</div>` : ''}`;
+    return `<div class="mli">${l.map(([h, n]) => link(h, n)).join('')}</div>${k === 'saison' ? `<div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => link(url('saison', s, 'tabelle'), s)).join('')}</div>` : ''}${k === 'nfl' ? `<div class="mja mwo" role="group" aria-label="Alle Wochen">${Array.from({length: 18}, (_, i) => link(url('nfl', i + 1), i + 1)).join('')}</div>` : ''}${k === 'teams' ? `<div class="mte" role="group" aria-label="Alle Teams">${Object.keys(T).filter(t => T[t].aktiv).sort().map(t => link(url('team', t), `${logo(t, 90)}<span>${esc(t)}</span>`, `style="${farbe(t)}" aria-label="${esc(t)}"`)).join('')}</div>` : ''}`;
   };
   function zu() { clearTimeout(uhr); if (!offen) return; offen.setAttribute('aria-expanded', 'false'); offen = null; feld.hidden = true; }
   function auf(a) {
@@ -661,7 +669,7 @@ function zeige(behalten) {
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`;
-  const gleich = (k === 'saison' || k === 'draft') && letzteSeite === k || k === 'duell' && letzteSeite === k;
+  const gleich = (k === 'saison' || k === 'draft' || k === 'nfl') && letzteSeite === k || k === 'duell' && letzteSeite === k;
   // Jede Tabelle bekommt ihren eigenen Wischbereich, damit nie die ganze Seite breiter wird als das Handy
   main.querySelectorAll('table').forEach(t => { if (t.closest('.scroll')) return; const d = document.createElement('div'); d.className = 'scroll'; t.replaceWith(d); d.append(t); });
   if (!behalten && !gleich) scrollTo(0, 0);
