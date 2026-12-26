@@ -824,3 +824,4 @@ button:disabled{opacity:.42;cursor:not-allowed!important}
 @media(max-width:760px){.tktab .tksp .bf.bf.def{left:66px;top:11px;bottom:auto;width:56px}}
 .pfe header>.bf.bf.def{--k:min(148px,19%);width:var(--k);left:calc(min(376px,43%) - var(--k) - 40px);top:50%;bottom:auto;transform:translateY(-50%)}
 @media(max-width:760px){.pfe header>.bf.bf.def{width:116px;left:50%;margin-left:22px;top:auto;bottom:30px;transform:none}.pfe header:has(>.bf.def)>.nl.nl{margin-left:-166px}}
+.tkerk>div:last-child{grid-column:1/-1}
