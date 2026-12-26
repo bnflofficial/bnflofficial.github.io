@@ -660,7 +660,7 @@ function zeige(behalten) {
   const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  document.title = k === 'start' ? 'BNFL' : `${main.querySelector('h1')?.textContent || ''} | BNFL`;
+  document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`;
   const gleich = (k === 'saison' || k === 'draft') && letzteSeite === k || k === 'duell' && letzteSeite === k;
   // Jede Tabelle bekommt ihren eigenen Wischbereich, damit nie die ganze Seite breiter wird als das Handy
   main.querySelectorAll('table').forEach(t => { if (t.closest('.scroll')) return; const d = document.createElement('div'); d.className = 'scroll'; t.replaceWith(d); d.append(t); });

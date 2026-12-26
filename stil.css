@@ -966,3 +966,5 @@ main .voll.gew table:not([class]) tbody tr[style]>td:nth-child(2){border-radius:
 @media print{.taul{display:none!important}}
 @media(min-width:701px){.tau .sf{width:88px;height:64px!important}.tau .sf .bf.def{width:50px;height:50px;aspect-ratio:1;margin:7px 0 0 20px}}
 @media(max-width:700px){.tau .sf{height:46px!important}}
+/* Voller Name der Liga neben dem Logo, zweizeilig */
+.marke>span{font-size:17px;line-height:1.12;white-space:nowrap}@media(max-width:640px){.marke>span{font-size:16px}}
