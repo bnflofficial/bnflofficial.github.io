@@ -1,7 +1,7 @@
 'use strict';
 // Match-Fenster: ein Klick auf ein Spiel zeigt beide Aufstellungen mit Bildern und Punkten.
 // Der Endstand kommt immer aus daten.js. Aufstellungen gibt es seit 2025 aus sleeper.js, Bank und laufende Spiele live von Sleeper.
-window.MATCH = ({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG}) => {
+window.MATCH = ({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE}) => {
   const PLATZ = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'K', 'DEF', 'DL'], POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'], summe = l => l.reduce((a, x) => a + x[1], 0);
   const hole = u => fetch('https://api.sleeper.app/' + u).then(r => { if (!r.ok) throw r.status; return r.json(); }), lager = {};
   const vonName = (() => { let m; return n => (m ??= new Map(Object.entries(SL?.spieler || {}).map(([id, x]) => [x[0].toLowerCase(), id]))).get(n.toLowerCase()); })();
@@ -12,7 +12,7 @@ window.MATCH = ({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, 
     const k = `${g.s}|${g.w}`, id = SL?.liga[g.s]; if (!id) return null; if (lager[k]) return lager[k];
     const [m, plan] = await Promise.all([hole(`v1/league/${id}/matchups/${g.w}`), g.offen ? hole(`schedule/nfl/regular/${g.s}`).catch(() => []) : []]), x = {t: {}, nfl: {}};
     plan.filter(y => y.week === g.w).forEach(y => { x.nfl[y.home] = x.nfl[y.away] = y.status; });
-    m.forEach(y => { const pp = y.players_points || {}, st = y.starters || []; x.t[SL.roster[g.s][y.roster_id]] = {st: st.map(q => [q, pp[q] || 0]), bank: (y.players || []).filter(q => !st.includes(q)).map(q => [q, pp[q] || 0]), punkte: +(y.custom_points ?? y.points ?? 0)}; });
+    m.forEach(y => { const eil = g.offen && g.w === LIVE.w && Object.keys(LIVE.pp || {}).length ? LIVE.pp : null, pp = {...y.players_points, ...eil}, st = y.starters || []; x.t[SL.roster[g.s][y.roster_id]] = {st: st.map(q => [q, pp[q] || 0]), bank: (y.players || []).filter(q => !st.includes(q)).map(q => [q, pp[q] || 0]), punkte: +(y.custom_points ?? (eil ? LIVE.p[SL.roster[g.s][y.roster_id]] : y.points) ?? 0)}; });
     if (!g.offen) lager[k] = x; return x;
   }
   const ausDatei = g => { const w = SL?.w[g.s]?.[g.w]; return w?.[g.a] && w[g.b] ? {t: Object.fromEntries([g.a, g.b].map(t => [t, {st: w[t][2], punkte: w[t][0]}])), nfl: {}} : null; };

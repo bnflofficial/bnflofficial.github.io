@@ -1,0 +1,235 @@
+'use strict';
+// LED-Laufband in Pixeloptik. Es zeigt nur, was gerade live ist: Matches, in denen ein Starter spielt, und Touchdowns aus laufenden NFL-Spielen.
+// Laeuft nichts, kommen Countdowns, naechste Spiele, anstehende Matches und die Titel der Saison.
+// Punkte und Aufstellungen kommen aus LIVE (app.js, Sleeper), die Touchdowns aus den Spielberichten von ESPN.
+// Ein Spielbericht wird nur geladen, wenn sich der Spielstand um mindestens 6 Punkte bewegt hat
+window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat}) => {
+  const H = 28, TEMPO = 34, GOLD = '#ffc526', WEISS = '#ffffff', ROT = '#ff2f45', GRUEN = '#3dff86', GRAU = '#aab4d4';  // H = Reihen, TEMPO = Punkte je Sekunde
+  const BERICHT = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=', ruhig = matchMedia('(prefers-reduced-motion:reduce)');
+  // ---------- Pixelschrift 5 x 7: je Zeichen sieben Reihen, jede Reihe ist eine Zahl zur Basis 32
+  const Z = Object.fromEntries('A ehhvhhh|B uhhuhhu|C ehggghe|D uhhhhhu|E vgguggv|F vgguggg|G ehgnhhe|H hhhvhhh|I e44444e|J 72222ic|K hikokih|L ggggggv|M hrllhhh|N hhpljhh|O ehhhhhe|P uhhuggg|Q ehhhlid|R uhhukih|S fgge11u|T v444444|U hhhhhhe|V hhhhha4|W hhhllla|X hha4ahh|Y hhha444|Z v1248gv|0 ehjlphe|1 4c4444e|2 eh1248v|3 v2421he|4 26aiv22|5 vgu11he|6 68guhhe|7 v124888|8 ehhehhe|9 ehhf12c|Ä a0ehvhh|Ö a0ehhhe|Ü a0hhhhe|. 00000cc|, 0000c48|: 0cc0cc0|- 000e000|+ 044v440|! 4444404|> 8421248|/ 01248g0|( 2488842|) 8422248|& cik8lid|\' 4480000'.split('|').map(x => { const [k, v] = x.split(' '), r = [...v].map(c => parseInt(c, 32)); let a = 0, b = 4; if (!/\d/.test(k)) { const alle = r.reduce((s, y) => s | y, 0); while (!(alle >> 4 - a & 1)) a++; while (!(alle >> 4 - b & 1)) b--; } return [k, {r, a, n: b - a + 1}]; }));
+  const rein = t => String(t).toUpperCase().normalize('NFD').replace(/([AOU])\u0308/g, (_, c) => ({A: 'Ä', O: 'Ö', U: 'Ü'})[c]).replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'").replace(/–/g, '-');
+  const breit = (t, g = 1) => [...rein(t)].reduce((s, c) => s + (c === ' ' ? 3 : Z[c] ? Z[c].n + 1 : 0), 0) * g - g;
+  function text(x, t, l, y, farbe, g = 1) {
+    x.fillStyle = farbe; for (const c of rein(t)) { if (c === ' ') { l += 3 * g; continue; } const z = Z[c]; if (!z) continue; z.r.forEach((r, i) => { for (let j = 0; j < z.n; j++) if (r >> 4 - z.a - j & 1) x.fillRect(l + j * g, y + i * g, g, g); }); l += (z.n + 1) * g; }
+    return l - g;
+  }
+  // ---------- Logos in Pixeloptik: klein rechnen, harte Kanten, wenige kraeftige Farbstufen
+  const pix = {}, quelle = t => t === 'BNFL' ? 'img/liga/BNFL.png' : t.startsWith('img/') ? t : (logo(t, 90).match(/src="([^"]+)"/) || [])[1];
+  const leer = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; return c; };
+  function pixel(t) {
+    if (pix[t]) return pix[t].c; const p = pix[t] = {c: null}, src = quelle(t); if (!src) return null; const b = new Image();
+    b.onload = () => { const n = H + 2; let w = b.naturalWidth, h = b.naturalHeight, c = leer(w, h), x = c.getContext('2d'); if (!w) return; x.drawImage(b, 0, 0);
+      while (Math.max(w, h) > n * 2) { const d = leer(w = Math.ceil(w / 2), h = Math.ceil(h / 2)); d.getContext('2d').drawImage(c, 0, 0, w, h); c = d; }
+      const f = n / Math.max(w, h), z = leer(n, n); x = z.getContext('2d', {willReadFrequently: true}); x.drawImage(c, (n - w * f) / 2, (n - h * f) / 2, w * f, h * f);
+      const D = x.getImageData(0, 0, n, n), a = D.data; for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 110) { a[i + 3] = 0; continue; } const m = (a[i] + a[i + 1] + a[i + 2]) / 3; for (let k = 0; k < 3; k++) a[i + k] = Math.round(Math.max(0, Math.min(255, (m + (a[i + k] - m) * 1.45) * 1.18 + 10)) / 36) * 36; a[i + 3] = 255; }
+      x.putImageData(D, 0, 0); p.c = z; bald(); };
+    b.src = src; return null;
+  }
+  // Teamfarbe als gedimmte Flaeche hinter Logo und Name
+  const misch = (f, m) => { const v = parseInt((/^#([0-9a-f]{6})/i.exec(f) || [0, '33406e'])[1], 16); return `rgb(${[16, 8, 0].map(s => Math.round((v >> s & 255) * m)).join(',')})`; };
+  const flaeche = (x, l, b, t, rechts) => { const v = x.createLinearGradient(rechts ? l + b : l, 0, rechts ? l : l + b, 0); v.addColorStop(0, misch(bg(t), .62)); v.addColorStop(1, misch(bg(t), .1)); x.fillStyle = v; x.fillRect(l, 0, b, H); };
+
+  // ---------- Inhalt: jeder Block malt sich auf das Band und meldet seine Breite
+  const woche = () => LIVE.w || Math.min(...O.filter(g => g.s === jetzt).map(g => g.w)), spiele = () => { const w = woche(); return O.filter(g => g.s === jetzt && g.w === w).sort((a, b) => (b.typ === 'PO') - (a.typ === 'PO')); };
+  const art = g => g.typ === 'PO' ? g.w === 17 ? bowl(g.s) : g.w === 16 ? `${DIV[g.s]?.[g.a]?.c || 'BNFL'} Championship` : 'Playoffs' : g.typ === 'DO' ? 'Draftoff' : /MOTW/.test(g.tag) ? 'Match of the Week' : /MNF/.test(g.tag) ? 'Monday Night' : /TNF/.test(g.tag) ? 'Thursday Night' : `Week ${g.w}`;
+  // Live ist ein Match nur, solange mindestens ein Starter in einem laufenden NFL-Spiel steht. Ein Spielplan, der aelter als fuenf Minuten ist, zaehlt nicht mehr
+  const dabei = (g, t) => (LIVE.st?.[t] || []).some(id => { const k = NF.team(id); return k && (g.a.k === k || g.h.k === k); }), laufend = () => plan && Date.now() - planZeit < 3e5 ? plan.filter(g => g.st === 'in') : [];
+  const live = () => { const l = laufend(); return l.length ? spiele().filter(m => l.some(g => dabei(g, m.a) || dabei(g, m.b))) : []; };
+  let plan = null, plan2 = null, planZeit = 0, info = false, tick = 0, tds = [], band = null, lang = 1, bloecke = [], schlange = [], schau = null;
+  function kopfBlock(x, l) { const c = pixel('BNFL'), a = info ? `Saison ${jetzt}` : `Week ${woche()}`; if (c) x.drawImage(c, l + 2, -1); if (info) { text(x, 'BNFL', l + 34, 3, WEISS, 2); text(x, a, l + 34, 20, GOLD); return 34 + Math.max(breit('BNFL', 2), breit(a)) + 10; } text(x, 'BNFL', l + 34, 3, WEISS); text(x, a, l + 34, 12, GOLD); text(x, 'Live', l + 34, 20, ROT); return 34 + Math.max(breit(a), breit('BNFL')) + 10; }
+  function matchBlock(x, l, g) {
+    const p = [LIVE.p[g.a], LIVE.p[g.b]], z = info ? ['', ''] : p.map(v => zahl(v ?? 0)), name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : 'LIVE', m = Math.max(breit(art(g)), breit(zt) + 8) + 14, a = 36 + wb(0) + 6, b = 36 + wb(1) + 6;
+    flaeche(x, l, a, g.a); flaeche(x, l + a + m, b, g.b, true); const A = pixel(g.a), B = pixel(g.b); if (A) x.drawImage(A, l + 1, -1); if (B) x.drawImage(B, l + a + m + b - H - 3, -1);
+    const vorn = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, y = z[0] ? 2 : 11, re = l + a + m + b - 36;
+    text(x, name[0], l + 36, y, WEISS); text(x, z[0], l + 36, 12, vorn(0), 2); text(x, name[1], re - breit(name[1]), y, WEISS); if (z[1]) text(x, z[1], re - breit(z[1], 2), 12, vorn(1), 2);
+    const c = l + a + m / 2; text(x, art(g), Math.round(c - breit(art(g)) / 2), 4, GOLD); const w = breit(zt); if (zt === 'LIVE') { x.fillStyle = ROT; x.fillRect(Math.round(c - w / 2) - 4, 14, w + 8, 11); text(x, zt, Math.round(c - w / 2), 16, WEISS); } else text(x, zt, Math.round(c - w / 2), 16, GRAU);
+    return a + m + b;
+  }
+  const kurzN = n => n.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV)$/, '').split(' ').slice(1).join(' ') || n, wer = d => d.wer.map(kurzN).join(' + ');
+  function tdBlock(x, l, d) {
+    const pk = '+' + zahl(d.p), a = 36 + Math.max(breit(d.t), breit(pk, 2)) + 10, i = Math.max(breit(wer(d)), breit(d.was)) + 8; let q = l;
+    x.fillStyle = ROT; x.fillRect(q, 0, 30, H); text(x, 'TD', q + 4, 7, WEISS, 2); q += 30; flaeche(x, q, a + i, d.t); const c = pixel(d.t); if (c) x.drawImage(c, q + 1, -1);
+    text(x, d.t, q + 36, 2, WEISS); text(x, pk, q + 36, 12, GRUEN, 2); text(x, wer(d), q + a, 4, GOLD); text(x, d.was, q + a, 16, WEISS); return 30 + a + i;
+  }
+  // ---------- Ohne Live-Spiele: Countdowns, naechste NFL-Spiele, anstehende Matches und Titel
+  const C = window.Cloud, uhr = () => C?.uhr?.() ?? Date.now(), dt = (ms, o) => new Date(ms).toLocaleString('de-DE', {timeZone: 'Europe/Berlin', ...o}), tagK = ms => `${dt(ms, {weekday: 'short'}).replace('.', '')} ${dt(ms, {day: 'numeric', month: 'numeric'})}`, zeitK = ms => dt(ms, {hour: '2-digit', minute: '2-digit'});
+  const rest = ms => { const s = Math.max(0, Math.floor((ms - uhr()) / 1000)), t = Math.floor(s / 86400), z = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':'); return (t ? `${t} ${t === 1 ? 'Tag' : 'Tage'} ` : '') + z; };
+  function uhrBlock(x, l, e) {
+    const r = rest(e.ms), c = pixel(e.bild || 'BNFL'), a = 36 + Math.max(breit(e.titel), breit(r, 2)) + 10, i = Math.max(breit(e.o), breit(e.u)) + 8, v = x.createLinearGradient(l, 0, l + a + i, 0); v.addColorStop(0, '#2c2380'); v.addColorStop(1, '#0d0b28'); x.fillStyle = v; x.fillRect(l, 0, a + i, H);
+    if (c) x.drawImage(c, l + 2, -1); text(x, e.titel, l + 36, 2, GOLD); text(x, r, l + 36, 12, WEISS, 2); text(x, e.o, l + a, 4, WEISS); text(x, e.u, l + a, 16, GRAU); return a + i;
+  }
+  function titelBlock(x, l, e) { const b = 36 + Math.max(breit(e.titel), breit(e.t, 2)) + 8, c = pixel(e.t); flaeche(x, l, b, e.t); if (c) x.drawImage(c, l + 1, -1); text(x, e.titel, l + 36, 2, GOLD); text(x, e.t, l + 36, 12, WEISS, 2); return b; }
+  function nflBlock(x, l, g) { const p = `${g.a.k} - ${g.h.k}`, z = `${tagK(+g.d)} ${g.fest ? zeitK(+g.d) : ''}`, b = 34 + Math.max(breit(p, 2), breit(z)) + 6; x.fillStyle = '#12305e'; x.fillRect(l, 0, b, H); x.fillStyle = '#1d4a8f'; x.fillRect(l, 0, 28, H); text(x, 'NFL', l + 6, 10, WEISS); text(x, z, l + 34, 2, GOLD); text(x, p, l + 34, 12, WEISS, 2); return b; }
+  function termine() {  // alle kuenftigen Termine der Liga, der naechste zuerst
+    const Z = X.zeit, u = uhr(), l = [], dazu = (ms, titel, unten, href, bild) => { if (ms && ms > u) l.push({ms, titel, o: tagK(ms), u: unten || `${zeitK(ms)} Uhr`, href, bild}); }; if (!Z) return l;
+    const {j, p, l: ph} = Z.phase(u), z = TITEL[jetzt] || {}, saison = O.some(g => g.s === jetzt), f = Object.fromEntries(ph.map(y => [y.k, y]));
+    if (saison && !z.bb) { dazu(Z.berlin(...Z.nflDo(jetzt, 14)), `Playoffs ${jetzt}`, 'Week 14', url('saison', jetzt, 'playoffs')); const start = woche() === 16 && plan2?.length ? Math.min(...plan2.map(g => +g.d)) : woche() === 17 && plan?.length ? Math.min(...plan.map(g => +g.d)) : Z.berlin(...Z.nflDo(jetzt, 17)); dazu(start, bowl(jetzt), 'Week 17', url('saison', jetzt, 'playoffs'), `img/bowls3d/${jetzt}.png`); }
+    if (p.k === 'zu') dazu(p.bis, 'Trades öffnen', 'Off-Season', url('trade')); if (p.k === 'off' && !(C?.termine[j]?.keeperday <= f.off.bis)) dazu(p.bis, 'Tradefenster schließt', 'Off-Season', url('trade')); if (p.k === 'rs') dazu(p.bis, 'Trade Deadline', 'Week 11', url('trade'));
+    for (const s of [j, j + 1]) { const t = C?.termine[s] || {}; dazu(t.keeperday, `Keeperday ${s}`, '', '#keeperday'); dazu(t.draft, `Draft ${s}`, '', '#draft'); if ((s > jetzt || !saison) && !l.some(e => e.href === '#nfl')) dazu(Z.berlin(...Z.nflDo(s, 1)), `Kickoff ${s}`, 'Week 1', '#nfl'); }
+    return l.sort((a, b) => a.ms - b.ms).slice(0, 5);
+  }
+  function infos() {  // Reihenfolge: Weiter geht es, Matches, dann Termine und Titel im Wechsel
+    const u = Date.now(), vor = l => (l || []).filter(g => g.st === 'pre' && +g.d > u).sort((a, b) => a.d - b.d), offen = vor(plan), kommt = offen.length ? offen : vor(plan2), w = offen.length ? woche() : woche() + 1, l = [];
+    const n = offen.find(g => Object.keys(LIVE.st || {}).some(t => dabei(g, t))) || kommt[0]; if (n) l.push([uhrBlock, {ms: +n.d, titel: `Weiter mit Week ${w}`, o: `${n.a.k} - ${n.h.k}`, u: `${tagK(+n.d)} ${n.fest ? zeitK(+n.d) : ''}`, href: '#nfl'}]);
+    const m = offen.length ? spiele() : [], wichtig = m.filter(g => g.typ === 'PO' || g.tag); (wichtig.length ? wichtig : m).forEach(g => l.push([matchBlock, g, g])); kommt.filter(g => g !== n).slice(0, 4).forEach(g => l.push([nflBlock, {...g, href: '#nfl'}]));
+    const t = termine().map(e => [uhrBlock, e]), alt = TITEL[jetzt - 1]?.bb, s = [...(TITEL[jetzt]?.bb || !alt ? [] : [{t: alt, titel: `Titelverteidiger ${bowl(jetzt - 1)}`}]), ...SG.titel()].map(e => [titelBlock, {t: e.t, titel: e.titel, href: url('team', e.t)}]);
+    for (let i = 0; i < Math.max(t.length, s.length); i++) { if (s[i]) l.push(s[i]); if (t[i]) l.push(t[i]); } return l;
+  }
+  const trenner = (x, l) => { x.fillStyle = '#5a49d8'; for (let i = 0; i < 4; i++) { x.fillRect(l + 5 - i, 10 + i, 1 + 2 * i, 1); x.fillRect(l + 5 - i, 17 - i, 1 + 2 * i, 1); } return 11; };
+  function baue() {
+    const l = live(), vorher = info; info = !l.length; if (info !== vorher) weg = 0; if (kasten.hidden) { kasten.hidden = false; ort(); }
+    const c = band || leer(9000, H), x = c.getContext('2d'); x.clearRect(0, 0, 9000, H); let q = 0; bloecke = [];
+    const rein = (f, g, ...y) => { if (q > 8300) return; const b = f(x, q, ...y); bloecke.push({l: q, b, g, href: y[0]?.href}); q += b + 3; q += trenner(x, q) + 3; };
+    rein(kopfBlock); let s; if (info) { const n = infos(); n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
+    else { l.forEach(g => rein(matchBlock, g, g)); tds.slice(0, 6).forEach(d => rein(tdBlock, l.find(g => g.a === d.t || g.b === d.t), d)); s = l.map(g => `${g.na || g.a} ${zahl(LIVE.p[g.a] ?? 0)} gegen ${g.nb || g.b} ${zahl(LIVE.p[g.b] ?? 0)}`).join(', ') + '.'; }
+    band = c; lang = q; if (lesen.textContent !== s) lesen.textContent = s; neuMalen = true;
+  }
+  let sammel = 0; const bald = () => { clearTimeout(sammel); sammel = setTimeout(baue, 80); };
+
+  // ---------- Anzeige
+  const kasten = document.createElement('section'); kasten.id = 'laufband'; kasten.hidden = true; kasten.setAttribute('aria-label', 'Laufband mit den Spielständen');
+  const IK = (d, w = 18) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  kasten.innerHTML = `<p></p><div class="lbt"><canvas aria-hidden="true"></canvas></div><div class="lbk"><button type="button" data-led="rad" aria-expanded="false" aria-label="LED-Anzeige einstellen" title="LED-Anzeige einstellen"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.47.47 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7 7 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button type="button" data-led="ton"></button><button type="button" data-led="voll" aria-label="LED-Anzeige im Vollbild öffnen" title="Vollbild">${IK('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>')}</button></div>`;
+  document.body.append(kasten); const lesen = kasten.firstChild, platz = kasten.querySelector('.lbt'), tafel = platz.firstChild, bild = tafel.getContext('2d', {alpha: false});
+  // Einstellungen: Groesse und Position, gemerkt in diesem Browser
+  const GROESSE = {klein: ['Klein', .7], mittel: ['Mittel', 1], gross: ['Groß', 1.5], riesig: ['Sehr groß', 2.1]}, ORT = {unten: 'Unten', oben: 'Oben'}, SCHL = 'bnfl-led';
+  const wahl = {g: 'mittel', o: 'unten', ton: false, laut: 70}; try { const x = JSON.parse(localStorage.getItem(SCHL)); if (GROESSE[x?.g]) wahl.g = x.g; if (ORT[x?.o]) wahl.o = x.o; wahl.ton = x?.ton === true; if (x?.laut >= 0 && x.laut <= 100) wahl.laut = +x.laut; } catch {}
+  const merke = () => { try { localStorage.setItem(SCHL, JSON.stringify(wahl)); } catch {} }, ton = window.JUBEL?.({wahl, merke});
+  const hauptbalken = document.querySelector('body > header'), wurzel = document.documentElement; let buehne = null;
+  // Oben haengt das Band direkt unter dem Hauptbalken, gleich breit und mit gleicher Rundung. Bei Mittel ist es auch gleich hoch. Unten geht es ueber die ganze Seite
+  const hoehe = r => Math.round(r.height * (wahl.g === 'mittel' ? 1 : r.height > 80 ? {klein: .64, gross: 1.3, riesig: 1.6}[wahl.g] : GROESSE[wahl.g][1]));
+  function ort() {
+    const an = !kasten.hidden, oben = wahl.o === 'oben'; wurzel.classList.toggle('mitband', an && !oben); wurzel.classList.toggle('bandoben', an && oben); kasten.classList.toggle('oben', oben);
+    if (oben) { const r = hauptbalken.getBoundingClientRect(); kasten.style.cssText = `left:${r.left}px;width:${r.width}px;top:${r.bottom + 2}px;height:${hoehe(r)}px;border-radius:${Math.min(parseFloat(getComputedStyle(hauptbalken).borderRadius) || 26, r.height / 2)}px`; } else kasten.style.cssText = '';
+  }
+  let P = 3, fein = 1, spalten = 0, maske = null, weg = 0, letzt = 0, halt = false, neuMalen = true, blatt = 0;
+  function masse() {
+    ort(); const d = devicePixelRatio || 1, b = buehne ? innerWidth : platz.clientWidth; if (!b) return;
+    P = Math.max(1, buehne ? Math.floor(Math.min(Math.max(innerWidth / 170, 3.6), innerHeight * .8 / H) * d) : Math.max(1.6 * d, Math.round((innerWidth < 700 ? 2.25 : 3) * GROESSE[wahl.g][1] * d) || 2)); const oben = !buehne && wahl.o === 'oben'; if (oben) P = (hoehe(hauptbalken.getBoundingClientRect()) - 4) * d / H; fein = 1;
+    // Passt kein ganzer Bildpunkt in die Hoehe, wird groesser gemalt und verkleinert gezeigt, damit das Bild die Anzeige ausfuellt
+    const ganz = Math.floor(P + .05); if (oben && (ganz < 2 || ganz / P < .95)) { const z = Math.max(3, Math.ceil(P)); fein = P / z; P = z; } else P = Math.max(2, oben ? ganz : Math.round(P));
+    spalten = Math.ceil(b * d / P / fein);
+    tafel.width = spalten * P; tafel.height = H * P; tafel.style.width = tafel.width * fein / d + 'px'; tafel.style.height = tafel.height * fein / d + 'px'; if (!buehne) { kasten.classList.toggle('flach', H * P * fein / d < 80); const h = kasten.offsetHeight; wurzel.style.setProperty('--band', h + 'px'); }
+    // Schwarzes Raster mit runden Loechern macht aus jedem Pixel eine Leuchtdiode
+    const k = leer(P, P), x = k.getContext('2d'); if (P >= 5) { x.fillStyle = '#000000d0'; x.beginPath(); x.rect(0, 0, P, P); x.moveTo(P * .97, P / 2); x.arc(P / 2, P / 2, P * .47, 0, 7, true); x.fill('evenodd'); } else { x.fillStyle = '#00000088'; x.fillRect(P - 1, 0, 1, P); x.fillRect(0, P - 1, P - 1, 1); }
+    maske = leer(tafel.width, tafel.height); const m = maske.getContext('2d'); m.fillStyle = m.createPattern(k, 'repeat'); m.fillRect(0, 0, maske.width, maske.height); neuMalen = true;
+  }
+  const grund = () => { bild.fillStyle = '#0b0b12'; bild.fillRect(0, 0, tafel.width, tafel.height); bild.imageSmoothingEnabled = false; }, raster = () => bild.drawImage(maske, 0, 0);
+  function maleBand() { grund(); for (let q = -(Math.floor(weg) % lang); q < spalten; q += lang) { const a = Math.max(0, -q), n = Math.min(lang - a, spalten - Math.max(0, q)); if (n > 0) bild.drawImage(band, a, 0, n, H, (q + a) * P, 0, n * P, H * P); } raster(); }
+  // Touchdown: erst blinkt TOUCHDOWN in der Teamfarbe (hoechstens zweimal je Sekunde), dann laufen Team, Punkte und Spieler durch
+  function starteTD(d) {
+    const x0 = leer(1400, H).getContext('2d'), b = tdBlock(x0, 0, d); schau = {d, c: x0.canvas, b, t: 0, x: null, halt: 0, stand: -1}; ton?.jubel({...d, wer: d.wer.map(n => { const m = /^(\S+) \1 Defense$/.exec(n), g = m && plan?.find(g => g.a.k === m[1] || g.h.k === m[1]); return m ? `${g ? (g.a.k === m[1] ? g.a : g.h).n : m[1]} Defense` : n; })});
+  }
+  function maleTD(dt) {
+    const s = schau; s.t += dt; const ruhe = ruhig.matches;
+    if (s.t < 2.6) {
+      const i = ruhe ? 0 : Math.floor(s.t * 4) % 2; if (i === s.stand) return; s.stand = i; const c = leer(spalten, H), x = c.getContext('2d'), g = breit('TOUCHDOWN', 3) <= spalten - 4 ? 3 : 2;
+      x.fillStyle = misch(bg(s.d.t), i ? 1 : .35); x.fillRect(0, 0, spalten, H); const w = breit('TOUCHDOWN', g), l = Math.round((spalten - w) / 2), lg = pixel(s.d.t);
+      if (lg) for (const q of [l - 40, l + w + 9, l - 84, l + w + 53]) x.drawImage(lg, q, -1);
+      text(x, 'TOUCHDOWN', l + 1, Math.round((H - 7 * g) / 2) + 1, '#000000', g); text(x, 'TOUCHDOWN', l, Math.round((H - 7 * g) / 2), i ? WEISS : GOLD, g); grund(); bild.drawImage(c, 0, 0, spalten, H, 0, 0, spalten * P, H * P); raster(); return;
+    }
+    const mitte = Math.max(4, Math.round((spalten - s.b) / 2)), passt = s.b <= spalten - 8; s.x ??= ruhe ? mitte : spalten;
+    if (!ruhe && s.x > mitte) s.x = Math.max(mitte, s.x - dt * TEMPO * 5); else if (s.halt < (passt ? 5 : 2)) s.halt += dt; else if (ruhe) { schau = null; neuMalen = true; return; } else s.x -= dt * TEMPO * (passt ? 5 : 1.8);
+    if (s.x < -s.b) { schau = null; neuMalen = true; return; }
+    grund(); bild.drawImage(s.c, 0, 0, s.b, H, Math.round(s.x) * P, 0, s.b * P, H * P); raster();
+  }
+  let z0 = 0; function takt(t) {
+    requestAnimationFrame(takt); if (t - z0 < 15) return; const dt = Math.min(.1, (t - z0) / 1000); z0 = t; if (kasten.hidden || !band || !maske || document.hidden) return;
+    if (info && Math.floor(uhr() / 1000) !== tick) { tick = Math.floor(uhr() / 1000); baue(); }
+    if (!schau && schlange.length) starteTD(schlange.shift()); if (schau) { maleTD(dt); return; }
+    if (ruhig.matches) { if ((blatt += dt) > 6) { blatt = 0; const n = bloecke.findIndex(b => b.l > weg % lang); weg = bloecke[Math.max(0, n)].l; neuMalen = true; } } else if (!halt) weg = (weg + dt * TEMPO) % lang;
+    const s = Math.floor(weg); if (s !== letzt || neuMalen) { letzt = s; neuMalen = false; maleBand(); }
+  }
+  tafel.addEventListener('pointerenter', e => halt = !buehne && e.pointerType === 'mouse'); tafel.addEventListener('pointerleave', () => halt = false);
+  // Klick auf ein Spiel oder einen Touchdown oeffnet das Match
+  tafel.addEventListener('click', e => { if (buehne) return; const l = spiele(); if (schau) { const g = l.find(g => g.a === schau.d.t || g.b === schau.d.t); if (g) window.MF.zeig(g); return; } const q = (Math.floor(weg) + e.offsetX * (devicePixelRatio || 1) / P / fein) % lang, b = bloecke.find(b => q >= b.l && q < b.l + b.b); if (b?.g) window.MF.zeig(b.g); else if (b?.href) location.hash = b.href; });
+
+  // ---------- Zahnrad: kleines Fenster mit Groesse und Position
+  const feld = document.createElement('div'); feld.id = 'ledwahl'; feld.hidden = true; feld.setAttribute('role', 'dialog'); feld.setAttribute('aria-label', 'LED-Anzeige einstellen'); kasten.after(feld);
+  const rad = kasten.querySelector('[data-led=rad]'), gruppe = (k, n, l) => `<h2>${n}</h2><div role="group" aria-label="${n}">${Object.entries(l).map(([w, x]) => `<button type="button" data-lw="${k}|${w}" aria-pressed="${wahl[k] === w}">${Array.isArray(x) ? x[0] : x}</button>`).join('')}</div>`;
+  // Ton: Stummschalter und Regler stehen im Fenster und im Vollbild, der Stummschalter auch am Band
+  const LAUTSPR = '<path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/>', tonBild = () => IK(LAUTSPR + (wahl.ton && wahl.laut ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'), 21), tonText = () => wahl.ton ? 'Ton ausschalten' : 'Ton einschalten';
+  const tonKnopf = () => `<button type="button" data-lt="stumm" aria-label="${tonText()}" title="${tonText()}">${tonBild()}</button>`, regler = () => `<input type="range" min="0" max="100" step="5" value="${wahl.ton ? wahl.laut : 0}" data-lt="laut" aria-label="Lautstärke">`;
+  function tonZeig() { const b = kasten.querySelector('[data-led=ton]'); for (const k of [b, ...document.querySelectorAll('[data-lt=stumm]')]) { k.innerHTML = tonBild(); k.title = tonText(); k.setAttribute('aria-label', tonText()); } document.querySelectorAll('[data-lt=laut]').forEach(e => { if (e !== document.activeElement || !wahl.ton) e.value = wahl.ton ? wahl.laut : 0; }); }
+  const umschalten = () => { ton.setz({ton: !wahl.ton, laut: wahl.laut || 70}); document.querySelectorAll('[data-lt=laut]').forEach(e => e.value = wahl.ton ? wahl.laut : 0); tonZeig(); };
+  if (ton) { kasten.querySelector('[data-led=ton]').addEventListener('click', umschalten); tonZeig(); } else kasten.querySelector('[data-led=ton]').remove();
+  document.addEventListener('click', e => { const k = e.target.closest?.('[data-lt]')?.dataset.lt; if (k === 'stumm') umschalten(); if (k === 'probe') { if (!wahl.ton || !wahl.laut) umschalten(); const l = spiele(), t = window.Cloud?.wer?.team, g = l.find(g => g.a === t || g.b === t) || l[0], n = g ? (g.a === t || g.b === t ? t : g.a) : t || Object.keys(DIV[jetzt])[0], id = (LIVE.st?.[n] || []).find(id => /^(RB|WR|TE)$/.test(sp(id)[1])); ton.jubel({t: n, wer: id ? [sp(id)[0]] : []}); } });
+  document.addEventListener('input', e => { if (e.target.dataset?.lt !== 'laut') return; const v = +e.target.value; ton.setz(v ? {ton: true, laut: v} : {ton: false}); tonZeig(); });
+  function maleFeld() { feld.innerHTML = gruppe('g', 'Größe', GROESSE) + gruppe('o', 'Position', ORT) + (!ton ? '' : `<h2>Jubel bei Touchdowns</h2><div class="lwt">${tonKnopf()}${regler()}<button type="button" data-lt="probe">Probe</button></div>${ton.englisch ? '' : '<p>Dieser Browser hat keine englische Stimme. Die Ansage klingt deshalb deutsch.</p>'}`); const r = kasten.getBoundingClientRect(); feld.style.cssText = `right:${Math.max(10, wurzel.clientWidth - r.right + 6)}px;` + (wahl.o === 'oben' ? `top:${r.bottom + 8}px` : `bottom:${innerHeight - r.top + 8}px`); }
+  const feldZu = () => { if (feld.hidden) return; feld.hidden = true; rad.setAttribute('aria-expanded', 'false'); };
+  rad.addEventListener('click', () => { if (!feld.hidden) return feldZu(); feld.hidden = false; rad.setAttribute('aria-expanded', 'true'); maleFeld(); feld.querySelector('[aria-pressed=true]').focus({preventScroll: true}); });
+  feld.addEventListener('click', e => { const b = e.target.closest('[data-lw]'); if (!b) return; const [k, w] = b.dataset.lw.split('|'); wahl[k] = w; merke(); masse(); dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll')); maleFeld(); feld.querySelector(`[data-lw="${k}|${w}"]`).focus({preventScroll: true}); });
+  document.addEventListener('pointerdown', e => { if (!feld.contains(e.target) && !rad.contains(e.target)) feldZu(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !feld.hidden) { feldZu(); rad.focus({preventScroll: true}); } }); addEventListener('resize', feldZu);
+
+  // ---------- Vollbild: nur das Band, gross in der Mitte. Der Bildschirm bleibt dabei an, wenn der Browser das kann
+  function gross() {
+    if (buehne || document.querySelector('dialog[open]')) return; feldZu(); const d = buehne = document.createElement('dialog'); d.id = 'ledbuehne'; d.setAttribute('aria-label', 'LED-Anzeige im Vollbild'); d.innerHTML = `<button type="button" aria-label="Vollbild schließen">${IK('<path d="M5 5l14 14M19 5L5 19"/>', 24)}</button>${ton ? `<div class="lbt2">${tonKnopf()}${regler()}</div>` : ''}`;
+    kasten.style.height = kasten.offsetHeight + 'px'; document.body.append(d); d.prepend(tafel); d.showModal(); d.focus(); let ruhe = 0, wach = null, war = false;
+    const zeig = () => { d.classList.add('da'); clearTimeout(ruhe); ruhe = setTimeout(() => d.classList.remove('da'), 3500); }, licht = async () => { try { if (!document.hidden && d.open) wach = await navigator.wakeLock?.request('screen'); if (!d.open) wach?.release(); } catch {} };
+    const voll = () => { if (document.fullscreenElement === d) war = true; else if (war && d.open) d.close(); setTimeout(masse, 60); };
+    d.addEventListener('pointermove', zeig); d.addEventListener('pointerdown', zeig); d.addEventListener('keydown', zeig); d.querySelector('button').addEventListener('click', () => d.close()); document.addEventListener('visibilitychange', licht); document.addEventListener('fullscreenchange', voll);
+    d.addEventListener('close', () => { buehne = null; clearTimeout(ruhe); document.removeEventListener('visibilitychange', licht); document.removeEventListener('fullscreenchange', voll); wach?.release().catch(() => {}); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); platz.append(tafel); kasten.style.height = ''; d.remove(); halt = false; masse(); kasten.querySelector('[data-led=voll]').focus({preventScroll: true}); });
+    halt = false; zeig(); licht(); masse(); d.requestFullscreen?.({navigationUI: 'hide'}).catch(() => {});
+  }
+  kasten.querySelector('[data-led=voll]').addEventListener('click', gross);
+
+  // ---------- Touchdowns: Text von ESPN lesen und mit den Punkteregeln der Liga bewerten
+  const gleich = n => rein(n).replace(/[^A-Z ]/g, '').replace(/ (JR|SR|II|III|IV)$/, '').trim(), KZ = {WSH: 'WAS', JAC: 'JAX', LA: 'LAR'}, r2 = v => Math.round(v * 100) / 100;
+  function lies(p) {
+    const t = p.text || '', y = +(/ (\d+) Yds? /i.exec(t)?.[1] || 0); let m;
+    if (m = /^(.+?) \d+ Yds? pass from (.+?)(?= \(| PAT|\s*$)/i.exec(t)) return {was: `${y} Yd Pass`, l: [[m[2], 6 + y * .04], [m[1], 7 + y * .1]]};
+    if (m = /^(.+?) \d+ Yds? (?:rush|run)/i.exec(t)) return {was: `${y} Yd Lauf`, l: [[m[1], 6 + y * .1]]};
+    const n = (/^(.+?) (?:\d+ Yds?|Fumble|Interception|Blocked)/i.exec(t) || [])[1] || '', eigen = /own/i.test(p.type?.text || '');
+    if (/interception/i.test(t)) return {was: `${y} Yd Interception`, l: [[n, 8, 'DL']], def: 8};
+    if (/block/i.test(t.split('(')[0])) return {was: 'Geblockter Kick', l: [[n, 8, 'DL']], def: 7};
+    if (/fumble/i.test(t)) return {was: y ? `${y} Yd Fumble` : 'Fumble', l: [[n, 7]], def: eigen ? 0 : 7};
+    if (/punt|kickoff/i.test(t)) return {was: `${y} Yd Return`, l: [[n, 6 + y * .04]], def: 6};
+    return null;
+  }
+  // Kurzform aus dem Spielzug: J.Burrow passt zu Joe Burrow, Bi.Robinson zu Bijan Robinson
+  const passt = (kurz, n) => { const m = /^([A-Z][A-Za-z']{0,3})\.\s?(.+)$/.exec(kurz), i = n.indexOf(' '); return m && !/^St$/.test(m[1]) ? n.toLowerCase().startsWith(m[1].toLowerCase()) && gleich(n.slice(i + 1)) === gleich(m[2]) : gleich(kurz) === gleich(n); };
+  const NAME = `[A-Z][A-Za-z']{0,3}\\.\\s?(?:St\\.\\s?)?[A-Z][A-Za-z'’-]+(?: (?:Jr|Sr|II|III|IV)\\b\\.?)?`;
+  function ausZug(z) {  // macht aus dem Text des letzten Spielzugs einen Text wie im Spielbericht, sonst null
+    let t = z.text; if (/NULLIFIED|No Play/i.test(t)) return null; if (/REVERSED/.test(t)) t = t.split(/REVERSED\.?/).pop(); const i = t.indexOf('TOUCHDOWN'); if (i < 0) return /touchdown/i.test(z.art) && lies({text: t}) ? t : null;
+    t = t.slice(0, i).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/^.*eligible\.\s/, '').replace(/\s+/g, ' ').trim(); const y = +(t.match(/for (\d+) yards?/g)?.at(-1).match(/\d+/)[0] ?? z.y), f = (r, k = 1) => [...t.matchAll(new RegExp(r, 'g'))].at(-1)?.[k];
+    if (/INTERCEPTED|FUMBLES|BLOCKED|punts|kicks/.test(t)) { const n = f(`(${NAME})(?: to [^.]*?)? for \\d+ yards?,?\\s*$`); return !n ? null : `${n} ${y} Yd ${/INTERCEPTED/.test(t) ? 'Interception Return' : /FUMBLES|MUFFS/.test(t) ? 'Fumble Return' : /BLOCKED/.test(t) ? 'Return of Blocked Kick' : /punts/.test(t) ? 'Punt Return' : 'Kickoff Return'}`; }
+    const p = new RegExp(`(${NAME}) pass .*?\\bto (${NAME})`).exec(t); if (p) return `${p[2]} ${y} Yd pass from ${p[1]}`; if (/ pass /.test(t)) return null;
+    const n = f(`(${NAME}) (?:left|right|up|scrambles|rushes|middle|kneels)`) || new RegExp(NAME).exec(t)?.[0]; return n ? `${n} ${y} Yd Rush` : null;
+  }
+  function werte(p, k, g) {  // Punkte je BNFL-Team, nur Starter zaehlen
+    const x = lies(p); if (!x) return []; const nfl = KZ[p.team?.abbreviation] || p.team?.abbreviation, je = {};
+    for (const [t, ids] of Object.entries(LIVE.st || {})) for (const id of ids) { const [n, pos, v] = sp(id); let q = 0; if (pos === 'DEF') q = (KZ[id] || id) === nfl ? x.def || 0 : 0; else if ((KZ[v] || v) === nfl) { const y = x.l.find(z => passt(z[0], n)); q = y && (y[2] !== 'DL' || /^(DL|DE|DT|LB)$/.test(pos)) ? y[1] : 0; } if (q) { je[t] ??= {p: 0, wer: []}; je[t].p += q; je[t].wer.push(pos === 'DEF' ? `${nfl} ${nfl} Defense` : n); } }
+    return Object.entries(je).map(([t, y]) => ({id: `${p.id}|${t}`, t, p: r2(y.p), wer: y.wer, was: x.was, z: +g.d + (p.period?.number || 1) * 1e6 - (p.clock?.value || 0) * 1e3}));
+  }
+  const buch = {}, gemeldet = new Set(); let erst = true, letzterZug = '', punkteZ = 0, folge = 0;  // je NFL-Spiel: {a, h} beim letzten Bericht, l = Touchdowns, n = Versuche, bis der neue Touchdown im Bericht steht
+  const sammle = () => { const l = laufend(); tds = l.flatMap(g => buch[g.id]?.l || []).sort((x, y) => y.z - x.z); };  // nur aus laufenden NFL-Spielen
+  async function bericht(g, neu) {
+    const b = buch[g.id] ??= {l: [], n: 0}; if (b.laedt || neu && Date.now() - (b.z || 0) < 8000) return; b.laedt = true; b.z = Date.now();
+    try { const r = await fetch(BERICHT + g.id); if (!r.ok) throw r.status; const j = await r.json(), alt = b.anzahl ?? 0, T = (j.scoringPlays || []).filter(p => p.scoringType?.name === 'touchdown' || /touchdown/i.test(p.type?.text || '')), bekannt = new Set(b.l.map(d => d.id));
+      const ids = new Set(T.map(p => String(p.id))), eilig = b.l.filter(d => d.eil && Date.now() - d.eil < 18e4 && !ids.has(d.id.split('|')[0])); b.l = [...T.flatMap(p => werte(p, g.id, g)), ...eilig]; b.n = neu && T.length <= alt ? b.n + 1 : 0; b.anzahl = T.length; if (!b.n || b.n > 20) { b.a = g.a.p; b.h = g.h.p; b.n = 0; }
+      const frisch = b.l.filter(d => !bekannt.has(d.id) && !gemeldet.has(d.id)); b.l.forEach(d => gemeldet.add(d.id)); if (neu) schlange.push(...frisch.slice(-3));
+      sammle(); bald();
+    } catch {} finally { b.laedt = false; }
+  }
+  // Touchdown direkt aus dem letzten Spielzug. Der Spielbericht bestaetigt ihn spaeter unter derselben Nummer, dann wird nicht noch einmal gejubelt
+  function eilmeldung(g) {
+    const z = g.zug; if (!z || !/touchdown/i.test(z.art + z.text)) return; const text = ausZug(z); if (!text) return; const b = buch[g.id] ??= {l: [], n: 0, a: 0, h: 0, anzahl: 0};
+    const l = werte({id: z.id, text, type: {text: z.art}, team: {abbreviation: z.team}, period: {number: g.q}, clock: {value: (g.uhr || '0:0').split(':').reduce((m, s) => m * 60 + +s, 0)}}, g.id, g).filter(d => !gemeldet.has(d.id)); if (!l.length) return;
+    l.forEach(d => { d.eil = Date.now(); gemeldet.add(d.id); }); b.l.push(...l); schlange.push(...l); sammle(); bald();
+  }
+  // Neue Punkte holen, sobald sich in einem Spiel etwas getan hat, und kurz danach noch einmal, weil die Statistik etwas nachlaeuft
+  function punkte(lauf) {
+    if (!lauf.length) return; const s = lauf.map(g => `${g.zug?.id}|${g.a.p}|${g.h.p}`).join(); if (s !== letzterZug) { letzterZug = s; folge = 3; } if (folge > 0 || Date.now() - punkteZ > 3e4) { if (Date.now() - punkteZ < 7000) return; folge--; punkteZ = Date.now(); ladeStat(); }
+  }
+  async function hole() {  // nur laufende NFL-Spiele, ein beendetes noch genau einmal, falls es mit einem Touchdown endete
+    if (document.hidden || !O.some(g => g.s === jetzt)) return; const w = woche(), luecke = Date.now() - planZeit; let l; try { l = await NF.lade(w); } catch { return; }
+    if (w === 16 || w < 17 && l.every(g => g.st === 'post')) plan2 = await NF.lade(w + 1).catch(() => plan2); plan = l; planZeit = Date.now(); const lauf = laufend(); for (const g of lauf) if (buch[g.id]) buch[g.id].aus = false; sammle(); bald(); punkte(lauf); if (!LIVE.st) return;
+    if (erst) { erst = false; await Promise.all(lauf.map(g => bericht(g, false))); return; }
+    for (const g of l) if (g.st === 'in' || g.st === 'post' && buch[g.id] && !buch[g.id].aus && luecke < 9e4) eilmeldung(g);
+    for (const g of l) { const b = buch[g.id]; if (g.st === 'pre' || g.st === 'post' && (!b || b.aus)) continue; if (g.st === 'post') { b.aus = true; if (luecke > 9e4) continue; } const c = b || (buch[g.id] = {l: [], n: 0, a: 0, h: 0, anzahl: 0}); if (g.a.p - c.a >= 6 || g.h.p - c.h >= 6 || g.a.p < c.a || g.h.p < c.h) await bericht(g, true); }
+  }
+  const beob = new ResizeObserver(() => { if (!buehne) masse(); }); beob.observe(platz); beob.observe(hauptbalken); addEventListener('resize', masse); addEventListener('bnfl-live', () => { bald(); hole(); }); document.addEventListener('visibilitychange', hole);
+  baue(); masse(); hole(); const runde = async () => { await hole(); setTimeout(runde, laufend().length ? 5000 : 15000); }; setTimeout(runde, 5000); addEventListener('bnfl-punkte', bald); requestAnimationFrame(takt);
+  return {td: d => schlange.push(d), werte, ausZug, lies, passt, ton, get tds() { return tds; }};
+};

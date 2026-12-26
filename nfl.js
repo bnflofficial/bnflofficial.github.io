@@ -8,13 +8,15 @@ window.NFLPLAN = ({S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerB
   const zeit = o => { const f = new Intl.DateTimeFormat('de-DE', {timeZone: 'Europe/Berlin', ...o}); return d => f.format(d); }, uhr = zeit({hour: '2-digit', minute: '2-digit'}), tagK = zeit({weekday: 'short'}), tagL = zeit({weekday: 'long', day: 'numeric', month: 'long'}), datum = zeit({day: 'numeric', month: 'numeric'});
   const kz = k => ({WSH: 'WAS', JAC: 'JAX', LA: 'LAR'})[k] || k;
   let stand = null, erst = null;  // stand: {jahr, w} laut ESPN, w = laufende Woche
+  // Letzter Spielzug: steht hier 10 bis 30 Sekunden frueher als im Spielbericht
+  const zug = c => { const z = c.situation?.lastPlay; return z && {id: String(z.id), text: z.text || '', art: z.type?.text || '', y: z.statYardage || 0, team: kz(c.competitors.find(x => x.team.id === z.team?.id)?.team.abbreviation || '')}; };
   const liste = j => (j.events || []).map(e => {
     const c = e.competitions[0], s = e.status, t = x => { const y = c.competitors.find(z => z.homeAway === x); return {k: kz(y.team.abbreviation), n: y.team.shortDisplayName || y.team.displayName, p: +y.score || 0, b: y.records?.[0]?.summary || ''}; };
-    return {id: e.id, d: new Date(e.date), fest: c.timeValid !== false, st: s.type.state, art: s.type.name, uhr: s.displayClock, q: s.period, a: t('away'), h: t('home')};
+    return {id: e.id, d: new Date(e.date), fest: c.timeValid !== false, st: s.type.state, art: s.type.name, uhr: s.displayClock, q: s.period, a: t('away'), h: t('home'), zug: zug(c)};
   }).sort((x, y) => x.d - y.d);
-  const hole = q => fetch(API + q).then(r => { if (!r.ok) throw r.status; return r.json(); });
-  // Laufende Wochen gelten eine Minute, alles andere eine halbe Stunde
-  const frisch = x => x && Date.now() - x.z < (x.fehler ? 2e4 : x.l.some(g => g.st === 'in' || g.st === 'pre' && g.d < Date.now()) ? 55e3 : 18e5);
+  const hole = q => fetch(API + q, {cache: 'no-store'}).then(r => { if (!r.ok) throw r.status; return r.json(); });
+  // Laeuft ein Spiel, gilt der Stand 4,5 Sekunden, kurz vor dem Anpfiff 18 Sekunden, alles andere eine halbe Stunde
+  const frisch = x => x && Date.now() - x.z < (x.fehler ? 2e4 : x.l.some(g => g.st === 'in') ? 4500 : x.l.some(g => g.st === 'pre' && g.d < Date.now()) ? 18e3 : 18e5);
   const bereit = () => stand ? Promise.resolve(stand) : erst ??= hole('').then(j => {
     const n = j.week?.number || 1, t = j.leagues?.[0]?.season?.type?.type ?? j.season?.type; stand = {jahr: j.leagues[0].season.year, w: t === 1 ? 1 : t === 2 ? n : t === 3 ? Math.min(22, 18 + n) : 22};
     return stand; }).catch(e => { setTimeout(() => erst = null, 2e4); throw e; });

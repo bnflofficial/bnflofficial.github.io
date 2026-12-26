@@ -1050,3 +1050,25 @@ main .voll.gew table:not([class]) tbody tr[style]>td:nth-child(2){border-radius:
 .nfgr.nur{border-color:#ffffff3d;background:linear-gradient(100deg,#4a5578,#141c3f 70%)}.nfgr.nur>img{filter:grayscale(1) brightness(.8);opacity:.75}
 .nfm{margin:8px 2px 0;font-size:14px;font-weight:700;color:var(--gold);text-align:center}
 @media(max-width:560px){.nfgr{padding:12px 14px 12px 104px;min-height:104px}.nfgr>img{width:124px;height:124px;margin-top:-62px;left:-24px}.nfgr p{font-size:14.5px}}
+/* LED-Laufband am unteren Rand (lauf.js) */
+#laufband{position:fixed;z-index:4;left:0;right:0;bottom:0;overflow:hidden;padding:5px 0 calc(5px + env(safe-area-inset-bottom));background:linear-gradient(#3a3d49,#15161d 5px,#08080c 60%);border-top:2px solid #7f6dff;box-shadow:0 -2px 14px #7f6dff80,0 -10px 26px #000a}#laufband[hidden]{display:none}
+#laufband canvas{display:block;cursor:pointer;touch-action:manipulation}#laufband p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mitband body{padding-bottom:var(--band,0)}.mitband .kbar,.mitband .taul{bottom:calc(12px + var(--band,0px))}
+@media print{#laufband{display:none}}
+/* LED-Band: Bedienung rechts, Position oben unter dem Hauptbalken, Vollbild */
+#laufband{display:flex;box-sizing:border-box}#laufband .lbt{flex:1;min-width:0;overflow:hidden;align-self:flex-start}#laufband .lbk{flex:none;display:flex;flex-direction:column;justify-content:space-between;width:38px;border-left:2px solid #000;background:#15161d}#laufband.flach .lbk{flex-direction:row;width:76px}#laufband.flach:has([data-led=ton]) .lbk{width:108px}@media(max-width:700px){#laufband.flach:has([data-led=ton]) .lbk{width:76px}#laufband.flach [data-led=ton]{display:none}}
+#laufband .lbk button,#ledbuehne button{display:grid;place-items:center;flex:1;margin:0;padding:0;border:0;border-radius:0;background:none;color:#c9d0ea;cursor:pointer}#laufband .lbk button:is(:hover,[aria-expanded=true]){color:#fff;background:#7f6dff66}
+#laufband.oben{right:auto;bottom:auto;padding:0;border:2px solid #7f6dff;align-items:center;box-shadow:0 0 12px #7f6dff70,0 10px 22px #000a}
+.bandoben main{padding-top:calc(var(--band,0px) + 2px)}.bandoben .lichter{translate:0 calc(var(--band,0px) + 2px)}
+#laufband.oben .lbt{align-self:center}#laufband.oben .lbk{align-self:stretch}#laufband.oben.flach .lbk{width:88px;padding-right:10px;box-sizing:border-box}#laufband.oben.flach:has([data-led=ton]) .lbk{width:120px}@media(max-width:700px){#laufband.oben.flach:has([data-led=ton]) .lbk{width:88px}}
+#ledwahl{position:fixed;z-index:6;width:min(300px,calc(100vw - 20px));box-sizing:border-box;padding:12px 14px 14px;border-radius:18px;border:1px solid #ffffff40;background:#1a2350;box-shadow:0 14px 34px #000c}#ledwahl[hidden]{display:none}
+#ledwahl h2{margin:2px 0 7px;font-size:16px}#ledwahl div{display:grid;grid-template-columns:1fr 1fr;gap:6px}#ledwahl div+h2{margin-top:13px}#ledwahl button{margin:0;padding:10px 6px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}#ledwahl button[aria-pressed=true]{background:#6c5cff;border-color:#a79dff}
+#ledbuehne{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;overflow:hidden;cursor:none}#ledbuehne[open]{display:grid;place-items:center}#ledbuehne.da{cursor:default}#ledbuehne::backdrop{background:#000}
+#ledwahl .lwt{grid-template-columns:44px 1fr auto;align-items:center}#ledwahl .lwt button{display:grid;place-items:center;min-height:42px;padding:6px 12px}#ledwahl .lwt [data-lt=stumm]{padding:0}input[data-lt=laut]{width:100%;min-width:0;height:32px;margin:0;accent-color:#8d7dff;cursor:pointer}
+#ledwahl p{margin:9px 0 0;font-size:14px;line-height:1.35;color:#c9d0ea}
+.lbt2{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;opacity:0;transition:opacity .3s}.lbt2 input{width:min(200px,40vw)}#ledbuehne.da .lbt2,.lbt2:focus-within{opacity:1}#ledbuehne .lbt2 button{position:static;flex:none}
+#ledbuehne canvas{display:block;box-shadow:0 0 0 6px #15161d,0 0 60px #7f6dff73}
+#ledbuehne button{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:#2a2f45;opacity:0;transition:opacity .3s}#ledbuehne.da button,#ledbuehne button:focus-visible{opacity:1}
+@media print{#ledwahl{display:none}}
+html.bandoben{scroll-padding-top:calc(96px + var(--band,0px))}@media(max-width:760px){html.bandoben{scroll-padding-top:calc(130px + var(--band,0px))}}
+:root:has(#ledbuehne[open]){overflow:hidden}

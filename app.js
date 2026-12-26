@@ -345,13 +345,32 @@ function zeigeLive() {
   document.querySelectorAll('[data-livechip]').forEach(e => { e.hidden = !(da && +e.dataset.livechip === LIVE.w); e.textContent = LIVE.laeuft ? 'Live' : 'Vorläufig'; e.classList.toggle('an', LIVE.laeuft); });
   document.querySelectorAll('[data-livestand]').forEach(e => { e.hidden = !da; if (da) e.textContent = `${LIVE.laeuft ? 'Live-Punkte' : 'Vorläufige Punkte'} von Sleeper, Stand ${LIVE.zeit.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr.`; });
 }
+// Sleeper gibt den Matchup-Stand nur jede Minute neu heraus, die Spielerstatistiken alle paar Sekunden. Laeuft etwas, rechnen wir die Punkte der Starter
+// deshalb selbst mit den Punkteregeln der Liga aus. Sind die Statistiken aelter als zweieinhalb Minuten, gilt wieder der Matchup-Stand
+let regelnSL = null, statLauf = false;
+function livePunkte() {
+  const neu = LIVE.stat && LIVE.stat.w === LIVE.w && Date.now() - LIVE.stat.z < 15e4; LIVE.pp = {};
+  LIVE.p = Object.fromEntries(Object.entries(LIVE.m || {}).map(([t, x]) => {
+    if (!neu) return [t, +(x.fest ?? x.p)]; let s = 0; for (const id of LIVE.st[t] || []) s += LIVE.pp[id] = LIVE.stat.p[id] ?? x.pp[id] ?? 0; return [t, +(x.fest ?? Math.round(s * 100) / 100)]; }));
+}
+async function ladeStat() {
+  const id = SL?.liga[jetzt], w = LIVE.w; if (!id || !w || !LIVE.st || statLauf || document.hidden || Date.now() - (LIVE.stat?.z || 0) < 4000) return; statLauf = true;
+  const hole = u => fetch(u, {cache: 'no-store'}).then(r => { if (!r.ok) throw r.status; return r.json(); });
+  try {
+    regelnSL ??= (await hole(`https://api.sleeper.app/v1/league/${id}`)).scoring_settings;
+    const l = await hole(`https://api.sleeper.com/stats/nfl/${jetzt}/${w}?season_type=regular${['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL', 'LB', 'DB'].map(p => `&position[]=${p}`).join('')}`), dabei = new Set(Object.values(LIVE.st).flat()), p = {};
+    for (const x of l) if (dabei.has(x.player_id)) { let s = 0; for (const [k, v] of Object.entries(x.stats || {})) s += (regelnSL[k] || 0) * v; p[x.player_id] = Math.round(s * 100) / 100; }
+    LIVE.stat = {w, p, z: Date.now()}; LIVE.zeit = new Date(); livePunkte(); zeigeLive(); dispatchEvent(new Event('bnfl-punkte'));
+  } catch {} finally { statLauf = false; }
+}
 async function ladeLive() {
   const id = SL?.liga[jetzt], l = O.filter(g => g.s === jetzt); if (!id || !l.length || document.hidden) return;
   const w = Math.min(...l.map(g => g.w)), hole = p => fetch('https://api.sleeper.app/v1/' + p).then(r => { if (!r.ok) throw r.status; return r.json(); });
   try {
     const [st, m] = await Promise.all([hole('state/nfl'), hole(`league/${id}/matchups/${w}`)]);
-    LIVE.p = Object.fromEntries(m.map(x => [SL.roster[jetzt][x.roster_id], +(x.custom_points ?? x.points ?? 0)]));
-    LIVE.w = w; LIVE.zeit = new Date(); LIVE.laeuft = +st.season === jetzt && st.season_type === 'regular' && st.week === w; zeigeLive();
+    LIVE.m = Object.fromEntries(m.map(x => [SL.roster[jetzt][x.roster_id], {fest: x.custom_points, p: +(x.points ?? 0), pp: x.players_points || {}}]));
+    LIVE.st = Object.fromEntries(m.map(x => [SL.roster[jetzt][x.roster_id], (x.starters || []).filter(q => q && q !== '0')]));
+    LIVE.w = w; livePunkte(); LIVE.zeit = new Date(); LIVE.laeuft = +st.season === jetzt && st.season_type === 'regular' && st.week === w; zeigeLive(); dispatchEvent(new Event('bnfl-live'));
   } catch {}  // ohne Sleeper bleibt die Seite einfach bei den Daten aus daten.js
 }
 
@@ -374,7 +393,7 @@ window.NF = window.NFLPLAN({S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi,
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
-window.MF = window.MATCH({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG});
+window.MF = window.MATCH({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
 const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN});
@@ -706,5 +725,7 @@ const wt = new Date(); if (wt.getMonth() === 11 || wt.getMonth() === 0 && wt.get
   kopf.insertAdjacentHTML('beforeend', `<span class="lichter" aria-hidden="true">${'<i></i>'.repeat(20)}</span>`);
   document.body.insertAdjacentHTML('beforeend', `<div class="schnee" aria-hidden="true">${Array.from({length: 26}, () => { const g = zuf(2.5, 6.5), d = zuf(13, 26); return `<i style="left:${zuf(0, 100).toFixed(1)}%;width:${g.toFixed(1)}px;height:${g.toFixed(1)}px;opacity:${zuf(.3, .7).toFixed(2)};--x:${zuf(-60, 60).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${zuf(0, d).toFixed(1)}s"></i>`; }).join('')}</div>`);
 }
+// LED-Laufband mit Spielstaenden und Touchdowns: steht in lauf.js
+window.LB = window.LAUFBAND({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
 zeige(); X.start(); ladeLive(); setInterval(ladeLive, 60000); document.addEventListener('visibilitychange', ladeLive);
 }
