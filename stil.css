@@ -816,7 +816,6 @@ button:disabled{opacity:.42;cursor:not-allowed!important}
 @media(max-width:760px){.pfe header>.nl{margin-left:-128px;bottom:-44px;width:256px;height:256px;-webkit-mask:none;mask:none}.pfe header{background:linear-gradient(color-mix(in srgb,var(--tb) 45%,#111936),color-mix(in srgb,var(--tb) 88%,#000))!important}}
 @media(min-width:761px){.pfe header>.nl:has([src*="liga/BNFL"]){left:52px;top:10px;width:270px;height:270px;-webkit-mask:none;mask:none}.pfe header>.nl:has([src*="liga/BNFL"]) img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask:none;mask:none}}
 .tkerk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.tkerk div{padding:10px 13px;border-radius:14px;background:#ffffff12}.tkerk dt{font-weight:700;font-size:18px;color:#ffd977}.tkerk dd{margin:4px 0 0;font-size:15px;line-height:1.35}@media(max-width:900px){.tkerk{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.tkerk{grid-template-columns:1fr}}
-.tcdl dd small{font-size:.62em;color:#d3daec;white-space:nowrap}
 /* Defenses: dezenter Kreis in NFL-Teamfarben, sitzt wie die Spielerfotos rechts vor dem BNFL-Logo */
 .tktab .tksp .bf.def,.pfe header>.bf.def{overflow:visible;aspect-ratio:1}.tktab .tksp .bf.def>.bh,.pfe header>.bf.def>.bh{left:0;width:100%}
 @media(min-width:761px){.tktab .tksp .bf.bf.def{left:66px;top:10px;bottom:auto;width:52px}.tktab.viel .tksp .bf.bf.def{left:48px}}
