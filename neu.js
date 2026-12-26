@@ -20,3 +20,19 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pruefe(false); });
   addEventListener('pageshow', e => { if (e.persisted) pruefe(false); });
 })();
+// Knopf im Balken oben: holt Seite und Daten frisch vom Server und laedt neu. Wichtig fuer die App auf dem Handy, die keine Adresszeile hat
+(() => {
+  const k = document.getElementById('neuladen'); if (!k) return;
+  k.addEventListener('click', async () => {
+    if (k.disabled) return; k.disabled = true; k.classList.add('dreht');
+    const uhr = new AbortController(), t = setTimeout(() => uhr.abort(), 8000), los = Date.now();
+    try {
+      const r = await Promise.all([location.pathname + location.search, 'daten.js', 'sleeper.js', 'awards.js'].map(u => fetch(u, {cache: 'reload', signal: uhr.signal}).then(async x => { await x.arrayBuffer(); return x.ok; })));
+      if (!r[0]) throw 0;
+      await new Promise(f => setTimeout(f, Math.max(0, 450 - Date.now() + los))); location.reload();
+    } catch (e) {
+      k.disabled = false; k.classList.remove('dreht'); k.classList.add('fehlt'); const m = document.getElementById('neuinfo'); m.textContent = 'Keine Verbindung. Versuche es gleich noch einmal.';
+      setTimeout(() => { k.classList.remove('fehlt'); m.textContent = ''; }, 4000);
+    } finally { clearTimeout(t); }
+  });
+})();

@@ -1027,3 +1027,15 @@ main .voll.gew table:not([class]) tbody tr[style]>td:nth-child(2){border-radius:
 @media(min-width:761px){.tktab tbody th:not(:has(+.kt)){background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 72%,transparent),color-mix(in srgb,var(--tb) 46%,transparent) 42%,color-mix(in srgb,var(--tb) 14%,transparent) 76%,transparent),#ffffff0e}}
 .hkad{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 .hkz{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}.hkz h2{margin:0}
+/* Aktualisieren-Knopf im Balken oben */
+#neuladen{flex:none;order:3;display:grid;place-items:center;width:44px;height:44px;margin:0 0 0 8px;padding:0;border-radius:50%;border:1px solid #ffffff38;background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}
+#neuladen:hover{background:#ffffff2b}#neuladen:active{transform:scale(.94)}#neuladen.dreht svg{animation:dreht .8s linear infinite}#neuladen.fehlt{border-color:#ff8a97;color:#ffb3bb}@keyframes dreht{to{transform:rotate(360deg)}}
+#neuinfo{position:absolute;z-index:4;right:10px;top:calc(100% + 8px);margin:0;padding:10px 16px;border-radius:16px;background:#141c3e;border:1px solid #ff8a97;font-size:15px;box-shadow:0 12px 30px #000a}#neuinfo:empty{display:none}
+@media(max-width:1000px){#neuladen{order:1}}#wer[hidden]+#neuladen{margin-left:auto}
+@media(min-width:760px) and (max-width:1160px){body>header #neuladen{order:3;margin-left:4px}}
+@media(prefers-reduced-motion:reduce){#neuladen.dreht svg{animation-duration:2s}}
+@media(min-width:760px) and (max-width:900px){body>header{column-gap:8px;padding-left:14px}body>header nav a[aria-expanded]::after{display:none}body>header nav a{padding:9px 6px}#wer{padding-inline:6px}}
+@media(min-width:901px) and (max-width:1240px){body>header{column-gap:12px}body>header nav{gap:0}body>header nav a{padding:9px 6px;font-size:14.5px}body>header nav a[aria-expanded]::after{margin-left:4px}}
+@media(min-width:901px) and (max-width:980px){body>header nav a{padding:9px 4px;font-size:13.5px}}
+@media(max-width:480px){body>header{column-gap:5px}#neuladen{margin-left:0}#wer:not(.an){padding-inline:5px;font-size:13px;gap:4px}}
+@media(max-width:379px){#wer:not(.an){font-size:0;padding-inline:9px}#wer:not(.an) svg{width:22px;height:22px}}
