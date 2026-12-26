@@ -968,3 +968,4 @@ main .voll.gew table:not([class]) tbody tr[style]>td:nth-child(2){border-radius:
 @media(max-width:700px){.tau .sf{height:46px!important}}
 /* Voller Name der Liga neben dem Logo, zweizeilig */
 .marke>span{font-size:17px;line-height:1.12;white-space:nowrap}@media(max-width:640px){.marke>span{font-size:16px}}
+@media(min-width:1101px){.tkerk{grid-template-columns:repeat(5,minmax(0,1fr))}}
