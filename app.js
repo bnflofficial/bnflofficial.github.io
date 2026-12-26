@@ -358,21 +358,13 @@ async function ladeLive() {
 // ---------- Seiten
 const S = {};
 // Tradefenster, Playoff-Chance, RKS, Keeperday und Verwaltung stehen in tools.js
-// Spielerfoto unveraendert aus Sleeper, Defenses zeigen das Kuerzel ihres NFL-Teams in 3D und in dessen Farben (id ist dort das Teamkuerzel)
-// je Team: Hauptfarbe, zweite Farbe, Schrift
+// Farben der NFL-Teams fuer den NFL-Spielplan: Hauptfarbe, zweite Farbe, Schrift
 const NFLF = Object.fromEntries(`ARI 97233F FFB612 FFFFFF|ATL A71930 101010 FFFFFF|BAL 241773 9E7C0C FFFFFF|BUF 00338D C60C30 FFFFFF|CAR 0085CA 101820 FFFFFF|CHI 0B162A C83803 FFFFFF|CIN FB4F14 101010 101010|CLE 311D00 FF3C00 FFFFFF|DAL 003594 869397 FFFFFF|DEN FB4F14 002244 FFFFFF|DET 0076B6 B0B7BC FFFFFF|GB 203731 FFB612 FFFFFF|HOU 03202F A71930 FFFFFF|IND 002C5F FFFFFF FFFFFF|JAX 006778 D7A22A FFFFFF|KC E31837 FFB81C FFFFFF|LAC 0080C6 FFC20E FFFFFF|LAR 003594 FFA300 FFFFFF|LV 101010 A5ACAF FFFFFF|MIA 008E97 FC4C02 FFFFFF|MIN 4F2683 FFC62F FFFFFF|NE 002244 C60C30 FFFFFF|NO 101820 D3BC8D D3BC8D|NYG 0B2265 A71930 FFFFFF|NYJ 125740 FFFFFF FFFFFF|PHI 004C54 A5ACAF FFFFFF|PIT 101820 FFB612 FFB612|SEA 002244 69BE28 FFFFFF|SF AA0000 B3995D FFFFFF|TB D50A0A 34302B FFFFFF|TEN 4B92DB C8102E FFFFFF|WAS 5A1414 FFB612 FFB612`.split('|').map(z => { const [k, ...f] = z.split(' '); return [k, f.map(x => '#' + x)]; }));
-// Glanz auf den 3D-Kuerzeln der Defenses, einmal fuer die ganze Seite
-document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="dglanz" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#fff" stop-opacity=".62"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset=".52" stop-color="#000" stop-opacity=".02"/><stop offset=".95" stop-color="#000" stop-opacity=".3"/></linearGradient></svg>');
+// Spielerfoto unveraendert aus Sleeper, Defenses zeigen den 2D-Helm ihres NFL-Teams (id ist dort das Teamkuerzel), so gross wie der Kopf auf den Fotos
+const HELM = 'https://cdn.jsdelivr.net/gh/josephjefe/NFL-Helmets@a508f151d9605375d4f0bfdd06e10aa163e4c3c6/Helmet%20Images/';
 function spielerBild(id, p, t, gross) {
-  if (p === 'DEF') {
-    const k = id === 'JAC' ? 'JAX' : id, [a, b] = NFLF[k] || ['#26345f', '#8fa0d0'];
-    // Fast schwarze Teamfarben (LV, NO, PIT) werden zur Kante, damit das Kuerzel auf dunklem Grund lesbar bleibt
-    // Gerade, hoch gestreckt und so gross, dass die untere Kante der Zeile die Buchstaben anschneidet wie bei den Spielerfotos
-    const [f, r] = /^#10/.test(a) ? [b, a] : [a, b], [fs, sy] = k.length > 2 ? [146, 1.5] : [196, 1.12], txt = (y, x) => `<text x="${172 + y}" y="${(262 + y) / sy}" ${x}>${esc(k)}</text>`;
-    return `<span class="bf def bko"><svg class="bh" viewBox="0 0 350 254" aria-hidden="true"><g text-anchor="middle" font-size="${fs}" font-weight="800" stroke-linejoin="round" transform="scale(1 ${sy})">${txt(5, `fill="#fff" stroke="#fff" stroke-width="25" opacity=".85"`)}${[12, 10, 8, 6, 4, 2].map(y => txt(y, `style="fill:color-mix(in srgb,${r} 58%,#000);stroke:color-mix(in srgb,${r} 58%,#000)" stroke-width="13"`)).join('')}${txt(0, `fill="${r}" stroke="${r}" stroke-width="13"`)}${txt(0, `fill="${f}"`)}${txt(0, 'fill="url(#dglanz)"')}</g></svg></span>`;
-  }
-  const an = `onload="this.closest('.bf').classList.add('bko')" onerror="this.closest('.bf').classList.add('bko');this.remove()"`;
-  return `<span class="bf"><img class="bk" loading="lazy" alt="" src="https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg" ${an}></span>`;
+  const def = p === 'DEF', bild = def ? `${HELM}${esc({LAR: 'LA', JAC: 'JAX', WSH: 'WAS'}[id] || id)}_right.png` : `https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg`;
+  return `<span class="bf${def ? ' def' : ''}"><img class="${def ? 'bh' : 'bk'}" loading="lazy" alt="" src="${bild}" onload="this.closest('.bf').classList.add('bko')" onerror="this.closest('.bf').classList.add('bko');this.remove()"></span>`;
 }
 const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, logo, farbe, bg, nameIn, sp, posi, spName, bil, jetzt, zeige: b => zeige(b), tabS, gruppe, team, ligaKopf, draftVon, PICK, siegt});
 // Trade-Center mit Evaluator, Team-Analyse und Kadern: steht in trade.js

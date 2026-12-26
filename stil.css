@@ -1007,7 +1007,8 @@ main .voll.gew table:not([class]) tbody tr[style]>td:nth-child(2){border-radius:
 
 @media(max-width:560px){.nfh,.nfh.r{height:116px;justify-content:flex-start;padding:12px 8px 10px 64px}.nfh.r{padding:12px 64px 10px 8px}.nfh strong{margin-top:auto}.nfs>em{top:65%}}
 @media(max-width:700px){.bank li:has(.mzt) .ms.ms{height:92px}}
-.bf.def>.bh{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+/* Defenses: 2D-Helm, unten buendig und mittig wie die Koepfe auf den Spielerfotos */
+.bf.def>.bh{width:72%!important;left:14%!important;top:11%!important}.bf.def{filter:drop-shadow(0 0 1px #ffffff90)}
 /* NFL-Spielplan: offizielle Teamlogos, gross und am Rand angeschnitten */
 .nfh>.nfo{position:absolute;z-index:-1;left:-34px;top:50%;width:138px;height:138px;margin-top:-69px;max-width:none;object-fit:contain;filter:drop-shadow(0 0 1px #fff9) drop-shadow(0 3px 8px #0008)}.nfh.r>.nfo{left:auto;right:-34px}
 .nfh{padding:0 56px 0 112px}.nfh.r{padding:0 112px 0 56px}
@@ -1039,3 +1040,6 @@ main .voll.gew table:not([class]) tbody tr[style]>td:nth-child(2){border-radius:
 @media(min-width:901px) and (max-width:980px){body>header nav a{padding:9px 4px;font-size:13.5px}}
 @media(max-width:480px){body>header{column-gap:5px}#neuladen{margin-left:0}#wer:not(.an){padding-inline:5px;font-size:13px;gap:4px}}
 @media(max-width:379px){#wer:not(.an){font-size:0;padding-inline:9px}#wer:not(.an) svg{width:22px;height:22px}}
+/* Dezenter Schatten hebt Spielerfotos und Helme von Hintergrund und Teamlogo ab */
+.bf,.bf.def{filter:drop-shadow(0 0 1px #ffffff50) drop-shadow(0 1px 2px #0009) drop-shadow(0 0 7px #000a)}
+.pfe header>.bf.bf{filter:drop-shadow(0 0 1px #ffffff70) drop-shadow(0 2px 4px #0009) drop-shadow(0 0 16px #000b)}
