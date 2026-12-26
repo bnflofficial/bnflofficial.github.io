@@ -49,8 +49,10 @@ window.MATCH = ({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, 
   function zeig(g) {
     if (document.querySelector('dialog[open]')) return;
     const d = document.createElement('dialog'); d.className = 'mtd'; d.setAttribute('aria-label', `${g.a} gegen ${g.b}, ${titel(g)}`); let x = ausDatei(g), uhr = 0;
-    d.innerHTML = `<div class="mf"><div data-mk></div><div data-mb></div></div><div class="mu"><a class="knopf" href="${url('duell', g.a, g.b)}">Direktes Duell</a><button type="button" class="knopf voll" data-mzu>Schließen</button></div>`; document.body.append(d);
-    const male = fertig => { d.querySelector('[data-mk]').innerHTML = kopf(g, x); d.querySelector('[data-mb]').innerHTML = koerper(g, x, fertig); };
+    d.innerHTML = `<div class="mf"><div class="mks" aria-hidden="true"></div><div data-mk></div><div data-mb></div></div><div class="mu"><a class="knopf" href="${url('duell', g.a, g.b)}">Direktes Duell</a><button type="button" class="knopf voll" data-mzu>Schließen</button></div>`; document.body.append(d);
+    const mf = d.querySelector('.mf'), mks = d.querySelector('.mks'), oben = () => mks.classList.toggle('da', (d.querySelector('.mh strong')?.getBoundingClientRect().bottom ?? 1e9) < mf.getBoundingClientRect().top + 24); mf.addEventListener('scroll', oben, {passive: true});  // schmale Leiste, sobald der grosse Kopf weggescrollt ist
+    const male = fertig => { d.querySelector('[data-mk]').innerHTML = kopf(g, x); d.querySelector('[data-mb]').innerHTML = koerper(g, x, fertig);
+      mks.innerHTML = `<div>${[g.a, g.b].map((t, i) => `<p style="${farbe(t, g.s)}">${logo(t, 120, g.s)}<b>${esc((i ? g.nb : g.na) || nameIn(t, g.s))}</b><strong>${d.querySelectorAll('.mh strong')[i].textContent}</strong></p>`).join('')}</div>`; oben(); };
     const frisch = async () => { try { x = await lade(g) || x; } catch {} if (d.open) male(true); };
     const zu = () => d.close(); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-mzu]') || e.target.closest('a')) zu(); });
     addEventListener('hashchange', zu, {once: true}); d.addEventListener('close', () => { clearInterval(uhr); removeEventListener('hashchange', zu); d.remove(); });
