@@ -599,12 +599,16 @@ const wind = (() => {
     l.forEach((b, i) => { const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); b.append(c); liste.push({b, c, img: b.querySelector('img'), f: i * 1.9, da: false}); seher.observe(b); });
   };
 })();
+// Unterreiter: Hauptpunkt im Menue und die Seiten, die dazugehoeren
+const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['duell', 'Duell']], draft: [['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], rekorde: [['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle']], regeln: [['regeln', 'Regeln'], ['instagram', 'Instagram']]};
+const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '';
 function zeige(behalten) {
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
-  main.innerHTML = S[k](...p.slice(1).map(x => x || undefined));
+  const seite = k === 'team' ? 'teams' : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
+  main.innerHTML = unterreiter(haupt, seite) + S[k](...p.slice(1).map(x => x || undefined));
   const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
-  document.querySelectorAll('header nav a').forEach(a => { const n = a.hash.slice(1); n === k || (n === 'teams' && k === 'team') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   document.title = k === 'start' ? 'BNFL' : `${main.querySelector('h1')?.textContent || ''} | BNFL`;
   const gleich = (k === 'saison' || k === 'draft') && letzteSeite === k || k === 'duell' && letzteSeite === k;
   // Jede Tabelle bekommt ihren eigenen Wischbereich, damit nie die ganze Seite breiter wird als das Handy
