@@ -237,6 +237,6 @@ window.TOOLS = A => {
   };
   // Termine und Regeln nachladen. Formulare bleiben dabei unberuehrt.
   X.start = () => { const a = document.getElementById('konto'); if (a) a.hidden = !C.bereit; C.lade().finally(() => { geladen = true; zeigeWer(); }).then(() => { if (!main().querySelector('form')) zeige(true); else if (C.wer && location.hash.startsWith('#anmelden')) zeige(true); else if (location.hash.match(/^#(verwaltung|coach)/)) zeige(true); }).catch(e => console.warn('Termine:', e)); };
-  X.phase = phase; X.rksListe = rks;  // fuer das Trade-Center (trade.js)
+  X.phase = phase; X.zeit = {phase, nflDo, berlin, uhrHTML}; X.rksListe = rks;  // fuer das Trade-Center (trade.js)
   return X;
 };

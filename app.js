@@ -374,7 +374,9 @@ const TC = window.TC = window.TRADE({spielerBild, draftVon, S, SL, X, esc, url, 
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
-const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo});
+// Trades und Termine fuer Banner und Pop-up: steht in anlass.js
+const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
+const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN});
 S.start = () => {
   const tab = tabS(jetzt), t = TITEL[jetzt], offen = O.filter(g => g.s === jetzt);
   const letzte = Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)), last = G.filter(g => g.s === jetzt && g.w === letzte);
@@ -613,6 +615,42 @@ const wind = (() => {
 // Unterreiter: Hauptpunkt im Menue und die Seiten, die dazugehoeren
 const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['duell', 'Duell']], draft: [['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], rekorde: [['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle']], regeln: [['regeln', 'Regeln'], ['instagram', 'Instagram']]};
 const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '';
+// Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
+const MENUE = (() => {
+  const kopf = document.querySelector('body > header'), leiste = kopf.querySelector('nav'), feld = document.createElement('div');
+  let offen = null, uhr = 0, finger = false; feld.className = 'menue'; feld.id = 'menue'; feld.hidden = true; kopf.append(feld);
+  const punkte = {
+    saison: () => [['saison', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(jetzt) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(jetzt) ? [['rks', 'RKS']] : []), ...(SL?.liga[jetzt] ? [['transfers', 'Transfers']] : [])].map(([k, n]) => [k === 'saison' ? '#saison' : url('saison', jetzt, k), n]),
+    draft: () => [['#draft', 'Draft'], [url('trade'), 'Trade Evaluator'], [url('trade', 'analyse'), 'Team-Analyse'], [url('trade', 'kader'), 'Kader und Stats'], [url('trade', 'ranking'), 'Ranking'], ['#keeperday', 'Keeperday']]
+  };
+  const inhalt = k => {
+    const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, n]), hier = location.hash || '#start', an = l.filter(([h]) => hier === h || hier.startsWith(h + '-')).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
+    const link = (h, n, x = '') => `<a href="${h}" ${x} ${h === an || hier === h ? 'aria-current="page"' : ''}>${n}</a>`;
+    return `<div class="mli">${l.map(([h, n]) => link(h, n)).join('')}</div>${k === 'saison' ? `<div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => link(url('saison', s, 'tabelle'), s)).join('')}</div>` : ''}${k === 'teams' ? `<div class="mte" role="group" aria-label="Alle Teams">${Object.keys(T).filter(t => T[t].aktiv).sort().map(t => link(url('team', t), `${logo(t, 90)}<span>${esc(t)}</span>`, `style="${farbe(t)}" aria-label="${esc(t)}"`)).join('')}</div>` : ''}`;
+  };
+  function zu() { clearTimeout(uhr); if (!offen) return; offen.setAttribute('aria-expanded', 'false'); offen = null; feld.hidden = true; }
+  function auf(a) {
+    clearTimeout(uhr); if (offen === a) return; offen?.setAttribute('aria-expanded', 'false'); offen = a; a.setAttribute('aria-expanded', 'true');
+    const k = a.hash.slice(1); feld.dataset.k = k; feld.innerHTML = inhalt(k); feld.hidden = false; feld.scrollTop = 0; feld.style.left = '';
+    if (innerWidth > 759) { const r = kopf.getBoundingClientRect(), b = a.getBoundingClientRect(); feld.style.left = Math.max(8, Math.min(b.left + b.width / 2 - r.left - feld.offsetWidth / 2, r.width - feld.offsetWidth - 10)) + 'px'; }
+  }
+  const spaeter = (f, ms) => { clearTimeout(uhr); uhr = setTimeout(f, ms); };
+  leiste.querySelectorAll('a').forEach(a => { a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', 'menue');
+    a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spaeter(() => auf(a), offen ? 60 : 110); });
+    a.addEventListener('click', e => { if (finger) { e.preventDefault(); offen === a ? zu() : auf(a); } else zu(); }); });
+  addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' || e.pointerType === 'pen'; if (offen && !feld.contains(e.target) && !leiste.contains(e.target)) zu(); }, true);
+  for (const x of [leiste, feld]) x.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') spaeter(zu, 220); });
+  feld.addEventListener('pointerenter', () => clearTimeout(uhr));
+  feld.addEventListener('click', e => { if (e.target.closest('a')) zu(); });
+  kopf.addEventListener('focusout', e => { if (offen && e.relatedTarget && !kopf.contains(e.relatedTarget)) zu(); });
+  addEventListener('keydown', e => {
+    finger = false; const a = document.activeElement;
+    if (e.key === 'Escape' && offen) { const z = offen; zu(); z.focus(); }
+    else if (e.key === 'ArrowDown' && leiste.contains(a)) { e.preventDefault(); auf(a); feld.querySelector('a')?.focus(); }
+    else if (/^Arrow(Down|Up)$/.test(e.key) && feld.contains(a)) { e.preventDefault(); const l = [...feld.querySelectorAll('a')], i = l.indexOf(a) + (e.key === 'ArrowDown' ? 1 : -1); i < 0 ? offen.focus() : l[Math.min(i, l.length - 1)].focus(); }
+  });
+  return {zu};
+})();
 function zeige(behalten) {
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
   const seite = k === 'team' ? 'teams' : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
@@ -630,7 +668,7 @@ function zeige(behalten) {
   letzteSeite = k;
   zeigeLive(); wind(); X.nachher(); SG.start();
 }
-addEventListener('hashchange', () => { if (location.hash !== '#inhalt') zeige(); });
+addEventListener('hashchange', () => { MENUE.zu(); if (location.hash !== '#inhalt') zeige(); });
 document.addEventListener('change', e => {
   if (e.target.id === 'draftteam') { DV.team = e.target.value; draftNeu('#draftteam'); }
   if (e.target.id === 'saisonwahl') location.hash = url('saison', e.target.value, e.target.dataset.teil);

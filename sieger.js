@@ -1,7 +1,7 @@
 'use strict';
 // Hauptbanner der Startseite: Road to ... und die Sieger der laufenden Saison im Wechsel, dazu ein Pop-up beim ersten Besuch.
-// Neue Titel erscheinen von selbst, sobald sie feststehen.
-window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo}) => {
+// Neue Titel erscheinen von selbst, sobald sie feststehen. Trades und Termine kommen aus anlass.js.
+window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN}) => {
   const TAKT = 9000, ruhig = matchMedia('(prefers-reduced-motion:reduce)');
   let aktuell = 0, pause = ruhig.matches, uhr = 0;
 
@@ -16,18 +16,19 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo}) => 
   // ---------- Szene: das Titel-Logo schlaegt in der Mitte ein, dann fluten Farbe, Teamlogos und Name herein
   const zuf = (a, b) => a + Math.random() * (b - a);
   const funken = n => Array.from({length: n}, () => { const w = zuf(0, Math.PI * 2), r = zuf(26, 62); return `<i style="--x:${(Math.cos(w) * r).toFixed(1)}cqw;--y:${(Math.sin(w) * r * .5).toFixed(1)}cqw;--w:${zuf(2, 5.5).toFixed(1)}px;--d:${zuf(1.6, 3.4).toFixed(2)}s;--v:${zuf(.75, 3.6).toFixed(2)}s"></i>`; }).join('');
-  const szene = x => { const bild = `img/teams3d/${datei(x.t)}.png`, glanz = b => `<span class="sgx" style="--m:url(${esc(b)})"></span>`, seite = s => `<span class="sgv ${s}"><span><img src="${bild}" alt="">${glanz(bild)}</span></span>`;
+  const szene = x => { if (x.html) return x.html(); const bild = `img/teams3d/${datei(x.t)}.png`, glanz = b => `<span class="sgx" style="--m:url(${esc(b)})"></span>`, seite = s => `<span class="sgv ${s}"><span><img src="${bild}" alt="">${glanz(bild)}</span></span>`;
     return `<span class="sgc" aria-hidden="true"></span><span class="sgl" aria-hidden="true"></span><span class="sga" aria-hidden="true"></span>${window.MOTIVE?.(x.t, x.art, jetzt) || ''}
     <span aria-hidden="true">${seite('li')}${seite('re')}</span>
     <span class="sgw" aria-hidden="true"></span><span class="sgw zwei" aria-hidden="true"></span><span class="sgo"><span><img src="${esc(x.bild)}" alt="">${glanz(x.bild)}</span></span><span class="sgk" aria-hidden="true">${funken(x.art === 'bowl' ? 60 : 34)}</span>
     <span class="sgt"><small>${esc(x.titel)}</small><b aria-label="${esc(x.t)}">${[...x.t].map((c, i) => `<i aria-hidden="true" style="--i:${i}">${esc(c)}</i>`).join('')}</b></span>`; };
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel
-  let liste = [];
+  let liste = [], fertig = false;
+  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t), ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
   const banner = vorbei => {
-    liste = titel(); if (!liste.length) return roadTo(vorbei); aktuell %= liste.length + 1;
-    return `<section class="sg" aria-roledescription="Karussell" aria-label="Sieger der Saison ${jetzt}"><div class="sgr">${[`<div class="sgi">${roadTo(vorbei)}</div>`, ...liste.map(x => `<div class="sgi"><a class="sgs ${x.art} b${jetzt}" style="${farbe(x.t)}" href="${url('team', x.t)}" aria-label="${esc(`${x.name} ${jetzt}: ${x.t}, ${x.wo}`)}"></a></div>`)].join('')}</div>
-      <div class="sgn"><button type="button" class="sgz" data-sg="pause"></button>${['Road to', ...liste.map(x => `${x.name}: ${x.t}`)].map((n, i) => `<button type="button" data-sg="${i}" aria-label="${esc(n)}"><i></i></button>`).join('')}</div></section>`;
+    liste = alle(); if (!liste.length) return roadTo(vorbei); aktuell %= liste.length + 1;
+    return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${[`<div class="sgi">${roadTo(vorbei)}</div>`, ...liste.map(x => `<div class="sgi"><a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a></div>`)].join('')}</div>
+      <div class="sgn"><button type="button" class="sgz" data-sg="pause"></button>${['Road to', ...liste.map(x => x.t ? `${x.name}: ${x.t}` : x.aria)].map((n, i) => `<button type="button" data-sg="${i}" aria-label="${esc(n)}"><i></i></button>`).join('')}</div></section>`;
   };
   const kasten = () => document.querySelector('.sg');
   const fuelle = i => { const x = liste[i - 1], a = x && kasten()?.querySelectorAll('.sgi')[i]?.firstElementChild; if (a && !a.firstChild) a.innerHTML = szene(x); };
@@ -53,13 +54,18 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo}) => 
   function popup(l) {
     if (!l.length || document.querySelector('dialog[open]')) return; merke(l);
     const d = document.createElement('dialog'); d.className = 'sgd'; document.body.append(d); let i = 0;
-    const male = () => { const x = l[i], ende = i === l.length - 1; d.setAttribute('aria-label', `${x.name} ${jetzt}: ${x.t}`);
-      d.innerHTML = `<div class="sgs ${x.art} b${jetzt}" style="${farbe(x.t)}">${szene(x)}</div><div class="sgu">${l.length > 1 ? `<span>${i + 1} von ${l.length}</span>` : ''}${ende ? '' : '<button type="button" class="knopf" data-sgp="zu">Alle schließen</button>'}<button type="button" class="knopf voll" data-sgp="${ende ? 'zu' : 'weiter'}">${ende ? 'Schließen' : 'Weiter'}</button></div>`; d.querySelector('.voll').focus(); };
+    const male = () => { const x = l[i], ende = i === l.length - 1; d.setAttribute('aria-label', ansage(x));
+      d.innerHTML = `<div class="sgs ${x.art} b${jetzt}" style="${stil(x)}">${szene(x)}</div><div class="sgu">${l.length > 1 ? `<span>${i + 1} von ${l.length}</span>` : ''}${ende ? '' : '<button type="button" class="knopf" data-sgp="zu">Alle schließen</button>'}${x.knopf ? `<a class="knopf" data-sgp="zu" href="${x.href}">${x.knopf}</a>` : ''}<button type="button" class="knopf voll" data-sgp="${ende ? 'zu' : 'weiter'}">${ende ? 'Schließen' : 'Weiter'}</button></div>`; d.querySelector('.voll').focus(); };
     d.addEventListener('click', e => { const a = e.target.closest('[data-sgp]')?.dataset.sgp; if (a === 'weiter') { i++; male(); } else if (a === 'zu' || e.target === d) d.close(); });
     d.addEventListener('close', () => { d.remove(); takt(); }); d.showModal(); male();
   }
-  const start = () => { if (!kasten()) return clearTimeout(uhr); zeig(aktuell); setTimeout(() => { if (kasten()) popup(liste.filter(x => !gesehen.has(x.key))); }, 900); };
+  // Erst zeigen, was schon da ist, dann mit frischen Trades von Sleeper ergaenzen. Frische Anlaesse stehen beim ersten Aufruf vorn
+  const keys = l => l.map(x => x.key).join();
+  function frisch() { const k = document.querySelector('.sg') || main()?.querySelector(':scope > .road'), l = alle(); if (!k || keys(l) === keys(liste)) return; const an = liste[aktuell - 1]?.key; k.outerHTML = banner(!!TITEL[jetzt]?.bb); aktuell = 1 + liste.findIndex(x => x.key === an); if (kasten()) zeig(aktuell); }
+  const main = () => document.getElementById('inhalt'), da = () => !!document.querySelector('.sg');
+  const start = () => { const heim = main()?.querySelector(':scope > .sg, :scope > .road'); if (!heim) return clearTimeout(uhr); if (kasten()) zeig(aktuell);
+    Promise.all([AN?.hole(), new Promise(r => setTimeout(r, 900))]).then(() => { frisch(); if (!da() || document.querySelector('dialog[open]')) return; if (!fertig && !pause && liste[0]?.html) { fertig = true; zeig(1); } popup(liste.filter(x => !gesehen.has(x.key))); }); };
   // Bleibt die Startseite offen (z. B. als App am Handy), holt sie sich beim Zurueckkommen nach einer Stunde den neuen Stand samt neuen Titeln
   const geladen = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - geladen > 36e5 && document.querySelector('.sg, .road') && !document.querySelector('dialog[open]')) location.reload(); });
-  return {titel, banner, start, popup, vergiss: () => { gesehen.clear(); try { localStorage.removeItem(KEY); } catch {} }};
+  return {titel, alle, banner, start, popup, vergiss: () => { gesehen.clear(); try { localStorage.removeItem(KEY); } catch {} }};
 };
