@@ -937,7 +937,6 @@ body>header nav a[aria-expanded]::after{width:4px;height:4px;margin:0 0 2px 4px;
 /* Mitlaufende Leiste unter dem Menue (kopf.js) */
 .mitlauf{position:fixed;z-index:4;box-sizing:content-box;border-radius:0 0 18px 18px;background:#10183a;box-shadow:inset 0 0 0 1px #ffffff2e,0 10px 24px #0009;color:#fff}.mitlauf[hidden]{display:none}
 .mlin{position:relative;height:100%;overflow:hidden;border-radius:0 0 18px 18px}
-.mlin strong{position:absolute;top:0;height:32px;line-height:36px;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mlin>div{position:absolute;left:0;right:0}.mlin span{position:absolute;top:0;height:100%;overflow:hidden}.mlin span i{position:absolute;top:0;height:100%;box-sizing:border-box;font-style:normal;white-space:nowrap}
 .ms0{font-size:13.5px;line-height:26px;color:#d3daec}.ms0 i{padding:0 var(--pr) 0 var(--pl)}.ms0.an{color:#ffd977;font-weight:700}.ms0.fest{background:#10183a}.mlin [data-k]{cursor:pointer}
 .mdk i{display:flex;align-items:center;justify-content:center;gap:4px;border-radius:9px;background:color-mix(in srgb,var(--tb) 62%,#10183a)}.mdk.an i{box-shadow:inset 0 0 0 2px #fff}.mdk img{width:28px;height:28px;object-fit:contain;flex:none}.mdk b{font-size:10.5px;overflow:hidden;text-overflow:ellipsis}
@@ -1043,3 +1042,11 @@ main .voll.gew table:not([class]) tbody tr[style]>td:nth-child(2){border-radius:
 /* Dezenter Schatten hebt Spielerfotos und Helme von Hintergrund und Teamlogo ab */
 .bf,.bf.def{filter:drop-shadow(0 0 1px #ffffff50) drop-shadow(0 1px 2px #0009) drop-shadow(0 0 7px #000a)}
 .pfe header>.bf.bf{filter:drop-shadow(0 0 1px #ffffff70) drop-shadow(0 2px 4px #0009) drop-shadow(0 0 16px #000b)}
+/* NFL-Reiter: Ende der BNFL-Saison nach Week 17, danach nur noch NFL */
+.wochen{align-items:center}.wochen .nfe:not([aria-current]),.mwo .nfe:not([aria-current]){box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}.wochen .nfo2:not([aria-current]),.mwo .nfo2:not([aria-current]){opacity:.62}
+.nfs1{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 12px;margin:0 4px;border-left:3px solid var(--gold);color:var(--gold);font-size:14px;font-weight:700;line-height:1.05;max-width:104px}
+.nfgr{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:96px;margin:16px 0 4px;padding:14px 22px 14px 156px;border-radius:20px;border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 38%,#141c3f),#141c3f 70%)}
+.nfgr>img{position:absolute;z-index:-1;left:-14px;top:50%;width:160px;height:160px;margin-top:-80px;object-fit:contain;max-width:none;filter:drop-shadow(0 2px 8px #000a)}.nfgr b{display:block;font-size:clamp(21px,3vw,32px);line-height:1.08}.nfgr p{margin:5px 0 0;font-size:16.5px;max-width:none}
+.nfgr.nur{border-color:#ffffff3d;background:linear-gradient(100deg,#4a5578,#141c3f 70%)}.nfgr.nur>img{filter:grayscale(1) brightness(.8);opacity:.75}
+.nfm{margin:8px 2px 0;font-size:14px;font-weight:700;color:var(--gold);text-align:center}
+@media(max-width:560px){.nfgr{padding:12px 14px 12px 104px;min-height:104px}.nfgr>img{width:124px;height:124px;margin-top:-62px;left:-24px}.nfgr p{font-size:14.5px}}
