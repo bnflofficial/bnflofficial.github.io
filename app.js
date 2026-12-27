@@ -45,10 +45,16 @@ const RETRO = {
   BOLTS: [[2020, 2022, 'GLOVES', '#b01212'], [2023, 2023], [2024, 2025]], STEEL: [[2018, 2022, 'STEEL', '#e6d600'], [2023, 2024]], CLAWS: [[2024, 2024, 'BULLS', '#2f9aa0', '#4a4a4a'], [2025, 2025, 'BULLS', '#2f9aa0', '#4a4a4a']],
   HAWKS: [[2018, 2022], [2023, 2024]], MINERS: [[2018, 2022, 'FORTNINE'], [2023, 2024, 'FORTNINE']], CAPTAINS: [[2023, 2023], [2024, 2024]], CHEESIES: [[2018, 2022], [2023, 2025]], GOTTLOB: [[2018, 2023]], HERBEARS: [[2023, 2024]],
   LORDS: [[2023, 2024]], LOB: [[2020, 2023]], OWLS: [[2024, 2024]], PPE: [[2022, 2023]], RAVENS: [[2019, 2022], [2023, 2024]], EAGLES: [[2022, 2022], [2023, 2024]], TAMPA: [[2020, 2022]], VIPERS: [[2025, 2025]]};
+// Throwback Week 7: Logos nur fuer die Spiele dieser Woche und, solange die Woche laeuft, fuer die aktuellen Tabellen.
+// Je Saison: TEAM: [Name, Farbe, Zweitfarbe], leer = wie aktuell. Bilder: img/teams2d und img/teams2d-klein, Datei TEAM-W7-Saison.png
+const THROWBACK = {};
 const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
-const damals = (t, s) => s && RETRO[datei(t)]?.find(r => s <= r[1]) || 0;  // 0: es gilt das aktuelle Logo
+// Saison mit Nachkommastelle (2027.07) = Throwback Week dieser Saison
+const wurf = (t, s) => { const x = s % 1 ? THROWBACK[Math.floor(s)]?.[datei(t)] : 0; return x && [x[3] || `W7-${Math.floor(s)}`, s, x[0], x[1], x[2]]; };
+const gz = g => g.w === 7 && THROWBACK[g.s] ? g.s + .07 : g.s, tz7 = s => s === jetzt && THROWBACK[s] && window.THEMA?.jetzt() === 'throwback' ? s + .07 : s;
+const damals = (t, s) => s && (wurf(t, s) || RETRO[datei(t)]?.find(r => Math.floor(s) <= r[1])) || 0;  // 0: es gilt das aktuelle Logo
 const bg = (t, s) => damals(t, s)[3] || T[t]?.bg;
-[...G, ...O].forEach(g => { g.na = damals(g.a, g.s)[2] || g.na; g.nb = damals(g.b, g.s)[2] || g.nb; });
+[...G, ...O].forEach(g => { g.na = damals(g.a, gz(g))[2] || g.na; g.nb = damals(g.b, gz(g))[2] || g.nb; });
 function logo(t, px = 28, s = 0, flach = false) {  // s = Saison: dann das Logo aus diesem Jahr; flach: immer 2D
   const x = T[t]; if (!x) return '';
   const r = damals(t, s), f = datei(t) || (OHNE_LOGO.includes(t) ? t : ''), name = r ? `${f}-${r[0]}` : f;
@@ -155,15 +161,15 @@ function totwTeam(t) {
 }
 const mkey = g => esc([g.s, g.w, g.a, g.b].join('|'));  // Klick oeffnet das Match-Fenster (match.js)
 function spiel(g, mitSaison) {
-  const z = (t, n, p, o) => `<div class="seite${!g.offen && p < o ? ' v' : ''}">${logo(t, 100, g.s)}<span class="tn">${esc(n || t)}</span><small title="Bilanz vor dem Spiel">${vorher(t, g)}</small>${g.offen ? liveB(g, t) : `<b>${t === g.a ? pkt(p, g.s) + hoch(g, t) : hoch(g, t) + pkt(p, g.s)}</b>`}</div>`;
+  const z = (t, n, p, o) => `<div class="seite${!g.offen && p < o ? ' v' : ''}">${logo(t, 100, gz(g))}<span class="tn">${esc(n || t)}</span><small title="Bilanz vor dem Spiel">${vorher(t, g)}</small>${g.offen ? liveB(g, t) : `<b>${t === g.a ? pkt(p, g.s) + hoch(g, t) : hoch(g, t) + pkt(p, g.s)}</b>`}</div>`;
   const info = [mitSaison ? g.s : '', 'Week ' + g.w, g.typ !== 'RS' ? runde(g.s, g.w, g.typ) : ''].filter(Boolean).join(', ');
-  return `<a class="spiel${typen(g).length ? ' typ' : ''}" style="--a:${esc(bg(g.a, g.s))};--b:${esc(bg(g.b, g.s))}${ton(g)}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${z(g.a, g.na, g.pa, g.pb)}${z(g.b, g.nb, g.pb, g.pa)}<p>${esc(info)}${pickText(g) ? ` <span class="chip pick">${pickText(g)}</span>` : ''}${(g.tag || '').split(' ').filter(x => TAG[x]).map(x => `<span class="chip">${TAG[x]}</span>`).join('')}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</p>${mitte(g)}${twKachel(g)}</a>`;
+  return `<a class="spiel${typen(g).length ? ' typ' : ''}" style="--a:${esc(bg(g.a, gz(g)))};--b:${esc(bg(g.b, gz(g)))}${ton(g)}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${z(g.a, g.na, g.pa, g.pb)}${z(g.b, g.nb, g.pb, g.pa)}<p>${esc(info)}${pickText(g) ? ` <span class="chip pick">${pickText(g)}</span>` : ''}${(g.tag || '').split(' ').filter(x => TAG[x]).map(x => `<span class="chip">${TAG[x]}</span>`).join('')}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</p>${mitte(g)}${twKachel(g)}</a>`;
 }
 // ---------- Turnierbaum: Playoffs von der ersten Runde bis zum Brezel Bowl, Draftoff mit Siegern rechts und Verlierern links
 function baumSpiel(g, o = {}) {
   const z = t => {
     const n = (t === g.a ? g.na : g.nb) || t, p = pf(g, t), v = !g.offen && siegt(g, t) < 0, frei = o.frei?.(t), pick = o.pick?.(g, t);
-    return `<span class="bz${v ? ' v' : g.offen ? '' : ' s'}" style="${farbe(t, g.s)}">${logo(t, 104, g.s)}<span class="bn"><b title="${esc(n)}"><i>${esc(n)}</i><abbr>${esc(damals(t, g.s)[2] ? n.slice(0, 3) : T[t]?.k || n)}</abbr></b>${frei ? '<small>Bye</small>' : ''}${pick ? `<small class="pk">Pick ${pick}</small>` : ''}</span>${g.offen ? liveB(g, t).replace('<b', '<b class="bp"') : `<b class="bp">${pkt(p, g.s)}</b>`}</span>`;
+    return `<span class="bz${v ? ' v' : g.offen ? '' : ' s'}" style="${farbe(t, gz(g))}">${logo(t, 104, gz(g))}<span class="bn"><b title="${esc(n)}"><i>${esc(n)}</i><abbr>${esc(damals(t, gz(g))[2] ? n.slice(0, 3) : T[t]?.k || n)}</abbr></b>${frei ? '<small>Bye</small>' : ''}${pick ? `<small class="pk">Pick ${pick}</small>` : ''}</span>${g.offen ? liveB(g, t).replace('<b', '<b class="bp"') : `<b class="bp">${pkt(p, g.s)}</b>`}</span>`;
   };
   return `<a class="bs${g.bb || g.typ === 'PO' && g.w === 17 ? ' final' : ''}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${z(g.a)}${z(g.b)}</a>`;
 }
@@ -199,7 +205,7 @@ function baumDO(s) {
 }
 const spiele = (l, m) => l.length ? `<div class="spiele">${l.map(g => spiel(g, m)).join('')}</div>` : '<p class="leise">Noch keine Spiele.</p>';
 function duellTafel(g) {
-  const seite = (t, p) => `<span style="${farbe(t, g.s)}">${logo(t, 170, g.s)}<b>${esc(nameIn(t, g.s))}</b><small>${g.offen ? 'Bilanz ' + vorher(t, g) : `${pkt(p, g.s)} (${vorher(t, g)})${hoch(g, t)}`}</small>${g.offen ? liveB(g, t) : ''}</span>`;
+  const seite = (t, p) => `<span style="${farbe(t, gz(g))}">${logo(t, 170, gz(g))}<b>${esc(nameIn(t, gz(g)))}</b><small>${g.offen ? 'Bilanz ' + vorher(t, g) : `${pkt(p, g.s)} (${vorher(t, g)})${hoch(g, t)}`}</small>${g.offen ? liveB(g, t) : ''}</span>`;
   const d = DIV[g.s]?.[g.a]?.c, txt = g.w === 16 && g.typ === 'PO' && d ? d + ' Championship' : g.typ === 'PO' ? runde(g.s, g.w, g.typ) : 'Week ' + g.w + (pickText(g) && ', ' + pickText(g));
   return `<a class="duell${typen(g).length ? ' typ' : ''}" style="${ton(g).slice(1)}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${seite(g.a, g.pa)}${seite(g.b, g.pb)}${mitte(g)}<em>${esc(txt)}${g.offen && g.s === jetzt ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</em></a>`;
 }
@@ -231,10 +237,10 @@ function tabHTML(rows, kurz, art = '') {
   if (!rows.length) return '<p class="leise">Noch keine Tabelle.</p>';
   const conf = !!rows[0].c;
   return `<div class="scroll${kurz ? '' : ' voll'}${gross ? ' gzt' : ''}"><table><thead><tr><th class="l">#</th><th class="l">Team</th><th>W</th><th>L</th>${rows.some(r => r.x) ? '<th>T</th>' : ''}${kurz ? '' : `<th>Quote</th>${kf('Division', 'Div.')}${conf ? `${kf('Conference', 'Conf.')}<th title="Division und Conference zusammen">Con Tot.</th>${kf('Inter-Conf.', 'Inter')}` : kf('Inter-Div.', 'Inter')}`}${art === 'C' ? '<th title="Division und Conference zusammen">Con Tot.</th>' : art === 'D' ? kf('Division', 'Div.') : ''}<th>Punkte</th>${kurz ? '' : '<th>Gegen</th><th>Diff.</th>'}</tr></thead><tbody>${rows.map((r, i) =>
-    `<tr style="${farbe(r.t, r.s)}"><td class="l">${kurz ? '' : `<span class="balken ${esc(r.d)}" title="${esc(r.d)}"></span>`}${platz(r.t, r.s, i + 1)}</td><td class="l">${team(r.t, nameIn(r.t, r.s), undefined, r.s)}${champ(r.t, r.s)}</td><td><b>${gross ? `<span class="gz">${r.w}</span>` : r.w}</b></td><td>${gross ? `<span class="gz">${r.l}</span>` : r.l}</td>${rows.some(r => r.x) ? `<td>${r.x}</td>` : ''}${kurz ? '' : `<td>${proz(r.q)}</td><td>${bil(...r.sp.D)}</td>${conf ? `<td>${bil(...r.sp.C)}</td><td class="ct">${conTot(r)}</td>` : ''}<td>${bil(...r.sp.I)}</td>`}${art ? `<td>${art === 'C' ? conTot(r) : bil(...r.sp.D)}</td>` : ''}<td>${zahl(r.pf, 2)}</td>${kurz ? '' : `<td>${zahl(r.pa, 2)}</td><td class="${r.diff < 0 ? 'minus' : 'plus'}">${r.diff > 0 ? '+' : ''}${zahl(r.diff, 2)}</td>`}</tr>`).join('')}</tbody></table></div>`;
+    `<tr style="${farbe(r.t, tz7(r.s))}"><td class="l">${kurz ? '' : `<span class="balken ${esc(r.d)}" title="${esc(r.d)}"></span>`}${platz(r.t, r.s, i + 1)}</td><td class="l">${team(r.t, nameIn(r.t, tz7(r.s)), undefined, tz7(r.s))}${champ(r.t, r.s)}</td><td><b>${gross ? `<span class="gz">${r.w}</span>` : r.w}</b></td><td>${gross ? `<span class="gz">${r.l}</span>` : r.l}</td>${rows.some(r => r.x) ? `<td>${r.x}</td>` : ''}${kurz ? '' : `<td>${proz(r.q)}</td><td>${bil(...r.sp.D)}</td>${conf ? `<td>${bil(...r.sp.C)}</td><td class="ct">${conTot(r)}</td>` : ''}<td>${bil(...r.sp.I)}</td>`}${art ? `<td>${art === 'C' ? conTot(r) : bil(...r.sp.D)}</td>` : ''}<td>${zahl(r.pf, 2)}</td>${kurz ? '' : `<td>${zahl(r.pa, 2)}</td><td class="${r.diff < 0 ? 'minus' : 'plus'}">${r.diff > 0 ? '+' : ''}${zahl(r.diff, 2)}</td>`}</tr>`).join('')}</tbody></table></div>`;
 }
-const NAMEN = {}; for (const g of G) { (NAMEN[g.s] ??= {})[g.a] = g.na; NAMEN[g.s][g.b] = g.nb; }
-const nameIn = (t, s) => { const n = damals(t, s)[2] || NAMEN[s]?.[t]; return n && n.length > 3 ? n : t; };
+const NAMEN = {}; for (const g of G) { if (gz(g) % 1) continue; (NAMEN[g.s] ??= {})[g.a] = g.na; NAMEN[g.s][g.b] = g.nb; }
+const nameIn = (t, s) => { const n = damals(t, s)[2] || NAMEN[Math.floor(s)]?.[t]; return n && n.length > 3 ? n : t; };
 const gruppe = (tab, s, k) => { const o = D.gruppen[s]?.[k]; const l = tab.filter(r => r.d === k || r.c === k); return o ? l.sort((a, b) => o.indexOf(a.t) - o.indexOf(b.t)) : l; };
 const tabS = s => tabelle(s).map(r => ({...r, s}));
 const bild = (s, art, alt) => `<button type="button" data-gross="img/poster/${s}-${art}.jpg" aria-label="${esc(alt)} vergrößern"><img src="img/poster/${s}-${art}.jpg" alt="${esc(alt)}" loading="lazy" onerror="this.parentNode.remove()"></button>`;
@@ -394,7 +400,7 @@ window.AUFCHECK = window.CHECK({S, SL, G, O, jetzt, esc, url, logo, farbe, nameI
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
-window.MF = window.MATCH({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE});
+window.MF = window.MATCH({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
 const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN});
@@ -719,13 +725,8 @@ document.addEventListener('click', e => {
   if (wieder) { zeige(true); main.querySelector(wieder)?.focus({preventScroll: true}); }
 });
 document.getElementById('stand').textContent = `Datenstand ${new Date(D.stand).toLocaleString('de-DE', {dateStyle: 'long', timeStyle: 'short'})} Uhr`;
-// Weihnachten: leichter Schnee, Lichterkette und Muetze, nur vom 1. Dezember bis 6. Januar
-const wt = new Date(); if (wt.getMonth() === 11 || wt.getMonth() === 0 && wt.getDate() <= 6) {
-  const zuf = (a, b) => a + Math.random() * (b - a), kopf = document.querySelector('header');
-  document.documentElement.classList.add('xmas');
-  kopf.insertAdjacentHTML('beforeend', `<span class="lichter" aria-hidden="true">${'<i></i>'.repeat(20)}</span>`);
-  document.body.insertAdjacentHTML('beforeend', `<div class="schnee" aria-hidden="true">${Array.from({length: 26}, () => { const g = zuf(2.5, 6.5), d = zuf(13, 26); return `<i style="left:${zuf(0, 100).toFixed(1)}%;width:${g.toFixed(1)}px;height:${g.toFixed(1)}px;opacity:${zuf(.3, .7).toFixed(2)};--x:${zuf(-60, 60).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${zuf(0, d).toFixed(1)}s"></i>`; }).join('')}</div>`);
-}
+// Themes (Weihnachten, Halloween usw.) stehen in themes.js. Hier kommt nur der Termin des Germany Games dazu
+window.THEMA?.spiele([...G, ...O]); if (window.THEMA) THEMA.logos = THROWBACK; window.THEMA?.beiWechsel((neu, alt) => { if (neu === 'throwback' || alt === 'throwback') zeige(true); });
 // LED-Laufband mit Spielstaenden und Touchdowns: steht in lauf.js
 window.LB = window.LAUFBAND({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
 window.SP = window.PLAYS({NF, NFLF, esc, sp, zahl, zeige: b => zeige(b), LB});
