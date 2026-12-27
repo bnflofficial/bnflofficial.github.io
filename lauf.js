@@ -39,9 +39,18 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   // Die Week laeuft ab dem ersten Anpfiff, bis das Ergebnis eingetragen ist. Vorn stehen Matches mit Spielern auf dem Feld
   const inWeek = () => spiele().length && (plan?.some(g => g.st !== 'pre') || Object.values(LIVE.p || {}).some(p => p > 0)), spielt = m => laufend().some(g => dabei(g, m.a) || dabei(g, m.b));
   let plan = null, plan2 = null, planZeit = 0, info = false, tick = 0, tds = [], band = null, lang = 1, bloecke = [], schlange = [], schau = null;
-  function kopfBlock(x, l) { const c = pixel('BNFL'), a = info ? `Saison ${jetzt}` : `Week ${woche()}`; if (c) x.drawImage(c, l + 2, -1); if (info) { text(x, 'BNFL', l + 34, 3, WEISS, 2); text(x, a, l + 34, 20, GOLD); return 34 + Math.max(breit('BNFL', 2), breit(a)) + 10; } text(x, 'BNFL', l + 34, 3, WEISS); text(x, a, l + 34, 12, GOLD); if (live().length) text(x, 'Live', l + 34, 20, ROT); return 34 + Math.max(breit(a), breit('BNFL')) + 10; }
+  // ---------- Verzoegerung gegen Spoiler: Waehrend NFL-Spiele laufen, zeigt die Anzeige den Stand von vor wahl.v Sekunden.
+  // Der Puffer merkt sich dafuer jede Aenderung der letzten drei Minuten, Einblendungen warten in der Schlange genauso lange
+  const MAXV = 180, puffer = []; let faellig = null;
+  const merkStand = () => { if (!plan || !Object.keys(LIVE.p || {}).length) return; const s = {p: {...LIVE.p}, tds, status, news, lv: spiele().filter(spielt).map(g => g.a), live: laufend().length > 0}, k = JSON.stringify(s), a = puffer[puffer.length - 1]; if (a?.k === k) return; puffer.push({...s, k, z: Date.now()}); while (puffer[1] && puffer[1].z < Date.now() - MAXV * 1000 - 5000) puffer.shift(); };
+  const alterStand = () => { let s = null; for (const x of puffer) if (x.z <= Date.now() - wahl.v * 1000) s = x; return s; };
+  const sicht = () => { const s = wahl.v ? alterStand() : null; return !wahl.v || !(laufend().length || s?.live) ? {p: LIVE.p || {}, tds, status, news, lv: null} : s || {p: null, tds: [], status: [], news: [], lv: null}; };
+  const pw = t => sicht().p?.[t], pz = t => { const {p} = sicht(); return p ? zahl(p[t] ?? 0) : spiele().some(g => (g.a === t || g.b === t) && spielt(g)) ? '-' : zahl(LIVE.p?.[t] ?? 0); }, laeuftBei = g => { const {lv} = sicht(); return lv ? lv.includes(g.a) : spielt(g); };
+  const melde = (...l) => schlange.push(...l.map(d => ({d, z: Date.now()}))), dran = () => schlange.length && schlange[0].z + wahl.v * 1000 <= Date.now();
+  setInterval(() => { if (!wahl.v || document.hidden) return; const s = alterStand(); if (s !== faellig) { faellig = s; baue(); } }, 1000);
+  function kopfBlock(x, l) { const c = pixel('BNFL'), a = info ? `Saison ${jetzt}` : `Week ${woche()}`; if (c) x.drawImage(c, l + 2, -1); if (info) { text(x, 'BNFL', l + 34, 3, WEISS, 2); text(x, a, l + 34, 20, GOLD); return 34 + Math.max(breit('BNFL', 2), breit(a)) + 10; } text(x, 'BNFL', l + 34, 3, WEISS); text(x, a, l + 34, 12, GOLD); const lt = live().length ? wahl.v ? `Live +${wahl.v} s` : 'Live' : ''; if (lt) text(x, lt, l + 34, 20, ROT); return 34 + Math.max(breit(a), breit('BNFL'), breit(lt)) + 10; }
   function matchBlock(x, l, g) {
-    const p = [LIVE.p[g.a], LIVE.p[g.b]], z = info ? ['', ''] : p.map(v => zahl(v ?? 0)), name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : spielt(g) ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', m = Math.max(breit(art(g)), breit(zt) + 8) + 14, a = 36 + wb(0) + 6, b = 36 + wb(1) + 6;
+    const p = [pw(g.a), pw(g.b)], z = info ? ['', ''] : [pz(g.a), pz(g.b)], name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : laeuftBei(g) ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', m = Math.max(breit(art(g)), breit(zt) + 8) + 14, a = 36 + wb(0) + 6, b = 36 + wb(1) + 6;
     flaeche(x, l, a, g.a); flaeche(x, l + a + m, b, g.b, true); const A = pixel(g.a), B = pixel(g.b); if (A) x.drawImage(A, l + 1, -1); if (B) x.drawImage(B, l + a + m + b - H - 3, -1);
     const vorn = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, y = z[0] ? 2 : 11, re = l + a + m + b - 36;
     text(x, name[0], l + 36, y, WEISS); text(x, z[0], l + 36, 12, vorn(0), 2); text(x, name[1], re - breit(name[1]), y, WEISS); if (z[1]) text(x, z[1], re - breit(z[1], 2), 12, vorn(1), 2);
@@ -62,10 +71,10 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     text(x, d.name, i, 4, GOLD); text(x, d.t, i + n + 7, 4, WEISS); if (d.q) text(x, d.q, i + n + 7 + breit(d.t) + 10, 4, GRAU); text(x, d.text, i, 16, WEISS); return k + b;
   }
   // Laeuft ein NFL-Spiel, bleiben nur Ausfaelle und frische News, keine Spielberichte
-  const meldListe = () => [...status, ...(laufend().length ? news.filter(d => !d.leistung && d.z > Date.now() - 3 * 36e5) : news)];
+  const meldListe = () => { const s = sicht(); return [...s.status, ...(laufend().length ? s.news.filter(d => !d.leistung && d.z > Date.now() - 3 * 36e5) : s.news)]; };
   async function holeMeld() {
     const live = laufend().length > 0; if (meldLauf || document.hidden || !window.PR?.led || !LIVE.st || Date.now() - meldZeit < (live ? 18e4 : 6e5)) return; meldLauf = true; meldZeit = Date.now();
-    try { const m = await PR.led(woche(), live); status = m.status; news = m.news; schlange.push(...m.eilig); bald(); } catch {} finally { meldLauf = false; }
+    try { const m = await PR.led(woche(), live); status = m.status; news = m.news; melde(...m.eilig); bald(); } catch {} finally { meldLauf = false; }
   }
   // ---------- Ohne Live-Spiele: Countdowns, naechste NFL-Spiele, anstehende Matches und Titel
   const C = window.Cloud, uhr = () => C?.uhr?.() ?? Date.now(), dt = (ms, o) => new Date(ms).toLocaleString('de-DE', {timeZone: 'Europe/Berlin', ...o}), tagK = ms => `${dt(ms, {weekday: 'short'}).replace('.', '')} ${dt(ms, {day: 'numeric', month: 'numeric'})}`, zeitK = ms => dt(ms, {hour: '2-digit', minute: '2-digit'});
@@ -97,13 +106,13 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     const c = band || leer(9000, H), x = c.getContext('2d'); x.clearRect(0, 0, 9000, H); let q = 0; bloecke = [];
     const rein = (f, g, ...y) => { if (q > 8300) return; const b = f(x, q, ...y); bloecke.push({l: q, b, g, href: y[0]?.href}); q += b + 3; q += trenner(x, q) + 3; };
     rein(kopfBlock); let s; const dazu = meldListe(); if (info) { const n = infos(); tafeln = n; n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
-    else { tafeln = l.map(g => [matchBlock, g]); l.forEach(g => rein(matchBlock, g, g)); tds.slice(0, 6).forEach(d => rein(tdBlock, l.find(g => g.a === d.t || g.b === d.t), d)); s = l.map(g => `${g.na || g.a} ${zahl(LIVE.p[g.a] ?? 0)} gegen ${g.nb || g.b} ${zahl(LIVE.p[g.b] ?? 0)}`).join(', ') + '.'; }
+    else { tafeln = l.map(g => [matchBlock, g]); l.forEach(g => rein(matchBlock, g, g)); sicht().tds.slice(0, 6).forEach(d => rein(tdBlock, l.find(g => g.a === d.t || g.b === d.t), d)); s = l.map(g => `${g.na || g.a} ${pz(g.a)} gegen ${g.nb || g.b} ${pz(g.b)}`).join(', ') + '.'; }
     dazu.forEach(d => rein(meldBlock, null, d)); if (dazu.length) s += ' ' + dazu.map(d => `${d.kopf}: ${d.name}, ${d.t}. ${d.text}`).join(' ').replace(/([^.]) (?=News:|OUT:|[QD]:)/g, '$1. ');
     // Zweites Band fuer die LED-Wand: ohne die Matches, denn die stehen dort auf den Tafeln
-    tickBl = []; tickLang = 0; if (buehne) { const y = tickBand ??= leer(9000, H), v = y.getContext('2d'); v.clearRect(0, 0, 9000, H); let p = 0; const l2 = [...(info ? [] : tds.slice(0, 6).map(d => [tdBlock, d])), ...dazu.map(d => [meldBlock, d])]; if (l2.length) for (const [f, d] of [[kopfBlock], ...l2]) { if (p > 8300) break; tickBl.push(p); p += f(v, p, d) + 3; p += trenner(v, p) + 3; } tickLang = p; }
+    tickBl = []; tickLang = 0; if (buehne) { const y = tickBand ??= leer(9000, H), v = y.getContext('2d'); v.clearRect(0, 0, 9000, H); let p = 0; const l2 = [...(info ? [] : sicht().tds.slice(0, 6).map(d => [tdBlock, d])), ...dazu.map(d => [meldBlock, d])]; if (l2.length) for (const [f, d] of [[kopfBlock], ...l2]) { if (p > 8300) break; tickBl.push(p); p += f(v, p, d) + 3; p += trenner(v, p) + 3; } tickLang = p; }
     band = c; lang = q; if (lesen.textContent !== s) lesen.textContent = s; neuMalen = true; if (buehne) wandMasse();
   }
-  let sammel = 0; const bald = () => { clearTimeout(sammel); sammel = setTimeout(baue, 80); };
+  let sammel = 0; const bald = () => { merkStand(); clearTimeout(sammel); sammel = setTimeout(baue, 80); };
 
   // ---------- Anzeige
   const kasten = document.createElement('section'); kasten.id = 'laufband'; kasten.hidden = true; kasten.setAttribute('aria-label', 'Laufband mit den Spielständen');
@@ -112,7 +121,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   document.body.append(kasten); const lesen = kasten.firstChild, platz = kasten.querySelector('.lbt'), tafel = platz.firstChild, bild = tafel.getContext('2d', {alpha: false});
   // Einstellungen: Groesse und Position, gemerkt in diesem Browser
   const GROESSE = {klein: ['Klein', .7], mittel: ['Mittel', 1], gross: ['Groß', 1.5], riesig: ['Sehr groß', 2.1]}, ORT = {unten: 'Unten', oben: 'Oben'}, SCHL = 'bnfl-led';
-  const wahl = {g: 'mittel', o: 'unten', ton: false, laut: 70}; try { const x = JSON.parse(localStorage.getItem(SCHL)); if (GROESSE[x?.g]) wahl.g = x.g; if (ORT[x?.o]) wahl.o = x.o; wahl.ton = x?.ton === true; if (x?.laut >= 0 && x.laut <= 100) wahl.laut = +x.laut; } catch {}
+  const wahl = {g: 'mittel', o: 'unten', ton: false, laut: 70, v: 0}; try { const x = JSON.parse(localStorage.getItem(SCHL)); if (GROESSE[x?.g]) wahl.g = x.g; if (ORT[x?.o]) wahl.o = x.o; wahl.ton = x?.ton === true; if (x?.laut >= 0 && x.laut <= 100) wahl.laut = +x.laut; if (x?.v > 0 && x.v <= MAXV) wahl.v = Math.round(x.v / 10) * 10; } catch {}
   const merke = () => { try { localStorage.setItem(SCHL, JSON.stringify(wahl)); } catch {} }, ton = window.JUBEL?.({wahl, merke});
   const hauptbalken = document.querySelector('body > header'), wurzel = document.documentElement; let buehne = null;
   // Oben haengt das Band direkt unter dem Hauptbalken, gleich breit und mit gleicher Rundung. Bei Mittel ist es auch gleich hoch. Unten geht es ueber die ganze Seite
@@ -190,7 +199,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   // Alle Matches der Wand sehen gleich aus: Name und Punkte nebeneinander nur, wenn das bei jedem Team passt
   let art1 = {n: 1, z: 0, status: false};
   function wandArt(b, h) {
-    const l = tafeln.filter(k => k[0] === matchBlock).map(k => k[1]), t = l.flatMap(g => [[g.na || g.a, info ? '' : zahl(LIVE.p[g.a] ?? 0)], [g.nb || g.b, info ? '' : zahl(LIVE.p[g.b] ?? 0)]]), geht = (n, z) => t.every(([a, p]) => breit(a, n) + (p ? breit(p, z) + 8 : 0) <= b - 38), u = Math.floor((h - 11) / 2);
+    const l = tafeln.filter(k => k[0] === matchBlock).map(k => k[1]), t = l.flatMap(g => [[g.na || g.a, info ? '' : pz(g.a)], [g.nb || g.b, info ? '' : pz(g.b)]]), geht = (n, z) => t.every(([a, p]) => breit(a, n) + (p ? breit(p, z) + 8 : 0) <= b - 38), u = Math.floor((h - 11) / 2);
     const [n, z] = [[2, 3], [1, 3], [2, 2], [1, 2]].find(([n, z]) => (z < 3 || u >= 30) && geht(n, z)) || [1, 0]; art1 = {n, z, status: l.every(g => breit(art(g)) + breit('Zwischenstand') + 12 <= b)};
   }
   function wandZeile(x, t, name, z, f, l, o, b, h) {  // eine Teamzeile: Logo, Name, Punkte
@@ -200,7 +209,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     else { text(x, name, i, m + 2, WEISS); text(x, z, i, m + 12, f, 2); }
   }
   function wandMatch(x, g, l, o, b, h) {
-    const p = [LIVE.p[g.a], LIVE.p[g.b]], z = info ? ['', ''] : p.map(v => zahl(v ?? 0)), lv = !info && spielt(g), zt = info ? '' : lv ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', f = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, u = Math.floor((h - 11) / 2);
+    const p = [pw(g.a), pw(g.b)], z = info ? ['', ''] : [pz(g.a), pz(g.b)], lv = !info && laeuftBei(g), zt = info ? '' : lv ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', f = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, u = Math.floor((h - 11) / 2);
     const rand = lv ? breit(zt) + 12 : 4, a = breit(art(g)) + rand <= b ? art(g) : art(g).split(' ').pop(); x.fillStyle = '#17182a'; x.fillRect(l, o, b, 11); text(x, a, l + 3, o + 2, GOLD);
     if (lv) { x.fillStyle = ROT; x.fillRect(l + b - breit(zt) - 8, o, breit(zt) + 8, 11); text(x, zt, l + b - breit(zt) - 4, o + 2, WEISS); } else if (art1.status) text(x, zt, l + b - breit(zt) - 3, o + 2, GRAU);
     wandZeile(x, g.a, g.na || g.a, z[0], f(0), l, o + 11, b, u); wandZeile(x, g.b, g.nb || g.b, z[1], f(1), l, o + 11 + u, b, h - 11 - u);
@@ -222,7 +231,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   // Die Tafeln ziehen als endloses Band durch: quer nach links, hochkant nach oben. Unten laufen Touchdowns, Ausfaelle und News
   let zug = null, zugWeg = 0, tickWeg = 0, zugAlt = -1, tickAlt = -1, sprung = 0;
   function baueZug() {
-    const {c, r, w, t} = wp, hoch = c === 1, k = tafeln.slice(), dazu = info ? [[kopfBlock]] : [[kopfBlock], ...tds.slice(0, 6).map(d => [tdBlock, d])]; if (!hoch) for (let i = 0; k.length % r && i < dazu.length; i++) k.push(dazu[i]);  // freier Platz in der letzten Spalte
+    const {c, r, w, t} = wp, hoch = c === 1, k = tafeln.slice(), dazu = info ? [[kopfBlock]] : [[kopfBlock], ...sicht().tds.slice(0, 6).map(d => [tdBlock, d])]; if (!hoch) for (let i = 0; k.length % r && i < dazu.length; i++) k.push(dazu[i]);  // freier Platz in der letzten Spalte
     const W = Math.ceil((w + 2) / c) - 2, T = Math.ceil((t + 2) / r) - 2, n = Math.ceil(k.length / (hoch ? 1 : r)), z = hoch ? leer(w, n * (T + 2)) : leer(n * (W + 2), t), x = z.getContext('2d'); wandArt(W, T);
     k.forEach((y, i) => { const q = hoch ? i : i % r, s = hoch ? 0 : Math.floor(i / r); x.save(); x.beginPath(); x.rect(s * (W + 2), q * (T + 2), W, T); x.clip(); wandTafel(x, y, s * (W + 2), q * (T + 2), W, T); x.restore(); });
     zug = {z, hoch, lang: hoch ? z.height : z.width, schritt: (hoch ? T : W) + 2, steht: k.length < 2};
@@ -253,7 +262,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   let z0 = 0; function takt(t) {
     requestAnimationFrame(takt); if (t - z0 < 15) return; const dt = Math.min(buehne ? 1 : .1, (t - z0) / 1000); z0 = t; if (kasten.hidden || !band || !maske || document.hidden) return;
     if (info && Math.floor(uhr() / 1000) !== tick) { tick = Math.floor(uhr() / 1000); baue(); }
-    if (!schau && schlange.length) starteTD(schlange.shift()); if (buehne) { if (!wp) return; if (schau) return maleWandTD(dt); wandLauf(dt); return; } if (schau) { maleTD(dt); return; }
+    if (!schau && dran()) starteTD(schlange.shift().d); if (buehne) { if (!wp) return; if (schau) return maleWandTD(dt); wandLauf(dt); return; } if (schau) { maleTD(dt); return; }
     if (ruhig.matches) { if ((blatt += dt) > 6) { blatt = 0; const n = bloecke.findIndex(b => b.l > weg % lang); weg = bloecke[Math.max(0, n)].l; neuMalen = true; } } else if (!halt) weg = (weg + dt * TEMPO) % lang;
     const s = Math.floor(weg); if (s !== letzt || neuMalen) { letzt = s; neuMalen = false; maleBand(); }
   }
@@ -272,10 +281,11 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   if (ton) { kasten.querySelector('[data-led=ton]').addEventListener('click', umschalten); tonZeig(); } else kasten.querySelector('[data-led=ton]').remove();
   document.addEventListener('click', e => { const k = e.target.closest?.('[data-lt]')?.dataset.lt; if (k === 'stumm') umschalten(); if (k === 'probe') { if (!wahl.ton || !wahl.laut) umschalten(); const l = spiele(), t = window.Cloud?.wer?.team, g = l.find(g => g.a === t || g.b === t) || l[0], n = g ? (g.a === t || g.b === t ? t : g.a) : t || Object.keys(DIV[jetzt])[0], id = (LIVE.st?.[n] || []).find(id => /^(RB|WR|TE)$/.test(sp(id)[1])); ton.jubel({t: n, wer: id ? [sp(id)[0]] : []}); } });
   document.addEventListener('input', e => { if (e.target.dataset?.lt !== 'laut') return; const v = +e.target.value; ton.setz(v ? {ton: true, laut: v} : {ton: false}); tonZeig(); });
-  function maleFeld() { feld.innerHTML = gruppe('g', 'Größe', GROESSE) + gruppe('o', 'Position', ORT) + (!ton ? '' : `<h2>Jubel bei Touchdowns</h2><div class="lwt">${tonKnopf()}${regler()}<button type="button" data-lt="probe">Probe</button></div>${ton.englisch ? '' : '<p>Dieser Browser hat keine englische Stimme. Die Ansage klingt deshalb deutsch.</p>'}`); const r = kasten.getBoundingClientRect(); feld.style.cssText = `right:${Math.max(10, wurzel.clientWidth - r.right + 6)}px;` + (wahl.o === 'oben' ? `top:${r.bottom + 8}px` : `bottom:${innerHeight - r.top + 8}px`); }
+  function maleFeld() { feld.innerHTML = gruppe('g', 'Größe', GROESSE) + gruppe('o', 'Position', ORT) + `<h2>Verzögerung gegen Spoiler</h2><div class="lwv" role="group" aria-label="Verzögerung gegen Spoiler"><button type="button" data-lv="-10" aria-label="10 Sekunden weniger" ${wahl.v ? '' : 'disabled'}>−</button><output aria-live="polite">${wahl.v ? `${wahl.v} Sek.` : 'Aus'}</output><button type="button" data-lv="10" aria-label="10 Sekunden mehr" ${wahl.v < MAXV ? '' : 'disabled'}>+</button></div><p>Bei laufenden Spielen kommen Punkte und Meldungen in der LED-Anzeige um diese Zeit später.</p>` + (!ton ? '' : `<h2>Jubel bei Touchdowns</h2><div class="lwt">${tonKnopf()}${regler()}<button type="button" data-lt="probe">Probe</button></div>${ton.englisch ? '' : '<p>Dieser Browser hat keine englische Stimme. Die Ansage klingt deshalb deutsch.</p>'}`); const r = kasten.getBoundingClientRect(); feld.style.cssText = `right:${Math.max(10, wurzel.clientWidth - r.right + 6)}px;` + (wahl.o === 'oben' ? `top:${r.bottom + 8}px` : `bottom:${innerHeight - r.top + 8}px`); }
   const feldZu = () => { if (feld.hidden) return; feld.hidden = true; rad.setAttribute('aria-expanded', 'false'); };
   rad.addEventListener('click', () => { if (!feld.hidden) return feldZu(); feld.hidden = false; rad.setAttribute('aria-expanded', 'true'); maleFeld(); feld.querySelector('[aria-pressed=true]').focus({preventScroll: true}); });
-  feld.addEventListener('click', e => { const b = e.target.closest('[data-lw]'); if (!b) return; const [k, w] = b.dataset.lw.split('|'); wahl[k] = w; merke(); masse(); dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll')); maleFeld(); feld.querySelector(`[data-lw="${k}|${w}"]`).focus({preventScroll: true}); });
+  feld.addEventListener('click', e => { const s = e.target.closest('[data-lv]'); if (s) { wahl.v = Math.min(MAXV, Math.max(0, wahl.v + +s.dataset.lv)); merke(); faellig = alterStand(); baue(); maleFeld(); (feld.querySelector(`[data-lv="${s.dataset.lv}"]:not(:disabled)`) || feld.querySelector('[data-lv]:not(:disabled)')).focus({preventScroll: true}); return; }
+    const b = e.target.closest('[data-lw]'); if (!b) return; const [k, w] = b.dataset.lw.split('|'); wahl[k] = w; merke(); masse(); dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll')); maleFeld(); feld.querySelector(`[data-lw="${k}|${w}"]`).focus({preventScroll: true}); });
   document.addEventListener('pointerdown', e => { if (!feld.contains(e.target) && !rad.contains(e.target)) feldZu(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !feld.hidden) { feldZu(); rad.focus({preventScroll: true}); } }); addEventListener('resize', feldZu);
 
   // ---------- Vollbild oeffnen und schliessen. Der Bildschirm bleibt dabei an, wenn der Browser das kann
@@ -325,7 +335,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     const b = buch[g.id] ??= {l: [], n: 0}; if (b.laedt || neu && Date.now() - (b.z || 0) < 8000) return; b.laedt = true; b.z = Date.now();
     try { const r = await fetch(BERICHT + g.id); if (!r.ok) throw r.status; const j = await r.json(), alt = b.anzahl ?? 0, T = (j.scoringPlays || []).filter(p => /^(touchdown|field-goal)$/.test(p.scoringType?.name) || /touchdown/i.test(p.type?.text || '')), bekannt = new Set(b.l.map(d => d.id));
       const ids = new Set(T.map(p => String(p.id))), eilig = b.l.filter(d => d.eil && Date.now() - d.eil < 18e4 && !ids.has(d.id.split('|')[0])); b.l = [...T.flatMap(p => werte(p, g.id, g)), ...eilig]; b.n = neu && T.length <= alt ? b.n + 1 : 0; b.anzahl = T.length; if (!b.n || b.n > 20) { b.a = g.a.p; b.h = g.h.p; b.n = 0; }
-      const frisch = b.l.filter(d => !bekannt.has(d.id) && !gemeldet.has(d.id)); b.l.forEach(d => gemeldet.add(d.id)); if (neu) schlange.push(...frisch.slice(-3));
+      const frisch = b.l.filter(d => !bekannt.has(d.id) && !gemeldet.has(d.id)); b.l.forEach(d => gemeldet.add(d.id)); if (neu) melde(...frisch.slice(-3));
       sammle(); bald();
     } catch {} finally { b.laedt = false; }
   }
@@ -333,7 +343,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   function eilmeldung(g) {
     const z = g.zug; if (!z || !/touchdown|field goal is good/i.test(z.art + z.text)) return; const text = ausZug(z); if (!text) return; const b = buch[g.id] ??= {l: [], n: 0, a: 0, h: 0, anzahl: 0};
     const l = werte({id: z.id, text, type: {text: z.art}, team: {abbreviation: z.team}, period: {number: g.q}, clock: {value: (g.uhr || '0:0').split(':').reduce((m, s) => m * 60 + +s, 0)}}, g.id, g).filter(d => !gemeldet.has(d.id)); if (!l.length) return;
-    l.forEach(d => { d.eil = Date.now(); gemeldet.add(d.id); }); b.l.push(...l); schlange.push(...l); sammle(); bald();
+    l.forEach(d => { d.eil = Date.now(); gemeldet.add(d.id); }); b.l.push(...l); melde(...l); sammle(); bald();
   }
   // Neue Punkte holen, sobald sich in einem Spiel etwas getan hat, und kurz danach noch einmal, weil die Statistik etwas nachlaeuft
   function punkte(lauf) {
@@ -348,5 +358,5 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   }
   const beob = new ResizeObserver(() => { if (!buehne) masse(); }); beob.observe(platz); beob.observe(hauptbalken); addEventListener('resize', masse); addEventListener('bnfl-live', () => { bald(); hole(); }); document.addEventListener('visibilitychange', hole);
   baue(); masse(); hole(); const runde = async () => { await hole(); setTimeout(runde, laufend().length ? 5000 : 15000); }; setTimeout(runde, 5000); addEventListener('bnfl-punkte', bald); addEventListener('bnfl-logos', bald); requestAnimationFrame(takt);
-  return {td: d => schlange.push(d), werte, ausZug, lies, passt, ton, led: {H, text, breit, pixel, flaeche, leer, maske: lochmaske, GOLD, WEISS, ROT, GRUEN, GRAU}, get tds() { return tds; }};
+  return {td: d => schlange.unshift({d, z: 0}), werte, ausZug, lies, passt, ton, led: {H, text, breit, pixel, flaeche, leer, maske: lochmaske, GOLD, WEISS, ROT, GRUEN, GRAU}, get tds() { return tds; }, get schau() { return schau?.d; }};
 };
