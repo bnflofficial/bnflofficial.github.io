@@ -2,7 +2,7 @@
 // LED-Laufband in Pixeloptik. Sobald die Week laeuft, zeigt es die Zwischenstaende aller Matches, dazu Touchdowns aus laufenden NFL-Spielen.
 // Vor dem ersten Spiel der Week kommen naechste Spiele, anstehende Matches und Termine, aber nichts, was schon im Hauptbanner steht.
 // Punkte und Aufstellungen kommen aus LIVE (app.js, Sleeper), die Touchdowns aus den Spielberichten von ESPN.
-// Ein Spielbericht wird nur geladen, wenn sich der Spielstand um mindestens 6 Punkte bewegt hat
+// Ein Spielbericht wird nur geladen, wenn sich der Spielstand um mindestens 3 Punkte bewegt hat
 window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat}) => {
   const H = 28, TEMPO = 34, GOLD = '#ffc526', WEISS = '#ffffff', ROT = '#ff2f45', GRUEN = '#3dff86', GRAU = '#aab4d4';  // H = Reihen, TEMPO = Punkte je Sekunde
   const BERICHT = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=', ruhig = matchMedia('(prefers-reduced-motion:reduce)');
@@ -290,10 +290,11 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   }
   kasten.querySelector('[data-led=voll]').addEventListener('click', gross);
 
-  // ---------- Touchdowns: Text von ESPN lesen und mit den Punkteregeln der Liga bewerten
+  // ---------- Touchdowns und Field Goals: Text von ESPN lesen und mit den Punkteregeln der Liga bewerten
   const gleich = n => rein(n).replace(/[^A-Z ]/g, '').replace(/ (JR|SR|II|III|IV)$/, '').trim(), KZ = {WSH: 'WAS', JAC: 'JAX', LA: 'LAR'}, r2 = v => Math.round(v * 100) / 100;
   function lies(p) {
     const t = p.text || '', y = +(/ (\d+) Yds? /i.exec(t)?.[1] || 0); let m;
+    if (m = /^(.+?) (\d+) Yds? Field Goal\b(?! (?:Return|Block|Miss|No Good))/i.exec(t)) return {was: `${m[2]} Yd Field Goal`, l: [[m[1], m[2] < 40 ? 3 : m[2] < 50 ? 4 : m[2] < 60 ? 5 : 6, 'K']], fg: true};  // 3 Punkte, ab 40 Yards 4, ab 50 dann 5, ab 60 dann 6
     if (m = /^(.+?) \d+ Yds? pass from (.+?)(?= \(| PAT|\s*$)/i.exec(t)) return {was: `${y} Yd Pass`, l: [[m[2], 6 + y * .04], [m[1], 7 + y * .1]]};
     if (m = /^(.+?) \d+ Yds? (?:rush|run)/i.exec(t)) return {was: `${y} Yd Lauf`, l: [[m[1], 6 + y * .1]]};
     const n = (/^(.+?) (?:\d+ Yds?|Fumble|Interception|Blocked)/i.exec(t) || [])[1] || '', eigen = /own/i.test(p.type?.text || '');
@@ -307,7 +308,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   const passt = (kurz, n) => { const m = /^([A-Z][A-Za-z']{0,3})\.\s?(.+)$/.exec(kurz), i = n.indexOf(' '); return m && !/^St$/.test(m[1]) ? n.toLowerCase().startsWith(m[1].toLowerCase()) && gleich(n.slice(i + 1)) === gleich(m[2]) : gleich(kurz) === gleich(n); };
   const NAME = `[A-Z][A-Za-z']{0,3}\\.\\s?(?:St\\.\\s?)?[A-Z][A-Za-z'’-]+(?: (?:Jr|Sr|II|III|IV)\\b\\.?)?`;
   function ausZug(z) {  // macht aus dem Text des letzten Spielzugs einen Text wie im Spielbericht, sonst null
-    let t = z.text; if (/NULLIFIED|No Play/i.test(t)) return null; if (/REVERSED/.test(t)) t = t.split(/REVERSED\.?/).pop(); const i = t.indexOf('TOUCHDOWN'); if (i < 0) return /touchdown/i.test(z.art) && lies({text: t}) ? t : null;
+    let t = z.text; if (/NULLIFIED|No Play/i.test(t)) return null; if (/REVERSED/.test(t)) t = t.split(/REVERSED\.?/).pop(); const k = new RegExp(`(${NAME}) (\\d+) yard field goal is GOOD`, 'i').exec(t); if (k) return `${k[1]} ${k[2]} Yd Field Goal`; const i = t.indexOf('TOUCHDOWN'); if (i < 0) return /touchdown/i.test(z.art) && lies({text: t}) ? t : null;
     t = t.slice(0, i).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/^.*eligible\.\s/, '').replace(/\s+/g, ' ').trim(); const y = +(t.match(/for (\d+) yards?/g)?.at(-1).match(/\d+/)[0] ?? z.y), f = (r, k = 1) => [...t.matchAll(new RegExp(r, 'g'))].at(-1)?.[k];
     if (/INTERCEPTED|FUMBLES|BLOCKED|punts|kicks/.test(t)) { const n = f(`(${NAME})(?: to [^.]*?)? for \\d+ yards?,?\\s*$`); return !n ? null : `${n} ${y} Yd ${/INTERCEPTED/.test(t) ? 'Interception Return' : /FUMBLES|MUFFS/.test(t) ? 'Fumble Return' : /BLOCKED/.test(t) ? 'Return of Blocked Kick' : /punts/.test(t) ? 'Punt Return' : 'Kickoff Return'}`; }
     const p = new RegExp(`(${NAME}) pass .*?\\bto (${NAME})`).exec(t); if (p) return `${p[2]} ${y} Yd pass from ${p[1]}`; if (/ pass /.test(t)) return null;
@@ -315,22 +316,22 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   }
   function werte(p, k, g) {  // Punkte je BNFL-Team, nur Starter zaehlen
     const x = lies(p); if (!x) return []; const nfl = KZ[p.team?.abbreviation] || p.team?.abbreviation, je = {};
-    for (const [t, ids] of Object.entries(LIVE.st || {})) for (const id of ids) { const [n, pos, v] = sp(id); let q = 0; if (pos === 'DEF') q = (KZ[id] || id) === nfl ? x.def || 0 : 0; else if ((KZ[v] || v) === nfl) { const y = x.l.find(z => passt(z[0], n)); q = y && (y[2] !== 'DL' || /^(DL|DE|DT|LB)$/.test(pos)) ? y[1] : 0; } if (q) { je[t] ??= {p: 0, wer: []}; je[t].p += q; je[t].wer.push(pos === 'DEF' ? `${nfl} ${nfl} Defense` : n); } }
-    return Object.entries(je).map(([t, y]) => ({id: `${p.id}|${t}`, t, p: r2(y.p), wer: y.wer, was: x.was, z: +g.d + (p.period?.number || 1) * 1e6 - (p.clock?.value || 0) * 1e3}));
+    for (const [t, ids] of Object.entries(LIVE.st || {})) for (const id of ids) { const [n, pos, v] = sp(id); let q = 0; if (pos === 'DEF') q = (KZ[id] || id) === nfl ? x.def || 0 : 0; else if ((KZ[v] || v) === nfl) { const y = x.l.find(z => passt(z[0], n)); q = y && (y[2] === 'K' ? pos === 'K' : y[2] !== 'DL' || /^(DL|DE|DT|LB)$/.test(pos)) ? y[1] : 0; } if (q) { je[t] ??= {p: 0, wer: []}; je[t].p += q; je[t].wer.push(pos === 'DEF' ? `${nfl} ${nfl} Defense` : n); } }
+    return Object.entries(je).map(([t, y]) => ({id: `${p.id}|${t}`, t, p: r2(y.p), wer: y.wer, was: x.was, fg: x.fg, z: +g.d + (p.period?.number || 1) * 1e6 - (p.clock?.value || 0) * 1e3}));
   }
   const buch = {}, gemeldet = new Set(); let erst = true, letzterZug = '', punkteZ = 0, folge = 0;  // je NFL-Spiel: {a, h} beim letzten Bericht, l = Touchdowns, n = Versuche, bis der neue Touchdown im Bericht steht
   const sammle = () => { const l = laufend(); tds = l.flatMap(g => buch[g.id]?.l || []).sort((x, y) => y.z - x.z); };  // nur aus laufenden NFL-Spielen
   async function bericht(g, neu) {
     const b = buch[g.id] ??= {l: [], n: 0}; if (b.laedt || neu && Date.now() - (b.z || 0) < 8000) return; b.laedt = true; b.z = Date.now();
-    try { const r = await fetch(BERICHT + g.id); if (!r.ok) throw r.status; const j = await r.json(), alt = b.anzahl ?? 0, T = (j.scoringPlays || []).filter(p => p.scoringType?.name === 'touchdown' || /touchdown/i.test(p.type?.text || '')), bekannt = new Set(b.l.map(d => d.id));
+    try { const r = await fetch(BERICHT + g.id); if (!r.ok) throw r.status; const j = await r.json(), alt = b.anzahl ?? 0, T = (j.scoringPlays || []).filter(p => /^(touchdown|field-goal)$/.test(p.scoringType?.name) || /touchdown/i.test(p.type?.text || '')), bekannt = new Set(b.l.map(d => d.id));
       const ids = new Set(T.map(p => String(p.id))), eilig = b.l.filter(d => d.eil && Date.now() - d.eil < 18e4 && !ids.has(d.id.split('|')[0])); b.l = [...T.flatMap(p => werte(p, g.id, g)), ...eilig]; b.n = neu && T.length <= alt ? b.n + 1 : 0; b.anzahl = T.length; if (!b.n || b.n > 20) { b.a = g.a.p; b.h = g.h.p; b.n = 0; }
       const frisch = b.l.filter(d => !bekannt.has(d.id) && !gemeldet.has(d.id)); b.l.forEach(d => gemeldet.add(d.id)); if (neu) schlange.push(...frisch.slice(-3));
       sammle(); bald();
     } catch {} finally { b.laedt = false; }
   }
-  // Touchdown direkt aus dem letzten Spielzug. Der Spielbericht bestaetigt ihn spaeter unter derselben Nummer, dann wird nicht noch einmal gejubelt
+  // Touchdown oder Field Goal direkt aus dem letzten Spielzug. Der Spielbericht bestaetigt ihn spaeter unter derselben Nummer, dann wird nicht noch einmal gejubelt
   function eilmeldung(g) {
-    const z = g.zug; if (!z || !/touchdown/i.test(z.art + z.text)) return; const text = ausZug(z); if (!text) return; const b = buch[g.id] ??= {l: [], n: 0, a: 0, h: 0, anzahl: 0};
+    const z = g.zug; if (!z || !/touchdown|field goal is good/i.test(z.art + z.text)) return; const text = ausZug(z); if (!text) return; const b = buch[g.id] ??= {l: [], n: 0, a: 0, h: 0, anzahl: 0};
     const l = werte({id: z.id, text, type: {text: z.art}, team: {abbreviation: z.team}, period: {number: g.q}, clock: {value: (g.uhr || '0:0').split(':').reduce((m, s) => m * 60 + +s, 0)}}, g.id, g).filter(d => !gemeldet.has(d.id)); if (!l.length) return;
     l.forEach(d => { d.eil = Date.now(); gemeldet.add(d.id); }); b.l.push(...l); schlange.push(...l); sammle(); bald();
   }
@@ -343,7 +344,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     if (w === 16 || w < 17 && l.every(g => g.st === 'post')) plan2 = await NF.lade(w + 1).catch(() => plan2); plan = l; planZeit = Date.now(); const lauf = laufend(); for (const g of lauf) if (buch[g.id]) buch[g.id].aus = false; sammle(); bald(); punkte(lauf); if (!LIVE.st) return;
     if (erst) { erst = false; await Promise.all(lauf.map(g => bericht(g, false))); return; }
     for (const g of l) if (g.st === 'in' || g.st === 'post' && buch[g.id] && !buch[g.id].aus && luecke < 9e4) eilmeldung(g);
-    for (const g of l) { const b = buch[g.id]; if (g.st === 'pre' || g.st === 'post' && (!b || b.aus)) continue; if (g.st === 'post') { b.aus = true; if (luecke > 9e4) continue; } const c = b || (buch[g.id] = {l: [], n: 0, a: 0, h: 0, anzahl: 0}); if (g.a.p - c.a >= 6 || g.h.p - c.h >= 6 || g.a.p < c.a || g.h.p < c.h) await bericht(g, true); }
+    for (const g of l) { const b = buch[g.id]; if (g.st === 'pre' || g.st === 'post' && (!b || b.aus)) continue; if (g.st === 'post') { b.aus = true; if (luecke > 9e4) continue; } const c = b || (buch[g.id] = {l: [], n: 0, a: 0, h: 0, anzahl: 0}); if (g.a.p - c.a >= 3 || g.h.p - c.h >= 3 || g.a.p < c.a || g.h.p < c.h) await bericht(g, true); }
   }
   const beob = new ResizeObserver(() => { if (!buehne) masse(); }); beob.observe(platz); beob.observe(hauptbalken); addEventListener('resize', masse); addEventListener('bnfl-live', () => { bald(); hole(); }); document.addEventListener('visibilitychange', hole);
   baue(); masse(); hole(); const runde = async () => { await hole(); setTimeout(runde, laufend().length ? 5000 : 15000); }; setTimeout(runde, 5000); addEventListener('bnfl-punkte', bald); addEventListener('bnfl-logos', bald); requestAnimationFrame(takt);
