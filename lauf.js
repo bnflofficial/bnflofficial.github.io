@@ -15,7 +15,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     return l - g;
   }
   // ---------- Logos in Pixeloptik: klein rechnen, harte Kanten, wenige kraeftige Farbstufen
-  const pix = {}, quelle = t => t === 'BNFL' ? 'img/liga/BNFL.png' : t.startsWith('img/') ? t : (logo(t, 90).match(/src="([^"]+)"/) || [])[1];
+  const pix = {}, quelle = t => t === 'BNFL' ? 'img/liga/BNFL.webp' : t.startsWith('img/') ? t : (logo(t, 90).match(/src="([^"]+)"/) || [])[1];
   const leer = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; return c; };
   function pixel(t) {
     const src = quelle(t); if (!src) return null; if (pix[src]) return pix[src].c; const p = pix[src] = {c: null}; const b = new Image();
@@ -66,7 +66,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   function termine() {  // alle kuenftigen Termine der Liga, der naechste zuerst
     const Z = X.zeit, u = uhr(), l = [], dazu = (ms, titel, unten, href, bild) => { if (ms && ms > u) l.push({ms, titel, o: tagK(ms), u: unten || `${zeitK(ms)} Uhr`, href, bild}); }; if (!Z) return l;
     const {j, p, l: ph} = Z.phase(u), z = TITEL[jetzt] || {}, saison = O.some(g => g.s === jetzt), f = Object.fromEntries(ph.map(y => [y.k, y]));
-    if (saison && !z.bb) { dazu(Z.berlin(...Z.nflDo(jetzt, 14)), `Playoffs ${jetzt}`, 'Week 14', url('saison', jetzt, 'playoffs')); const start = woche() === 16 && plan2?.length ? Math.min(...plan2.map(g => +g.d)) : woche() === 17 && plan?.length ? Math.min(...plan.map(g => +g.d)) : Z.berlin(...Z.nflDo(jetzt, 17)); dazu(start, bowl(jetzt), 'Week 17', url('saison', jetzt, 'playoffs'), `img/bowls3d/${jetzt}.png`); }
+    if (saison && !z.bb) { dazu(Z.berlin(...Z.nflDo(jetzt, 14)), `Playoffs ${jetzt}`, 'Week 14', url('saison', jetzt, 'playoffs')); const start = woche() === 16 && plan2?.length ? Math.min(...plan2.map(g => +g.d)) : woche() === 17 && plan?.length ? Math.min(...plan.map(g => +g.d)) : Z.berlin(...Z.nflDo(jetzt, 17)); dazu(start, bowl(jetzt), 'Week 17', url('saison', jetzt, 'playoffs'), `img/bowls3d/${jetzt}.webp`); }
     if (p.k === 'zu') dazu(p.bis, 'Trades öffnen', 'Off-Season', url('trade')); if (p.k === 'off' && !(C?.termine[j]?.keeperday <= f.off.bis)) dazu(p.bis, 'Tradefenster schließt', 'Off-Season', url('trade')); if (p.k === 'rs') dazu(p.bis, 'Trade Deadline', 'Week 11', url('trade'));
     for (const s of [j, j + 1]) { const t = C?.termine[s] || {}; dazu(t.keeperday, `Keeperday ${s}`, '', '#keeperday'); dazu(t.draft, `Draft ${s}`, '', '#draft'); if ((s > jetzt || !saison) && !l.some(e => e.href === '#nfl')) dazu(Z.berlin(...Z.nflDo(s, 1)), `Kickoff ${s}`, 'Week 1', '#nfl'); }
     return l.sort((a, b) => a.ms - b.ms).slice(0, 5);
@@ -100,7 +100,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   const merke = () => { try { localStorage.setItem(SCHL, JSON.stringify(wahl)); } catch {} }, ton = window.JUBEL?.({wahl, merke});
   const hauptbalken = document.querySelector('body > header'), wurzel = document.documentElement; let buehne = null;
   // Oben haengt das Band direkt unter dem Hauptbalken, gleich breit und mit gleicher Rundung. Bei Mittel ist es auch gleich hoch. Unten geht es ueber die ganze Seite
-  const hoehe = r => Math.round(r.height * (wahl.g === 'mittel' ? 1 : r.height > 80 ? {klein: .64, gross: 1.3, riesig: 1.6}[wahl.g] : GROESSE[wahl.g][1]));
+  const hoehe = r => Math.round((r.height > 80 ? 84 : r.height) * (wahl.g === 'mittel' ? 1 : r.height > 80 ? {klein: .64, gross: 1.3, riesig: 1.6}[wahl.g] : GROESSE[wahl.g][1]));
   function ort() {
     const an = !kasten.hidden, oben = wahl.o === 'oben'; wurzel.classList.toggle('mitband', an && !oben); wurzel.classList.toggle('bandoben', an && oben); kasten.classList.toggle('oben', oben);
     if (oben) { const r = hauptbalken.getBoundingClientRect(); kasten.style.cssText = `left:${r.left}px;width:${r.width}px;top:${r.bottom + 2}px;height:${hoehe(r)}px;border-radius:${Math.min(parseFloat(getComputedStyle(hauptbalken).borderRadius) || 26, r.height / 2)}px`; } else kasten.style.cssText = '';

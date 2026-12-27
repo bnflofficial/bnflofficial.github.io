@@ -8,15 +8,15 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN})
   // ---------- Titel der Saison, der wichtigste zuerst
   const titel = () => {
     const z = TITEL[jetzt]; if (!z) return []; const d = z.div || {};
-    return [['bowl', z.bb, 'Brezel Bowl Champion', bowl(jetzt), `img/bowls3d/${jetzt}.png`], ['conf', z.afc, 'Conference Champion', 'AFC', 'img/liga3d/AFC.png'], ['conf', z.bfc, 'Conference Champion', 'BFC', 'img/liga3d/BFC.png'],
-      ['rs', z.rs, 'Regular Season Champion', `Saison ${jetzt}`, 'img/liga3d/RS.png'], ...['NORTH', 'SOUTH', 'WEST', 'EAST'].map(k => ['div', d[k], 'Division Champion', `Division ${k[0] + k.slice(1).toLowerCase()}`, `img/liga3d/${k}.png`])]
+    return [['bowl', z.bb, 'Brezel Bowl Champion', bowl(jetzt), `img/bowls3d/${jetzt}.webp`], ['conf', z.afc, 'Conference Champion', 'AFC', 'img/liga3d/AFC.webp'], ['conf', z.bfc, 'Conference Champion', 'BFC', 'img/liga3d/BFC.webp'],
+      ['rs', z.rs, 'Regular Season Champion', `Saison ${jetzt}`, 'img/liga3d/RS.webp'], ...['NORTH', 'SOUTH', 'WEST', 'EAST'].map(k => ['div', d[k], 'Division Champion', `Division ${k[0] + k.slice(1).toLowerCase()}`, `img/liga3d/${k}.webp`])]
       .filter(x => x[1]).map(([art, t, name, wo, bild]) => ({art, t, name, wo, bild, titel: {bowl: `${wo} Champion`, conf: `${wo} Champion`, rs: `Regular Season Champion ${jetzt}`, div: `${wo} Champion`}[art], key: `${jetzt}|${art}|${wo}|${t}`}));
   };
 
   // ---------- Szene: das Titel-Logo schlaegt in der Mitte ein, dann fluten Farbe, Teamlogos und Name herein
   const zuf = (a, b) => a + Math.random() * (b - a);
   const funken = n => Array.from({length: n}, () => { const w = zuf(0, Math.PI * 2), r = zuf(26, 62); return `<i style="--x:${(Math.cos(w) * r).toFixed(1)}cqw;--y:${(Math.sin(w) * r * .5).toFixed(1)}cqw;--w:${zuf(2, 5.5).toFixed(1)}px;--d:${zuf(1.6, 3.4).toFixed(2)}s;--v:${zuf(.75, 3.6).toFixed(2)}s"></i>`; }).join('');
-  const szene = x => { if (x.html) return x.html(); const bild = `img/teams3d/${datei(x.t)}.png`, glanz = b => `<span class="sgx" style="--m:url(${esc(b)})"></span>`, seite = s => `<span class="sgv ${s}"><span><img src="${bild}" alt="">${glanz(bild)}</span></span>`;
+  const szene = x => { if (x.html) return x.html(); const bild = `img/teams3d/${datei(x.t)}.webp`, glanz = b => `<span class="sgx" style="--m:url(${esc(b)})"></span>`, seite = s => `<span class="sgv ${s}"><span><img src="${bild}" alt="">${glanz(bild)}</span></span>`;
     return `<span class="sgc" aria-hidden="true"></span><span class="sgl" aria-hidden="true"></span><span class="sga" aria-hidden="true"></span>${window.MOTIVE?.(x.t, x.art, jetzt) || ''}
     <span aria-hidden="true">${seite('li')}${seite('re')}</span>
     <span class="sgw" aria-hidden="true"></span><span class="sgw zwei" aria-hidden="true"></span><span class="sgo"><span><img src="${esc(x.bild)}" alt="">${glanz(x.bild)}</span></span><span class="sgk" aria-hidden="true">${funken(x.art === 'bowl' ? 60 : 34)}</span>

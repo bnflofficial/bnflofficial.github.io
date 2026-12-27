@@ -4,7 +4,7 @@
 window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl}) => {
   const C = window.Cloud, Z = X.zeit, TAG = 864e5, DAUER = 2 * TAG, VORLAUF = 7 * TAG, HOECHSTENS = 8, saison = Math.max(0, ...Object.keys(SL?.liga || {}).map(Number)), uhr = () => C?.uhr?.() ?? Date.now();
   const wt = ms => new Date(ms).toLocaleDateString('de-DE', {timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long'}), zeit = ms => `${new Date(ms).toLocaleTimeString('de-DE', {timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit'})} Uhr`;
-  const teams = Object.keys(T).filter(t => T[t].aktiv).sort(), und = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l.at(-1)}`, gross = t => `img/teams3d/${datei(t)}.png`;
+  const teams = Object.keys(T).filter(t => T[t].aktiv).sort(), und = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l.at(-1)}`, gross = t => `img/teams3d/${datei(t)}.webp`;
 
   // ---------- Trades: jedes Teil mit Absender und Empfaenger
   // Eintrag wie in sleeper.js: [Zeit, 'trade', Woche, [[Team, neu, abgegeben, Picks], ...]]
@@ -43,7 +43,7 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, 
   const tradeAnlass = x => ({art: 'trade', key: `trade|${x.id}`, name: 'Trade', aria: `Trade zwischen ${und(x.ts)}: ${x.ts.map(t => `${t} bekommen ${und(x.teile.filter(y => y.zu === t).map(y => y.id ? sp(y.id)[0] : y.geld ? `${y.geld} Dollar Budget` : `Runde ${y.r} im Draft ${y.j}`)) || 'nichts'}`).join('; ')}`, stil: farbe(x.ts[0]), href: url('saison', saison, 'transfers'), html: () => tauschSzene(x), knopf: 'Alle Trades'});
 
   // ---------- Duell um den Brezel Bowl, sobald beide Conference Champions feststehen
-  const duellSzene = (a, b, ms) => `<span class="trz n2 bd">${seite(a, 0, '')}${seite(b, 1, '')}<span class="trb" aria-hidden="true"></span><span class="bdn c0" style="${farbe(a)}"><small>AFC Champion</small><b>${esc(a)}</b></span><span class="bdn c1" style="${farbe(b)}"><small>BFC Champion</small><b>${esc(b)}</b></span><span class="trw" aria-hidden="true"></span><span class="sgk" aria-hidden="true">${FUNKEN}</span><span class="bdl"><img src="img/bowls3d/${jetzt}.png" alt="${esc(bowl(jetzt))}"></span>${uhr() < ms ? `<span class="anu">${Z.uhrHTML(ms)}</span>` : ''}</span>`;
+  const duellSzene = (a, b, ms) => `<span class="trz n2 bd">${seite(a, 0, '')}${seite(b, 1, '')}<span class="trb" aria-hidden="true"></span><span class="bdn c0" style="${farbe(a)}"><small>AFC Champion</small><b>${esc(a)}</b></span><span class="bdn c1" style="${farbe(b)}"><small>BFC Champion</small><b>${esc(b)}</b></span><span class="trw" aria-hidden="true"></span><span class="sgk" aria-hidden="true">${FUNKEN}</span><span class="bdl"><img src="img/bowls3d/${jetzt}.webp" alt="${esc(bowl(jetzt))}"></span>${uhr() < ms ? `<span class="anu">${Z.uhrHTML(ms)}</span>` : ''}</span>`;
 
   // ---------- Termine: Symbol, Titel, Text und Countdown vor den Logos der Liga
   const linie = (d, k = '') => `<path class="${k}" pathLength="1" d="${d}"/>`;

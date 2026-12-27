@@ -3,6 +3,11 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt
 window.NEUES = ({esc}) => {
   const LISTE = [
+    ['2026-12-27', 'News zu den Spielern jedes Teams', '#news'],
+    ['2026-12-27', 'NFL-Tabellen und Statistiken', '#nfl-tabellen'],
+    ['2026-12-27', 'Suche für Spieler, Teams und Rekorde'],
+    ['2026-12-27', 'Week und Aufstellung direkt im Hauptbalken'],
+    ['2026-12-27', 'Beste Keeper überarbeitet', '#trade-analyse'],
     ['2026-12-27', 'Live-Punkte und Bank im NFL-Spielplan', '#nfl'],
     ['2026-12-27', 'Throwback-Logos in Week 7 und Logo-Timeline', '#saison-2026-spiele-7'],
     ['2026-12-27', 'Themes für Halloween, Thanksgiving und mehr'],

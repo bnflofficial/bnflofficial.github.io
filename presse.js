@@ -1,0 +1,86 @@
+'use strict';
+// Spieler-News und die News-Seite je Team. Kurzmeldungen kommen von Rotowire und ESPN (oeffentlich, ohne Schluessel):
+// gezeigt wird nur die Schlagzeile mit Quelle und Link. Punkte, Matches und Verletzungen kommen aus den Daten der Website
+window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zahl, pkt, vorher, LIVE, TC, NF, zeige}) => {
+  const TEAMID = {1: 'ATL', 2: 'BUF', 3: 'CHI', 4: 'CIN', 5: 'CLE', 6: 'DAL', 7: 'DEN', 8: 'DET', 9: 'GB', 10: 'TEN', 11: 'IND', 12: 'KC', 13: 'LV', 14: 'LAR', 15: 'MIA', 16: 'MIN', 17: 'NE', 18: 'NO', 19: 'NYG', 20: 'NYJ', 21: 'PHI', 22: 'ARI', 23: 'PIT', 24: 'LAC', 25: 'SF', 26: 'SEA', 27: 'TB', 28: 'WAS', 29: 'CAR', 30: 'JAX', 33: 'BAL', 34: 'HOU'}, POSID = {1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K'};
+  const KEY = 'bnfl-espn', GEL = 'bnfl-gelesen', ALT = 15 * 6e4, NEU = 48 * 36e5, TEAMS = Object.keys(SL?.kader || {}).sort();
+  const lies = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, merke = (k, x) => { try { localStorage.setItem(k, JSON.stringify(x)); } catch {} };
+  const glatt = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ (jr|sr|ii|iii|iv|v)\.?$/, '').replace(/[^a-z]/g, '');
+  const hole = (u, o) => fetch(u, o).then(r => { if (!r.ok) throw r.status; return r.json(); });
+  let E = null, z = 0, laedt = null; const gelesen = lies(GEL) || {};
+  const setze = l => { E = new Map(); for (const [id, n, p, v, d] of l) { const k = glatt(n); E.has(k) ? E.get(k).push({id, p, v, d}) : E.set(k, [{id, p, v, d}]); } };
+  // Liste aller NFL-Spieler bei ESPN mit der Zeit der letzten Meldung
+  function lade() {
+    if (E && Date.now() - z < ALT) return Promise.resolve(); const c = !E && lies(KEY); if (c?.l) { setze(c.l); z = c.z; nachher(); if (Date.now() - z < ALT) return Promise.resolve(); }
+    return laedt ??= hole(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${jetzt}/players?scoringPeriodId=0&view=players_wl`, {headers: {'X-Fantasy-Filter': '{"filterActive":{"value":true}}'}})
+      .then(j => { const l = j.filter(x => x.id > 0).map(x => [x.id, x.fullName, POSID[x.defaultPositionId] || '', TEAMID[x.proTeamId] || '', x.lastNewsDate || 0]); setze(l); z = Date.now(); merke(KEY, {z, l}); nachher(); }).finally(() => { laedt = null; });
+  }
+  function finde(id) { if (!E) return null; const x = TC?.M?.P[id], [n, p, v] = x ? [x.n, x.p, x.v] : sp(id); if (p === 'DEF') return null; const l = E.get(glatt(n)); return !l ? null : l.length === 1 ? l[0] : l.find(y => y.v === v && (!y.p || y.p === p)) || l.find(y => y.p === p) || l.find(y => y.v === v) || null; }
+  const neu = id => { const e = finde(id); return !!e && e.d > Date.now() - NEU && e.d > (gelesen[id] || 0); };
+  const nachher = () => document.querySelectorAll('.bf[data-pid]').forEach(e => e.classList.toggle('pn', neu(e.dataset.pid)));
+  const gesehen = id => { gelesen[id] = Date.now(); for (const k in gelesen) if (gelesen[k] < Date.now() - NEU) delete gelesen[k]; merke(GEL, gelesen); nachher(); };
+
+  // ---------- Meldungen
+  const ART = x => { const h = x.headline || ''; return x.type === 'Media' ? 'Video' : /\b(completed|caught|rushed|carried|passes for|hauled|recorded|tallied|converted|made (both|all|\w+ of)|field goals?|tackles)\b/i.test(h) ? 'Leistung' : /suspen|fined|arrest/i.test(h) ? 'Sperre' : /\b(trade[ds]?|waived|signed|re-signed|contract|released|claimed|extension)\b/i.test(h) ? 'Transfer' : /injur|questionable|doubtful|ruled out|inactive|designation|limited|practice|practic|concussion|ankle|knee|hamstring|quad|surgery|reserve|\(.+?\)/i.test(h) ? 'Fitness' : 'Meldung'; };
+  const wann = d => { const t = new Date(d), tag = x => new Date(x).toLocaleDateString('de-DE', {timeZone: 'Europe/Berlin'}), u = t.toLocaleTimeString('de-DE', {timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit'}); return tag(d) === tag(Date.now()) ? `Heute, ${u}` : tag(d) === tag(Date.now() - 864e5) ? `Gestern, ${u}` : t.toLocaleDateString('de-DE', {timeZone: 'Europe/Berlin', day: 'numeric', month: 'long'}); };
+  const kurz = (s, n = 190) => { s = String(s || '').trim(); return s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n)) + ' …'; };
+  const quelle = x => x.type === 'Rotowire' ? 'Rotowire über ESPN' : 'ESPN', link = x => /^https:\/\/([a-z.]+\.)?espn\.com\//.test(x.links?.web?.href || '') ? x.links.web.href : `https://www.espn.com/nfl/player/news/_/id/${+x.playerId}`;
+  const N = {};  // Schluessel -> {z, l}
+  async function meldungen(k, ids, n) {
+    const x = N[k]; if (x?.l && Date.now() - x.z < 6e5) return x.l; if (x?.p) return x.p; await lade(); const von = {}; ids.forEach(id => { const e = finde(id); if (e) von[e.id] = id; }); if (!Object.keys(von).length) return (N[k] = {z: Date.now(), l: []}).l;
+    const p = hole(`https://site.api.espn.com/apis/fantasy/v2/games/ffl/news/players?${Object.keys(von).map(e => 'playerId=' + e).join('&')}&limit=${n}`).then(j => { const da = new Set(), l = (j.feed || []).filter(y => y.headline && von[y.playerId]).map(y => ({id: von[y.playerId], art: ART(y), lang: y.type === 'Story' || y.type === 'HeadlineNews', h: kurz(y.headline), d: Date.parse(y.published), q: quelle(y), u: link(y)})).filter(y => { const s = (y.lang ? '' : y.id) + y.h; return !da.has(s) && da.add(s); }); return (N[k] = {z: Date.now(), l}).l; });
+    N[k] = {...x, p}; p.catch(() => { delete N[k]; }); return p;
+  }
+  const fuss = y => `<small>${esc(y.q)}<a href="${esc(y.u)}" target="_blank" rel="noopener">Weiterlesen</a></small>`;
+
+  // Bereich im Spielerfenster
+  async function fenster(el, id) {
+    if (!el) return; if (sp(id)[1] === 'DEF') { el.remove(); return; } const war = lade().then(() => neu(id), () => false); el.innerHTML = '<h3>News</h3><p class="leise">Wird geladen …</p>';
+    try { const l = (await meldungen('s' + id, [id], 14)).filter(y => !y.lang).slice(0, 5), frisch = await war; if (!el.isConnected) return;
+      el.innerHTML = `<h3>News${frisch ? '<i class="pnn">Neu</i>' : ''}</h3>${l.length ? `<ul class="pnl">${l.map((y, i) => `<li${i > 1 ? ' class="mehr"' : ''}><p><b class="pna ${y.art}">${y.art}</b><time>${wann(y.d)}</time></p><h4 lang="en">${esc(y.h)}</h4>${fuss(y)}</li>`).join('')}</ul>${l.length > 2 ? '<button type="button" class="knopf" data-pnm>Ältere Meldungen</button>' : ''}` : '<p class="leise">Zurzeit gibt es keine Meldungen.</p>'}`; gesehen(id);
+    } catch { if (el.isConnected) el.innerHTML = '<h3>News</h3><p class="leise">Die Meldungen sind gerade nicht erreichbar.</p>'; }
+  }
+  document.addEventListener('click', e => {
+    const m = e.target.closest('[data-pnm]'); if (m) { m.previousElementSibling.classList.add('alle'); return m.remove(); }
+    const k = e.target.closest('[data-psp]'); if (k) return TC.oeffne(k.dataset.psp);
+    const b = e.target.closest('.bf[data-pid]'); if (b && !b.closest('a,button,summary,.pfe,[data-tc]')) TC.oeffne(b.dataset.pid);  // Foto antippen oeffnet das Spielerprofil
+  });
+
+  // ---------- News-Seite je Team
+  const VERL = {Out: 'Fällt aus', IR: 'Verletztenliste', PUP: 'Verletztenliste', Doubtful: 'Einsatz sehr fraglich', Questionable: 'Einsatz fraglich', Sus: 'Gesperrt', DNR: 'Fällt aus', NA: 'Nicht verfügbar'}, KOERPER = {Ankle: 'Knöchel', Knee: 'Knie', Hamstring: 'Oberschenkel', Quadriceps: 'Oberschenkel', Thigh: 'Oberschenkel', Shoulder: 'Schulter', Concussion: 'Gehirnerschütterung', Groin: 'Leiste', Calf: 'Wade', Foot: 'Fuß', Back: 'Rücken', Hip: 'Hüfte', Toe: 'Zeh', Hand: 'Hand', Wrist: 'Handgelenk', Elbow: 'Ellenbogen', Ribs: 'Rippen', Rib: 'Rippen', Neck: 'Nacken', Illness: 'Krankheit', Achilles: 'Achillessehne', Finger: 'Finger', Thumb: 'Daumen', Chest: 'Brust', Oblique: 'Bauchmuskel', Abdomen: 'Bauch', Pectoral: 'Brustmuskel', Forearm: 'Unterarm', Arm: 'Arm', Heel: 'Ferse', Shin: 'Schienbein', Leg: 'Bein'};
+  const hier = () => /^#news(-|$)/.test(location.hash), ich = () => window.Cloud?.wer?.team, spieler = t => (SL.kader[t] || []).flat().filter(id => id && id !== '0');
+  const nachricht = t => spieler(t).filter(neu).length;
+  function match(t) {
+    const offen = O.find(g => g.s === jetzt && g.w === woche && (g.a === t || g.b === t)), g = offen || G.filter(g => g.s === jetzt && (g.a === t || g.b === t)).sort((a, b) => b.w - a.w)[0]; if (!g) return null;
+    const o = g.a === t ? g.b : g.a, p = offen ? +LIVE.p?.[t] || 0 : t === g.a ? g.pa : g.pb, q = offen ? +LIVE.p?.[o] || 0 : t === g.a ? g.pb : g.pa, d = Math.abs(p - q), live = offen && (p || q);
+    const titel = offen ? !live ? `${t} vor dem Duell mit ${o}` : p > q ? `${t} liegt gegen ${o} vorn` : p < q ? `${t} liegt gegen ${o} zurück` : `Gleichstand zwischen ${t} und ${o}` : p > q ? d >= 50 ? `${t} fegt ${o} vom Platz` : d < 5 ? `Zitterpartie: ${t} schlägt ${o}` : `${t} gewinnt gegen ${o}` : d >= 50 ? `Debakel für ${t} gegen ${o}` : d < 5 ? `${t} verliert hauchdünn gegen ${o}` : `${t} verliert gegen ${o}`;
+    const text = offen ? !live ? `In Week ${g.w} geht es gegen ${o}. Die Bilanzen: ${t} ${vorher(t, g)}, ${o} ${vorher(o, g)}.` : `Zwischenstand in Week ${g.w}: ${zahl(p)} zu ${zahl(q)}, der Abstand beträgt ${zahl(d)} Punkte.` : `Week ${g.w} endete ${zahl(p)} zu ${zahl(q)}. Der Abstand betrug ${zahl(d)} Punkte.`;
+    return {g, o, p, q, live, titel, text, offen};
+  }
+  const kopfband = (h, p) => `<section class="band b"><h1>${h}</h1><p>${p}</p></section>`;
+  function alle() { return `<section class="band"><div class="nwt">${TEAMS.map(t => { const n = E ? nachricht(t) : 0, m = match(t); return `<a href="${url('news', t)}" style="${farbe(t)}">${logo(t, 200)}<span><b>${esc(t)}</b><small>${esc(m?.titel || '')}</small></span><strong class="${n ? '' : 'null'}">${E ? n : '–'}<i>neu</i></strong></a>`; }).join('')}</div></section>`; }
+  S.news = wahl => {
+    const t = TEAMS.includes(wahl) ? wahl : wahl === 'alle' ? '' : TEAMS.includes(ich()) ? ich() : '';
+    if (!TEAMS.length) return kopfband('News', 'Die Kader fehlen gerade.'); if (!E) lade().then(() => { if (hier() && !t) zeige(true); }, () => {});
+    const reihe = `<nav class="tkteams" aria-label="Team wählen"><a class="txt" href="${url('news', 'alle')}" ${t ? '' : 'aria-current="page"'}>Alle</a>${TEAMS.map(y => `<a style="${farbe(y)}" href="${url('news', y)}" ${y === t ? 'aria-current="page"' : ''} aria-label="${esc(y)}" title="${esc(y)}">${logo(y, 90)}</a>`).join('')}</nav>`;
+    if (!t) return kopfband('News', 'Alle Meldungen zu den Spielern, nach Teams sortiert. Die Zahl zeigt die neuen Meldungen der letzten 48 Stunden.') + reihe + alle();
+    const ids = spieler(t), k = 'z' + t, x = N[k], alt = !x?.l || Date.now() - x.z > 6e5; if (alt && !x?.p && !x?.fehler) meldungen(k, ids, 90).then(() => { if (hier()) zeige(true); }, () => { N[k] = {fehler: true}; setTimeout(() => { if (N[k]?.fehler) delete N[k]; }, 6e4); if (hier()) zeige(true); });
+    if (TC && !TC.M) TC.lade().then(() => { if (hier() && TC.M) zeige(true); }, () => {}); NF?.vorschau().then(() => { if (!S.news.plan) { S.news.plan = true; if (hier()) zeige(true); } }, () => {});
+    const start = new Set(SL.kader[t]?.[0] || []), w = id => TC?.M?.P[id]?.W || 0, l = x?.l || [], knapp = l.filter(y => !y.lang), P = TC?.M?.P || {}, wichtig = y => y.art === 'Transfer' || y.art === 'Sperre';
+    const auf = knapp.filter(y => y.d > Date.now() - 3 * 864e5).sort((a, b) => (start.has(b.id) - start.has(a.id)) * 40 + (wichtig(b) - wichtig(a)) * 25 + w(b.id) - w(a.id))[0] || knapp[0];
+    // Je Spieler die neueste Meldung, damit nicht ein Name die ganze Seite fuellt
+    const je = new Set([auf?.id]), rest = knapp.filter(y => y !== auf && !je.has(y.id) && je.add(y.id)).slice(0, 14), lang = l.filter(y => y.lang).slice(0, 4), m = match(t);
+    const krank = ids.map(id => P[id]).filter(y => VERL[y?.inj]).sort((a, b) => b.W - a.W), fw = SL.fertig?.[jetzt], stark = (SL.w?.[jetzt]?.[fw]?.[t]?.[2] || []).slice().sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const spiele = ids.map(id => ({id, y: NF?.naechstes(sp(id)[1] === 'DEF' ? id : sp(id)[2])})).filter(y => y.y).sort((a, b) => a.y.d - b.y.d || w(b.id) - w(a.id)).slice(0, 8), bild = id => spielerBild(id, sp(id)[1], t);
+    const karte = (y, gr) => `<article class="nwk${gr ? ' auf' : ''}"><button type="button" class="nwb" data-psp="${esc(y.id)}" aria-label="Profil von ${esc(sp(y.id)[0])}">${bild(y.id)}</button><div><p><b class="pna ${y.art}">${y.art}</b><time>${wann(y.d)}</time></p><h3><button type="button" data-psp="${esc(y.id)}">${esc(sp(y.id)[0])}</button>${posi(sp(y.id)[1])}</h3><p class="nwx" lang="en">${esc(y.h)}</p>${fuss(y)}</div></article>`;
+    const zeile = (id, rechts, klein = '') => `<li><button type="button" data-psp="${esc(id)}">${bild(id)}<span><b>${esc(sp(id)[0])}</b>${klein ? `<small>${klein}</small>` : ''}</span>${rechts}</button></li>`, liste = (h, li) => li ? `<section class="band nwl"><h2>${h}</h2><ul>${li}</ul></section>` : '';
+    const n = nachricht(t), seite = m ? `<section class="band nwl"><h2>${m.offen ? 'Aktuelles Match' : 'Letztes Match'}</h2><a class="nwm" href="${url('duell', m.g.a, m.g.b)}" data-m="${esc([m.g.s, m.g.w, m.g.a, m.g.b].join('|'))}">${[[t, m.p], [m.o, m.q]].map(([y, z]) => `<span style="${farbe(y)}">${logo(y, 120)}<i>${esc(y)}</i><b>${m.offen && !m.live ? '–' : zahl(z)}</b></span>`).join('')}</a><p>${esc(m.text)}</p></section>` : '';
+    return `${kopfband(`News: ${esc(t)}`, E ? n ? `${n} Spieler mit neuen Meldungen in den letzten 48 Stunden.` : 'Du hast alle neuen Meldungen gelesen.' : 'Alles rund um deine Spieler.'.replace('deine Spieler', `die Spieler von ${esc(t)}`))}${reihe}
+      <div class="nw" style="${farbe(t)}"><section class="band"><h2>Meldungen</h2>${auf ? karte(auf, true) : `<p>${x?.fehler ? 'Die Meldungen sind gerade nicht erreichbar. Versuche es in einer Minute noch einmal.' : x?.l ? 'Zurzeit gibt es keine Meldungen zu diesen Spielern.' : 'Die neuesten Meldungen werden geladen …'}</p>`}${rest.map(y => karte(y)).join('')}${lang.length ? `<h2>Zum Weiterlesen</h2><ul class="nwa">${lang.map(y => `<li><a href="${esc(y.u)}" target="_blank" rel="noopener" lang="en"><b>${esc(y.h)}</b><small>ESPN, ${wann(y.d)}</small></a></li>`).join('')}</ul>` : ''}<p class="leise">Meldungen auf Englisch von Rotowire und ESPN. Verletzungen: Sleeper. Spielzeiten: ESPN.</p></section>
+      <aside>${seite}${liste('Verletzungen', krank.map(y => zeile(y.id, '', `<em>${VERL[y.inj]}${KOERPER[y.wo] ? `, ${KOERPER[y.wo]}` : ''}</em>`)).join('') || (TC?.M ? '<li class="fit">Alle Spieler sind fit.</li>' : ''))}${liste(`Die Besten aus Week ${fw}`, stark.map(([id, p]) => zeile(id, `<strong>${zahl(p, 1)}</strong>`)).join(''))}${liste('Nächste Spiele', spiele.map(({id, y}) => zeile(id, `<i>${esc(y.zeit)}<small>${esc(y.gegen)}</small></i>`)).join(''))}</aside></div>`;
+  };
+  addEventListener('bnfl-punkte', () => { if (hier() && !document.querySelector('dialog[open]')) { const t = document.querySelector('.nwm i')?.textContent, m = t && match(t), b = document.querySelectorAll('.nwm b'); if (m?.live && b.length === 2) { b[0].textContent = zahl(m.p); b[1].textContent = zahl(m.q); } } });
+  setTimeout(() => lade().catch(() => {}), 2500); setInterval(() => { if (!document.hidden && E) lade().catch(() => {}); }, 3e5);
+  const vonName = (() => { let m; return n => (m ??= new Map(TEAMS.flatMap(spieler).map(id => [glatt(sp(id)[0]), id]))).get(glatt(n)); })();
+  return {neu, fenster, lade, nachricht, vonName, match, get da() { return !!E; }};
+};

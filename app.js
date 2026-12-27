@@ -62,7 +62,7 @@ function logo(t, px = 28, s = 0, flach = false) {  // s = Saison: dann das Logo 
   const x = T[t]; if (!x) return '';
   const r = damals(t, s), f = datei(t) || (OHNE_LOGO.includes(t) ? t : ''), name = r ? `${f}-${r[0]}` : f;
   if (f) {  // 3D nur fuer das aktuelle Logo aktiver Teams, fruehere Logos und ehemalige Teams in 2D, in der Logo-Timeline alles in 2D
-    const art = !r && x.aktiv && !flach ? 'teams3d' : 'teams2d', klein = `img/${art}-klein/${name}.png`, src = px > 110 ? `img/${art}/${name}.png` : klein;
+    const art = !r && x.aktiv && !flach ? 'teams3d' : 'teams2d', d = name + (flach && r[0] === 'W7' ? 'F' : ''), klein = `img/${art}-klein/${d}.webp`, src = px > 110 ? `img/${art}/${d}.webp` : klein;  // W7F: Throwback flach gezeichnet
     return `<img class="logo" src="${esc(src)}" style="--k:${GROESSE[name] || 1}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(klein)}'">`;
   }
   return `<svg class="logo" viewBox="0 0 100 112" width="${px}" height="${px}" aria-hidden="true"><path d="M50 3 95 16v44c0 25-21 40-45 49C26 100 5 85 5 60V16Z" fill="${esc(x.bg)}" stroke="${esc(x.fg)}" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-size="33" font-weight="700" fill="${esc(x.fg)}">${esc(x.k)}</text></svg>`;
@@ -72,7 +72,7 @@ const team = (t, name, px, s) => t ? `<a class="t" href="${url('team', t)}">${lo
 const tz = (t, extra = '', s) => t ? `<a class="t tb" style="${farbe(t, s)}" href="${url('team', t)}">${logo(t, 104, s)}<span class="tn">${esc(nameIn(t, s))}${extra}</span></a>` : '–';
 const tk = (t, text, extra = '', k = '', s) => t ? `<a class="tk ${k}" style="${farbe(t, s)}" href="${url('team', t)}">${logo(t, 104, s)}<span class="tn">${text || esc(nameIn(t, s))}</span>${extra}</a>` : '–';
 const LIGAFARBE = {NORTH: '#4472C4', SOUTH: '#FFC000', WEST: '#70AD47', EAST: '#FF3737', AFC: '#1F48F5', BFC: '#FF0066'};
-const ligaKopf = (k, titel) => `<h2 class="lk" style="--tb:${LIGAFARBE[k] || '#39425f'}"><img class="logo" src="img/liga3d/${k}.png" alt=""><span>${titel}</span></h2>`;
+const ligaKopf = (k, titel) => `<h2 class="lk" style="--tb:${LIGAFARBE[k] || '#39425f'}"><img class="logo" src="img/liga3d/${k}.webp" alt=""><span>${titel}</span></h2>`;
 const teamOhne = (t, name) => `<span class="t">${logo(t)}<span class="tn">${esc(name || t)}</span></span>`;
 
 // ---------- Auswertung
@@ -113,7 +113,7 @@ function vorher(t, g) {
 // Hohe Siege: 50er-Logo ab mehr als 50, 100er-Logo ab mehr als 100 Punkten Unterschied
 function hoch(g, t) {
   const d = g.offen || t !== (g.pa > g.pb ? g.a : g.b) ? 0 : Math.round(Math.abs(g.pa - g.pb) * 100) / 100, n = d > 100 ? 100 : d > 50 ? 50 : 0;
-  return n ? `<img class="hoch" src="img/liga3d/${n}.png" alt="Sieg mit mehr als ${n} Punkten Vorsprung" title="${pkt(d, g.s)} Punkte Vorsprung" width="22" height="24">` : '';
+  return n ? `<img class="hoch" src="img/liga3d/${n}.webp" alt="Sieg mit mehr als ${n} Punkten Vorsprung" title="${pkt(d, g.s)} Punkte Vorsprung" width="22" height="24">` : '';
 }
 // Draftoff: um welchen Pick es geht, wie in den Saisons ("1st Pick Match" usw.). Rueckgabe: [Pick] oder [1, 4] fuer die Vorrunde um Pick 1 bis 4.
 // Bis 2024: Vorrunde, dann Sieger um Pick 1 und Verlierer um Pick 3. Ab 2025 dazu Pick 5 und 7 (Week 15) sowie 9 und 11 (Week 16), in fester Reihenfolge.
@@ -134,14 +134,14 @@ function typen(g) {
   const po = g.typ === 'DO' ? 'DRAFTOFFS' : g.typ !== 'PO' ? '' : g.w === 17 ? 'BNFL' : g.w === 16 && DIV[g.s]?.[g.a]?.c || 'PLAYOFFS';
   return [...(po ? [po] : []), ...(g.tag || '').split(' ').filter(x => TAG[x])];
 }
-const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' && g.bb ? `<img class="bbl" src="img/bowls3d/${g.s}.png" alt="Logo ${bowl(g.s)}" loading="lazy" onerror="this.onerror=null;this.className='';this.src='img/neon/BNFL.png'">` : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.png" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
+const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' && g.bb ? `<img class="bbl" src="img/bowls3d/${g.s}.webp" alt="Logo ${bowl(g.s)}" loading="lazy" onerror="this.onerror=null;this.className='';this.src='img/neon/BNFL.webp'">` : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.webp" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
 const ton = g => (l => l.length ? `;--t1:${TON[l[0]][0]};--t2:${l[1] ? TON[l[1]][0] : TON[l[0]][1] || TON[l[0]][0]}` : '')(typen(g));
 // Team of the Week aus daten.js: 10 Spieler je Woche seit 2021, Schlüssel "Saison|Woche"
 const TW = {}; D.totw.forEach(([pos, t, n, p, w, s, lila]) => (TW[s + '|' + w] ??= []).push({pos, t, n, p, w, s, lila}));
 // Brezel-Bowl-MVP aus D.mvp, z. B. "Maye (LOR)": gehoert zum Bowl-Spiel seiner Saison
 const BBMVP = s => { const [, n, k] = (D.mvp.find(m => m[0] === s)?.[7] || '').match(/^(.*?) \((\w+)\)$/) || []; return n && {n, t: K[k], w: G.find(g => g.s === s && g.bb)?.w}; };
 D.mvp.forEach(m => { const b = BBMVP(m[0]); b && TW[m[0] + '|' + b.w]?.filter(x => x.t === b.t && x.n.toLowerCase() === b.n.toLowerCase()).forEach(x => { x.mvp = true; }); });
-const pwBild = (d, t) => `<img class="pw" src="img/typ/${d}.png" alt="${t}" title="${t}">`, mvpBild = pwBild('BBMVP', 'Brezel Bowl MVP');
+const pwBild = (d, t) => `<img class="pw" src="img/typ/${d}.webp" alt="${t}" title="${t}">`, mvpBild = pwBild('BBMVP', 'Brezel Bowl MVP');
 // Player of the Week (siebter Wert in D.totw)
 const potw = x => x.lila || x.mvp ? ` class="potw${x.mvp ? ' bbmvp' : ''}"` : '', schild = x => x.lila || x.mvp ? `<span class="pws">${x.lila ? pwBild('POTW', 'Player of the Week') : ''}${x.mvp ? mvpBild : ''}</span>` : '';
 // 2024 spielte das Team der VIPERS noch als LOB. Die Nominierungen gehören den VIPERS, das Spiel steht unter LOB.
@@ -194,9 +194,9 @@ function baumPO(s) {
   // Baumhaelfte je Conference: nur wenn alle Spiele darin zur selben Conference gehoeren
   const alle = x => [...(x.g ? [x.g] : []), ...x.k.flatMap(alle)], bowlSpiel = runden[runden.length - 1].e[0];
   const seite = x => { const c = uniq(alle(x).flatMap(g => [g.a, g.b]).map(t => DIV[s]?.[t]?.c || '')); return bowlSpiel.k.includes(x) && c.length === 1 ? c[0] : ''; };
-  const ast = x => `<div class="ast${seite(x) ? ` conf ${seite(x)}` : ''}">${seite(x) ? `<img class="cl" src="img/liga3d/${seite(x)}.png" alt="${seite(x)}" title="${seite(x)}">` : ''}${x.k.length ? `<div class="aeste">${x.k.map(ast).join('')}</div>` : ''}${x.g ? baumSpiel(x.g, {frei: freilos(x.g)}) : baumLeer(x === bowlSpiel)}</div>`;
+  const ast = x => `<div class="ast${seite(x) ? ` conf ${seite(x)}` : ''}">${seite(x) ? `<img class="cl" src="img/liga3d/${seite(x)}.webp" alt="${seite(x)}" title="${seite(x)}">` : ''}${x.k.length ? `<div class="aeste">${x.k.map(ast).join('')}</div>` : ''}${x.g ? baumSpiel(x.g, {frei: freilos(x.g)}) : baumLeer(x === bowlSpiel)}</div>`;
   const kurzname = {14: 'Wild Card', 15: s >= 2022 ? 'Divisional' : '1. Runde', 16: s >= 2022 ? 'Conf. Finals' : 'Halbfinale', 17: 'Bowl'};
-  return `<div class="baum" style="--n:${runden.length}"><div class="bk">${runden.map(r => `<span><i>${esc(runde(s, r.w, 'PO'))}</i><abbr>${kurzname[r.w]}</abbr></span>`).join('')}</div><div class="bw"><img class="bblogo" src="img/bowls3d/${s}.png" alt="Logo ${bowl(s)}" onerror="this.remove()">${ast(bowlSpiel)}</div></div>`;
+  return `<div class="baum" style="--n:${runden.length}"><div class="bk">${runden.map(r => `<span><i>${esc(runde(s, r.w, 'PO'))}</i><abbr>${kurzname[r.w]}</abbr></span>`).join('')}</div><div class="bw"><img class="bblogo" src="img/bowls3d/${s}.webp" alt="Logo ${bowl(s)}" onerror="this.remove()">${ast(bowlSpiel)}</div></div>`;
 }
 function baumDO(s) {
   const l = [...G, ...O].filter(g => g.s === s && g.typ === 'DO'), um = p => l.filter(g => PICK.get(g)?.join() === String(p)), vor = um('1,4'); if (vor.length !== 2) return '';
@@ -255,10 +255,10 @@ function sammlung(tl) {
   const jahr = (a, b) => a[0] - b[0];
   const gr = [[4, 'Brezel Bowl', x => `bowls/trophy${x[0] < 2020 ? '-bronze' : ''}`], [2, 'Conference', x => 'liga3d/' + x[3]], [3, 'Regular Season', () => 'liga3d/RS'], [1, 'Division', x => 'liga3d/' + x[3]], [0, 'Coach of the Year', () => 'typ/COTY']]
     .map(([k, n, bild]) => [n, tl.filter(x => x[2] === k).sort(jahr), bild]).filter(g => g[1].length);
-  return gr.length ? `<div class="sammlung">${gr.map(([n, l, bild]) => `<div><span>${l.map(x => `<img src="img/${bild(x)}.png" alt="${esc(x[1])} ${x[0]}" title="${esc(x[1])}, Saison ${x[0]}">`).join('')}</span><small><b>${l.length}×</b> ${n}</small></div>`).join('')}</div>` : '<p class="leise ohne">Noch kein Titel.</p>';
+  return gr.length ? `<div class="sammlung">${gr.map(([n, l, bild]) => `<div><span>${l.map(x => `<img src="img/${bild(x)}.webp" alt="${esc(x[1])} ${x[0]}" title="${esc(x[1])}, Saison ${x[0]}">`).join('')}</span><small><b>${l.length}×</b> ${n}</small></div>`).join('')}</div>` : '<p class="leise ohne">Noch kein Titel.</p>';
 }
 // Statt einer Zahl: je gewonnenem Brezel Bowl eine kleine Trophäe, leicht ueberlappend. l: [Bronze?, Text]
-const pokale = l => l.length ? `<span class="pokale">${l.map(([alt, txt]) => `<img src="img/bowls/trophy${alt ? '-bronze' : ''}.png" alt="${esc(txt)}" title="${esc(txt)}" width="15" height="36">`).join('')}</span>` : '–';
+const pokale = l => l.length ? `<span class="pokale">${l.map(([alt, txt]) => `<img src="img/bowls/trophy${alt ? '-bronze' : ''}.webp" alt="${esc(txt)}" title="${esc(txt)}" width="15" height="36">`).join('')}</span>` : '–';
 const pokaleVon = t => pokale(titelVon(t).filter(x => x[2] === 4).sort((a, b) => a[0] - b[0]).map(x => [x[0] < 2020, `${bowl(x[0])}, Saison ${x[0]}`]));
 // Trikots der aktiven Teams: img/trikots/NAME-home|away|third.webp (NAME wie bei der Logo-Datei), grosse Fassung in img/trikots/gross
 // Logo-Timeline: laeuft von selbst durch. Den Takt gibt die Balken-Animation der aktiven Station vor (animationend), Pause haelt sie an
@@ -282,12 +282,12 @@ function trikots(t) {
   const f = T[t].aktiv && T[t].logo?.match(/([^\/]+)\.png$/)?.[1]; if (!f) return '';
   return `<section class="band trikotband" style="${farbe(t)}"><h2>Trikots</h2><div class="trikots">${[['home', 'Home'], ['away', 'Away'], ['third', 'Third']].map(([k, n]) => `<button type="button" data-gross="img/trikots/gross/${f}-${k}.webp" aria-label="${n}-Trikot ${esc(t)} vergrößern"><img src="img/trikots/${f}-${k}.webp" alt="${n}-Trikot ${esc(t)}" height="460" onerror="this.parentNode.remove()"><b>${n}</b></button>`).join('')}</div></section>`;
 }
-// Bowl-Logo je gewonnenem Titel; Logo: img/bowls3d/JAHR.png
+// Bowl-Logo je gewonnenem Titel; Logo: img/bowls3d/JAHR.webp
 function vitrine(t, tl) {
   const js = tl.filter(x => x[2] === 4).map(x => x[0]).sort((a, b) => a - b); if (!js.length) return '';
   return `<section class="band f"><h2>${js.length > 1 ? js.length + '× Brezel Bowl' : 'Champion im Brezel Bowl'}</h2><div class="vitrine">${js.map(s => {
     const g = G.find(x => x.s === s && x.bb);
-    return `<a href="${url('saison', s, 'playoffs')}"><span><img src="img/bowls3d/${s}.png" alt="Logo ${bowl(s)}" onerror="this.remove()"></span><b>${bowl(s)}</b><small>Saison ${s}${g ? `, ${pkt(pf(g, t), s)} : ${pkt(pa(g, t), s)} gegen ${esc(g.a === t ? g.nb : g.na)}` : ''}</small></a>`; }).join('')}</div></section>`;
+    return `<a href="${url('saison', s, 'playoffs')}"><span><img src="img/bowls3d/${s}.webp" alt="Logo ${bowl(s)}" onerror="this.remove()"></span><b>${bowl(s)}</b><small>Saison ${s}${g ? `, ${pkt(pf(g, t), s)} : ${pkt(pa(g, t), s)} gegen ${esc(g.a === t ? g.nb : g.na)}` : ''}</small></a>`; }).join('')}</div></section>`;
 }
 
 // ---------- Sleeper: Live-Punkte, Spieler der Woche, Kader, Transfers, Draft
@@ -353,6 +353,7 @@ function zeigeLive() {
   const da = LIVE.w && Object.values(LIVE.p).some(p => p > 0);
   document.querySelectorAll('[data-live]').forEach(e => { const [w, t] = e.dataset.live.split('|'); e.textContent = da && +w === LIVE.w && t in LIVE.p ? zahl(LIVE.p[t]) : ''; });
   document.querySelectorAll('[data-livechip]').forEach(e => { e.hidden = !(da && +e.dataset.livechip === LIVE.w); e.textContent = LIVE.laeuft ? 'Live' : 'Vorläufig'; e.classList.toggle('an', LIVE.laeuft); });
+  document.getElementById('swoche')?.classList.toggle('live', LIVE.laeuft && LIVE.w === woche);
   document.querySelectorAll('[data-livestand]').forEach(e => { e.hidden = !da; if (da) e.textContent = `${LIVE.laeuft ? 'Live-Punkte' : 'Vorläufige Punkte'} von Sleeper, Stand ${LIVE.zeit.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr.`; });
 }
 // Sleeper gibt den Matchup-Stand nur jede Minute neu heraus, die Spielerstatistiken alle paar Sekunden. Laeuft etwas, rechnen wir die Punkte der Starter
@@ -393,7 +394,8 @@ const NFLF = Object.fromEntries(`ARI 97233F FFB612 FFFFFF|ATL A71930 101010 FFFF
 const HELM = 'https://cdn.jsdelivr.net/gh/josephjefe/NFL-Helmets@a508f151d9605375d4f0bfdd06e10aa163e4c3c6/Helmet%20Images/';
 function spielerBild(id, p, t, gross) {
   const def = p === 'DEF', bild = def ? `${HELM}${esc({LAR: 'LA', JAC: 'JAX', WSH: 'WAS'}[id] || id)}_right.png` : `https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg`;
-  return `<span class="bf${def ? ' def' : ''}"><img class="${def ? 'bh' : 'bk'}" loading="lazy" alt="" src="${bild}" onload="this.closest('.bf').classList.add('bko')" onerror="this.closest('.bf').classList.add('bko');this.remove()"></span>`;
+  const da = BILD.da(bild);  // schon geladen: sofort zeigen, ohne Einblenden
+  return `<span class="bf${def ? ' def' : ''}${da ? ' bko' : ''}${window.PR?.neu(id) ? ' pn' : ''}" data-pid="${esc(id)}"><img class="${def ? 'bh' : 'bk'}"${da ? '' : ' loading="lazy"'} alt="" src="${bild}" onload="this.closest('.bf').classList.add('bko')" onerror="this.closest('.bf').classList.add('bko');this.remove()"></span>`;
 }
 const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, logo, farbe, bg, nameIn, sp, posi, spName, bil, jetzt, zeige: b => zeige(b), tabS, gruppe, team, ligaKopf, draftVon, PICK, siegt});
 // Trade-Center mit Evaluator, Team-Analyse und Kadern: steht in trade.js
@@ -402,7 +404,7 @@ const TC = window.TC = window.TRADE({spielerBild, draftVon, S, SL, X, esc, url, 
 window.NF = window.NFLPLAN({LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
 window.AUFCHECK = window.CHECK({S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
-const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
+const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.webp" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
 window.MF = window.MATCH({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
@@ -498,7 +500,7 @@ S.team = t => {
   const topS = Object.entries(spieler).sort((a, b) => b[1].length - a[1].length || Math.max(...b[1]) - Math.max(...a[1])).slice(0, 8);
   const mvp = D.mvp.flatMap(m => ['Coach of the Year', 'MVP QB', 'MVP RB', 'MVP WR', 'MVP TE', 'MVP Rookie', 'Brezel-Bowl-MVP'].flatMap((n, i) => (m[i + 1] || '').split(' / ').filter(x => K[x.match(/\((\w+)\)/)?.[1]] === t).map(x => [m[0], n, x.replace(/ \(\w+\)/, '')]))).reverse();
   const aktuell = [...l.filter(g => g.s === js[0]), ...von(t, O).filter(g => g.s === js[0])];
-  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p>${SL?.kader?.[t] ? `<p class="hkad"><a class="knopf voll" href="${url('trade', 'kader', t)}">Kader und Stats</a></p>` : ''}</div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)]])}${sammlung(tl)}</div></section>
+  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p>${SL?.kader?.[t] ? `<p class="hkad"><a class="knopf voll" href="${url('trade', 'kader', t)}">Kader und Stats</a><a class="knopf" href="${url('news', t)}">News</a></p>` : ''}</div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)]])}${sammlung(tl)}</div></section>
   ${logoTimeline(t)}
   ${trikots(t)}
   ${vitrine(t, tl)}
@@ -539,7 +541,7 @@ S.rekorde = () => {
     const [vorn, ...hinten] = String(i || '').split(/\s+·\s+/), viele = T[t] || RUND[t] ? [] : vorn.split(' / ').filter(x => T[x]);
     const js = /^\d{4}$/.test(s) ? +s : 0;  // Rekord aus einer bestimmten Saison: Logo von damals
     const wert = typeof v === 'number' ? zahl(v, Number.isInteger(v) ? 0 : 2) : v, info = viele.length ? hinten.join(', ') : i;
-    const wer = T[t] ? team(t, '', undefined, js) : RUND[t] ? `<span class="t"><img class="logo" src="img/liga3d/${t}.png" alt=""><span class="tn">${t}</span></span>` : `<span class="mehr"><span>${viele.map(x => `<a href="${url('team', x)}" title="${esc(x)}">${logo(x, 40, js)}</a>`).join('')}</span><span class="tn">${viele.length > 3 ? esc(t) : esc(viele.map(x => nameIn(x, js)).join(', '))}</span></span>`;
+    const wer = T[t] ? team(t, '', undefined, js) : RUND[t] ? `<span class="t"><img class="logo" src="img/liga3d/${t}.webp" alt=""><span class="tn">${t}</span></span>` : `<span class="mehr"><span>${viele.map(x => `<a href="${url('team', x)}" title="${esc(x)}">${logo(x, 40, js)}</a>`).join('')}</span><span class="tn">${viele.length > 3 ? esc(t) : esc(viele.map(x => nameIn(x, js)).join(', '))}</span></span>`;
     return `<li style="${T[t] ? farbe(t, js) : viele.length ? farbe(viele[0], js) : `--tb:${{NORTH: '#4472C4', SOUTH: '#FFC000', WEST: '#70AD47', EAST: '#FF3737', AFC: '#1F48F5', BFC: '#FF0066'}[t] || '#39425f'}`}"><p>${esc(n.replace('Brezel-Bowl-Titel', 'Brezel Bowls'))}</p><div>${wer}${n === 'Meiste Brezel-Bowl-Titel' ? pokale(Array(v).fill([R.aera === 'alt', 'Brezel Bowl'])) : gross(wert)}</div><small>${esc([s, w && 'Week ' + w, Object.keys(T).reduce((z, x) => js && damals(x, js)[2] ? z.replaceAll(x, nameIn(x, js)) : z, String(info || '')).replace(/\s+\|\s+/g, ', ')].filter(Boolean).join(', '))}</small></li>`;
   };
   const knopf = (k, v, n) => `<button type="button" data-r="${k}" data-v="${v}" aria-pressed="${String(R[k]) === String(v)}">${n}</button>`;
@@ -573,7 +575,7 @@ S.regeln = () => { const NAME = {'Tie Breaker': 'Tie Breaker', 'Dead Spot': 'Dea
 // Instagram: das Profil wird erst nach Zustimmung geladen, weil dabei Daten an Instagram gehen
 const INSTA = 'https://www.instagram.com/bnflofficial/';
 let instaOk = false; try { instaOk = localStorage.getItem('insta') === '1'; } catch {}
-S.instagram = () => `<section class="band insta"><img src="img/liga/BNFL.png" alt=""><div><h1>@bnflofficial</h1><p>Spieltage, Awards und Poster der BNFL auf Instagram.</p><p class="wahl"><a class="knopf voll" href="${INSTA}" target="_blank" rel="noopener">Auf Instagram ansehen</a></p></div></section>
+S.instagram = () => `<section class="band insta"><img src="img/liga/BNFL.webp" alt=""><div><h1>@bnflofficial</h1><p>Spieltage, Awards und Poster der BNFL auf Instagram.</p><p class="wahl"><a class="knopf voll" href="${INSTA}" target="_blank" rel="noopener">Auf Instagram ansehen</a></p></div></section>
   <section class="band"><h2>Neueste Beiträge</h2><div id="feed">${instaOk ? `<iframe src="${INSTA}embed/" scrolling="no" title="Neueste Instagram-Beiträge der BNFL"></iframe>` : `<p>Die Beiträge kommen direkt von Instagram. Beim Laden erhält Instagram Daten wie deine IP-Adresse und kann Cookies setzen.</p><p class="wahl"><button type="button" id="instaladen">Beiträge laden</button></p>`}</div></section>`;
 addEventListener('message', e => {
   if (e.origin !== 'https://www.instagram.com') return;
@@ -644,18 +646,26 @@ const wind = (() => {
   };
 })();
 // Unterreiter: Hauptpunkt im Menue und die Seiten, die dazugehoeren
-const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['duell', 'Duell'], ['aufstellung', 'Aufstellungs-Check']], draft: [['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], rekorde: [['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle']], regeln: [['regeln', 'Regeln'], ['instagram', 'Instagram']]};
+const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['duell', 'Duell'], ['aufstellung', 'Aufstellungs-Check'], ['news', 'News']], draft: [['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], rekorde: [['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle']], regeln: [['regeln', 'Regeln'], ['instagram', 'Instagram']]};
 const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '';
 // Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
+// Laufende Week der BNFL: die frueheste mit offenen Spielen, nach der Saison die letzte gespielte
+const woche = (l => l.length ? Math.min(...l) : Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)))(O.filter(g => g.s === jetzt).map(g => g.w));
+{ const a = document.getElementById('swoche'); if (a) { a.href = url('saison', jetzt, 'spiele', woche); a.innerHTML = `Week <b>${woche}</b>`; } }
 const MENUE = (() => {
   const kopf = document.querySelector('body > header'), leiste = kopf.querySelector('nav'), feld = document.createElement('div');
   let offen = null, uhr = 0, finger = false; feld.className = 'menue'; feld.id = 'menue'; feld.hidden = true; kopf.append(feld);
   const punkte = {
     saison: () => [['saison', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(jetzt) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(jetzt) ? [['rks', 'RKS']] : []), ...(SL?.liga[jetzt] ? [['transfers', 'Transfers']] : [])].map(([k, n]) => [k === 'saison' ? '#' + k : url('saison', jetzt, k), n]),
     draft: () => [['#draft', 'Draft'], [url('trade'), 'Trade Evaluator'], [url('trade', 'analyse'), 'Team-Analyse'], [url('trade', 'kader'), 'Kader und Stats'], [url('trade', 'ranking'), 'Ranking'], ['#keeperday', 'Keeperday']],
-    nfl: () => { const s = NF.stand, ich = window.Cloud?.wer?.team; return [['#nfl', 'Diese Woche'], ...(s && s.w < 22 ? [[url('nfl', s.w + 1), 'Nächste Woche']] : []), ...(s && s.w <= 17 && SL?.kader?.[ich] ? [[url('nfl', s.w, ich), 'Meine Spieler']] : []), [url('nfl', 19), 'Playoffs']]; }
+    nfl: () => { const s = NF.stand, ich = window.Cloud?.wer?.team; return [['#nfl', 'Diese Woche'], ...(s && s.w < 22 ? [[url('nfl', s.w + 1), 'Nächste Woche']] : []), ...(s && s.w <= 17 && SL?.kader?.[ich] ? [[url('nfl', s.w, ich), 'Meine Spieler']] : []), [url('nfl', 19), 'Playoffs'], [url('nfl', 'tabellen'), 'Tabellen'], [url('nfl', 'stats'), 'Statistiken']]; }
   };
+  // Direkt im Balken: alle Matches der Week mit Punkten, das eigene zuerst. Ein Klick zeigt beide Aufstellungen
+  const wochenfeld = () => { const ich = window.Cloud?.wer?.team, l = [...O, ...G].filter(g => g.s === jetzt && g.w === woche), mein = g => g.a === ich || g.b === ich; l.sort((a, b) => mein(b) - mein(a));
+    const seite = (g, t, p, o) => `<span class="mwt${!g.offen && p < o ? ' v' : ''}" style="${farbe(t, gz(g))}">${logo(t, 90, gz(g))}<i>${esc(T[t]?.aktiv ? t : nameIn(t, g.s))}</i>${g.offen ? liveB(g, t) : `<b>${pkt(p, g.s)}</b>`}</span>`;
+    return `<p class="mwh">Week ${woche}<small>Tippe auf ein Match für beide Aufstellungen</small></p><div class="mwk">${l.map(g => `<a href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}" ${mein(g) ? 'class="mein"' : ''}>${seite(g, g.a, g.pa, g.pb)}${seite(g, g.b, g.pb, g.pa)}</a>`).join('')}</div><div class="mli"><a href="${url('saison', jetzt, 'spiele', woche)}">Alle Spiele</a><a href="#aufstellung">Meine Aufstellung</a>${window.NF?.stand ? `<a href="${url('nfl', NF.stand.w)}">NFL-Spiele</a>` : '<a href="#nfl">NFL-Spiele</a>'}</div>`; };
   const inhalt = k => {
+    if (k === 'woche') return wochenfeld();
     const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, n]), hier = location.hash || '#start', an = k === 'nfl' ? hier : l.filter(([h]) => hier === h || hier.startsWith(h + '-')).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
     const link = (h, n, x = '') => `<a href="${h}" ${x} ${h === an || hier === h ? 'aria-current="page"' : ''}>${n}</a>`;
     return `<div class="mli">${l.map(([h, n]) => link(h, n)).join('')}</div>${k === 'saison' ? `<div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => link(url('saison', s, 'tabelle'), s)).join('')}</div>` : ''}${k === 'nfl' ? `<div class="mja mwo" role="group" aria-label="Alle Wochen">${Array.from({length: 18}, (_, i) => link(url('nfl', i + 1), i + 1, i === 16 ? 'class="nfe"' : i > 16 ? 'class="nfo2"' : '')).join('')}</div><p class="nfm">BNFL-Saison bis Week 17</p>` : ''}${k === 'teams' ? `<div class="mte" role="group" aria-label="Alle Teams">${Object.keys(T).filter(t => T[t].aktiv).sort().map(t => link(url('team', t), `${logo(t, 90)}<span>${esc(t)}</span>`, `style="${farbe(t)}" aria-label="${esc(t)}"`)).join('')}</div>` : ''}`;
@@ -663,22 +673,23 @@ const MENUE = (() => {
   function zu() { clearTimeout(uhr); if (!offen) return; offen.setAttribute('aria-expanded', 'false'); offen = null; feld.hidden = true; }
   function auf(a) {
     clearTimeout(uhr); if (offen === a) return; offen?.setAttribute('aria-expanded', 'false'); offen = a; a.setAttribute('aria-expanded', 'true');
-    const k = a.hash.slice(1); feld.dataset.k = k; feld.innerHTML = inhalt(k); feld.hidden = false; feld.scrollTop = 0; feld.style.left = '';
+    const k = a.dataset.k || a.hash.slice(1); feld.dataset.k = k; feld.innerHTML = inhalt(k); feld.hidden = false; if (k === 'woche') zeigeLive(); feld.scrollTop = 0; feld.style.left = '';
     if (innerWidth > 759) { const r = kopf.getBoundingClientRect(), b = a.getBoundingClientRect(); feld.style.left = Math.max(8, Math.min(b.left + b.width / 2 - r.left - feld.offsetWidth / 2, r.width - feld.offsetWidth - 10)) + 'px'; }
   }
   const spaeter = (f, ms) => { clearTimeout(uhr); uhr = setTimeout(f, ms); };
-  leiste.querySelectorAll('a').forEach(a => { a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', 'menue');
+  const schnell = kopf.querySelector('.schnell'), griffe = [...leiste.querySelectorAll('a'), ...schnell.querySelectorAll('[data-k]')], amGriff = n => griffe.some(a => a.contains(n));
+  griffe.forEach(a => { a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', 'menue');
     a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spaeter(() => auf(a), offen ? 60 : 110); });
     a.addEventListener('click', e => { if (finger) { e.preventDefault(); offen === a ? zu() : auf(a); } else zu(); }); });
-  addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' || e.pointerType === 'pen'; if (offen && !feld.contains(e.target) && !leiste.contains(e.target)) zu(); }, true);
-  for (const x of [leiste, feld]) x.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') spaeter(zu, 220); });
+  addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' || e.pointerType === 'pen'; if (offen && !feld.contains(e.target) && !amGriff(e.target)) zu(); }, true);
+  for (const x of [leiste, schnell, feld]) x.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') spaeter(zu, 220); });
   feld.addEventListener('pointerenter', () => clearTimeout(uhr));
   feld.addEventListener('click', e => { if (e.target.closest('a')) zu(); });
   kopf.addEventListener('focusout', e => { if (offen && e.relatedTarget && !kopf.contains(e.relatedTarget)) zu(); });
   addEventListener('keydown', e => {
     finger = false; const a = document.activeElement;
     if (e.key === 'Escape' && offen) { const z = offen; zu(); z.focus(); }
-    else if (e.key === 'ArrowDown' && leiste.contains(a)) { e.preventDefault(); auf(a); feld.querySelector('a')?.focus(); }
+    else if (e.key === 'ArrowDown' && amGriff(a)) { e.preventDefault(); auf(a); feld.querySelector('a')?.focus(); }
     else if (/^Arrow(Down|Up)$/.test(e.key) && feld.contains(a)) { e.preventDefault(); const l = [...feld.querySelectorAll('a')], i = l.indexOf(a) + (e.key === 'ArrowDown' ? 1 : -1); i < 0 ? offen.focus() : l[Math.min(i, l.length - 1)].focus(); }
   });
   return {zu};
@@ -686,11 +697,12 @@ const MENUE = (() => {
 function zeige(behalten) {
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
   const seite = k === 'team' ? 'teams' : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
-  main.innerHTML = unterreiter(haupt, seite) + S[k](...p.slice(1).map(x => x || undefined));
+  BILD.setze(main, unterreiter(haupt, seite) + S[k](...p.slice(1).map(x => x || undefined)));
   const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`;
+  { const an = {swoche: k === 'saison' && +p[1] === jetzt && p[2] === 'spiele' && (!p[3] || +p[3] === woche), saufst: k === 'aufstellung'}; for (const id in an) { const a = document.getElementById(id); an[id] ? a?.setAttribute('aria-current', 'page') : a?.removeAttribute('aria-current'); } }
+  document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`.toUpperCase();
   const gleich = (k === 'saison' || k === 'draft' || k === 'nfl') && letzteSeite === k || k === 'duell' && letzteSeite === k;
   // Jede Tabelle bekommt ihren eigenen Wischbereich, damit nie die ganze Seite breiter wird als das Handy
   main.querySelectorAll('table').forEach(t => { if (t.closest('.scroll')) return; const d = document.createElement('div'); d.className = 'scroll'; t.replaceWith(d); d.append(t); });
@@ -733,6 +745,9 @@ document.getElementById('stand').textContent = `Datenstand ${new Date(D.stand).t
 window.THEMA?.spiele([...G, ...O]); window.THEMA?.beiWechsel((neu, alt) => { if (neu === 'throwback' || alt === 'throwback') { zeige(true); dispatchEvent(new Event('bnfl-logos')); } });
 // LED-Laufband mit Spielstaenden und Touchdowns: steht in lauf.js
 window.LB = window.LAUFBAND({O, DIV, LIVE, NF, jetzt, bg: t => bg(t, tz7(jetzt)), logo: (t, px) => logo(t, px, tz7(jetzt)), sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
+window.PR = window.PRESSE({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zahl, pkt, vorher, LIVE, TC, NF, zeige: b => zeige(b)});
+window.NLG = window.NFLLIGA({SL, NFLF, jetzt, esc, url, logo, farbe, sp, spielerBild, PR, nflLogo: NF.nflLogo, zeige: b => zeige(b)});
+window.SU = window.SUCHE({SL, G, O, T, D, TITEL, RETRO, ANZEIGE, datei, jetzt, saisons, woche, url, esc, logo, farbe, sp, posi, bowl, X, TC, NF});
 window.SP = window.PLAYS({NF, NFLF, esc, sp, zahl, zeige: b => zeige(b), LB});
 zeige(); X.start(); ladeLive(); setInterval(ladeLive, 60000); document.addEventListener('visibilitychange', ladeLive);
 }
