@@ -1255,3 +1255,6 @@ main table tr[style]>td>.t .logo.logo[src*="CHEESIES-W7"]{-webkit-mask:linear-gr
 .mk .mh.mh{background:linear-gradient(90deg,var(--tb),color-mix(in srgb,var(--tb) 62%,var(--d2,#111a38)) 50%,var(--d2,#111a38))}.mk .mh.mh.r{background:linear-gradient(270deg,var(--tb),color-mix(in srgb,var(--tb) 62%,var(--d2,#111a38)) 50%,var(--d2,#111a38))}
 /* Feste Vorgabe: alles immer in Grossbuchstaben, damit jede Schrift dieselbe Hoehe hat (Kleinbuchstaben sind in dieser Schrift niedriger) */
 *,::before,::after,::placeholder{text-transform:uppercase!important;font-variant-caps:normal!important}
+/* Aufstellung: Punkte im dunklen Kaestchen, Anstosszeit im hellen, wie im Match-Fenster */
+.nfl.aus .ap.ap{flex:none;box-sizing:border-box;min-width:86px;padding:7px 11px;border-radius:11px;border:1px solid #ffffff3d;background:#070b1cc4;color:#fff;font-size:25px;line-height:1;text-align:center}.nfl.aus .ap.lv{color:#ff6377;border-color:#ff4d63;background:#1c0610d9}.nfl.aus .ap.zt{min-width:0;padding:8px 11px;font-size:18px;background:#e9eefb;border-color:#fff;color:#141c3a}.ap.zt i{font-style:normal;color:#3d4d86;margin-right:2px}.nfl.aus .bank>span:not(.bf){padding-right:0}
+@media(max-width:700px){.nfl.aus .ap.ap{min-width:0;padding:6px 9px;font-size:20px}.nfl.aus .ap.zt{padding:6px 8px;font-size:15px}}
