@@ -1115,3 +1115,36 @@ html.bandoben{scroll-padding-top:calc(96px + var(--band,0px))}@media(max-width:7
 .t-germany .lichter i:nth-child(3n+1){--l:#3a3a42;--m:#d6141f}.t-germany .lichter i:nth-child(3n+2){--l:#ffce1f;--m:#3a3a42}.t-germany .lichter i:nth-child(3n){--l:#d6141f;--m:#ffce1f}
 .t-throwback .lichter i:nth-child(odd){--l:#f3d9a0;--m:#d9602b}.t-throwback .lichter i:nth-child(even){--l:#1c9c91;--m:#a83a32}
 @media(max-width:1000px){.thema .marke::before{left:0}}@media(max-width:640px){.thema .marke::before{width:29px;height:23px;top:-8px;left:0}.schnee.fall i:nth-child(n+9),.schnee.flug i:nth-child(n+6){display:none}.thema body::after{opacity:.18}}
+/* Throwback: das Cheesies-Logo ist selbst ein Schriftzug und endet deshalb vor dem Namen */
+main table tr[style]>td>.t .logo.logo[src*="CHEESIES-W7"]{-webkit-mask:linear-gradient(90deg,#000 22px,#0000 42px)!important;mask:linear-gradient(90deg,#000 22px,#0000 42px)!important}
+@media(min-width:1001px){main .voll table:not([class]) tr[style]>td>.t .logo.logo[src*="CHEESIES-W7"]{left:1px;width:60px;scale:1!important;-webkit-mask:none!important;mask:none!important}}
+/* Logo-Timeline mit fünf Stationen: Beschriftung auf dem Handy passend zur Breite */
+@media(max-width:640px){.ltls[style*="--n:5"] button{font-size:clamp(8.5px,2.55vw,12px);letter-spacing:-.02em}}
+/* LED-Karte im Hauptbanner: Neu auf der Website (news.js) */
+.sgs.ledk{height:100%;border:2px solid var(--ak,#7f6dff);background:#0b0b12;box-shadow:inset 0 0 22px #000}.ledk canvas{position:absolute;left:0;top:0;display:block}
+.nur{position:absolute!important;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ledz>*{position:absolute;left:0;right:0;margin:0}.ledz a:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ak,#7f6dff) 30%,transparent);outline:none}
+/* Punkte und Anstosszeiten als eigene Felder, laufende Spieler in Rot */
+.mp,.bank .mp,.nfl .np{box-sizing:border-box;padding:7px 11px;border-radius:11px;background:#070b1cc4;border:1px solid #ffffff3d;color:#fff;text-align:center;text-shadow:none}
+.mp{min-width:86px}.bank .mp{min-width:74px;padding:5px 9px}.vorn .mp{border-color:#ffd97799}
+.mp.mzt,.bank .mp.mzt{min-width:0;padding:8px 11px;font-size:18px;background:#e9eefb;border-color:#fff;color:#141c3a}.mzt i{font-style:normal;color:#3d4d86;margin-right:2px}.bank .mp.mzt{padding:6px 9px;font-size:16px}
+.mp.lv.lv,.nfl .np.lv{color:#ff6377;border-color:#ff4d63;background:#1c0610d9}
+.nfl .np{flex:none;margin-left:auto;padding:5px 8px;font-size:19px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.nfl .np:empty{display:none}
+.bk1{display:inline-grid;place-items:center;box-sizing:border-box;min-width:20px;height:20px;padding:0 4px;border-radius:5px;border:1.5px solid #fff;background:#070b1cd9;color:#fff;font-size:13px;font-weight:700;font-style:normal;line-height:1;vertical-align:-4px}.nfl .bk1{position:absolute;right:7px;top:6px}.nfl .bank.mp1 .np{align-self:flex-end;margin:0 -3px 6px auto;padding:3px 7px;font-size:17px}.nfl .bank>span:not(.bf){padding-right:22px}.nfl .bank.mp1>span:not(.bf){padding-right:0}
+.nfh strong{padding:6px 10px;border-radius:12px;background:#070b1cb8;border:1px solid #ffffff3d;font-size:36px}.nfh.v strong{opacity:1;color:#ffffff9c}
+.nfd{display:table;padding:6px 14px;border-radius:11px;background:#e9eefb;color:#141c3a;font-size:21px}
+@media(max-width:700px){.mp,.bank .mp{min-width:0;padding:4px 8px}.mp{font-size:19px}.bank .mp{font-size:17px}.mp.mzt,.bank .mp.mzt{padding:4px 8px;font-size:14.5px}.ms,.ms.r{height:92px}.bank .ms,.bank .ms.r{height:90px}}
+@media(max-width:560px){.nfh strong{font-size:27px;padding:4px 8px}.nf2 .nfl li.mp1{height:88px;align-items:flex-start;padding-top:9px}.nf2 .nfl li.mp1 .np{position:absolute;right:7px;bottom:6px;margin:0;font-size:15.5px;padding:3px 7px}.nfd{font-size:18px}}
+.bank .vorn .mp:not(.mzt,.lv){color:#fff;border-color:#ffffff3d}
+.nfh strong{font-size:31px;padding:6px 8px}.nfs:has(strong) .nfh b{font-size:17.5px}
+@media(max-width:560px){.nfh strong{font-size:26px;padding:4px 8px}.nfs:has(strong) .nfh b{font-size:15px}}
+.nf2 .nfl .mp1{padding-left:98px;padding-right:8px}.nf2 .nfl .mp1 .bf{left:26px}.nf2 .nfl .mp1 small{font-size:12px;letter-spacing:-.02em}.nf2 .nfl .mp1 .pos{padding:1px 5px;font-size:11px}.nf2 .nfl .mp1 .np{font-size:17px;padding:4px 6px}
+@media(max-width:560px){.nf2 .nfl .mp1.mp1{height:96px;padding-left:62px}.nf2 .nfl .mp1 .bf{left:-4px}.nf2 .nfl .mp1 small{font-size:11px}.nf2 .nfl .mp1 .np{font-size:15.5px}.nf2 .nfl .bank.mp1>span:not(.bf) b{padding-right:22px}}
+@media(max-width:560px){.nf2 .nfl .pos.pos{min-width:0;padding:1px 4px}.nf2 .nfl .mp1 small{font-size:10.5px;letter-spacing:-.03em;margin-right:-4px}.nf2 .nfl .bank.mp1 b{font-size:11.5px;letter-spacing:-.03em}}
+@media(max-width:700px){.mz li{align-items:stretch}.mpl{align-content:center}.ms.ms.ms{height:auto!important;min-height:92px}}
+/* Bank und IR: Ecke des Rahmens in der Teamfarbe, die auch der Rahmen hat */
+.nfl .bank{--rk:color-mix(in srgb,var(--t2) 62%,#aab4d0)}
+.nfl .bank>.bk1{right:0;top:0;min-width:30px;height:19px;padding:0 9px 0 10px;border:0;border-radius:0 13px 0 11px;background:var(--rk);color:#fff;font-size:13.5px;text-shadow:0 0 3px #000}
+@supports(color:oklch(from red l c h)){.nfl .bank>.bk1{color:oklch(from var(--rk) clamp(0.16,(.66 - l)*1000,1) 0 h);text-shadow:none}}
+.nfl .bank.mp1 .np{margin:0 -2px 5px auto;border-color:var(--rk)}.nfl .bank.mp1 .np.lv{border-color:#ff4d63}.nfl .bank>span:not(.bf){padding-right:30px}
+@media(max-width:560px){.nf2 .nfl .bank>.bk1{min-width:23px;height:17px;padding:0 6px 0 7px;font-size:12px;border-radius:0 13px 0 9px}.nf2 .nfl .bank:not(.mp1)>span:not(.bf){padding-right:20px}}

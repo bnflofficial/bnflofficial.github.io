@@ -38,7 +38,8 @@ const url = (...p) => '#' + p.map(kurz).join('-');
 const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in daten.js: das Logo liegt nur in img/teams2d(-klein)
 // Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (sichtbare Flaeche, flache Logos etwas groesser)
 const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96,
-  'BOLTS-2020': 0.91, 'BOLTS-2023': 1.30, 'BOLTS-2024': 1.30, 'CAPTAINS-2023': 1.25, 'CAPTAINS-2024': 0.96, 'CHEESIES-2018': 1.05, 'CHEESIES-2023': 1.15, 'CLAWS-2024': 1.07, 'CLAWS-2025': 0.96, 'EAGLES-2022': 1.05, 'EAGLES-2023': 1.30, 'GOTTLOB-2018': 0.90, 'HAWKS-2018': 0.88, 'HAWKS-2023': 0.91, 'HERBEARS-2023': 1.02, 'LOB-2020': 1.12, 'LORDS-2023': 0.96, 'MINERS-2018': 0.88, 'MINERS-2023': 0.88, 'PPE-2022': 1.09, 'RAVENS-2019': 1.30, 'RAVENS-2023': 1.03, 'STEEL-2018': 0.98, 'STEEL-2023': 1.20, 'TAMPA-2020': 1.10, 'OWLS-2024': 1.18, 'VIPERS-2025': 1.15};
+  'BOLTS-2020': 0.91, 'BOLTS-2023': 1.30, 'BOLTS-2024': 1.30, 'CAPTAINS-2023': 1.25, 'CAPTAINS-2024': 0.96, 'CHEESIES-2018': 1.05, 'CHEESIES-2023': 1.15, 'CLAWS-2024': 1.07, 'CLAWS-2025': 0.96, 'EAGLES-2022': 1.05, 'EAGLES-2023': 1.30, 'GOTTLOB-2018': 0.90, 'HAWKS-2018': 0.88, 'HAWKS-2023': 0.91, 'HERBEARS-2023': 1.02, 'LOB-2020': 1.12, 'LORDS-2023': 0.96, 'MINERS-2018': 0.88, 'MINERS-2023': 0.88, 'PPE-2022': 1.09, 'RAVENS-2019': 1.30, 'RAVENS-2023': 1.03, 'STEEL-2018': 0.98, 'STEEL-2023': 1.20, 'TAMPA-2020': 1.10, 'OWLS-2024': 1.18, 'VIPERS-2025': 1.15,
+  'STEEL-W7': 1.01, 'HAWKS-W7': 1.20, 'PPE-W7': 1.18, 'LORDS-W7': 1.08, 'LION-W7': 0.98, 'GOTTLOB-W7': 1.02, 'BOLTS-W7': 1.04, 'CLAWS-W7': 1.26, 'VIPERS-W7': 1.07, 'CAPTAINS-W7': 1.25, 'MINERS-W7': 0.88, 'OWLS-W7': 1.23, 'EAGLES-W7': 1.30, 'HERBEARS-W7': 1.14, 'WARRIORS-W7': 0.99, 'CHEESIES-W7': 1.30};
 // Fruehere Logos je Team: [erste Saison, letzte Saison, damaliger Name, damalige Farbe, damalige Zweitfarbe]. Danach gilt das aktuelle Logo. Datei: TEAM-ersteSaison.png
 // Die Farbe steht nur bei einem kompletten Rebrand, sonst gilt auch fuer alte Saisons die aktuelle Teamfarbe
 const RETRO = {
@@ -46,12 +47,14 @@ const RETRO = {
   HAWKS: [[2018, 2022], [2023, 2024]], MINERS: [[2018, 2022, 'FORTNINE'], [2023, 2024, 'FORTNINE']], CAPTAINS: [[2023, 2023], [2024, 2024]], CHEESIES: [[2018, 2022], [2023, 2025]], GOTTLOB: [[2018, 2023]], HERBEARS: [[2023, 2024]],
   LORDS: [[2023, 2024]], LOB: [[2020, 2023]], OWLS: [[2024, 2024]], PPE: [[2022, 2023]], RAVENS: [[2019, 2022], [2023, 2024]], EAGLES: [[2022, 2022], [2023, 2024]], TAMPA: [[2020, 2022]], VIPERS: [[2025, 2025]]};
 // Throwback Week 7: Logos nur fuer die Spiele dieser Woche und, solange die Woche laeuft, fuer die aktuellen Tabellen.
-// Je Saison: TEAM: [Name, Farbe, Zweitfarbe], leer = wie aktuell. Bilder: img/teams2d und img/teams2d-klein, Datei TEAM-W7-Saison.png
-const THROWBACK = {};
+// ab: erste Saison mit diesen Logos, sie gelten bis zum naechsten Eintrag. TEAM: [Name, Farbe, Zweitfarbe], leer = wie aktuell.
+// Eigene Farben nur bei frueheren Marken (GLOVES, STEEL, BULLS). Bilder: TEAM-<bild>.png in img/teams2d und img/teams2d-klein
+const THROWBACK = [{ab: 2026, bild: 'W7', teams: {BOLTS: ['', '#b01212'], STEEL: ['', '#e6d600'], CLAWS: ['', '#2f9aa0', '#4a4a4a'], ...Object.fromEntries(['HAWKS', 'PPE', 'LORDS', 'LION', 'GOTTLOB', 'VIPERS', 'CAPTAINS', 'MINERS', 'OWLS', 'EAGLES', 'HERBEARS', 'WARRIORS', 'CHEESIES'].map(t => [t, []]))}}];
+const satz = s => THROWBACK.findLast(x => Math.floor(s) >= x.ab);
 const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
 // Saison mit Nachkommastelle (2027.07) = Throwback Week dieser Saison
-const wurf = (t, s) => { const x = s % 1 ? THROWBACK[Math.floor(s)]?.[datei(t)] : 0; return x && [x[3] || `W7-${Math.floor(s)}`, s, x[0], x[1], x[2]]; };
-const gz = g => g.w === 7 && THROWBACK[g.s] ? g.s + .07 : g.s, tz7 = s => s === jetzt && THROWBACK[s] && window.THEMA?.jetzt() === 'throwback' ? s + .07 : s;
+const wurf = (t, s) => { const b = s % 1 ? satz(s) : 0, x = b && b.teams[datei(t)]; return x && [b.bild, s, ...x]; };
+const gz = g => g.w === 7 && satz(g.s) ? g.s + .07 : g.s, tz7 = s => s === jetzt && satz(s) && window.THEMA?.jetzt() === 'throwback' ? s + .07 : s;
 const damals = (t, s) => s && (wurf(t, s) || RETRO[datei(t)]?.find(r => Math.floor(s) <= r[1])) || 0;  // 0: es gilt das aktuelle Logo
 const bg = (t, s) => damals(t, s)[3] || T[t]?.bg;
 [...G, ...O].forEach(g => { g.na = damals(g.a, gz(g))[2] || g.na; g.nb = damals(g.b, gz(g))[2] || g.nb; });
@@ -152,7 +155,7 @@ function twKachel(g) {
 }
 function totw(s, w) {
   const l = TW[s + '|' + w]; if (!l) return '';
-  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t, s)}"${potw(x)}>${posi(x.pos)}<b>${zahl(x.p)}</b><strong>${esc(x.n)}</strong>${schild(x)}<small>${logo(x.t, 22, s)}${esc(nameIn(x.t, s))}</small></a>`).join('')}</div>`;
+  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t, gz({s, w}))}"${potw(x)}>${posi(x.pos)}<b>${zahl(x.p)}</b><strong>${esc(x.n)}</strong>${schild(x)}<small>${logo(x.t, 22, gz({s, w}))}${esc(nameIn(x.t, gz({s, w})))}</small></a>`).join('')}</div>`;
 }
 function totwTeam(t) {
   const l = Object.values(TW).flat().filter(x => x.t === t); if (!l.length) return '';
@@ -260,10 +263,11 @@ const pokaleVon = t => pokale(titelVon(t).filter(x => x[2] === 4).sort((a, b) =>
 // Trikots der aktiven Teams: img/trikots/NAME-home|away|third.webp (NAME wie bei der Logo-Datei), grosse Fassung in img/trikots/gross
 // Logo-Timeline: laeuft von selbst durch. Den Takt gibt die Balken-Animation der aktiven Station vor (animationend), Pause haelt sie an
 function logoTimeline(t) {
-  const alte = RETRO[datei(t)]; if (!alte) return '';
-  const letzte = Math.max(...von(t).map(g => g.s)), ab = alte[alte.length - 1][1] + 1, ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const alte = RETRO[datei(t)] || [], tw = jetzt + .07, wb = wurf(t, tw); if (!alte.length && !wb) return '';
+  const js = von(t).map(g => g.s), letzte = Math.max(...js), ab = alte.length ? alte[alte.length - 1][1] + 1 : Math.min(...js), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const spanne = (a, b) => a === b ? `${a}` : `${a}–${b}`;
   const l = [...alte.map(([a, b, n]) => ({s: a, j: spanne(a, b), n: n || t})), {s: 0, j: T[t].aktiv ? `Seit ${ab}` : spanne(ab, Math.max(ab, letzte)), n: t}];
+  if (wb) l.unshift({s: tw, j: 'THROWBACK', n: wb[2] || t});  // Throwback steht ohne Jahre ganz links
   return `<section class="band ltl${ruhig ? ' pause' : ''}" style="--lt:${esc(bg(t, l[0].s))}"><div class="kopf"><h2>Logo-Timeline</h2><button type="button" class="ltlp" data-ltl="pause">${ruhig ? 'Abspielen' : 'Pause'}</button></div>
   <div class="ltlb">${l.map((x, i) => `<figure class="${i ? '' : 'an'}" ${i ? 'aria-hidden="true"' : ''}>${logo(t, 220, x.s, true)}<figcaption><b>${x.j}</b><span>${esc(x.n)}</span></figcaption></figure>`).join('')}</div>
   <ol class="ltls" style="--n:${l.length}">${l.map((x, i) => `<li><button type="button" data-ltl="${i}" data-farbe="${esc(bg(t, x.s))}" ${i ? '' : 'aria-current="true"'} aria-label="Logo ${x.j}, ${esc(x.n)}">${logo(t, 64, x.s, true)}<i><i></i></i><span>${x.j}</span></button></li>`).join('')}</ol></section>`;
@@ -395,7 +399,7 @@ const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, log
 // Trade-Center mit Evaluator, Team-Analyse und Kadern: steht in trade.js
 const TC = window.TC = window.TRADE({spielerBild, draftVon, S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
 // NFL-Spielplan und Anstosszeiten der Spieler: steht in nfl.js
-window.NF = window.NFLPLAN({S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
+window.NF = window.NFLPLAN({LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
 window.AUFCHECK = window.CHECK({S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.png" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
@@ -453,7 +457,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
     inhalt = `<nav class="wahl wochen" aria-label="Woche">${wochen.map(x => `<a href="${url('saison', s, 'spiele', x)}" ${x === w ? 'aria-current="true"' : ''}>${x}</a>`).join('')}</nav>
       ${teile.map(([t, g]) => `<h2 style="margin-top:26px">Week ${w}${t === 'RS' ? '' : ', ' + esc(runde(s, w, t))}</h2>${spiele(g)}`).join('')}
       ${TW[s + '|' + w] ? `<h2 style="margin-top:34px">Team of the Week</h2>${totw(s, w)}` : SL?.w[s]?.[w] ? `<h2 style="margin-top:34px">Spieler der Woche</h2>${stars(s, w)}` : ''}
-      ${c.length ? `<h2 style="margin-top:34px">Coach of the Week</h2><div class="cotw">${c.map(x => tz(x[3], `<small>${esc(x[2])}</small>`, s)).join('')}</div>` : ''}`;
+      ${c.length ? `<h2 style="margin-top:34px">Coach of the Week</h2><div class="cotw">${c.map(x => tz(x[3], `<small>${esc(x[2])}</small>`, gz({s, w}))).join('')}</div>` : ''}`;
   } else if (teil === 'playoffs') {
     const po = alle.filter(g => g.typ === 'PO'), dO = alle.filter(g => g.typ === 'DO');
     const block = (l, typ) => uniq(l.map(g => g.w)).sort((a, b) => b - a).map(w => `<h3 style="margin-top:24px">${esc(typ === 'DO' ? 'Week ' + w : runde(s, w, typ) + ', Week ' + w)}</h3>${spiele(l.filter(g => g.w === w))}`).join('');
@@ -726,9 +730,9 @@ document.addEventListener('click', e => {
 });
 document.getElementById('stand').textContent = `Datenstand ${new Date(D.stand).toLocaleString('de-DE', {dateStyle: 'long', timeStyle: 'short'})} Uhr`;
 // Themes (Weihnachten, Halloween usw.) stehen in themes.js. Hier kommt nur der Termin des Germany Games dazu
-window.THEMA?.spiele([...G, ...O]); if (window.THEMA) THEMA.logos = THROWBACK; window.THEMA?.beiWechsel((neu, alt) => { if (neu === 'throwback' || alt === 'throwback') zeige(true); });
+window.THEMA?.spiele([...G, ...O]); window.THEMA?.beiWechsel((neu, alt) => { if (neu === 'throwback' || alt === 'throwback') { zeige(true); dispatchEvent(new Event('bnfl-logos')); } });
 // LED-Laufband mit Spielstaenden und Touchdowns: steht in lauf.js
-window.LB = window.LAUFBAND({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
+window.LB = window.LAUFBAND({O, DIV, LIVE, NF, jetzt, bg: t => bg(t, tz7(jetzt)), logo: (t, px) => logo(t, px, tz7(jetzt)), sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
 window.SP = window.PLAYS({NF, NFLF, esc, sp, zahl, zeige: b => zeige(b), LB});
 zeige(); X.start(); ladeLive(); setInterval(ladeLive, 60000); document.addEventListener('visibilitychange', ladeLive);
 }

@@ -23,18 +23,18 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN})
     <span class="sgt"><small>${esc(x.titel)}</small><b aria-label="${esc(x.t)}">${[...x.t].map((c, i) => `<i aria-hidden="true" style="--i:${i}">${esc(c)}</i>`).join('')}</b></span>`; };
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel
-  let liste = [], fertig = false;
-  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t), ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
+  const neues = window.NEUES?.({esc}); let liste = [], fertig = false;
+  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t), karten = () => { const l = alle(), n = AN?.liste().length || 0; if (neues) l.splice(n, 0, neues.karte()); return l; }, ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
   const banner = vorbei => {
-    liste = alle(); if (!liste.length) return roadTo(vorbei); aktuell %= liste.length + 1;
-    return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${[`<div class="sgi">${roadTo(vorbei)}</div>`, ...liste.map(x => `<div class="sgi"><a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a></div>`)].join('')}</div>
+    liste = karten(); if (!liste.length) return roadTo(vorbei); aktuell %= liste.length + 1;
+    return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${[`<div class="sgi">${roadTo(vorbei)}</div>`, ...liste.map(x => x.led ? `<div class="sgi"><div class="sgs ledk"></div></div>` : `<div class="sgi"><a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a></div>`)].join('')}</div>
       <div class="sgn"><button type="button" class="sgz" data-sg="pause"></button>${['Road to', ...liste.map(x => x.t ? `${x.name}: ${x.t}` : x.aria)].map((n, i) => `<button type="button" data-sg="${i}" aria-label="${esc(n)}"><i></i></button>`).join('')}</div></section>`;
   };
   const kasten = () => document.querySelector('.sg');
-  const fuelle = i => { const x = liste[i - 1], a = x && kasten()?.querySelectorAll('.sgi')[i]?.firstElementChild; if (a && !a.firstChild) a.innerHTML = szene(x); };
+  const fuelle = i => { const x = liste[i - 1], a = x && kasten()?.querySelectorAll('.sgi')[i]?.firstElementChild; if (a && !a.firstChild) x.led ? neues.baue(a) : a.innerHTML = szene(x); };
   function zeig(i) {
     const k = kasten(); if (!k) return; const n = liste.length + 1; aktuell = (i + n) % n; fuelle(aktuell);
-    k.querySelectorAll('.sgi').forEach((e, j) => { e.classList.toggle('an', j === aktuell); e.inert = j !== aktuell; });
+    k.querySelectorAll('.sgi').forEach((e, j) => { e.classList.toggle('an', j === aktuell); e.inert = j !== aktuell; }); neues?.zeig(k.querySelector('.ledk'), !!liste[aktuell - 1]?.led);
     k.querySelectorAll('.sgn [data-sg]:not(.sgz)').forEach((b, j) => j === aktuell ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); takt();
   }
   function takt() {
@@ -61,10 +61,10 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN})
   }
   // Erst zeigen, was schon da ist, dann mit frischen Trades von Sleeper ergaenzen. Frische Anlaesse stehen beim ersten Aufruf vorn
   const keys = l => l.map(x => x.key).join();
-  function frisch() { const k = document.querySelector('.sg') || main()?.querySelector(':scope > .road'), l = alle(); if (!k || keys(l) === keys(liste)) return; const an = liste[aktuell - 1]?.key; k.outerHTML = banner(!!TITEL[jetzt]?.bb); aktuell = 1 + liste.findIndex(x => x.key === an); if (kasten()) zeig(aktuell); }
+  function frisch() { const k = document.querySelector('.sg') || main()?.querySelector(':scope > .road'), l = karten(); if (!k || keys(l) === keys(liste)) return; const an = liste[aktuell - 1]?.key; k.outerHTML = banner(!!TITEL[jetzt]?.bb); aktuell = 1 + liste.findIndex(x => x.key === an); if (kasten()) zeig(aktuell); }
   const main = () => document.getElementById('inhalt'), da = () => !!document.querySelector('.sg');
   const start = () => { const heim = main()?.querySelector(':scope > .sg, :scope > .road'); if (!heim) return clearTimeout(uhr); if (kasten()) zeig(aktuell);
-    Promise.all([AN?.hole(), new Promise(r => setTimeout(r, 900))]).then(() => { frisch(); if (!da() || document.querySelector('dialog[open]')) return; if (!fertig && !pause && liste[0]?.html) { fertig = true; zeig(1); } popup(liste.filter(x => !gesehen.has(x.key))); }); };
+    Promise.all([AN?.hole(), new Promise(r => setTimeout(r, 900))]).then(() => { frisch(); if (!da() || document.querySelector('dialog[open]')) return; if (!fertig && !pause && liste[0]?.html) { fertig = true; zeig(1); } popup(liste.filter(x => !x.led && !gesehen.has(x.key))); }); };
   // Bleibt die Startseite offen (z. B. als App am Handy), holt sie sich beim Zurueckkommen nach einer Stunde den neuen Stand samt neuen Titeln
   const geladen = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - geladen > 36e5 && document.querySelector('.sg, .road') && !document.querySelector('dialog[open]')) location.reload(); });
   return {titel, alle, banner, start, popup, vergiss: () => { gesehen.clear(); try { localStorage.removeItem(KEY); } catch {} }};

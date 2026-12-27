@@ -18,7 +18,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   const pix = {}, quelle = t => t === 'BNFL' ? 'img/liga/BNFL.png' : t.startsWith('img/') ? t : (logo(t, 90).match(/src="([^"]+)"/) || [])[1];
   const leer = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; return c; };
   function pixel(t) {
-    if (pix[t]) return pix[t].c; const p = pix[t] = {c: null}, src = quelle(t); if (!src) return null; const b = new Image();
+    const src = quelle(t); if (!src) return null; if (pix[src]) return pix[src].c; const p = pix[src] = {c: null}; const b = new Image();
     b.onload = () => { const n = H + 2; let w = b.naturalWidth, h = b.naturalHeight, c = leer(w, h), x = c.getContext('2d'); if (!w) return; x.drawImage(b, 0, 0);
       while (Math.max(w, h) > n * 2) { const d = leer(w = Math.ceil(w / 2), h = Math.ceil(h / 2)); d.getContext('2d').drawImage(c, 0, 0, w, h); c = d; }
       const f = n / Math.max(w, h), z = leer(n, n); x = z.getContext('2d', {willReadFrequently: true}); x.drawImage(c, (n - w * f) / 2, (n - h * f) / 2, w * f, h * f);
@@ -233,6 +233,6 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     for (const g of l) { const b = buch[g.id]; if (g.st === 'pre' || g.st === 'post' && (!b || b.aus)) continue; if (g.st === 'post') { b.aus = true; if (luecke > 9e4) continue; } const c = b || (buch[g.id] = {l: [], n: 0, a: 0, h: 0, anzahl: 0}); if (g.a.p - c.a >= 6 || g.h.p - c.h >= 6 || g.a.p < c.a || g.h.p < c.h) await bericht(g, true); }
   }
   const beob = new ResizeObserver(() => { if (!buehne) masse(); }); beob.observe(platz); beob.observe(hauptbalken); addEventListener('resize', masse); addEventListener('bnfl-live', () => { bald(); hole(); }); document.addEventListener('visibilitychange', hole);
-  baue(); masse(); hole(); const runde = async () => { await hole(); setTimeout(runde, laufend().length ? 5000 : 15000); }; setTimeout(runde, 5000); addEventListener('bnfl-punkte', bald); requestAnimationFrame(takt);
+  baue(); masse(); hole(); const runde = async () => { await hole(); setTimeout(runde, laufend().length ? 5000 : 15000); }; setTimeout(runde, 5000); addEventListener('bnfl-punkte', bald); addEventListener('bnfl-logos', bald); requestAnimationFrame(takt);
   return {td: d => schlange.push(d), werte, ausZug, lies, passt, ton, led: {H, text, breit, pixel, flaeche, leer, maske: lochmaske, GOLD, WEISS, ROT, GRUEN, GRAU}, get tds() { return tds; }};
 };
