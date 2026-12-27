@@ -10,8 +10,8 @@ window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, s
   let E = null, z = 0, laedt = null; const gelesen = lies(GEL) || {};
   const setze = l => { E = new Map(); for (const [id, n, p, v, d] of l) { const k = glatt(n); E.has(k) ? E.get(k).push({id, p, v, d}) : E.set(k, [{id, p, v, d}]); } };
   // Liste aller NFL-Spieler bei ESPN mit der Zeit der letzten Meldung
-  function lade() {
-    if (E && Date.now() - z < ALT) return Promise.resolve(); const c = !E && lies(KEY); if (c?.l) { setze(c.l); z = c.z; nachher(); if (Date.now() - z < ALT) return Promise.resolve(); }
+  function lade(alt = ALT) {
+    if (E && Date.now() - z < alt) return Promise.resolve(); const c = !E && lies(KEY); if (c?.l) { setze(c.l); z = c.z; nachher(); if (Date.now() - z < alt) return Promise.resolve(); }
     return laedt ??= hole(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${jetzt}/players?scoringPeriodId=0&view=players_wl`, {headers: {'X-Fantasy-Filter': '{"filterActive":{"value":true}}'}})
       .then(j => { const l = j.filter(x => x.id > 0).map(x => [x.id, x.fullName, POSID[x.defaultPositionId] || '', TEAMID[x.proTeamId] || '', x.lastNewsDate || 0]); setze(l); z = Date.now(); merke(KEY, {z, l}); nachher(); }).finally(() => { laedt = null; });
   }
@@ -84,5 +84,27 @@ window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, s
   addEventListener('bnfl-punkte', () => { if (hier() && !document.querySelector('dialog[open]')) { const t = document.querySelector('.nwm i')?.textContent, m = t && match(t), b = document.querySelectorAll('.nwm b'); if (m?.live && b.length === 2) { b[0].textContent = zahl(m.p); b[1].textContent = zahl(m.q); } } });
   setTimeout(() => lade().catch(() => {}), 2500); setInterval(() => { if (!document.hidden && E) lade().catch(() => {}); }, 3e5);
   const vonName = (() => { let m; return n => (m ??= new Map(TEAMS.flatMap(spieler).map(id => [glatt(sp(id)[0]), id]))).get(glatt(n)); })();
-  return {neu, fenster, lade, nachricht, vonName, match, get da() { return !!E; }};
+
+  // ---------- Meldungen fuer die LED-Anzeige: Spielerstatus von Sleeper (OUT, fraglich) und die neuesten News
+  const RAUS = /^(Out|IR|PUP|DNR|Sus|NA)$/, teil = s => KOERPER[s] ? `, ${KOERPER[s]}` : '', ersterSatz = s => kurz(s.replace(/\s+/g, ' ').replace(/ (?:in|during) (?:the )?[A-Z][\w.' ]*? \d+-\d+ .*$/, '.').replace(/^(.{30,}?[a-z)]\.) [A-Z].*$/, '$1'), 95).replace(' …', '...');
+  let stand = null; const gemeldet = new Set(), besitz = () => Object.fromEntries(TEAMS.flatMap(t => spieler(t).map(id => [id, t])));
+  async function led(w, live) {  // -> {status, news, eilig}
+    const wem = besitz(), start = new Set(Object.values(LIVE.st || {}).flat()), eilig = [], spiel = id => { const k = NF.team(id); return k && NF.inWoche(w, k); }, bau = (id, x) => ({meld: true, id, t: wem[id], name: sp(id)[0], href: url('news', wem[id]), ...x});
+    const l = await hole(`https://api.sleeper.com/projections/nfl/${jetzt}/${w}?season_type=regular${['QB', 'RB', 'WR', 'TE', 'K', 'DL', 'LB', 'DB'].map(p => `&position[]=${p}`).join('')}`).catch(() => null);
+    const jetztStand = l ? Object.fromEntries(l.filter(y => wem[y.player_id]).map(y => [y.player_id, {s: y.player?.injury_status || '', wo: y.player?.injury_body_part || '', u: y.player?.news_updated || 0}])) : stand || {};
+    const zeile = (id, y) => bau(id, {kopf: RAUS.test(y.s) ? 'OUT' : 'Fraglich', art: RAUS.test(y.s) ? 'aus' : 'frag', text: VERL[y.s] + teil(y.wo)});
+    if (stand && l) for (const [id, y] of Object.entries(jetztStand)) if (start.has(id) && (RAUS.test(y.s) || y.s === 'Doubtful') && stand[id]?.s !== y.s && !(RAUS.test(stand[id]?.s) && RAUS.test(y.s)) && spiel(id)?.st !== 'post' && !gemeldet.has(id + y.s)) { gemeldet.add(id + y.s); eilig.push(zeile(id, y)); }
+    stand = jetztStand; const rang = ([id, y]) => (start.has(id) ? 0 : 4) + (RAUS.test(y.s) ? 0 : y.s === 'Doubtful' ? 1 : 2);
+    const status = Object.entries(stand).filter(([id, y]) => { const g = spiel(id); return VERL[y.s] && g && g.st !== 'post' && (start.has(id) ? g.st === 'pre' || RAUS.test(y.s) : g.st === 'pre' && y.s === 'Out' && Date.now() - y.u < 864e5); }).sort((a, b) => rang(a) - rang(b)).slice(0, 6).map(([id, y]) => zeile(id, y));
+    let news = [];
+    try {
+      await lade(live ? 3 * 6e4 : ALT); const ids = Object.keys(wem).map(id => [id, finde(id)?.d || 0]).filter(x => x[1] > Date.now() - NEU).sort((a, b) => b[1] - a[1]).slice(0, 40).map(x => x[0]); if (live) delete N.led;
+      const alle = (await meldungen('led', ids, 60)).filter(y => !y.lang && y.art !== 'Video' && y.d > Date.now() - NEU), je = new Set(status.map(y => y.id)), team = {}, w1 = y => y.art === 'Leistung' ? 1 : 0;
+      // Im Spiel verletzt: Rotowire meldet das schneller als der Status
+      for (const y of alle) { const g = spiel(y.id), aus = /\b(ruled out|won't return|will not return)\b/i.test(y.h), frag = /\b(questionable|doubtful) to return\b/i.test(y.h); if (!(aus || frag) || g?.st !== 'in' || y.d < +g.d) continue; const wo = /\(([a-z]+)\)/i.exec(y.h)?.[1] || '', x = bau(y.id, {kopf: aus ? 'OUT' : 'Fraglich', art: aus ? 'aus' : 'frag', text: (aus ? 'Kehrt nicht zurück' : 'Rückkehr fraglich') + teil(wo.charAt(0).toUpperCase() + wo.slice(1).toLowerCase())}); if (!je.has(y.id)) { je.add(y.id); status.unshift(x); } if (start.has(y.id) && Date.now() - y.d < 9e5 && !gemeldet.has(y.id + 'Out') && !gemeldet.has(y.id + x.art)) { gemeldet.add(y.id + x.art); if (aus) gemeldet.add(y.id + 'Out'); eilig.push(x); } }
+      news = alle.filter(y => !live || !w1(y) && y.d > Date.now() - 3 * 36e5).sort((a, b) => w1(a) - w1(b) || b.d - a.d).filter(y => !je.has(y.id) && !(team[wem[y.id]] >= 1) && je.add(y.id) && (team[wem[y.id]] = 1)).slice(0, live ? 4 : 6).map(y => bau(y.id, {kopf: 'News', art: 'news', text: ersterSatz(y.h), z: y.d, leistung: !!w1(y), q: y.q.split(' ')[0]}));
+    } catch {}
+    return {status: status.slice(0, 6), news, eilig: eilig.slice(0, 3)};
+  }
+  return {neu, fenster, lade, led, nachricht, vonName, match, get da() { return !!E; }};
 };

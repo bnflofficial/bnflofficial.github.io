@@ -51,8 +51,21 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   const kurzN = n => n.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV)$/, '').split(' ').slice(1).join(' ') || n, wer = d => d.wer.map(kurzN).join(' + ');
   function tdBlock(x, l, d) {
     const pk = '+' + zahl(d.p), a = 36 + Math.max(breit(d.t), breit(pk, 2)) + 10, i = Math.max(breit(wer(d)), breit(d.was)) + 8; let q = l;
-    x.fillStyle = ROT; x.fillRect(q, 0, 30, H); text(x, 'TD', q + 4, 7, WEISS, 2); q += 30; flaeche(x, q, a + i, d.t); const c = pixel(d.t); if (c) x.drawImage(c, q + 1, -1);
+    x.fillStyle = d.fg ? '#0b7a3b' : ROT; x.fillRect(q, 0, 30, H); text(x, d.fg ? 'FG' : 'TD', q + 4, 7, WEISS, 2); q += 30; flaeche(x, q, a + i, d.t); const c = pixel(d.t); if (c) x.drawImage(c, q + 1, -1);
     text(x, d.t, q + 36, 2, WEISS); text(x, pk, q + 36, 12, GRUEN, 2); text(x, wer(d), q + a, 4, GOLD); text(x, d.was, q + a, 16, WEISS); return 30 + a + i;
+  }
+  // ---------- Meldungen (presse.js): OUT, fraglich und News. Neue Ausfaelle von Startern unterbrechen das Band kurz
+  const MF = {aus: ROT, frag: '#b86a00', news: '#1d4a8f'}; let status = [], news = [], meldZeit = 0, meldLauf = false;
+  const ruhigGrund = (x, t, l, o, b, h) => { const v = x.createLinearGradient(l, 0, l + Math.min(b, 170), 0); v.addColorStop(0, misch(bg(t), .5)); v.addColorStop(.3, misch(bg(t), .2)); v.addColorStop(1, misch(bg(t), .09)); x.fillStyle = v; x.fillRect(l, o, b, h); };  // hinter viel Text dunkler
+  function meldBlock(x, l, d) {
+    const k = breit(d.kopf) + 10, e = d.q ? breit(d.q) + 10 : 0, n = breit(d.name), b = 36 + Math.max(n + 7 + breit(d.t) + e, breit(d.text)) + 8; x.fillStyle = MF[d.art]; x.fillRect(l, 0, k, H); text(x, d.kopf, l + 5, 11, WEISS); ruhigGrund(x, d.t, l + k, 0, b, H); const c = pixel(d.t), i = l + k + 36; if (c) x.drawImage(c, l + k + 1, -1);
+    text(x, d.name, i, 4, GOLD); text(x, d.t, i + n + 7, 4, WEISS); if (d.q) text(x, d.q, i + n + 7 + breit(d.t) + 10, 4, GRAU); text(x, d.text, i, 16, WEISS); return k + b;
+  }
+  // Laeuft ein NFL-Spiel, bleiben nur Ausfaelle und frische News, keine Spielberichte
+  const meldListe = () => [...status, ...(laufend().length ? news.filter(d => !d.leistung && d.z > Date.now() - 3 * 36e5) : news)];
+  async function holeMeld() {
+    const live = laufend().length > 0; if (meldLauf || document.hidden || !window.PR?.led || !LIVE.st || Date.now() - meldZeit < (live ? 18e4 : 6e5)) return; meldLauf = true; meldZeit = Date.now();
+    try { const m = await PR.led(woche(), live); status = m.status; news = m.news; schlange.push(...m.eilig); bald(); } catch {} finally { meldLauf = false; }
   }
   // ---------- Ohne Live-Spiele: Countdowns, naechste NFL-Spiele, anstehende Matches und Titel
   const C = window.Cloud, uhr = () => C?.uhr?.() ?? Date.now(), dt = (ms, o) => new Date(ms).toLocaleString('de-DE', {timeZone: 'Europe/Berlin', ...o}), tagK = ms => `${dt(ms, {weekday: 'short'}).replace('.', '')} ${dt(ms, {day: 'numeric', month: 'numeric'})}`, zeitK = ms => dt(ms, {hour: '2-digit', minute: '2-digit'});
@@ -83,8 +96,11 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     const vorher = info, l = inWeek() ? spiele().sort((a, b) => spielt(b) - spielt(a)) : []; info = !l.length; if (info !== vorher) weg = 0; if (kasten.hidden) { kasten.hidden = false; ort(); }
     const c = band || leer(9000, H), x = c.getContext('2d'); x.clearRect(0, 0, 9000, H); let q = 0; bloecke = [];
     const rein = (f, g, ...y) => { if (q > 8300) return; const b = f(x, q, ...y); bloecke.push({l: q, b, g, href: y[0]?.href}); q += b + 3; q += trenner(x, q) + 3; };
-    rein(kopfBlock); let s; if (info) { const n = infos(); tafeln = n; n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
+    rein(kopfBlock); let s; const dazu = meldListe(); if (info) { const n = infos(); tafeln = n; n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
     else { tafeln = l.map(g => [matchBlock, g]); l.forEach(g => rein(matchBlock, g, g)); tds.slice(0, 6).forEach(d => rein(tdBlock, l.find(g => g.a === d.t || g.b === d.t), d)); s = l.map(g => `${g.na || g.a} ${zahl(LIVE.p[g.a] ?? 0)} gegen ${g.nb || g.b} ${zahl(LIVE.p[g.b] ?? 0)}`).join(', ') + '.'; }
+    dazu.forEach(d => rein(meldBlock, null, d)); if (dazu.length) s += ' ' + dazu.map(d => `${d.kopf}: ${d.name}, ${d.t}. ${d.text}`).join(' ').replace(/([^.]) (?=News:|OUT:|Fraglich:)/g, '$1. ');
+    // Zweites Band fuer die LED-Wand: ohne die Matches, denn die stehen dort auf den Tafeln
+    tickBl = []; tickLang = 0; if (buehne) { const y = tickBand ??= leer(9000, H), v = y.getContext('2d'); v.clearRect(0, 0, 9000, H); let p = 0; const l2 = [...(info ? [] : tds.slice(0, 6).map(d => [tdBlock, d])), ...dazu.map(d => [meldBlock, d])]; if (l2.length) for (const [f, d] of [[kopfBlock], ...l2]) { if (p > 8300) break; tickBl.push(p); p += f(v, p, d) + 3; p += trenner(v, p) + 3; } tickLang = p; }
     band = c; lang = q; if (lesen.textContent !== s) lesen.textContent = s; neuMalen = true; if (buehne) wandMasse();
   }
   let sammel = 0; const bald = () => { clearTimeout(sammel); sammel = setTimeout(baue, 80); };
@@ -125,11 +141,31 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   function maleBand() { grund(); for (let q = -(Math.floor(weg) % lang); q < spalten; q += lang) { const a = Math.max(0, -q), n = Math.min(lang - a, spalten - Math.max(0, q)); if (n > 0) bild.drawImage(band, a, 0, n, H, (q + a) * P, 0, n * P, H * P); } raster(); }
   // Touchdown: erst blinkt TOUCHDOWN in der Teamfarbe (hoechstens zweimal je Sekunde), dann laufen Team, Punkte und Spieler durch
   function starteTD(d) {
-    const x0 = leer(1400, H).getContext('2d'), b = tdBlock(x0, 0, d); schau = {d, c: x0.canvas, b, t: 0, x: null, halt: 0, stand: -1}; ton?.jubel({...d, wer: d.wer.map(n => { const m = /^(\S+) \1 Defense$/.exec(n), g = m && plan?.find(g => g.a.k === m[1] || g.h.k === m[1]); return m ? `${g ? (g.a.k === m[1] ? g.a : g.h).n : m[1]} Defense` : n; })});
+    const x0 = leer(1400, H).getContext('2d'), b = (d.meld ? meldBlock : tdBlock)(x0, 0, d); schau = {d, c: x0.canvas, b, t: 0, x: null, halt: 0, stand: -1}; if (!d.fg && !d.meld) ton?.jubel({...d, wer: d.wer.map(n => { const m = /^(\S+) \1 Defense$/.exec(n), g = m && plan?.find(g => g.a.k === m[1] || g.h.k === m[1]); return m ? `${g ? (g.a.k === m[1] ? g.a : g.h).n : m[1]} Defense` : n; })});
+  }
+  // Field Goal (d.fg): Der Ball fliegt zwischen die Torstangen, dann steht FIELD GOAL, danach Team, Punkte und Kicker
+  const FLUG = 1.9, FGTEXT = 3.8;
+  function tor(x, m, unten, k) {  // k = Groesse, das Tor ist 24 k breit und 27 k hoch
+    x.fillStyle = GOLD; x.fillRect(m - k, unten - 9 * k, 2 * k, 9 * k); x.fillRect(m - 12 * k, unten - 11 * k, 24 * k, 2 * k); x.fillRect(m - 12 * k, unten - 27 * k, 2 * k, 17 * k); x.fillRect(m + 10 * k, unten - 27 * k, 2 * k, 17 * k);
+    x.fillStyle = '#fff3c4'; x.fillRect(m - 12 * k, unten - 27 * k, 2 * k, k); x.fillRect(m + 10 * k, unten - 27 * k, 2 * k, k);
+  }
+  function ball(x, cx, cy, r, w) {  // r = halbe Laenge, w = Drehung
+    const c = Math.cos(w), s = Math.sin(w), q = r * .62; for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) { const u = (i * c + j * s) / r, v = (j * c - i * s) / q; if (Math.abs(v) > 1 - u * u) continue; x.fillStyle = r >= 4 && (Math.abs(v) < .16 && Math.abs(u) < .4 || Math.abs(Math.abs(u) - .66) < .1) ? WEISS : v < -.25 ? '#c8703a' : '#9a4a20'; x.fillRect(Math.round(cx + i), Math.round(cy + j), 1, 1); }
+  }
+  const fgGrund = (x, t, b, h, a) => verlauf(misch(bg(t), a), misch(bg(t), a * .4))(x, 0, 0, b, h);
+  function maleFlug(x, d, t, l, o, b, h, wand) {
+    const p = Math.min(1, t / FLUG), k = wand ? Math.max(1, Math.floor(Math.min(h * .72 / 27, b * .7 / 24))) : 1, m = wand ? Math.round(l + b / 2) : Math.round(l + b * .62), u = o + h, ziel = u - 19 * k; tor(x, m, u, k);
+    if (wand) { const r0 = Math.min(b, h) * .16, r = r0 + (3 * k - r0) * p; ball(x, m + Math.sin(p * Math.PI) * b * .07, u + r0 + (ziel - u - r0) * (1 - (1 - p) ** 1.7), Math.max(2, r), p * 13); }
+    else ball(x, l + (m - l) * p, u - 3 - (u - 3 - ziel) * p - Math.sin(p * Math.PI) * 6, 6 - 2.5 * p, p * 13);
+  }
+  function maleBandFG(s) {
+    const c = leer(spalten, H), x = c.getContext('2d'), d = s.d; if (s.t < FLUG) { fgGrund(x, d.t, spalten, H, .4); maleFlug(x, d, s.t, 0, 0, spalten, H, false); }
+    else { fgGrund(x, d.t, spalten, H, .9); const g = breit('FIELD GOAL', 3) <= spalten - 4 ? 3 : 2, w = breit('FIELD GOAL', g), l = Math.round((spalten - w) / 2), y = Math.round((H - 7 * g) / 2), lg = pixel(d.t); if (lg) for (const q of [l - 40, l + w + 9]) x.drawImage(lg, q, -1); text(x, 'FIELD GOAL', l + 1, y + 1, '#000000', g); text(x, 'FIELD GOAL', l, y, GOLD, g); }
+    grund(); bild.drawImage(c, 0, 0, spalten, H, 0, 0, spalten * P, H * P); raster();
   }
   function maleTD(dt) {
-    const s = schau; s.t += dt; const ruhe = ruhig.matches;
-    if (s.t < 2.6) {
+    const s = schau; s.t += dt; const ruhe = ruhig.matches; if (s.d.fg && ruhe && s.t < FLUG) s.t = FLUG; if (s.d.fg && s.t < FGTEXT) return maleBandFG(s);
+    if (!s.d.fg && !s.d.meld && s.t < 2.6) {
       const i = ruhe ? 0 : Math.floor(s.t * 4) % 2; if (i === s.stand) return; s.stand = i; const c = leer(spalten, H), x = c.getContext('2d'), g = breit('TOUCHDOWN', 3) <= spalten - 4 ? 3 : 2;
       x.fillStyle = misch(bg(s.d.t), i ? 1 : .35); x.fillRect(0, 0, spalten, H); const w = breit('TOUCHDOWN', g), l = Math.round((spalten - w) / 2), lg = pixel(s.d.t);
       if (lg) for (const q of [l - 40, l + w + 9, l - 84, l + w + 53]) x.drawImage(lg, q, -1);
@@ -141,14 +177,14 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     grund(); bild.drawImage(s.c, 0, 0, s.b, H, Math.round(s.x) * P, 0, s.b * P, H * P); raster();
   }
   // ---------- Vollbild: LED-Wand, die den ganzen Bildschirm fuellt. Jedes Match ist eine Tafel, Zahl und Groesse der Tafeln richten sich nach dem Bildschirm
-  let tafeln = [], wp = null, seite = 0, seitZeit = 0;  // wp = {b, h: Punkte der Wand, l, o, w, t: Bereich ohne Kerbe, c, r: Tafeln neben- und untereinander}
+  let tafeln = [], wp = null, tickBand = null, tickLang = 0, tickBl = [];  // wp = {b, h: Punkte der Wand, l, o, w, t: Bereich ohne Kerbe, c, r: Tafeln neben- und untereinander}
   const passend = (t, b, max) => { let g = max; while (g > 1 && breit(t, g) > b) g--; return g; }, mittig = (x, t, m, y, f, g = 1) => text(x, t, Math.round(m - breit(t, g) / 2), y, f, g);
   function wandMasse() {
     const d = devicePixelRatio || 1, B = Math.round(innerWidth * d), T = Math.round(innerHeight * d), s = getComputedStyle(buehne), [io, ir, iu, il] = ['Top', 'Right', 'Bottom', 'Left'].map(k => (parseFloat(s['padding' + k]) || 0) * d), n = Math.max(1, tafeln.length);
-    const tb = Math.max(104, ...tafeln.filter(k => k[0] === matchBlock).flatMap(([, g]) => [g.na || g.a, g.nb || g.b].map(t => 40 + breit(t)))), th = 67; let best = null;
-    for (let c = 1; c <= 6; c++) for (let r = 1; r <= 8; r++) { const p = Math.min((B - il - ir) / (c * tb + 2 * c - 2), (T - io - iu) / (r * th + 2 * r - 2)), blatt = Math.ceil(n / (c * r)), note = p / blatt - (c * r > n ? .001 * (c * r - n) : 0); if ((c * r === 1 || p >= 2.3 * d) && (!best || note > best.note)) best = {c, r, p, note}; }
+    const tb = Math.max(104, ...tafeln.filter(k => k[0] === matchBlock).flatMap(([, g]) => [g.na || g.a, g.nb || g.b].map(t => 40 + breit(t)))), th = 67, tick = tickLang ? H + 2 : 0; let best = null;
+    for (let c = 1; c <= 6; c++) for (let r = 1; r <= 8; r++) { const p = Math.min((B - il - ir) / (c * tb + 2 * c - 2), (T - io - iu) / (r * th + 2 * r - 2 + tick)), note = p * Math.min(1, c * r / n) ** .6 - (c * r > n ? .001 * (c * r - n) : 0); if ((c * r === 1 || p >= 2.3 * d) && (!best || note > best.note)) best = {c, r, p, note}; }
     const p = Math.max(2, Math.floor(best.p)), b = Math.ceil(B / p), h = Math.ceil(T / p), l = Math.ceil(il / p), o = Math.ceil(io / p);
-    wp = {c: best.c, r: best.r, b, h, l, o, w: Math.floor((B - ir) / p) - l, t: Math.floor((T - iu) / p) - o}; P = p; fein = 1; spalten = b;
+    const r = Math.min(best.r, n); wp = {c: Math.min(best.c, Math.ceil(n / r)), r, b, h, l, o, w: Math.floor((B - ir) / p) - l, t: Math.floor((T - iu) / p) - o - tick}; P = p; fein = 1; spalten = b;
     if (tafel.width !== b * p || tafel.height !== h * p) { tafel.width = b * p; tafel.height = h * p; maske = lochmaske(p, b * p, h * p); } tafel.style.width = b * p / d + 'px'; tafel.style.height = h * p / d + 'px'; neuMalen = true;
   }
   // Alle Matches der Wand sehen gleich aus: Name und Punkte nebeneinander nur, wenn das bei jedem Team passt
@@ -180,27 +216,44 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     if (f === uhrBlock) return wandInfo(x, [[d.titel, GOLD], [rest(d.ms), WEISS, 2], [`${d.o}, ${d.u}`.trim(), GRAU]], d.bild || 'BNFL', verlauf('#2c2380', '#0d0b28'), ...r);
     if (f === titelBlock) return wandInfo(x, [[d.titel, GOLD], [d.t, WEISS, 2]], d.t, teamGrund(d.t), ...r);
     if (f === nflBlock) return wandInfo(x, [['NFL', GRAU], [`${d.a.k} - ${d.h.k}`, WEISS, 2], [`${tagK(+d.d)} ${d.fest ? zeitK(+d.d) : ''}`.trim(), GOLD]], '', verlauf('#1d4a8f', '#0b1c38'), ...r);
-    if (f === tdBlock) return wandInfo(x, [[`Touchdown ${d.t}`, GOLD], ['+' + zahl(d.p), GRUEN, 2], [wer(d), WEISS]], d.t, teamGrund(d.t), ...r);
+    if (f === tdBlock) return wandInfo(x, [[`${d.fg ? 'Field Goal' : 'Touchdown'} ${d.t}`, GOLD], ['+' + zahl(d.p), GRUEN, 2], [wer(d), WEISS]], d.t, teamGrund(d.t), ...r);
     wandInfo(x, [['BNFL', WEISS, 2], [info ? `Saison ${jetzt}` : `Week ${woche()}`, GOLD]], 'BNFL', verlauf('#2c2380', '#0d0b28'), ...r);
   }
-  function maleWand() {
-    const {c, r, b, h, l, o, w, t} = wp, n = c * r, blaetter = Math.max(1, Math.ceil(tafeln.length / n)), s = seite % blaetter, k = tafeln.slice(s * n, s * n + n), dazu = info ? [[kopfBlock]] : [[kopfBlock], ...tds.slice(0, 6).map(d => [tdBlock, d])], z = leer(b, h), x = z.getContext('2d');
-    for (let i = 0; k.length < Math.min(n, c * Math.ceil(k.length / c)) && i < dazu.length; i++) k.push(dazu[(seite + i) % dazu.length]);  // freie Plaetze: BNFL-Tafel und die letzten Touchdowns im Wechsel
-    const reihen = Math.ceil(k.length / c), teil = (i, m, g) => Math.round(i * (g + 2) / m); wandArt(Math.floor((w + 2) / c) - 2, Math.floor((t + 2) / reihen) - 2);
-    k.forEach((y, i) => { const q = Math.floor(i / c), m = Math.min(c, k.length - q * c), j = i % c, L = teil(j, m, w), O = teil(q, reihen, t), W = teil(j + 1, m, w) - 2 - L, T = teil(q + 1, reihen, t) - 2 - O; x.save(); x.beginPath(); x.rect(l + L, o + O, W, T); x.clip(); wandTafel(x, y, l + L, o + O, W, T); x.restore(); });
-    grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster();
+  // Die Tafeln ziehen als endloses Band durch: quer nach links, hochkant nach oben. Unten laufen Touchdowns, Ausfaelle und News
+  let zug = null, zugWeg = 0, tickWeg = 0, zugAlt = -1, tickAlt = -1, sprung = 0;
+  function baueZug() {
+    const {c, r, w, t} = wp, hoch = c === 1, k = tafeln.slice(), dazu = info ? [[kopfBlock]] : [[kopfBlock], ...tds.slice(0, 6).map(d => [tdBlock, d])]; if (!hoch) for (let i = 0; k.length % r && i < dazu.length; i++) k.push(dazu[i]);  // freier Platz in der letzten Spalte
+    const W = Math.ceil((w + 2) / c) - 2, T = Math.ceil((t + 2) / r) - 2, n = Math.ceil(k.length / (hoch ? 1 : r)), z = hoch ? leer(w, n * (T + 2)) : leer(n * (W + 2), t), x = z.getContext('2d'); wandArt(W, T);
+    k.forEach((y, i) => { const q = hoch ? i : i % r, s = hoch ? 0 : Math.floor(i / r); x.save(); x.beginPath(); x.rect(s * (W + 2), q * (T + 2), W, T); x.clip(); wandTafel(x, y, s * (W + 2), q * (T + 2), W, T); x.restore(); });
+    zug = {z, hoch, lang: hoch ? z.height : z.width, schritt: (hoch ? T : W) + 2, steht: k.length < 2};
+  }
+  const rasterTeil = (y, h) => bild.drawImage(maske, 0, y * P, tafel.width, h * P, 0, y * P, tafel.width, h * P);
+  function bahn(q, von, breite, hoehe, l, o, ganz) {  // zeigt ein endloses Band ab der Stelle von
+    for (let a = -(von % ganz); a < breite; a += ganz) { const s = Math.max(0, -a), n = Math.min(ganz - s, breite - Math.max(0, a)); if (n > 0) bild.drawImage(q, s, 0, n, hoehe, (l + a + s) * P, o * P, n * P, hoehe * P); }
+  }
+  function maleZug() {
+    const {l, o, w, t} = wp, {z, hoch, lang: g} = zug, v = zugAlt % g; bild.fillStyle = '#0b0b12'; bild.fillRect(0, 0, tafel.width, (o + t) * P); bild.imageSmoothingEnabled = false;
+    if (!hoch) bahn(z, v, w, Math.min(t, z.height), l, o, g); else for (let a = -v; a < t; a += g) { const s = Math.max(0, -a), n = Math.min(g - s, t - Math.max(0, a)); if (n > 0) bild.drawImage(z, 0, s, w, n, l * P, (o + a + s) * P, w * P, n * P); }
+    rasterTeil(0, o + t);
+  }
+  function maleTicker() { const {l, o, w, t, h} = wp, y = o + t; bild.fillStyle = '#0b0b12'; bild.fillRect(0, y * P, tafel.width, (h - y) * P); bild.imageSmoothingEnabled = false; if (tickLang) bahn(tickBand, tickAlt, w, H, l, y + 2, tickLang); rasterTeil(y, h - y); }
+  function wandLauf(dt) {
+    if (neuMalen) baueZug(); if (ruhig.matches) { if ((sprung += dt) > 8) { sprung = 0; zugWeg = (Math.floor(zugWeg / zug.schritt) + 1) * zug.schritt; const b = tickBl.find(b => b > tickWeg % (tickLang || 1)); tickWeg = b || 0; } } else { zugWeg += dt * (zug.hoch ? 9 : 13); tickWeg += dt * 30; }
+    if (zug.steht) zugWeg = 0; zugWeg %= zug.lang; if (tickLang) tickWeg %= tickLang; const a = Math.floor(zugWeg), b = Math.floor(tickWeg); if (a !== zugAlt || neuMalen) { zugAlt = a; maleZug(); } if (b !== tickAlt || neuMalen) { tickAlt = b; maleTicker(); } neuMalen = false;
   }
   function maleWandTD(dt) {  // Touchdown ueber die ganze Wand: erst blinkt TOUCHDOWN, dann stehen Team, Punkte und Spieler
-    const s = schau; s.t += dt; if (s.t > 8.6) { schau = null; neuMalen = true; return; } const i = s.t < 2.6 ? ruhig.matches ? 0 : Math.floor(s.t * 4) % 2 : 2; if (i === s.stand && !neuMalen) return; s.stand = i; neuMalen = false;
+    const s = schau; s.t += dt; const fg = s.d.fg; if (fg && ruhig.matches && s.t < FLUG) s.t = FLUG; if (s.t > (fg ? 9.8 : 8.6)) { schau = null; neuMalen = true; return; }
+    if (fg && s.t < FLUG) { const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'); fgGrund(x, s.d.t, b, h, .45); maleFlug(x, s.d, s.t, l, o, w, t, true); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster(); s.stand = -1; return; }
+    const i = s.d.meld ? 2 : fg ? s.t < FGTEXT ? 1 : 2 : s.t < 2.6 ? ruhig.matches ? 0 : Math.floor(s.t * 4) % 2 : 2; if (i === s.stand && !neuMalen) return; s.stand = i; neuMalen = false;
     const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'), d = s.d, c = pixel(d.t), a = i === 1 ? 1 : .4; verlauf(misch(bg(d.t), a), misch(bg(d.t), a * .5))(x, 0, 0, b, h);
-    const zeilen = i < 2 ? [['TOUCHDOWN', i ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], [wer(d), WEISS, 4], [d.was, GRAU, 3]], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
+    const zeilen = i < 2 ? [[fg ? 'FIELD GOAL' : 'TOUCHDOWN', i && !fg ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : d.meld ? [[d.kopf, MF[d.art], 8], [d.name, WEISS, 5], [d.t, GOLD, 4], ...umbruch(d.text, (w - 8) / 2).map(v => [v, GRAU, 2])] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], [wer(d), WEISS, 4], [d.was, GRAU, 3]], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
     const hoch = g.reduce((q, v) => q + hz(v), 0), f = Math.max(1, Math.floor((t - hoch - 6) / 30)), mit = Math.min(f, Math.floor(w / 40)); let y = o + Math.max(2, Math.round((t - hoch - 30 * mit) / 2)); x.imageSmoothingEnabled = false; if (c) x.drawImage(c, Math.round(l + w / 2 - 15 * mit), y, 30 * mit, 30 * mit); y += 30 * mit + 6;
     zeilen.forEach(([v, q], n) => { if (i < 2) mittig(x, v, l + w / 2 + g[n], y + g[n], '#000000', g[n]); mittig(x, v, l + w / 2, y, q, g[n]); y += hz(g[n]); }); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster();
   }
   let z0 = 0; function takt(t) {
     requestAnimationFrame(takt); if (t - z0 < 15) return; const dt = Math.min(buehne ? 1 : .1, (t - z0) / 1000); z0 = t; if (kasten.hidden || !band || !maske || document.hidden) return;
     if (info && Math.floor(uhr() / 1000) !== tick) { tick = Math.floor(uhr() / 1000); baue(); }
-    if (!schau && schlange.length) starteTD(schlange.shift()); if (buehne) { if (!wp) return; if (schau) return maleWandTD(dt); if ((seitZeit += dt) > 8) { seitZeit = 0; seite++; neuMalen = true; } if (neuMalen) { neuMalen = false; maleWand(); } return; } if (schau) { maleTD(dt); return; }
+    if (!schau && schlange.length) starteTD(schlange.shift()); if (buehne) { if (!wp) return; if (schau) return maleWandTD(dt); wandLauf(dt); return; } if (schau) { maleTD(dt); return; }
     if (ruhig.matches) { if ((blatt += dt) > 6) { blatt = 0; const n = bloecke.findIndex(b => b.l > weg % lang); weg = bloecke[Math.max(0, n)].l; neuMalen = true; } } else if (!halt) weg = (weg + dt * TEMPO) % lang;
     const s = Math.floor(weg); if (s !== letzt || neuMalen) { letzt = s; neuMalen = false; maleBand(); }
   }
@@ -233,7 +286,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     const voll = () => { if (document.fullscreenElement === d) war = true; else if (war && d.open) d.close(); setTimeout(masse, 60); };
     d.addEventListener('pointermove', zeig); d.addEventListener('pointerdown', zeig); d.addEventListener('keydown', zeig); d.querySelector('button').addEventListener('click', () => d.close()); document.addEventListener('visibilitychange', licht); document.addEventListener('fullscreenchange', voll);
     d.addEventListener('close', () => { buehne = wp = null; if (schau) schau = null; clearTimeout(ruhe); document.removeEventListener('visibilitychange', licht); document.removeEventListener('fullscreenchange', voll); wach?.release().catch(() => {}); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); platz.append(tafel); kasten.style.height = ''; d.remove(); halt = false; masse(); kasten.querySelector('[data-led=voll]').focus({preventScroll: true}); });
-    halt = false; seite = seitZeit = 0; if (schau) schau.stand = -1; zeig(); licht(); masse(); d.requestFullscreen?.({navigationUI: 'hide'}).catch(() => {});
+    halt = false; zugWeg = tickWeg = 0; if (schau) schau.stand = -1; zeig(); licht(); baue(); d.requestFullscreen?.({navigationUI: 'hide'}).catch(() => {});
   }
   kasten.querySelector('[data-led=voll]').addEventListener('click', gross);
 
@@ -285,7 +338,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   function punkte(lauf) {
     if (!lauf.length) return; const s = lauf.map(g => `${g.zug?.id}|${g.a.p}|${g.h.p}`).join(); if (s !== letzterZug) { letzterZug = s; folge = 3; } if (folge > 0 || Date.now() - punkteZ > 3e4) { if (Date.now() - punkteZ < 7000) return; folge--; punkteZ = Date.now(); ladeStat(); }
   }
-  async function hole() {  // nur laufende NFL-Spiele, ein beendetes noch genau einmal, falls es mit einem Touchdown endete
+  async function hole() { setTimeout(holeMeld, 1500);  // nur laufende NFL-Spiele, ein beendetes noch genau einmal, falls es mit einem Touchdown endete
     if (document.hidden || !O.some(g => g.s === jetzt)) return; const w = woche(), luecke = Date.now() - planZeit; let l; try { l = await NF.lade(w); } catch { return; }
     if (w === 16 || w < 17 && l.every(g => g.st === 'post')) plan2 = await NF.lade(w + 1).catch(() => plan2); plan = l; planZeit = Date.now(); const lauf = laufend(); for (const g of lauf) if (buch[g.id]) buch[g.id].aus = false; sammle(); bald(); punkte(lauf); if (!LIVE.st) return;
     if (erst) { erst = false; await Promise.all(lauf.map(g => bericht(g, false))); return; }
