@@ -1,6 +1,6 @@
 'use strict';
-// LED-Laufband in Pixeloptik. Es zeigt nur, was gerade live ist: Matches, in denen ein Starter spielt, und Touchdowns aus laufenden NFL-Spielen.
-// Laeuft nichts, kommen Countdowns, naechste Spiele, anstehende Matches und die Titel der Saison.
+// LED-Laufband in Pixeloptik. Sobald die Week laeuft, zeigt es die Zwischenstaende aller Matches, dazu Touchdowns aus laufenden NFL-Spielen.
+// Vor dem ersten Spiel der Week kommen naechste Spiele, anstehende Matches und Termine, aber nichts, was schon im Hauptbanner steht.
 // Punkte und Aufstellungen kommen aus LIVE (app.js, Sleeper), die Touchdowns aus den Spielberichten von ESPN.
 // Ein Spielbericht wird nur geladen, wenn sich der Spielstand um mindestens 6 Punkte bewegt hat
 window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat}) => {
@@ -36,10 +36,12 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   // Live ist ein Match nur, solange mindestens ein Starter in einem laufenden NFL-Spiel steht. Ein Spielplan, der aelter als fuenf Minuten ist, zaehlt nicht mehr
   const dabei = (g, t) => (LIVE.st?.[t] || []).some(id => { const k = NF.team(id); return k && (g.a.k === k || g.h.k === k); }), laufend = () => plan && Date.now() - planZeit < 3e5 ? plan.filter(g => g.st === 'in') : [];
   const live = () => { const l = laufend(); return l.length ? spiele().filter(m => l.some(g => dabei(g, m.a) || dabei(g, m.b))) : []; };
+  // Die Week laeuft ab dem ersten Anpfiff, bis das Ergebnis eingetragen ist. Vorn stehen Matches mit Spielern auf dem Feld
+  const inWeek = () => spiele().length && (plan?.some(g => g.st !== 'pre') || Object.values(LIVE.p || {}).some(p => p > 0)), spielt = m => laufend().some(g => dabei(g, m.a) || dabei(g, m.b));
   let plan = null, plan2 = null, planZeit = 0, info = false, tick = 0, tds = [], band = null, lang = 1, bloecke = [], schlange = [], schau = null;
-  function kopfBlock(x, l) { const c = pixel('BNFL'), a = info ? `Saison ${jetzt}` : `Week ${woche()}`; if (c) x.drawImage(c, l + 2, -1); if (info) { text(x, 'BNFL', l + 34, 3, WEISS, 2); text(x, a, l + 34, 20, GOLD); return 34 + Math.max(breit('BNFL', 2), breit(a)) + 10; } text(x, 'BNFL', l + 34, 3, WEISS); text(x, a, l + 34, 12, GOLD); text(x, 'Live', l + 34, 20, ROT); return 34 + Math.max(breit(a), breit('BNFL')) + 10; }
+  function kopfBlock(x, l) { const c = pixel('BNFL'), a = info ? `Saison ${jetzt}` : `Week ${woche()}`; if (c) x.drawImage(c, l + 2, -1); if (info) { text(x, 'BNFL', l + 34, 3, WEISS, 2); text(x, a, l + 34, 20, GOLD); return 34 + Math.max(breit('BNFL', 2), breit(a)) + 10; } text(x, 'BNFL', l + 34, 3, WEISS); text(x, a, l + 34, 12, GOLD); if (live().length) text(x, 'Live', l + 34, 20, ROT); return 34 + Math.max(breit(a), breit('BNFL')) + 10; }
   function matchBlock(x, l, g) {
-    const p = [LIVE.p[g.a], LIVE.p[g.b]], z = info ? ['', ''] : p.map(v => zahl(v ?? 0)), name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : 'LIVE', m = Math.max(breit(art(g)), breit(zt) + 8) + 14, a = 36 + wb(0) + 6, b = 36 + wb(1) + 6;
+    const p = [LIVE.p[g.a], LIVE.p[g.b]], z = info ? ['', ''] : p.map(v => zahl(v ?? 0)), name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : spielt(g) ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', m = Math.max(breit(art(g)), breit(zt) + 8) + 14, a = 36 + wb(0) + 6, b = 36 + wb(1) + 6;
     flaeche(x, l, a, g.a); flaeche(x, l + a + m, b, g.b, true); const A = pixel(g.a), B = pixel(g.b); if (A) x.drawImage(A, l + 1, -1); if (B) x.drawImage(B, l + a + m + b - H - 3, -1);
     const vorn = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, y = z[0] ? 2 : 11, re = l + a + m + b - 36;
     text(x, name[0], l + 36, y, WEISS); text(x, z[0], l + 36, 12, vorn(0), 2); text(x, name[1], re - breit(name[1]), y, WEISS); if (z[1]) text(x, z[1], re - breit(z[1], 2), 12, vorn(1), 2);
@@ -73,12 +75,12 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     const u = Date.now(), vor = l => (l || []).filter(g => g.st === 'pre' && +g.d > u).sort((a, b) => a.d - b.d), offen = vor(plan), kommt = offen.length ? offen : vor(plan2), w = offen.length ? woche() : woche() + 1, l = [];
     const n = offen.find(g => Object.keys(LIVE.st || {}).some(t => dabei(g, t))) || kommt[0]; if (n) l.push([uhrBlock, {ms: +n.d, titel: `Weiter mit Week ${w}`, o: `${n.a.k} - ${n.h.k}`, u: `${tagK(+n.d)} ${n.fest ? zeitK(+n.d) : ''}`, href: '#nfl'}]);
     const m = offen.length ? spiele() : [], wichtig = m.filter(g => g.typ === 'PO' || g.tag); (wichtig.length ? wichtig : m).forEach(g => l.push([matchBlock, g, g])); kommt.filter(g => g !== n).slice(0, 4).forEach(g => l.push([nflBlock, {...g, href: '#nfl'}]));
-    const t = termine().map(e => [uhrBlock, e]), alt = TITEL[jetzt - 1]?.bb, s = [...(TITEL[jetzt]?.bb || !alt ? [] : [{t: alt, titel: `Titelverteidiger ${bowl(jetzt - 1)}`}]), ...SG.titel()].map(e => [titelBlock, {t: e.t, titel: e.titel, href: url('team', e.t)}]);
+    const imBanner = SG.alle().map(y => y.name || ''), t = termine().filter(e => !imBanner.some(n => n && (n.includes(e.titel) || e.titel.includes(n)))).map(e => [uhrBlock, e]), alt = TITEL[jetzt - 1]?.bb, s = (TITEL[jetzt]?.bb || !alt ? [] : [{t: alt, titel: `Titelverteidiger ${bowl(jetzt - 1)}`}]).map(e => [titelBlock, {t: e.t, titel: e.titel, href: url('team', e.t)}]);
     for (let i = 0; i < Math.max(t.length, s.length); i++) { if (s[i]) l.push(s[i]); if (t[i]) l.push(t[i]); } return l;
   }
   const trenner = (x, l) => { x.fillStyle = '#5a49d8'; for (let i = 0; i < 4; i++) { x.fillRect(l + 5 - i, 10 + i, 1 + 2 * i, 1); x.fillRect(l + 5 - i, 17 - i, 1 + 2 * i, 1); } return 11; };
   function baue() {
-    const l = live(), vorher = info; info = !l.length; if (info !== vorher) weg = 0; if (kasten.hidden) { kasten.hidden = false; ort(); }
+    const vorher = info, l = inWeek() ? spiele().sort((a, b) => spielt(b) - spielt(a)) : []; info = !l.length; if (info !== vorher) weg = 0; if (kasten.hidden) { kasten.hidden = false; ort(); }
     const c = band || leer(9000, H), x = c.getContext('2d'); x.clearRect(0, 0, 9000, H); let q = 0; bloecke = [];
     const rein = (f, g, ...y) => { if (q > 8300) return; const b = f(x, q, ...y); bloecke.push({l: q, b, g, href: y[0]?.href}); q += b + 3; q += trenner(x, q) + 3; };
     rein(kopfBlock); let s; if (info) { const n = infos(); n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
