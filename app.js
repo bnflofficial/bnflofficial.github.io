@@ -155,12 +155,12 @@ function twKachel(g) {
 }
 function totw(s, w) {
   const l = TW[s + '|' + w]; if (!l) return '';
-  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t, gz({s, w}))}"${potw(x)}>${posi(x.pos)}<b>${zahl(x.p)}</b><strong>${esc(x.n)}</strong>${schild(x)}<small>${logo(x.t, 22, gz({s, w}))}${esc(nameIn(x.t, gz({s, w})))}</small></a>`).join('')}</div>`;
+  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t, gz({s, w}))}"${potw(x)}>${posi(x.pos)}<b${pktKlick(twId(x, s, w), s, w, x.t)}>${zahl(x.p)}</b><strong>${esc(x.n)}</strong>${schild(x)}<small>${logo(x.t, 22, gz({s, w}))}${esc(nameIn(x.t, gz({s, w})))}</small></a>`).join('')}</div>`;
 }
 function totwTeam(t) {
   const l = Object.values(TW).flat().filter(x => x.t === t); if (!l.length) return '';
   const js = uniq(l.map(x => x.s)).sort((a, b) => b - a);
-  return `<section class="band"><div class="kopf"><h2>Team of the Week</h2><p class="leise" style="margin:0">${l.length} Nominierungen seit ${js[js.length - 1]}${(z => z ? `, <span class="potwl">${z}× Player of the Week</span>` : '')(l.filter(x => x.lila).length)}${(z => z ? `, <span class="potwl bbl2">${z}× Brezel Bowl MVP</span>` : '')(D.mvp.filter(m => BBMVP(m[0])?.t === t).length)}</p></div>${js.map((s, i) => { const y = l.filter(x => x.s === s).sort((a, b) => b.w - a.w); return `<details class="twj" ${i ? '' : 'open'}><summary>${s}<span>${y.length} ${y.length === 1 ? 'Nominierung' : 'Nominierungen'}</span></summary><ul style="${farbe(t, s)}">${y.map(x => `<li${potw(x)}><a href="${url('saison', s, 'spiele', x.w)}"><i>W${x.w}</i>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b>${zahl(x.p)}</b></a></li>`).join('')}</ul></details>`; }).join('')}</section>`;
+  return `<section class="band"><div class="kopf"><h2>Team of the Week</h2><p class="leise" style="margin:0">${l.length} Nominierungen seit ${js[js.length - 1]}${(z => z ? `, <span class="potwl">${z}× Player of the Week</span>` : '')(l.filter(x => x.lila).length)}${(z => z ? `, <span class="potwl bbl2">${z}× Brezel Bowl MVP</span>` : '')(D.mvp.filter(m => BBMVP(m[0])?.t === t).length)}</p></div>${js.map((s, i) => { const y = l.filter(x => x.s === s).sort((a, b) => b.w - a.w); return `<details class="twj" ${i ? '' : 'open'}><summary>${s}<span>${y.length} ${y.length === 1 ? 'Nominierung' : 'Nominierungen'}</span></summary><ul style="${farbe(t, s)}">${y.map(x => `<li${potw(x)}><a href="${url('saison', s, 'spiele', x.w)}"><i>W${x.w}</i>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b${pktKlick(twId(x, x.s, x.w), x.s, x.w, x.t)}>${zahl(x.p)}</b></a></li>`).join('')}</ul></details>`; }).join('')}</section>`;
 }
 const mkey = g => esc([g.s, g.w, g.a, g.b].join('|'));  // Klick oeffnet das Match-Fenster (match.js)
 function spiel(g, mitSaison) {
@@ -301,7 +301,7 @@ function stars(s, w) {
   // Nur Teams, die laut Spielplan in dieser Woche ein Spiel hatten (nicht: Freilos oder ausgeschieden)
   const dabei = new Set(G.filter(g => g.s === +s && g.w === +w).flatMap(g => [g.a, g.b]));
   const l = Object.entries(x).filter(([t]) => dabei.has(t)).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: sp(id)[1]}))).sort((a, b) => b.p - a.p);
-  return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map(y => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}">${posi(y.pos)}<b>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small></a>`).join('')}</div>`;
+  return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map(y => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}">${posi(y.pos)}<b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small></a>`).join('')}</div>`;
 }
 const letzteStars = () => Math.max(0, ...Object.keys(SL?.w[jetzt] || {}).map(Number));
 function kader(t) {
@@ -393,6 +393,9 @@ const NFLF = Object.fromEntries(`ARI 97233F FFB612 FFFFFF|ATL A71930 101010 FFFF
 // Spielerfoto unveraendert aus Sleeper, Defenses zeigen den 2D-Helm ihres NFL-Teams (id ist dort das Teamkuerzel), so gross wie der Kopf auf den Fotos
 const HELM = 'https://cdn.jsdelivr.net/gh/josephjefe/NFL-Helmets@a508f151d9605375d4f0bfdd06e10aa163e4c3c6/Helmet%20Images/';
 // Name samt Zeile darunter oeffnet das Spielerprofil, genau wie das Foto (Klick und Tastatur in presse.js)
+// Klick auf die Punktzahl zeigt, wie sie zustande kam (punkte.js). Regeln und Statistiken gibt es ab 2025
+const pktKlick = (id, s, w, t = '', rs = '') => id && id !== '0' && SL?.liga?.[rs || s] ? ` data-pkt="${esc([id, s, w, t || '', rs].join('|'))}" role="button" tabindex="0" title="So kamen die Punkte zustande"` : '';
+const twId = (x, s, w) => SL?.w?.[s]?.[w]?.[x.t]?.[2]?.find(([id, p]) => Math.abs(p - x.p) < .051 && sp(id)[0].toLowerCase().includes(x.n.toLowerCase().split(' ').pop()))?.[0];
 const profil = id => id && id !== '0' ? ` data-psp="${esc(id)}" role="button" tabindex="0" title="Spielerprofil öffnen"` : '';
 function spielerBild(id, p, t, gross) {
   const def = p === 'DEF', bild = def ? `${HELM}${esc({LAR: 'LA', JAC: 'JAX', WSH: 'WAS'}[id] || id)}_right.png` : `https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg`;
@@ -401,14 +404,15 @@ function spielerBild(id, p, t, gross) {
 }
 const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, logo, farbe, bg, nameIn, sp, posi, spName, bil, jetzt, zeige: b => zeige(b), tabS, gruppe, team, ligaKopf, draftVon, PICK, siegt});
 // Trade-Center mit Evaluator, Team-Analyse und Kadern: steht in trade.js
-const TC = window.TC = window.TRADE({spielerBild, draftVon, S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
+const TC = window.TC = window.TRADE({pktKlick, jetzt, spielerBild, draftVon, S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
 // NFL-Spielplan und Anstosszeiten der Spieler: steht in nfl.js
-window.NF = window.NFLPLAN({profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
-window.AUFCHECK = window.CHECK({profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
+window.NF = window.NFLPLAN({pktKlick, profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
+window.AUFCHECK = window.CHECK({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.webp" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
-window.MF = window.MATCH({profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
+window.PK = window.PUNKTE({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz});
+window.MF = window.MATCH({pktKlick, profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
 const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN});

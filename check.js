@@ -1,7 +1,7 @@
 'use strict';
 // Aufstellungs-Check: zeigt dem eingeloggten Coach leere Plaetze, spielfreie und verletzte Spieler samt Zeit bis zum Anstoss.
 // Nur lesen: Sleeper laesst Aenderungen von aussen nicht zu, der Tausch passiert in Sleeper. Spielzeiten kommen aus nfl.js
-window.CHECK = ({profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige}) => {
+window.CHECK = ({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige}) => {
   const PLATZ = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'K', 'DEF', 'DL'], ENDE = 17, NF = window.NF, liga = SL?.liga?.[jetzt], lager = {}, V = {};  // V: Woche -> {z, p: {Spieler: Status}}
   // Status von Sleeper: [Text, Stufe]. Stufe 2 = spielt nicht, 1 = unsicher
   const VERL = {Out: ['Fällt aus', 2], IR: ['Verletztenliste', 2], PUP: ['Verletztenliste', 2], DNR: ['Fällt aus', 2], COV: ['Fällt aus', 2], NA: ['Nicht verfügbar', 2], Sus: ['Gesperrt', 2], Doubtful: ['Einsatz sehr fraglich', 2], Questionable: ['Einsatz fraglich', 1]};
@@ -29,7 +29,7 @@ window.CHECK = ({profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, 
   // Punkte: Starter der laufenden Week kommen aus LIVE, die Bank aus dem Abruf der Aufstellung
   const punkte = (id, w) => zahl((w === LIVE.w ? LIVE.pp?.[id] : null) ?? lager[w]?.m?.[nr(ich())]?.pp[id] ?? 0);
   addEventListener('bnfl-punkte', () => document.querySelectorAll('[data-ap]').forEach(e => { const [id, w] = e.dataset.ap.split('|'); e.textContent = punkte(id, +w); }));
-  const zeit = x => x.zu ? `<strong class="ap${x.g.st === 'in' ? ' lv' : ''}" data-ap="${esc(x.id)}|${x.w}">${punkte(x.id, x.w)}</strong>` : x.wann ? `<strong class="ap zt">${esc(x.wann).replace(/^(\S+) /, '<i>$1</i> ')}</strong>` : '';
+  const zeit = x => x.zu ? `<strong class="ap${x.g.st === 'in' ? ' lv' : ''}" data-ap="${esc(x.id)}|${x.w}"${pktKlick(x.id, jetzt, x.w, ich())}>${punkte(x.id, x.w)}</strong>` : x.wann ? `<strong class="ap zt">${esc(x.wann).replace(/^(\S+) /, '<i>$1</i> ')}</strong>` : '';
   const zeile = (x, platz, t, bank) => { if (x.id === '0') return `<li class="leer s2">${posi(platz)}<span><b>Nicht besetzt</b></span><em>Platz ist leer</em></li>`; const [n, p, v] = sp(x.id);
     return `<li style="${farbe(t)}" class="s${x.stufe}${bank ? ' bank' : ''}${x.zu ? ' zu' : ''}">${spielerBild(x.id, p, t)}<span${profil(x.id)}><b>${esc(n)}</b><small>${posi(platz || art(x.id))} ${esc(p === 'DEF' ? '' : v)} ${esc(x.gegen)}</small></span>${x.text ? `<em>${x.text}${x.wann ? `<i>${esc(x.wann)}</i>` : ''}</em>${x.zu ? zeit(x) : ''}` : zeit(x)}</li>`; };
 

@@ -305,7 +305,7 @@ window.TRADE = A => {
     window.NF?.vorschau().then(() => { const y = naechst(x), p = d.querySelector('[data-naechst]'); if (y && p) { p.innerHTML = `<span>Nächstes Spiel</span><b>${y.lang}</b><em>${y.gegen}</em>`; p.hidden = false; } }, () => {}); const z = d.querySelector('[data-wochen]');
     try { const w = await fetch(`https://api.sleeper.com/stats/nfl/player/${encodeURIComponent(i)}?season_type=regular&season=${M.statS}&grouping=week`).then(r => { if (!r.ok) throw r.status; return r.json(); });
       const l = Object.entries(w).filter(([, y]) => y?.stats?.gp).map(([n, y]) => { let q = 0; for (const k in M.R) if (M.R[k] && y.stats[k]) q += y.stats[k] * M.R[k]; return {n: +n, q, o: y.opponent || '', s: y.stats}; }), hi = Math.max(1, ...l.map(y => y.q));
-      z.innerHTML = l.length ? `<ol class="tcwo">${l.map(y => `<li><b>W${y.n}</b><small>${esc(y.o)}</small><span class="tcb"><i style="width:${klemme(y.q / hi * 100, 0, 100)}%"></i></span><strong>${zahl(y.q, 1)}</strong><p>${kurzStat(x.p, y.s)}</p></li>`).join('')}</ol>` : '<p class="leise">Noch keine Spiele.</p>'; } catch { z.innerHTML = '<p class="leise">Die einzelnen Wochen sind gerade nicht erreichbar.</p>'; }
+      z.innerHTML = l.length ? `<ol class="tcwo">${l.map(y => `<li><b>W${y.n}</b><small>${esc(y.o)}</small><span class="tcb"><i style="width:${klemme(y.q / hi * 100, 0, 100)}%"></i></span><strong${A.pktKlick(i, M.statS, y.n, t, A.jetzt)}>${zahl(y.q, 1)}</strong><p>${kurzStat(x.p, y.s)}</p></li>`).join('')}</ol>` : '<p class="leise">Noch keine Spiele.</p>'; } catch { z.innerHTML = '<p class="leise">Die einzelnen Wochen sind gerade nicht erreichbar.</p>'; }
   }
 
   // ---------- Seite und Bedienung
