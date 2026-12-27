@@ -39,21 +39,49 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   // Die Week laeuft ab dem ersten Anpfiff, bis das Ergebnis eingetragen ist. Vorn stehen Matches mit Spielern auf dem Feld
   const inWeek = () => spiele().length && (plan?.some(g => g.st !== 'pre') || Object.values(LIVE.p || {}).some(p => p > 0)), spielt = m => laufend().some(g => dabei(g, m.a) || dabei(g, m.b));
   let plan = null, plan2 = null, planZeit = 0, info = false, tick = 0, tds = [], band = null, lang = 1, bloecke = [], schlange = [], schau = null;
+  // ---------- Je Team: Projection, letzte Punkte und wie viele Starter gespielt haben, gerade spielen oder noch kommen
+  const vonTeam = id => { const k = NF.team(id); return k && plan?.find(g => g.a.k === k || g.h.k === k); }, POS1 = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL', 'LB', 'DB'];
+  let prog = null, progZ = 0, letzte = {}, altPP = {}, ppZ = 0, vorZ = 0;
+  async function holeProg() {  // Projections der Week mit den Punkteregeln der Liga, alle 15 Minuten neu
+    const w = woche(); if (document.hidden || !window.PK || Date.now() - progZ < (prog?.w === w ? 9e5 : 3e4)) return; progZ = Date.now();
+    try { const [R, l] = await Promise.all([PK.regel(jetzt), fetch(`https://api.sleeper.com/projections/nfl/${jetzt}/${w}?season_type=regular${POS1.map(p => `&position[]=${p}`).join('')}`).then(r => { if (!r.ok) throw r.status; return r.json(); })]), p = {}; for (const y of l) p[y.player_id] = PK.zerlege(y.stats, R).reduce((s, z) => s + z.p, 0); prog = {w, p}; bald(); } catch {}
+  }
+  const offenTeil = g => !g || g.st === 'post' ? 0 : g.st === 'pre' ? 1 : g.q > 4 ? 0 : Math.max(0, Math.min(1, ((4 - g.q) * 15 + (g.uhr || '0:0').split(':').reduce((m, s) => m * 60 + +s, 0) / 60) / 60));
+  // Was schon da ist plus der Teil der Projection, der noch zu spielen ist. Eine Defense startet mit vollen Punkten und verliert sie, sie wird deshalb gemischt
+  const projektion = t => { if (prog?.w !== woche() || LIVE.p?.[t] == null) return null; let s = LIVE.p[t]; for (const id of LIVE.st?.[t] || []) { const r = offenTeil(vonTeam(id)), v = prog.p[id] || 0; if (r) s += v * r - (sp(id)[1] === 'DEF' ? (LIVE.pp?.[id] ?? LIVE.m?.[t]?.pp?.[id] ?? 0) * r : 0); } return Math.round(s * 10) / 10; };
+  const besetzung = t => { const z = {post: 0, in: 0, pre: 0}; for (const id of LIVE.st?.[t] || []) z[vonTeam(id)?.st || 'post']++; return [z.post, z.in, z.pre]; };
+  function aenderung() {  // vergleicht die Punkte jedes Starters mit dem Stand davor
+    const n = LIVE.pp || {}, z = LIVE.stat?.z || 0; if (z === ppZ) return; if (z - ppZ > 9e4) altPP = {}; ppZ = z;  // nach einer Pause neu ansetzen, sonst stuende dort die Summe
+    for (const [t, ids] of Object.entries(LIVE.st || {})) { let b = null; for (const id of ids) { if (n[id] == null) continue; const d = altPP[id] == null ? 0 : r2(n[id] - altPP[id]); altPP[id] = n[id]; if (Math.abs(d) >= .05 && (!b || Math.abs(d) > Math.abs(b.d))) b = {d, id, z: Date.now()}; } if (b) letzte[t] = b; }
+  }
+  // Beim Oeffnen und nach einer Pause: letzte Punkte aus den Spielzuegen der laufenden Spiele, sonst aus dem zuletzt beendeten Spiel eines Starters
+  async function vorher() {
+    const live = laufend(); if (!window.SP || !LIVE.st || !live.length || Date.now() - vorZ < 9e4) { if (vorZ && live.length) vorZ = Date.now(); return; } vorZ = Date.now();  // laeuft alle fuenf Sekunden, holt also nur nach einer Luecke
+    const aus = async g => { SP.merke(g); await SP.lade(g.id, 6e4); const j = SP.lager[g.id]?.j; if (!j) return; const uhrz = {}, je = {}; for (const d of [...(j.drives?.previous || []), ...(j.drives?.current ? [j.drives.current] : [])]) for (const p of d.plays || []) uhrz[p.id] = Date.parse(p.wallclock) || 0;
+      for (const a of SP.aktionen(g.id) || []) { const t = a.sp.t, z = uhrz[a.id]; if (a.p == null || !z || !LIVE.st[t]?.includes(a.sp.id)) continue; const k = `${a.id}|${a.sp.id}`; je[k] ??= {d: 0, id: a.sp.id, z, t}; je[k].d = r2(je[k].d + a.p); }
+      for (const {t, ...b} of Object.values(je)) if (Math.abs(b.d) >= .05 && !(letzte[t]?.z > b.z)) letzte[t] = b; };
+    await Promise.all(live.map(g => aus(g).catch(() => {}))); bald();
+    for (let i = 1; i < 4; i++) { const mehr = new Set(spiele().filter(spielt).flatMap(g => [g.a, g.b]).filter(t => !letzte[t]).map(t => plan.filter(g => g.st === 'post' && dabei(g, t)).sort((a, b) => a.d - b.d).at(-i)).filter(Boolean)); if (!mehr.size) break; await Promise.all([...mehr].map(g => aus(g).catch(() => {}))); bald(); }
+  }
+  const teamStand = () => { const pj = {}, lz = {...letzte}, bk = {}; for (const g of spiele()) for (const t of [g.a, g.b]) { pj[t] = projektion(t); bk[t] = besetzung(t); } return {pj, lz, bk}; };
+  const AUSS = '#4a5070', zusatz = t => { const s = sicht(), l = s.lz?.[t], b = s.bk?.[t] || besetzung(t), j = s.pj?.[t]; return {pj: j == null ? '-' : zahl(j, 1), j, lz: l ? `${l.d > 0 ? '+' : '-'}${zahl(Math.abs(l.d))}` : '', wer: l ? sp(l.id)[1] === 'DEF' ? `${l.id} DEF` : kurzN(sp(l.id)[0]) : '', f: l?.d < 0 ? ROT : GRUEN, b, offen: `${b[2]} offen`}; };
+  const balken = (x, b, l, y, seg, h) => { let q = l; b.forEach((n, i) => { x.fillStyle = [AUSS, ROT, WEISS][i]; for (let k = 0; k < n; k++) { x.fillRect(q, y, seg, h); q += seg + 1; } }); return q - 1 - l; };
   // ---------- Verzoegerung gegen Spoiler: Waehrend NFL-Spiele laufen, zeigt die Anzeige den Stand von vor wahl.v Sekunden.
   // Der Puffer merkt sich dafuer jede Aenderung der letzten drei Minuten, Einblendungen warten in der Schlange genauso lange
   const MAXV = 180, puffer = []; let faellig = null;
-  const merkStand = () => { if (!plan || !Object.keys(LIVE.p || {}).length) return; const s = {p: {...LIVE.p}, tds, status, news, lv: spiele().filter(spielt).map(g => g.a), live: laufend().length > 0}, k = JSON.stringify(s), a = puffer[puffer.length - 1]; if (a?.k === k) return; puffer.push({...s, k, z: Date.now()}); while (puffer[1] && puffer[1].z < Date.now() - MAXV * 1000 - 5000) puffer.shift(); };
+  const merkStand = () => { if (!plan || !Object.keys(LIVE.p || {}).length) return; const s = {p: {...LIVE.p}, tds, status, news, lv: spiele().filter(spielt).map(g => g.a), ...teamStand(), live: laufend().length > 0}, k = JSON.stringify(s), a = puffer[puffer.length - 1]; if (a?.k === k) return; puffer.push({...s, k, z: Date.now()}); while (puffer[1] && puffer[1].z < Date.now() - MAXV * 1000 - 5000) puffer.shift(); };
   const alterStand = () => { let s = null; for (const x of puffer) if (x.z <= Date.now() - wahl.v * 1000) s = x; return s; };
-  const sicht = () => { const s = wahl.v ? alterStand() : null; return !wahl.v || !(laufend().length || s?.live) ? {p: LIVE.p || {}, tds, status, news, lv: null} : s || {p: null, tds: [], status: [], news: [], lv: null}; };
+  const sicht = () => { const s = wahl.v ? alterStand() : null; return !wahl.v || !(laufend().length || s?.live) ? {p: LIVE.p || {}, tds, status, news, lv: null, ...teamStand()} : s || {p: null, tds: [], status: [], news: [], lv: null}; };
   const pw = t => sicht().p?.[t], pz = t => { const {p} = sicht(); return p ? zahl(p[t] ?? 0) : spiele().some(g => (g.a === t || g.b === t) && spielt(g)) ? '-' : zahl(LIVE.p?.[t] ?? 0); }, laeuftBei = g => { const {lv} = sicht(); return lv ? lv.includes(g.a) : spielt(g); };
   const melde = (...l) => schlange.push(...l.map(d => ({d, z: Date.now()}))), dran = () => schlange.length && schlange[0].z + wahl.v * 1000 <= Date.now();
   setInterval(() => { if (!wahl.v || document.hidden) return; const s = alterStand(); if (s !== faellig) { faellig = s; baue(); } }, 1000);
   function kopfBlock(x, l) { const c = pixel('BNFL'), a = info ? `Saison ${jetzt}` : `Week ${woche()}`; if (c) x.drawImage(c, l + 2, -1); if (info) { text(x, 'BNFL', l + 34, 3, WEISS, 2); text(x, a, l + 34, 20, GOLD); return 34 + Math.max(breit('BNFL', 2), breit(a)) + 10; } text(x, 'BNFL', l + 34, 3, WEISS); text(x, a, l + 34, 12, GOLD); const lt = live().length ? wahl.v ? `Live +${wahl.v} s` : 'Live' : ''; if (lt) text(x, lt, l + 34, 20, ROT); return 34 + Math.max(breit(a), breit('BNFL'), breit(lt)) + 10; }
   function matchBlock(x, l, g) {
-    const p = [pw(g.a), pw(g.b)], z = info ? ['', ''] : [pz(g.a), pz(g.b)], name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : laeuftBei(g) ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', m = Math.max(breit(art(g)), breit(zt) + 8) + 14, a = 36 + wb(0) + 6, b = 36 + wb(1) + 6;
+    const p = [pw(g.a), pw(g.b)], z = info ? ['', ''] : [pz(g.a), pz(g.b)], name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : laeuftBei(g) ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', m = Math.max(breit(art(g)), breit(zt) + 8) + 14, u = info ? null : [zusatz(g.a), zusatz(g.b)], ub = i => u ? Math.max(breit(`Proj ${u[i].pj}`), u[i].lz ? breit(u[i].lz) + 4 + breit(u[i].wer) : 0, 43 + breit(u[i].offen)) + 10 : 0, a = 36 + wb(0) + 6 + ub(0), b = 36 + wb(1) + 6 + ub(1);
     flaeche(x, l, a, g.a); flaeche(x, l + a + m, b, g.b, true); const A = pixel(g.a), B = pixel(g.b); if (A) x.drawImage(A, l + 1, -1); if (B) x.drawImage(B, l + a + m + b - H - 3, -1);
     const vorn = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, y = z[0] ? 2 : 11, re = l + a + m + b - 36;
     text(x, name[0], l + 36, y, WEISS); text(x, z[0], l + 36, 12, vorn(0), 2); text(x, name[1], re - breit(name[1]), y, WEISS); if (z[1]) text(x, z[1], re - breit(z[1], 2), 12, vorn(1), 2);
+    if (u) u.forEach((v, i) => { const q = i ? l + a + m + 6 : l + 36 + wb(0) + 10, e = text(x, 'Proj', q, 1, GRAU); text(x, v.pj, e + 4, 1, (v.j ?? 0) >= (u[1 - i].j ?? 0) ? GOLD : WEISS); if (v.lz) text(x, v.wer, text(x, v.lz, q, 10, v.f) + 4, 10, WEISS); balken(x, v.b, q, 20, 3, 6); text(x, v.offen, q + 43, 20, v.b[2] ? WEISS : GRAU); });
     const c = l + a + m / 2; text(x, art(g), Math.round(c - breit(art(g)) / 2), 4, GOLD); const w = breit(zt); if (zt === 'LIVE') { x.fillStyle = ROT; x.fillRect(Math.round(c - w / 2) - 4, 14, w + 8, 11); text(x, zt, Math.round(c - w / 2), 16, WEISS); } else text(x, zt, Math.round(c - w / 2), 16, GRAU);
     return a + m + b;
   }
@@ -96,13 +124,13 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   function infos() {  // Reihenfolge: Weiter geht es, Matches, dann Termine und Titel im Wechsel
     const u = Date.now(), vor = l => (l || []).filter(g => g.st === 'pre' && +g.d > u).sort((a, b) => a.d - b.d), offen = vor(plan), kommt = offen.length ? offen : vor(plan2), w = offen.length ? woche() : woche() + 1, l = [];
     const n = offen.find(g => Object.keys(LIVE.st || {}).some(t => dabei(g, t))) || kommt[0]; if (n) l.push([uhrBlock, {ms: +n.d, titel: `Weiter mit Week ${w}`, o: `${n.a.k} - ${n.h.k}`, u: `${tagK(+n.d)} ${n.fest ? zeitK(+n.d) : ''}`, href: '#nfl'}]);
-    const m = offen.length ? spiele() : [], wichtig = m.filter(g => g.typ === 'PO' || g.tag); (wichtig.length ? wichtig : m).forEach(g => l.push([matchBlock, g, g])); kommt.filter(g => g !== n).slice(0, 4).forEach(g => l.push([nflBlock, {...g, href: '#nfl'}]));
+    const m = offen.length && !inWeek() ? spiele() : [], wichtig = m.filter(g => g.typ === 'PO' || g.tag); (wichtig.length ? wichtig : m).forEach(g => l.push([matchBlock, g, g])); kommt.filter(g => g !== n).slice(0, 4).forEach(g => l.push([nflBlock, {...g, href: '#nfl'}]));
     const imBanner = SG.alle().map(y => y.name || ''), t = termine().filter(e => !imBanner.some(n => n && (n.includes(e.titel) || e.titel.includes(n)))).map(e => [uhrBlock, e]), alt = TITEL[jetzt - 1]?.bb, s = (TITEL[jetzt]?.bb || !alt ? [] : [{t: alt, titel: `Titelverteidiger ${bowl(jetzt - 1)}`}]).map(e => [titelBlock, {t: e.t, titel: e.titel, href: url('team', e.t)}]);
     for (let i = 0; i < Math.max(t.length, s.length); i++) { if (s[i]) l.push(s[i]); if (t[i]) l.push(t[i]); } return l;
   }
   const trenner = (x, l) => { x.fillStyle = '#5a49d8'; for (let i = 0; i < 4; i++) { x.fillRect(l + 5 - i, 10 + i, 1 + 2 * i, 1); x.fillRect(l + 5 - i, 17 - i, 1 + 2 * i, 1); } return 11; };
   function baue() {
-    const vorher = info, l = inWeek() ? spiele().sort((a, b) => spielt(b) - spielt(a)) : []; info = !l.length; if (info !== vorher) weg = 0; if (kasten.hidden) { kasten.hidden = false; ort(); }
+    const vorher = info, l = inWeek() ? spiele().filter(laeuftBei) : []; info = !l.length; if (info !== vorher) weg = 0; if (kasten.hidden) { kasten.hidden = false; ort(); }
     const c = band || leer(9000, H), x = c.getContext('2d'); x.clearRect(0, 0, 9000, H); let q = 0; bloecke = [];
     const rein = (f, g, ...y) => { if (q > 8300) return; const b = f(x, q, ...y); bloecke.push({l: q, b, g, href: y[0]?.href}); q += b + 3; q += trenner(x, q) + 3; };
     rein(kopfBlock); let s; const dazu = meldListe(); if (info) { const n = infos(); tafeln = n; n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
@@ -112,7 +140,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     tickBl = []; tickLang = 0; if (buehne) { const y = tickBand ??= leer(9000, H), v = y.getContext('2d'); v.clearRect(0, 0, 9000, H); let p = 0; const l2 = [...(info ? [] : sicht().tds.slice(0, 6).map(d => [tdBlock, d])), ...dazu.map(d => [meldBlock, d])]; if (l2.length) for (const [f, d] of [[kopfBlock], ...l2]) { if (p > 8300) break; tickBl.push(p); p += f(v, p, d) + 3; p += trenner(v, p) + 3; } tickLang = p; }
     band = c; lang = q; if (lesen.textContent !== s) lesen.textContent = s; neuMalen = true; if (buehne) wandMasse();
   }
-  let sammel = 0; const bald = () => { merkStand(); clearTimeout(sammel); sammel = setTimeout(baue, 80); };
+  let sammel = 0; const bald = () => { aenderung(); merkStand(); clearTimeout(sammel); sammel = setTimeout(baue, 80); };
 
   // ---------- Anzeige
   const kasten = document.createElement('section'); kasten.id = 'laufband'; kasten.hidden = true; kasten.setAttribute('aria-label', 'Laufband mit den Spielständen');
@@ -190,20 +218,28 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   const passend = (t, b, max) => { let g = max; while (g > 1 && breit(t, g) > b) g--; return g; }, mittig = (x, t, m, y, f, g = 1) => text(x, t, Math.round(m - breit(t, g) / 2), y, f, g);
   function wandMasse() {
     const d = devicePixelRatio || 1, B = Math.round(innerWidth * d), T = Math.round(innerHeight * d), s = getComputedStyle(buehne), [io, ir, iu, il] = ['Top', 'Right', 'Bottom', 'Left'].map(k => (parseFloat(s['padding' + k]) || 0) * d), n = Math.max(1, tafeln.length);
-    const tb = Math.max(104, ...tafeln.filter(k => k[0] === matchBlock).flatMap(([, g]) => [g.na || g.a, g.nb || g.b].map(t => 40 + breit(t)))), th = 67, tick = tickLang ? H + 2 : 0; let best = null;
+    const tb = Math.max(104, ...tafeln.filter(k => k[0] === matchBlock).flatMap(([, g]) => info ? [g.na || g.a, g.nb || g.b].map(t => 40 + breit(t)) : [g.a, g.b].map((t, i) => 40 + Math.max(breit(i ? g.nb || t : g.na || t), wandBreit(t, 2))))), th = info || !tafeln.some(k => k[0] === matchBlock) ? 67 : 105, tick = tickLang ? H + 2 : 0; let best = null;
     for (let c = 1; c <= 6; c++) for (let r = 1; r <= 8; r++) { const p = Math.min((B - il - ir) / (c * tb + 2 * c - 2), (T - io - iu) / (r * th + 2 * r - 2 + tick)), note = p * Math.min(1, c * r / n) ** .6 - (c * r > n ? .001 * (c * r - n) : 0); if ((c * r === 1 || p >= 2.3 * d) && (!best || note > best.note)) best = {c, r, p, note}; }
     const p = Math.max(2, Math.floor(best.p)), b = Math.ceil(B / p), h = Math.ceil(T / p), l = Math.ceil(il / p), o = Math.ceil(io / p);
     const r = Math.min(best.r, n); wp = {c: Math.min(best.c, Math.ceil(n / r)), r, b, h, l, o, w: Math.floor((B - ir) / p) - l, t: Math.floor((T - iu) / p) - o - tick}; P = p; fein = 1; spalten = b;
     if (tafel.width !== b * p || tafel.height !== h * p) { tafel.width = b * p; tafel.height = h * p; maske = lochmaske(p, b * p, h * p); } tafel.style.width = b * p / d + 'px'; tafel.style.height = h * p / d + 'px'; neuMalen = true;
   }
+  // Neben den Punkten steht die Projection, darunter die letzten Punkte und der Balken der Starter
+  const wandBreit = (t, z) => { const v = zusatz(t); return Math.max(breit(pz(t), z) + 8 + Math.max(breit('Proj'), breit(v.pj)), v.lz ? breit(v.lz) + 4 + breit(v.wer) : 0, 43 + breit(v.offen)); };
   // Alle Matches der Wand sehen gleich aus: Name und Punkte nebeneinander nur, wenn das bei jedem Team passt
   let art1 = {n: 1, z: 0, status: false};
   function wandArt(b, h) {
     const l = tafeln.filter(k => k[0] === matchBlock).map(k => k[1]), t = l.flatMap(g => [[g.na || g.a, info ? '' : pz(g.a)], [g.nb || g.b, info ? '' : pz(g.b)]]), geht = (n, z) => t.every(([a, p]) => breit(a, n) + (p ? breit(p, z) + 8 : 0) <= b - 38), u = Math.floor((h - 11) / 2);
+    if (!info) { const p = [[2, 3], [1, 3], [2, 2]].find(([n, z]) => 7 * n + 7 * z + 23 <= u && t.every(([a]) => breit(a, n) <= b - 38) && l.every(g => [g.a, g.b].every(t => wandBreit(t, z) <= b - 38))) || [1, 2]; art1 = {n: p[0], z: p[1], status: l.every(g => breit(art(g)) + breit('Zwischenstand') + 12 <= b)}; return; }
     const [n, z] = [[2, 3], [1, 3], [2, 2], [1, 2]].find(([n, z]) => (z < 3 || u >= 30) && geht(n, z)) || [1, 0]; art1 = {n, z, status: l.every(g => breit(art(g)) + breit('Zwischenstand') + 12 <= b)};
   }
   function wandZeile(x, t, name, z, f, l, o, b, h) {  // eine Teamzeile: Logo, Name, Punkte
     flaeche(x, l, b, t, false, o, h); const m = o + Math.round((h - H) / 2), c = pixel(t), i = l + 35; if (c) x.drawImage(c, l + 2, m - 1);
+    if (!info) {
+      const {n: g, z: q} = art1, v = zusatz(t), gegner = spiele().find(y => y.a === t || y.b === t), r = l + b - 3; v.vorn = (v.j ?? 0) >= (zusatz(gegner?.a === t ? gegner.b : gegner?.a).j ?? 0); let y = o + Math.max(1, Math.round((h - 7 * g - 7 * q - 23) / 2)); text(x, name, i, y, WEISS, g); y += 7 * g + 3; text(x, z, i, y, f, q);
+      const p = y + Math.floor((7 * q - 14) / 2) ; text(x, 'Proj', r - breit('Proj'), p - 1, GRAU); text(x, v.pj, r - breit(v.pj), p + 7 + (q > 2 ? 1 : 0), v.vorn ? GOLD : WEISS); y += 7 * q + 3; if (v.lz) text(x, v.wer, text(x, v.lz, i, y, v.f) + 4, y, WEISS); y += 10;
+      const n = v.b[0] + v.b[1] + v.b[2] || 1, seg = Math.max(3, Math.floor((r - breit(v.offen) - 5 - i) / n) - 1); balken(x, v.b, i, y, seg, 6); text(x, v.offen, r - breit(v.offen), y, v.b[2] ? WEISS : GRAU); return;
+    }
     const {n: g, z: q} = art1; if (!z || q) text(x, name, i, m + (g > 1 ? 7 : 11), WEISS, g); if (!z) return;
     if (q) text(x, z, l + b - 3 - breit(z, q), m + (q > 2 ? 4 : 7), f, q);
     else { text(x, name, i, m + 2, WEISS); text(x, z, i, m + 12, f, 2); }
@@ -349,9 +385,9 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   function punkte(lauf) {
     if (!lauf.length) return; const s = lauf.map(g => `${g.zug?.id}|${g.a.p}|${g.h.p}`).join(); if (s !== letzterZug) { letzterZug = s; folge = 3; } if (folge > 0 || Date.now() - punkteZ > 3e4) { if (Date.now() - punkteZ < 7000) return; folge--; punkteZ = Date.now(); ladeStat(); }
   }
-  async function hole() { setTimeout(holeMeld, 1500);  // nur laufende NFL-Spiele, ein beendetes noch genau einmal, falls es mit einem Touchdown endete
+  async function hole() { setTimeout(holeMeld, 1500); holeProg();  // nur laufende NFL-Spiele, ein beendetes noch genau einmal, falls es mit einem Touchdown endete
     if (document.hidden || !O.some(g => g.s === jetzt)) return; const w = woche(), luecke = Date.now() - planZeit; let l; try { l = await NF.lade(w); } catch { return; }
-    if (w === 16 || w < 17 && l.every(g => g.st === 'post')) plan2 = await NF.lade(w + 1).catch(() => plan2); plan = l; planZeit = Date.now(); const lauf = laufend(); for (const g of lauf) if (buch[g.id]) buch[g.id].aus = false; sammle(); bald(); punkte(lauf); if (!LIVE.st) return;
+    if (w === 16 || w < 17 && l.every(g => g.st === 'post')) plan2 = await NF.lade(w + 1).catch(() => plan2); plan = l; planZeit = Date.now(); const lauf = laufend(); for (const g of lauf) if (buch[g.id]) buch[g.id].aus = false; sammle(); bald(); punkte(lauf); if (!LIVE.st) return; vorher();
     if (erst) { erst = false; await Promise.all(lauf.map(g => bericht(g, false))); return; }
     for (const g of l) if (g.st === 'in' || g.st === 'post' && buch[g.id] && !buch[g.id].aus && luecke < 9e4) eilmeldung(g);
     for (const g of l) { const b = buch[g.id]; if (g.st === 'pre' || g.st === 'post' && (!b || b.aus)) continue; if (g.st === 'post') { b.aus = true; if (luecke > 9e4) continue; } const c = b || (buch[g.id] = {l: [], n: 0, a: 0, h: 0, anzahl: 0}); if (g.a.p - c.a >= 3 || g.h.p - c.h >= 3 || g.a.p < c.a || g.h.p < c.h) await bericht(g, true); }

@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt
 window.NEUES = ({esc}) => {
   const LISTE = [
+    ['2026-12-28', 'LED-Anzeige mit Projection und offenen Spielern'],
     ['2026-12-27', 'News zu den Spielern jedes Teams', '#news'],
     ['2026-12-27', 'NFL-Tabellen und Statistiken', '#nfl-tabellen'],
     ['2026-12-27', 'Suche für Spieler, Teams und Rekorde'],
