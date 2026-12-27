@@ -28,7 +28,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   }
   // Teamfarbe als gedimmte Flaeche hinter Logo und Name
   const misch = (f, m) => { const v = parseInt((/^#([0-9a-f]{6})/i.exec(f) || [0, '33406e'])[1], 16); return `rgb(${[16, 8, 0].map(s => Math.round((v >> s & 255) * m)).join(',')})`; };
-  const flaeche = (x, l, b, t, rechts) => { const v = x.createLinearGradient(rechts ? l + b : l, 0, rechts ? l : l + b, 0); v.addColorStop(0, misch(bg(t), .62)); v.addColorStop(1, misch(bg(t), .1)); x.fillStyle = v; x.fillRect(l, 0, b, H); };
+  const flaeche = (x, l, b, t, rechts, o = 0, h = H) => { const v = x.createLinearGradient(rechts ? l + b : l, 0, rechts ? l : l + b, 0); v.addColorStop(0, misch(bg(t), .62)); v.addColorStop(1, misch(bg(t), .1)); x.fillStyle = v; x.fillRect(l, o, b, h); };
 
   // ---------- Inhalt: jeder Block malt sich auf das Band und meldet seine Breite
   const woche = () => LIVE.w || Math.min(...O.filter(g => g.s === jetzt).map(g => g.w)), spiele = () => { const w = woche(); return O.filter(g => g.s === jetzt && g.w === w).sort((a, b) => (b.typ === 'PO') - (a.typ === 'PO')); };
@@ -83,9 +83,9 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     const vorher = info, l = inWeek() ? spiele().sort((a, b) => spielt(b) - spielt(a)) : []; info = !l.length; if (info !== vorher) weg = 0; if (kasten.hidden) { kasten.hidden = false; ort(); }
     const c = band || leer(9000, H), x = c.getContext('2d'); x.clearRect(0, 0, 9000, H); let q = 0; bloecke = [];
     const rein = (f, g, ...y) => { if (q > 8300) return; const b = f(x, q, ...y); bloecke.push({l: q, b, g, href: y[0]?.href}); q += b + 3; q += trenner(x, q) + 3; };
-    rein(kopfBlock); let s; if (info) { const n = infos(); n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
-    else { l.forEach(g => rein(matchBlock, g, g)); tds.slice(0, 6).forEach(d => rein(tdBlock, l.find(g => g.a === d.t || g.b === d.t), d)); s = l.map(g => `${g.na || g.a} ${zahl(LIVE.p[g.a] ?? 0)} gegen ${g.nb || g.b} ${zahl(LIVE.p[g.b] ?? 0)}`).join(', ') + '.'; }
-    band = c; lang = q; if (lesen.textContent !== s) lesen.textContent = s; neuMalen = true;
+    rein(kopfBlock); let s; if (info) { const n = infos(); tafeln = n; n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
+    else { tafeln = l.map(g => [matchBlock, g]); l.forEach(g => rein(matchBlock, g, g)); tds.slice(0, 6).forEach(d => rein(tdBlock, l.find(g => g.a === d.t || g.b === d.t), d)); s = l.map(g => `${g.na || g.a} ${zahl(LIVE.p[g.a] ?? 0)} gegen ${g.nb || g.b} ${zahl(LIVE.p[g.b] ?? 0)}`).join(', ') + '.'; }
+    band = c; lang = q; if (lesen.textContent !== s) lesen.textContent = s; neuMalen = true; if (buehne) wandMasse();
   }
   let sammel = 0; const bald = () => { clearTimeout(sammel); sammel = setTimeout(baue, 80); };
 
@@ -107,12 +107,13 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   }
   let P = 3, fein = 1, spalten = 0, maske = null, weg = 0, letzt = 0, halt = false, neuMalen = true, blatt = 0;
   function masse() {
-    ort(); const d = devicePixelRatio || 1, b = buehne ? innerWidth : platz.clientWidth; if (!b) return;
-    P = Math.max(1, buehne ? Math.floor(Math.min(Math.max(innerWidth / 170, 3.6), innerHeight * .8 / H) * d) : Math.max(1.6 * d, Math.round((innerWidth < 700 ? 2.25 : 3) * GROESSE[wahl.g][1] * d) || 2)); const oben = !buehne && wahl.o === 'oben'; if (oben) P = (hoehe(hauptbalken.getBoundingClientRect()) - 4) * d / H; fein = 1;
+    if (buehne) { wandMasse(); return; }
+    ort(); const d = devicePixelRatio || 1, b = platz.clientWidth; if (!b) return;
+    P = Math.max(1, 1.6 * d, Math.round((innerWidth < 700 ? 2.25 : 3) * GROESSE[wahl.g][1] * d) || 2); const oben = wahl.o === 'oben'; if (oben) P = (hoehe(hauptbalken.getBoundingClientRect()) - 4) * d / H; fein = 1;
     // Passt kein ganzer Bildpunkt in die Hoehe, wird groesser gemalt und verkleinert gezeigt, damit das Bild die Anzeige ausfuellt
     const ganz = Math.floor(P + .05); if (oben && (ganz < 2 || ganz / P < .95)) { const z = Math.max(3, Math.ceil(P)); fein = P / z; P = z; } else P = Math.max(2, oben ? ganz : Math.round(P));
     spalten = Math.ceil(b * d / P / fein);
-    tafel.width = spalten * P; tafel.height = H * P; tafel.style.width = tafel.width * fein / d + 'px'; tafel.style.height = tafel.height * fein / d + 'px'; if (!buehne) { kasten.classList.toggle('flach', H * P * fein / d < 80); const h = kasten.offsetHeight; wurzel.style.setProperty('--band', h + 'px'); }
+    tafel.width = spalten * P; tafel.height = H * P; tafel.style.width = tafel.width * fein / d + 'px'; tafel.style.height = tafel.height * fein / d + 'px'; kasten.classList.toggle('flach', H * P * fein / d < 80); wurzel.style.setProperty('--band', kasten.offsetHeight + 'px');
     // Schwarzes Raster mit runden Loechern macht aus jedem Pixel eine Leuchtdiode
     maske = lochmaske(P, tafel.width, tafel.height); neuMalen = true;
   }
@@ -139,10 +140,67 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     if (s.x < -s.b) { schau = null; neuMalen = true; return; }
     grund(); bild.drawImage(s.c, 0, 0, s.b, H, Math.round(s.x) * P, 0, s.b * P, H * P); raster();
   }
+  // ---------- Vollbild: LED-Wand, die den ganzen Bildschirm fuellt. Jedes Match ist eine Tafel, Zahl und Groesse der Tafeln richten sich nach dem Bildschirm
+  let tafeln = [], wp = null, seite = 0, seitZeit = 0;  // wp = {b, h: Punkte der Wand, l, o, w, t: Bereich ohne Kerbe, c, r: Tafeln neben- und untereinander}
+  const passend = (t, b, max) => { let g = max; while (g > 1 && breit(t, g) > b) g--; return g; }, mittig = (x, t, m, y, f, g = 1) => text(x, t, Math.round(m - breit(t, g) / 2), y, f, g);
+  function wandMasse() {
+    const d = devicePixelRatio || 1, B = Math.round(innerWidth * d), T = Math.round(innerHeight * d), s = getComputedStyle(buehne), [io, ir, iu, il] = ['Top', 'Right', 'Bottom', 'Left'].map(k => (parseFloat(s['padding' + k]) || 0) * d), n = Math.max(1, tafeln.length);
+    const tb = Math.max(104, ...tafeln.filter(k => k[0] === matchBlock).flatMap(([, g]) => [g.na || g.a, g.nb || g.b].map(t => 40 + breit(t)))), th = 67; let best = null;
+    for (let c = 1; c <= 6; c++) for (let r = 1; r <= 8; r++) { const p = Math.min((B - il - ir) / (c * tb + 2 * c - 2), (T - io - iu) / (r * th + 2 * r - 2)), blatt = Math.ceil(n / (c * r)), note = p / blatt - (c * r > n ? .001 * (c * r - n) : 0); if ((c * r === 1 || p >= 2.3 * d) && (!best || note > best.note)) best = {c, r, p, note}; }
+    const p = Math.max(2, Math.floor(best.p)), b = Math.ceil(B / p), h = Math.ceil(T / p), l = Math.ceil(il / p), o = Math.ceil(io / p);
+    wp = {c: best.c, r: best.r, b, h, l, o, w: Math.floor((B - ir) / p) - l, t: Math.floor((T - iu) / p) - o}; P = p; fein = 1; spalten = b;
+    if (tafel.width !== b * p || tafel.height !== h * p) { tafel.width = b * p; tafel.height = h * p; maske = lochmaske(p, b * p, h * p); } tafel.style.width = b * p / d + 'px'; tafel.style.height = h * p / d + 'px'; neuMalen = true;
+  }
+  // Alle Matches der Wand sehen gleich aus: Name und Punkte nebeneinander nur, wenn das bei jedem Team passt
+  let art1 = {n: 1, z: 0, status: false};
+  function wandArt(b, h) {
+    const l = tafeln.filter(k => k[0] === matchBlock).map(k => k[1]), t = l.flatMap(g => [[g.na || g.a, info ? '' : zahl(LIVE.p[g.a] ?? 0)], [g.nb || g.b, info ? '' : zahl(LIVE.p[g.b] ?? 0)]]), geht = (n, z) => t.every(([a, p]) => breit(a, n) + (p ? breit(p, z) + 8 : 0) <= b - 38), u = Math.floor((h - 11) / 2);
+    const [n, z] = [[2, 3], [1, 3], [2, 2], [1, 2]].find(([n, z]) => (z < 3 || u >= 30) && geht(n, z)) || [1, 0]; art1 = {n, z, status: l.every(g => breit(art(g)) + breit('Zwischenstand') + 12 <= b)};
+  }
+  function wandZeile(x, t, name, z, f, l, o, b, h) {  // eine Teamzeile: Logo, Name, Punkte
+    flaeche(x, l, b, t, false, o, h); const m = o + Math.round((h - H) / 2), c = pixel(t), i = l + 35; if (c) x.drawImage(c, l + 2, m - 1);
+    const {n: g, z: q} = art1; if (!z || q) text(x, name, i, m + (g > 1 ? 7 : 11), WEISS, g); if (!z) return;
+    if (q) text(x, z, l + b - 3 - breit(z, q), m + (q > 2 ? 4 : 7), f, q);
+    else { text(x, name, i, m + 2, WEISS); text(x, z, i, m + 12, f, 2); }
+  }
+  function wandMatch(x, g, l, o, b, h) {
+    const p = [LIVE.p[g.a], LIVE.p[g.b]], z = info ? ['', ''] : p.map(v => zahl(v ?? 0)), lv = !info && spielt(g), zt = info ? '' : lv ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', f = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, u = Math.floor((h - 11) / 2);
+    const rand = lv ? breit(zt) + 12 : 4, a = breit(art(g)) + rand <= b ? art(g) : art(g).split(' ').pop(); x.fillStyle = '#17182a'; x.fillRect(l, o, b, 11); text(x, a, l + 3, o + 2, GOLD);
+    if (lv) { x.fillStyle = ROT; x.fillRect(l + b - breit(zt) - 8, o, breit(zt) + 8, 11); text(x, zt, l + b - breit(zt) - 4, o + 2, WEISS); } else if (art1.status) text(x, zt, l + b - breit(zt) - 3, o + 2, GRAU);
+    wandZeile(x, g.a, g.na || g.a, z[0], f(0), l, o + 11, b, u); wandZeile(x, g.b, g.nb || g.b, z[1], f(1), l, o + 11 + u, b, h - 11 - u);
+  }
+  const umbruch = (t, b) => t.split(' ').reduce((l, w) => { const z = l.length ? `${l[l.length - 1]} ${w}` : w; if (l.length && breit(z) > b) l.push(w); else l.splice(-1, 1, z); return l; }, []);
+  function wandInfo(x, zeilen, bildT, farbe, l, o, b, h) {  // Termin, Titel, NFL-Spiel oder Touchdown: Logo oben, Zeilen darunter
+    farbe(x, l, o, b, h); zeilen = zeilen.flatMap(z => umbruch(z[0], b - 6).map(t => [t, z[1], z[2]])); const c = bildT && pixel(bildT), g = zeilen.map(([t, , max]) => passend(t, b - 6, max || 1)), hoch = g.reduce((s, v) => s + 7 * v + 3, 0) - 3, mitLogo = !!bildT && hoch + 32 <= h; let y = o + Math.max(1, Math.round((h - hoch - (mitLogo ? 32 : 0)) / 2));
+    if (mitLogo) { if (c) x.drawImage(c, Math.round(l + b / 2 - 15), y); y += 32; } zeilen.forEach(([t, f], i) => { mittig(x, t, l + b / 2, y, f, g[i]); y += 7 * g[i] + 3; });
+  }
+  const verlauf = (a, z) => (x, l, o, b, h) => { const v = x.createLinearGradient(l, o, l, o + h); v.addColorStop(0, a); v.addColorStop(1, z); x.fillStyle = v; x.fillRect(l, o, b, h); }, teamGrund = t => verlauf(misch(bg(t), .62), misch(bg(t), .14));
+  function wandTafel(x, [f, d], ...r) {
+    if (f === matchBlock) return wandMatch(x, d, ...r);
+    if (f === uhrBlock) return wandInfo(x, [[d.titel, GOLD], [rest(d.ms), WEISS, 2], [`${d.o}, ${d.u}`.trim(), GRAU]], d.bild || 'BNFL', verlauf('#2c2380', '#0d0b28'), ...r);
+    if (f === titelBlock) return wandInfo(x, [[d.titel, GOLD], [d.t, WEISS, 2]], d.t, teamGrund(d.t), ...r);
+    if (f === nflBlock) return wandInfo(x, [['NFL', GRAU], [`${d.a.k} - ${d.h.k}`, WEISS, 2], [`${tagK(+d.d)} ${d.fest ? zeitK(+d.d) : ''}`.trim(), GOLD]], '', verlauf('#1d4a8f', '#0b1c38'), ...r);
+    if (f === tdBlock) return wandInfo(x, [[`Touchdown ${d.t}`, GOLD], ['+' + zahl(d.p), GRUEN, 2], [wer(d), WEISS]], d.t, teamGrund(d.t), ...r);
+    wandInfo(x, [['BNFL', WEISS, 2], [info ? `Saison ${jetzt}` : `Week ${woche()}`, GOLD]], 'BNFL', verlauf('#2c2380', '#0d0b28'), ...r);
+  }
+  function maleWand() {
+    const {c, r, b, h, l, o, w, t} = wp, n = c * r, blaetter = Math.max(1, Math.ceil(tafeln.length / n)), s = seite % blaetter, k = tafeln.slice(s * n, s * n + n), dazu = info ? [[kopfBlock]] : [[kopfBlock], ...tds.slice(0, 6).map(d => [tdBlock, d])], z = leer(b, h), x = z.getContext('2d');
+    for (let i = 0; k.length < Math.min(n, c * Math.ceil(k.length / c)) && i < dazu.length; i++) k.push(dazu[(seite + i) % dazu.length]);  // freie Plaetze: BNFL-Tafel und die letzten Touchdowns im Wechsel
+    const reihen = Math.ceil(k.length / c), teil = (i, m, g) => Math.round(i * (g + 2) / m); wandArt(Math.floor((w + 2) / c) - 2, Math.floor((t + 2) / reihen) - 2);
+    k.forEach((y, i) => { const q = Math.floor(i / c), m = Math.min(c, k.length - q * c), j = i % c, L = teil(j, m, w), O = teil(q, reihen, t), W = teil(j + 1, m, w) - 2 - L, T = teil(q + 1, reihen, t) - 2 - O; x.save(); x.beginPath(); x.rect(l + L, o + O, W, T); x.clip(); wandTafel(x, y, l + L, o + O, W, T); x.restore(); });
+    grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster();
+  }
+  function maleWandTD(dt) {  // Touchdown ueber die ganze Wand: erst blinkt TOUCHDOWN, dann stehen Team, Punkte und Spieler
+    const s = schau; s.t += dt; if (s.t > 8.6) { schau = null; neuMalen = true; return; } const i = s.t < 2.6 ? ruhig.matches ? 0 : Math.floor(s.t * 4) % 2 : 2; if (i === s.stand && !neuMalen) return; s.stand = i; neuMalen = false;
+    const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'), d = s.d, c = pixel(d.t), a = i === 1 ? 1 : .4; verlauf(misch(bg(d.t), a), misch(bg(d.t), a * .5))(x, 0, 0, b, h);
+    const zeilen = i < 2 ? [['TOUCHDOWN', i ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], [wer(d), WEISS, 4], [d.was, GRAU, 3]], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
+    const hoch = g.reduce((q, v) => q + hz(v), 0), f = Math.max(1, Math.floor((t - hoch - 6) / 30)), mit = Math.min(f, Math.floor(w / 40)); let y = o + Math.max(2, Math.round((t - hoch - 30 * mit) / 2)); x.imageSmoothingEnabled = false; if (c) x.drawImage(c, Math.round(l + w / 2 - 15 * mit), y, 30 * mit, 30 * mit); y += 30 * mit + 6;
+    zeilen.forEach(([v, q], n) => { if (i < 2) mittig(x, v, l + w / 2 + g[n], y + g[n], '#000000', g[n]); mittig(x, v, l + w / 2, y, q, g[n]); y += hz(g[n]); }); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster();
+  }
   let z0 = 0; function takt(t) {
-    requestAnimationFrame(takt); if (t - z0 < 15) return; const dt = Math.min(.1, (t - z0) / 1000); z0 = t; if (kasten.hidden || !band || !maske || document.hidden) return;
+    requestAnimationFrame(takt); if (t - z0 < 15) return; const dt = Math.min(buehne ? 1 : .1, (t - z0) / 1000); z0 = t; if (kasten.hidden || !band || !maske || document.hidden) return;
     if (info && Math.floor(uhr() / 1000) !== tick) { tick = Math.floor(uhr() / 1000); baue(); }
-    if (!schau && schlange.length) starteTD(schlange.shift()); if (schau) { maleTD(dt); return; }
+    if (!schau && schlange.length) starteTD(schlange.shift()); if (buehne) { if (!wp) return; if (schau) return maleWandTD(dt); if ((seitZeit += dt) > 8) { seitZeit = 0; seite++; neuMalen = true; } if (neuMalen) { neuMalen = false; maleWand(); } return; } if (schau) { maleTD(dt); return; }
     if (ruhig.matches) { if ((blatt += dt) > 6) { blatt = 0; const n = bloecke.findIndex(b => b.l > weg % lang); weg = bloecke[Math.max(0, n)].l; neuMalen = true; } } else if (!halt) weg = (weg + dt * TEMPO) % lang;
     const s = Math.floor(weg); if (s !== letzt || neuMalen) { letzt = s; neuMalen = false; maleBand(); }
   }
@@ -167,15 +225,15 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   feld.addEventListener('click', e => { const b = e.target.closest('[data-lw]'); if (!b) return; const [k, w] = b.dataset.lw.split('|'); wahl[k] = w; merke(); masse(); dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll')); maleFeld(); feld.querySelector(`[data-lw="${k}|${w}"]`).focus({preventScroll: true}); });
   document.addEventListener('pointerdown', e => { if (!feld.contains(e.target) && !rad.contains(e.target)) feldZu(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !feld.hidden) { feldZu(); rad.focus({preventScroll: true}); } }); addEventListener('resize', feldZu);
 
-  // ---------- Vollbild: nur das Band, gross in der Mitte. Der Bildschirm bleibt dabei an, wenn der Browser das kann
+  // ---------- Vollbild oeffnen und schliessen. Der Bildschirm bleibt dabei an, wenn der Browser das kann
   function gross() {
     if (buehne || document.querySelector('dialog[open]')) return; feldZu(); const d = buehne = document.createElement('dialog'); d.id = 'ledbuehne'; d.setAttribute('aria-label', 'LED-Anzeige im Vollbild'); d.innerHTML = `<button type="button" aria-label="Vollbild schließen">${IK('<path d="M5 5l14 14M19 5L5 19"/>', 24)}</button>${ton ? `<div class="lbt2">${tonKnopf()}${regler()}</div>` : ''}`;
     kasten.style.height = kasten.offsetHeight + 'px'; document.body.append(d); d.prepend(tafel); d.showModal(); d.focus(); let ruhe = 0, wach = null, war = false;
     const zeig = () => { d.classList.add('da'); clearTimeout(ruhe); ruhe = setTimeout(() => d.classList.remove('da'), 3500); }, licht = async () => { try { if (!document.hidden && d.open) wach = await navigator.wakeLock?.request('screen'); if (!d.open) wach?.release(); } catch {} };
     const voll = () => { if (document.fullscreenElement === d) war = true; else if (war && d.open) d.close(); setTimeout(masse, 60); };
     d.addEventListener('pointermove', zeig); d.addEventListener('pointerdown', zeig); d.addEventListener('keydown', zeig); d.querySelector('button').addEventListener('click', () => d.close()); document.addEventListener('visibilitychange', licht); document.addEventListener('fullscreenchange', voll);
-    d.addEventListener('close', () => { buehne = null; clearTimeout(ruhe); document.removeEventListener('visibilitychange', licht); document.removeEventListener('fullscreenchange', voll); wach?.release().catch(() => {}); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); platz.append(tafel); kasten.style.height = ''; d.remove(); halt = false; masse(); kasten.querySelector('[data-led=voll]').focus({preventScroll: true}); });
-    halt = false; zeig(); licht(); masse(); d.requestFullscreen?.({navigationUI: 'hide'}).catch(() => {});
+    d.addEventListener('close', () => { buehne = wp = null; if (schau) schau = null; clearTimeout(ruhe); document.removeEventListener('visibilitychange', licht); document.removeEventListener('fullscreenchange', voll); wach?.release().catch(() => {}); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); platz.append(tafel); kasten.style.height = ''; d.remove(); halt = false; masse(); kasten.querySelector('[data-led=voll]').focus({preventScroll: true}); });
+    halt = false; seite = seitZeit = 0; if (schau) schau.stand = -1; zeig(); licht(); masse(); d.requestFullscreen?.({navigationUI: 'hide'}).catch(() => {});
   }
   kasten.querySelector('[data-led=voll]').addEventListener('click', gross);
 
