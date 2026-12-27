@@ -58,7 +58,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
   const MF = {aus: ROT, frag: '#b86a00', news: '#1d4a8f'}; let status = [], news = [], meldZeit = 0, meldLauf = false;
   const ruhigGrund = (x, t, l, o, b, h) => { const v = x.createLinearGradient(l, 0, l + Math.min(b, 170), 0); v.addColorStop(0, misch(bg(t), .5)); v.addColorStop(.3, misch(bg(t), .2)); v.addColorStop(1, misch(bg(t), .09)); x.fillStyle = v; x.fillRect(l, o, b, h); };  // hinter viel Text dunkler
   function meldBlock(x, l, d) {
-    const k = breit(d.kopf) + 10, e = d.q ? breit(d.q) + 10 : 0, n = breit(d.name), b = 36 + Math.max(n + 7 + breit(d.t) + e, breit(d.text)) + 8; x.fillStyle = MF[d.art]; x.fillRect(l, 0, k, H); text(x, d.kopf, l + 5, 11, WEISS); ruhigGrund(x, d.t, l + k, 0, b, H); const c = pixel(d.t), i = l + k + 36; if (c) x.drawImage(c, l + k + 1, -1);
+    const kg = d.kopf.length < 2 ? 2 : 1, k = breit(d.kopf, kg) + 10, e = d.q ? breit(d.q) + 10 : 0, n = breit(d.name), b = 36 + Math.max(n + 7 + breit(d.t) + e, breit(d.text)) + 8; x.fillStyle = MF[d.art]; x.fillRect(l, 0, k, H); text(x, d.kopf, l + 5, kg > 1 ? 7 : 11, WEISS, kg); ruhigGrund(x, d.t, l + k, 0, b, H); const c = pixel(d.t), i = l + k + 36; if (c) x.drawImage(c, l + k + 1, -1);
     text(x, d.name, i, 4, GOLD); text(x, d.t, i + n + 7, 4, WEISS); if (d.q) text(x, d.q, i + n + 7 + breit(d.t) + 10, 4, GRAU); text(x, d.text, i, 16, WEISS); return k + b;
   }
   // Laeuft ein NFL-Spiel, bleiben nur Ausfaelle und frische News, keine Spielberichte
@@ -98,7 +98,7 @@ window.LAUFBAND = ({O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X,
     const rein = (f, g, ...y) => { if (q > 8300) return; const b = f(x, q, ...y); bloecke.push({l: q, b, g, href: y[0]?.href}); q += b + 3; q += trenner(x, q) + 3; };
     rein(kopfBlock); let s; const dazu = meldListe(); if (info) { const n = infos(); tafeln = n; n.forEach(([f, d, g]) => rein(f, g, d)); s = n.map(([f, d]) => f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
     else { tafeln = l.map(g => [matchBlock, g]); l.forEach(g => rein(matchBlock, g, g)); tds.slice(0, 6).forEach(d => rein(tdBlock, l.find(g => g.a === d.t || g.b === d.t), d)); s = l.map(g => `${g.na || g.a} ${zahl(LIVE.p[g.a] ?? 0)} gegen ${g.nb || g.b} ${zahl(LIVE.p[g.b] ?? 0)}`).join(', ') + '.'; }
-    dazu.forEach(d => rein(meldBlock, null, d)); if (dazu.length) s += ' ' + dazu.map(d => `${d.kopf}: ${d.name}, ${d.t}. ${d.text}`).join(' ').replace(/([^.]) (?=News:|OUT:|Fraglich:)/g, '$1. ');
+    dazu.forEach(d => rein(meldBlock, null, d)); if (dazu.length) s += ' ' + dazu.map(d => `${d.kopf}: ${d.name}, ${d.t}. ${d.text}`).join(' ').replace(/([^.]) (?=News:|OUT:|[QD]:)/g, '$1. ');
     // Zweites Band fuer die LED-Wand: ohne die Matches, denn die stehen dort auf den Tafeln
     tickBl = []; tickLang = 0; if (buehne) { const y = tickBand ??= leer(9000, H), v = y.getContext('2d'); v.clearRect(0, 0, 9000, H); let p = 0; const l2 = [...(info ? [] : tds.slice(0, 6).map(d => [tdBlock, d])), ...dazu.map(d => [meldBlock, d])]; if (l2.length) for (const [f, d] of [[kopfBlock], ...l2]) { if (p > 8300) break; tickBl.push(p); p += f(v, p, d) + 3; p += trenner(v, p) + 3; } tickLang = p; }
     band = c; lang = q; if (lesen.textContent !== s) lesen.textContent = s; neuMalen = true; if (buehne) wandMasse();
