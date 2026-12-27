@@ -308,7 +308,7 @@ function kader(t) {
   const k = SL?.kader[t]; if (!k) return '';
   const s = Math.max(...Object.keys(SL.liga).map(Number)), sum = {};
   for (const w of Object.values(SL.w[s] || {})) for (const [id, p] of w[t]?.[2] || []) { const x = sum[id] ??= [0, 0]; x[0] += p; x[1]++; }
-  const liste = (l, k2) => `<ul class="kader ${k2}" style="${farbe(t)}">${l.map(id => `<li>${spName(id)}<b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
+  const liste = (l, k2) => `<ul class="kader ${k2}" style="${farbe(t)}">${l.map(id => `<li><span${profil(id)}>${spName(id)}</span><b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
   const bank = [...k[1]].sort((a, b) => POS.indexOf(sp(a)[1]) - POS.indexOf(sp(b)[1]) || (sum[b]?.[0] || 0) - (sum[a]?.[0] || 0));
   return `<section class="band"><div class="hkz"><h2>Kader ${s}</h2><a class="knopf" href="${url('trade', 'kader', t)}">Kader und Stats</a></div><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0], 'start')}</div><div><h3>Bank</h3>${liste(bank, 'ersatz')}${k[2].length ? `<h3 style="margin-top:22px">Verletztenliste</h3>${liste(k[2], 'ersatz')}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
 }
@@ -392,6 +392,8 @@ const S = {};
 const NFLF = Object.fromEntries(`ARI 97233F FFB612 FFFFFF|ATL A71930 101010 FFFFFF|BAL 241773 9E7C0C FFFFFF|BUF 00338D C60C30 FFFFFF|CAR 0085CA 101820 FFFFFF|CHI 0B162A C83803 FFFFFF|CIN FB4F14 101010 101010|CLE 311D00 FF3C00 FFFFFF|DAL 003594 869397 FFFFFF|DEN FB4F14 002244 FFFFFF|DET 0076B6 B0B7BC FFFFFF|GB 203731 FFB612 FFFFFF|HOU 03202F A71930 FFFFFF|IND 002C5F FFFFFF FFFFFF|JAX 006778 D7A22A FFFFFF|KC E31837 FFB81C FFFFFF|LAC 0080C6 FFC20E FFFFFF|LAR 003594 FFA300 FFFFFF|LV 101010 A5ACAF FFFFFF|MIA 008E97 FC4C02 FFFFFF|MIN 4F2683 FFC62F FFFFFF|NE 002244 C60C30 FFFFFF|NO 101820 D3BC8D D3BC8D|NYG 0B2265 A71930 FFFFFF|NYJ 125740 FFFFFF FFFFFF|PHI 004C54 A5ACAF FFFFFF|PIT 101820 FFB612 FFB612|SEA 002244 69BE28 FFFFFF|SF AA0000 B3995D FFFFFF|TB D50A0A 34302B FFFFFF|TEN 4B92DB C8102E FFFFFF|WAS 5A1414 FFB612 FFB612`.split('|').map(z => { const [k, ...f] = z.split(' '); return [k, f.map(x => '#' + x)]; }));
 // Spielerfoto unveraendert aus Sleeper, Defenses zeigen den 2D-Helm ihres NFL-Teams (id ist dort das Teamkuerzel), so gross wie der Kopf auf den Fotos
 const HELM = 'https://cdn.jsdelivr.net/gh/josephjefe/NFL-Helmets@a508f151d9605375d4f0bfdd06e10aa163e4c3c6/Helmet%20Images/';
+// Name samt Zeile darunter oeffnet das Spielerprofil, genau wie das Foto (Klick und Tastatur in presse.js)
+const profil = id => id && id !== '0' ? ` data-psp="${esc(id)}" role="button" tabindex="0" title="Spielerprofil öffnen"` : '';
 function spielerBild(id, p, t, gross) {
   const def = p === 'DEF', bild = def ? `${HELM}${esc({LAR: 'LA', JAC: 'JAX', WSH: 'WAS'}[id] || id)}_right.png` : `https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg`;
   const da = BILD.da(bild);  // schon geladen: sofort zeigen, ohne Einblenden
@@ -401,12 +403,12 @@ const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, log
 // Trade-Center mit Evaluator, Team-Analyse und Kadern: steht in trade.js
 const TC = window.TC = window.TRADE({spielerBild, draftVon, S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
 // NFL-Spielplan und Anstosszeiten der Spieler: steht in nfl.js
-window.NF = window.NFLPLAN({LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
-window.AUFCHECK = window.CHECK({LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
+window.NF = window.NFLPLAN({profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
+window.AUFCHECK = window.CHECK({profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.webp" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
-window.MF = window.MATCH({SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
+window.MF = window.MATCH({profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
 const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN});

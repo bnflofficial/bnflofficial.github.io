@@ -1258,3 +1258,7 @@ main table tr[style]>td>.t .logo.logo[src*="CHEESIES-W7"]{-webkit-mask:linear-gr
 /* Aufstellung: Punkte im dunklen Kaestchen, Anstosszeit im hellen, wie im Match-Fenster */
 .nfl.aus .ap.ap{flex:none;box-sizing:border-box;min-width:86px;padding:7px 11px;border-radius:11px;border:1px solid #ffffff3d;background:#070b1cc4;color:#fff;font-size:25px;line-height:1;text-align:center}.nfl.aus .ap.lv{color:#ff6377;border-color:#ff4d63;background:#1c0610d9}.nfl.aus .ap.zt{min-width:0;padding:8px 11px;font-size:18px;background:#e9eefb;border-color:#fff;color:#141c3a}.ap.zt i{font-style:normal;color:#3d4d86;margin-right:2px}.nfl.aus .bank>span:not(.bf){padding-right:0}
 @media(max-width:700px){.nfl.aus .ap.ap{min-width:0;padding:6px 9px;font-size:20px}.nfl.aus .ap.zt{padding:6px 8px;font-size:15px}}
+/* Name oeffnet das Spielerprofil wie das Foto */
+span[data-psp]{cursor:pointer}span[data-psp]:hover>b,.kader span[data-psp]:hover{text-decoration:underline;text-underline-offset:3px}span[data-psp]:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}.kader li>span[data-psp]{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+/* Handy: Das Foto ragt links aus dem Balken, das News-Zeichen bleibt ganz im Balken */
+@media(max-width:700px){.ms:not(.r)>.bf.pn::after{left:12px}.nfl .bf.pn::after{left:10px}}

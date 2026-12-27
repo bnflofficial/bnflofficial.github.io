@@ -46,6 +46,8 @@ window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, s
     const b = e.target.closest('.bf[data-pid]'); if (b && !b.closest('a,button,summary,.pfe,[data-tc]')) TC.oeffne(b.dataset.pid);  // Foto antippen oeffnet das Spielerprofil
   });
 
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('span[data-psp]')) { e.preventDefault(); TC.oeffne(e.target.dataset.psp); } });
+
   // ---------- News-Seite je Team
   const VERL = {Out: 'Fällt aus', IR: 'Verletztenliste', PUP: 'Verletztenliste', Doubtful: 'Einsatz sehr fraglich', Questionable: 'Einsatz fraglich', Sus: 'Gesperrt', DNR: 'Fällt aus', NA: 'Nicht verfügbar'}, KOERPER = {Ankle: 'Knöchel', Knee: 'Knie', Hamstring: 'Oberschenkel', Quadriceps: 'Oberschenkel', Thigh: 'Oberschenkel', Shoulder: 'Schulter', Concussion: 'Gehirnerschütterung', Groin: 'Leiste', Calf: 'Wade', Foot: 'Fuß', Back: 'Rücken', Hip: 'Hüfte', Toe: 'Zeh', Hand: 'Hand', Wrist: 'Handgelenk', Elbow: 'Ellenbogen', Ribs: 'Rippen', Rib: 'Rippen', Neck: 'Nacken', Illness: 'Krankheit', Achilles: 'Achillessehne', Finger: 'Finger', Thumb: 'Daumen', Chest: 'Brust', Oblique: 'Bauchmuskel', Abdomen: 'Bauch', Pectoral: 'Brustmuskel', Forearm: 'Unterarm', Arm: 'Arm', Heel: 'Ferse', Shin: 'Schienbein', Leg: 'Bein'};
   const hier = () => /^#news(-|$)/.test(location.hash), ich = () => window.Cloud?.wer?.team, spieler = t => (SL.kader[t] || []).flat().filter(id => id && id !== '0');
