@@ -72,7 +72,7 @@ window.CHECK = ({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, log
     const moeglich = [s.w, s.w + 1].filter(w => w <= ENDE), roh = w => lager[w]?.m?.[nr(t)], fertig = w => roh(w) && lager[w].plan && roh(w).alle.every(id => { const k = NF.team(id), g = k && NF.inWoche(w, k); return !g || g.st !== 'pre'; });
     // Haben alle Spieler des Teams ihr Spiel schon begonnen, zaehlt die naechste Woche
     let w = moeglich.includes(+wahl) ? +wahl : s.w; if (!+wahl && fertig(s.w) && moeglich[1] && !FAN.probe.an(t, s.w)) w = moeglich[1];
-    lade(w); const L = lager[w], r = roh(w); if (!r) return kopf(`<p aria-live="polite">${L.fehler ? 'Sleeper ist gerade nicht erreichbar. Versuche es in einer Minute noch einmal.' : 'Deine Aufstellung wird geladen …'}</p>`);
+    lade(w); const L = lager[w], r = roh(w); if (!r) return kopf(`<p aria-live="polite">${L.fehler ? 'Die Aufstellung ist gerade nicht erreichbar. Versuche es in einer Minute noch einmal.' : 'Deine Aufstellung wird geladen …'}</p>`);
     const reserve = ST.ir(t), st = r.st.map((id, i) => ({...info(id, w), platz: PLATZ[i] || ''})), bank = r.alle.filter(id => !r.st.includes(id)).map(id => ({...info(id, w), res: reserve.includes(id)}));
     if (probe) { const frei = st.filter(x => !x.zu && x.id !== '0'); [['Spielfrei', 2], ['Fällt aus', 2], ['Einsatz fraglich', 1]].forEach(([text, stufe], i) => { if (frei[i]) Object.assign(frei[i], {text, stufe, ...(i ? {} : {g: null, gegen: '', wann: ''})}); }); if (frei[3]) Object.assign(frei[3], {id: '0', stufe: 2, text: 'Nicht besetzt'}); }
     const rot = st.filter(x => x.stufe === 2), gelb = st.filter(x => x.stufe === 1), offen = st.filter(x => x.g && !x.zu), naechst = Math.min(...offen.map(x => +x.g.d));

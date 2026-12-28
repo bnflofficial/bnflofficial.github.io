@@ -45,9 +45,9 @@ window.FAN = (() => {
   // Unsere Aufstellung einer Woche: gespeichert, sonst die der letzten Woche davor, ganz am Anfang einmalig die aus Sleeper. Wer nicht mehr im Kader ist, hinterlaesst einen leeren Platz
   // Probekader fuer den Punktevergleich mit Sleeper: nur Spieler aus einem einzigen NFL-Spiel, die in der Liga unter Vertrag stehen, denn nur fuer die gibt Sleeper Liga-Punkte heraus.
   // Der echte Kader und die echte Aufstellung bleiben unberuehrt, die Probe hat ein eigenes Fach im Speicher
-  const PROBE = {t: HAUPT, w: 16, spiel: ['JAX', 'DAL'], st: ['7523', '12490', '7588', '6786', '9487', '9480', '8137', '11533', 'JAX', '6118'], bank: ['3294', '5947', '11783', '6806', '13394', '11786', 'DAL', '5840']}, PK = 'bnfl-v2-probe-aus', slP = {};
+  const PROBE = {t: HAUPT, w: 16, spiel: ['JAX', 'DAL'], st: ['7523', '12490', '7588', '6786', '9487', '9480', '8137', '11533', 'JAX', '6118'], bank: ['3294', '5947', '11783', '6806', '13394', '11786', 'DAL', '5840']}, PK = 'bnfl-v2-probe-aus';
   const probeAn = (t, w) => { try { return !window.TEST && t === PROBE.t && +w === PROBE.w && !localStorage.getItem(PK); } catch { return false; } }, stamm = t => SL.roster[jetzt][Object.keys(TEAM).find(n => TEAM[n] === t)] || t, fach = (t, w) => probeAn(t, w) ? `${t} Probe` : stamm(t);  // gespeichert wird unter dem Namen aus sleeper.js, nicht unter dem Anzeigenamen
-  const probe = {woche: PROBE.w, gibt: (t, w) => !window.TEST && t === PROBE.t && +w === PROBE.w, an: probeAn, spiel: PROBE.spiel, sleeper: w => slP[w],
+  const probe = {woche: PROBE.w, gibt: (t, w) => !window.TEST && t === PROBE.t && +w === PROBE.w, an: probeAn, spiel: PROBE.spiel,
     // Alle drei Rechnungen frisch und gleichzeitig: Punkte von Sleeper, unsere Regeln mit Sleeper-Statistik, unsere Regeln mit ESPN-Statistik
     hole: async w => {
       const frisch = u => holeEcht(u, {cache: 'no-store'}).then(r => { if (!r.ok) throw r.status; return r.json(); }), ids = [...PROBE.st, ...PROBE.bank], g = NF.inWoche(w, PROBE.spiel[0]), nur = f => Object.fromEntries(ids.map(id => [id, f(id)]));
@@ -64,7 +64,6 @@ window.FAN = (() => {
   const aktiv = (t, w) => probeAn(t, w) ? [...PROBE.st, ...PROBE.bank] : window.MARKT?.aktiv(MARKT.nr(t), w) || roh[w]?.[t]?.alle;
   async function setzeEin(l, w) {
     await window.MARKT?.bereit().catch(() => {}); const d = lies(), ab = d.ab ??= (SL.fertig[jetzt] || 0) + 1; if (w < ab) return l;
-    slP[w] = Object.assign({}, ...l.map(y => y.players_points || {}));  // Punkte, die Sleeper selbst vergibt
     const pkt = await statistik(w).catch(() => null), korr = E().korr[w] || {};
     for (const y of l) {
       const t = TEAM[y.roster_id], k = fach(t, w); if (probeAn(t, w)) { y.players = [...PROBE.st, ...PROBE.bank]; y.starters = [...PROBE.st]; } else y.players = MARKT.alle(y.roster_id, w) || y.players; const alle = y.players || []; if (!alle.length) continue;
@@ -75,9 +74,16 @@ window.FAN = (() => {
     return l;
   }
   const WEG = new RegExp(`/v1/league/${liga}/matchups/(\\d+)$`);
-  // Die Kaderabfrage (Trade-Center) bekommt die eigenen Kader
-  const eigeneKader = async r => new Response(JSON.stringify((await r.json()).map(y => { const n = String(y.roster_id), k = MARKT.alle(n, 99); return k ? {...y, players: k, starters: stand(TEAM[n], ab()) || y.starters, reserve: [...MARKT.d.ir[n]]} : y; })), {headers: {'Content-Type': 'application/json'}});
-  window.fetch = async (u, o) => { if (u === `https://api.sleeper.app/v1/league/${liga}/traded_picks`) { await MARKT.bereit().catch(() => {}); if (MARKT.d?.picks) return new Response(JSON.stringify(MARKT.d.picks.map(([j, r, v, b]) => ({season: String(j), round: r, roster_id: +v, owner_id: +b}))), {headers: {'Content-Type': 'application/json'}}); } if (u === `https://api.sleeper.app/v1/league/${liga}/rosters`) { await MARKT.bereit().catch(() => {}); const r = await holeEcht(u, o); return r.ok ? eigeneKader(r) : r; } const w = +(typeof u === 'string' && WEG.exec(u)?.[1]); if (!w) return holeEcht(u, o); const r = await holeEcht(u, o); if (!r.ok) return r; return new Response(JSON.stringify(await setzeEin(await r.json(), w)), {headers: {'Content-Type': 'application/json'}}); };
+  // Die Liga kommt nur aus unserer App: Matchups ab der ersten eigenen Week, Kader, Picks und Regeln. Danach wird Sleeper nicht gefragt, es liefert nur Spielerdaten und Bilder
+  const LIGA = `https://api.sleeper.app/v1/league/${liga}`, ausApp = o => new Response(JSON.stringify(o), {headers: {'Content-Type': 'application/json'}});
+  const eigeneWoche = w => { if (!MARKT.d || w < ab()) return null; const l = Object.keys(TEAM).map(n => ({roster_id: +n, players: MARKT.alle(n, w), starters: MARKT.d.saat?.st?.[n] || [], players_points: {}, points: 0, custom_points: null})); return l.every(y => y.players) ? l : null; };
+  window.fetch = async (u, o) => {
+    if (typeof u !== 'string' || !u.startsWith(LIGA)) return holeEcht(u, o); await MARKT.bereit().catch(() => {}); const D = MARKT.d, w = +WEG.exec(u)?.[1];
+    if (u === LIGA && D) return ausApp({league_id: liga, season: String(jetzt), scoring_settings: {...PUNKTESYSTEM}});
+    if (u === `${LIGA}/traded_picks` && D?.picks) return ausApp(D.picks.map(([j, r, v, b]) => ({season: String(j), round: r, roster_id: +v, owner_id: +b})));
+    if (u === `${LIGA}/rosters` && D) return ausApp(Object.keys(TEAM).map(n => ({roster_id: +n, players: MARKT.alle(n, 99) || [], starters: stand(TEAM[n], ab()) || [], reserve: [...D.ir[n]]})));
+    if (!w) return holeEcht(u, o); const l = eigeneWoche(w); if (l) return ausApp(await setzeEin(l, w)); const r = await holeEcht(u, o); return r.ok ? ausApp(await setzeEin(await r.json(), w)) : r;
+  };
 
   const ab = () => lies().ab ?? (SL.fertig[jetzt] || 0) + 1;
   // ---------- Tauschen

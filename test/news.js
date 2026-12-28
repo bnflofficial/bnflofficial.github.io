@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-29', 'Ausfallsicher: Punkte und Aufstellungen laufen weiter, wenn eine Datenquelle ausfällt', '#match'],
     ['2026-12-28', 'Matchup: Tipp auf die Week öffnet alle Weeks der Saison', '#match'],
     ['2026-12-28', 'Home-Button in der oberen Leiste', '#start'],
     ['2026-12-28', 'Matchup luftiger, Farbrand nur noch bei Spielern, die noch spielen', '#match'],

@@ -9,7 +9,7 @@ window.TRADE = A => {
   const saison = Math.max(0, ...Object.keys(SL?.liga || {}).map(Number)), teamVon = Object.fromEntries(Object.entries(SL?.roster?.[saison] || {}).map(([i, t]) => [i, t])), TEAMS = Object.values(teamVon).sort();
 
   // ---------- Daten holen, im Browser eine Stunde merken
-  let M = null, ROH = null, laedt = null, fehler = '';
+  let M = null, ROH = null, laedt = null, fehler = '', wieder = 0;  // wieder: nach einem Fehlschlag fruehestens dann noch einmal
   const setze = x => { ROH = structuredClone(x); return rechne(x); };
   // Nach Trades und Zugaengen in dieser App: Kader und Picks austauschen und neu rechnen, ohne alles neu zu laden
   addEventListener('bnfl-markt', () => { if (!ROH || !MARKT.d) return; const d = MARKT.d; for (const n in d.kader) ROH.kader[teamVon[n]] = {l: [...d.kader[n], ...d.ir[n]], s: (ROH.kader[teamVon[n]]?.s || []).filter(i => d.kader[n].includes(i)), ir: [...d.ir[n]]}; if (d.picks) ROH.picks = d.picks.map(([j, r, v, b]) => [j, r, teamVon[v], teamVon[b]]); M = rechne(structuredClone(ROH)); if (location.hash.startsWith('#trade') && !document.querySelector('dialog[open]')) neu(); });
@@ -39,9 +39,9 @@ window.TRADE = A => {
   }
   const wochenstand = () => new Promise(ok => { const s = document.createElement('script'); s.src = '../werte.js?t=' + Math.floor(Date.now() / FRISCH); s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
   function lade(neu) {
-    if (laedt || M && !neu && Date.now() - M.z < FRISCH) return laedt;
+    if (laedt || M && !neu && Date.now() - M.z < FRISCH) return laedt; if (!neu && Date.now() < wieder) return Promise.resolve();
     if (!M && !neu) try { const x = JSON.parse(localStorage.getItem(KEY)); if (x?.v === VERSION && x.saison === saison && Date.now() - x.z < FRISCH) return laedt = wochenstand().then(() => { M = setze(x); }).finally(() => { laedt = null; if (location.hash.startsWith('#trade')) zeige(true); }); } catch {}
-    fehler = ''; return laedt = Promise.all([hole(), wochenstand()]).then(([x]) => { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch {} M = setze(x); }).catch(e => { console.warn('Trade-Center:', e); fehler = M ? '' : 'Die Daten von Sleeper sind gerade nicht erreichbar.'; }).finally(() => { laedt = null; if (location.hash.startsWith('#trade')) zeige(true); });
+    fehler = ''; return laedt = Promise.all([hole(), wochenstand()]).then(([x]) => { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch {} M = setze(x); }).catch(e => { console.warn('Trade-Center:', e); wieder = Date.now() + 6e4; if (!M) try { const x = JSON.parse(localStorage.getItem(KEY)); if (x?.v === VERSION && x.saison === saison) M = setze(x); } catch {} fehler = M ? '' : 'Die Spielerdaten sind gerade nicht erreichbar.'; }).finally(() => { laedt = null; if (location.hash.startsWith('#trade')) zeige(true); });
   }
 
   // ---------- Ein Wert je Spieler: der Gesamtwert aus dem Ranking. Alle Ansichten benutzen nur ihn

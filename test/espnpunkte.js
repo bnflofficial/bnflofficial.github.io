@@ -28,14 +28,17 @@ window.ESPNP = (() => {
     for (const d of dr) for (const p of d.plays || []) if (!da.has(p.id)) { da.add(p.id); zuege.push(p); }
     for (const p of zuege) {
       let x = p.text || ''; if (/REVERSED\./.test(x)) x = x.slice(x.lastIndexOf('REVERSED.') + 9); const typ = p.type?.text || ''; if (/No Play/i.test(x)) continue;
-      const o = id2k[p.start?.team?.id], g = geg(o); if (!o) continue; let m;
+      const o = id2k[p.start?.team?.id], g = geg(o); if (!o) continue; let m, verteidigt = false;
       if (m = FG.exec(x)) { const y = +m[2], st = y < 20 ? '0_19' : y < 30 ? '20_29' : y < 40 ? '30_39' : y < 50 ? '40_49' : y < 60 ? '50_59' : '60p'; /^good/i.test(m[3]) ? gib(o, m[1], 'fgm_' + st) : gib(o, m[1], 'fgmiss'); }
       if (m = XP.exec(x)) { const t = voll(o, m[1]) ? o : g; gib(t, m[1], /^good/i.test(m[2]) ? 'xpm' : 'xpmiss'); }
       if (m = ZWEI.exec(x)) { if (m[2] === 'pass') { gib(o, m[1], 'pass_2pt'); gib(o, m[3], 'rec_2pt'); } else gib(o, m[1], 'rush_2pt'); }
       if (/BLOCKED/i.test(x) && (m = BLK.exec(x))) { const t = voll(o, m[1]) ? o : g; plus(def[t], 'blk_kick'); gib(t, m[1], 'idp_blk_kick'); }
       const kick = /Kickoff|Punt|Field Goal/.test(typ) || / punts | kicks |field goal/.test(x), int = /INTERCEPTED/.test(x);
       if (int && /Touchdown/.test(typ) && /TOUCHDOWN/.test(x)) { gib(o, PASS.exec(x)?.[1], 'pass_int_td'); }
-      if (!kick && /TOUCHDOWN/.test(x) && (int || /Fumble/.test(typ)) && /Return Touchdown/.test(typ)) { plus(def[g], 'def_td'); const wer = [...x.split('TOUCHDOWN')[0].matchAll(ALLE)].map(y => y[1]).reverse().find(y => voll(g, y)); gib(g, wer, 'idp_def_td'); }
+      if (!kick && /TOUCHDOWN/.test(x) && (int || /Fumble/.test(typ)) && /Return Touchdown|Opp Fumble Recovery/.test(typ)) { verteidigt = true; plus(def[g], 'def_td'); const wer = [...x.split('TOUCHDOWN')[0].matchAll(ALLE)].map(y => y[1]).reverse().find(y => voll(g, y)); gib(g, wer, 'idp_def_td'); }
+      // Zweipunkt-Rueckgabe der Defense und Touchdowns nach geblockten Kicks
+      if (/DEFENSIVE TWO-POINT ATTEMPT.*SUCCEEDS/.test(x)) plus(def[verteidigt ? o : g], 'def_2pt');
+      if (/^Blocked .*Touchdown/.test(typ)) { plus(def[g], 'def_st_td'); if (!BLK.test(x)) plus(def[g], 'blk_kick'); }
       if (m = SACK.exec(x)) { const l = [...m[2].matchAll(ALLE)].map(y => y[1]); if (/split/.test(m[2]) || l.length === 1) l.forEach(y => gib(g, y, 'idp_sack_yd', -m[1] / l.length)); }
       if (/SAFETY/.test(x)) { plus(def[g], 'safe'); const l = [...x.matchAll(/\(([^)]*)\)/g)].map(y => y[1].match(ALLE)?.[0]).filter(y => voll(g, y)); gib(g, l.at(-1), 'idp_safe'); }
       // Tackles bei Kicks zaehlen nicht als Tackles der Defense
@@ -46,8 +49,9 @@ window.ESPNP = (() => {
         if (def[rt] && rt !== verlierer) { if (!kick) gib(rt, rec[2], 'idp_fum_rec'); plus(def[rt], kick ? 'def_st_fum_rec' : 'fum_rec'); } }
     }
     for (const d of dr) { const o = kz(d.team?.abbreviation), g = geg(o); if (!g || !d.result) continue; const vierter = [...(d.plays || [])].reverse().find(p => p.start?.down); if (d.result === 'DOWNS' || /^(INT|FUMBLE)/.test(d.result) && vierter?.start.down === 4 && !/Punt|Field Goal/.test(vierter.type?.text) && !/ punts | field goal/.test(vierter.text)) plus(def[g], 'def_4_and_stop'); if (d.result === 'PUNT' && d.offensivePlays <= 3) plus(def[g], 'def_3_and_out'); }
-    for (const k of T) { const p = score[geg(k)]; def[k][`pts_allow_${p === 0 ? '0' : p < 7 ? '1_6' : p < 14 ? '7_13' : p < 21 ? '14_20' : p < 28 ? '21_27' : p < 35 ? '28_34' : '35p'}`] = 1; }
-    return {sp, def, letzter: zuege.reduce((a, p) => p.wallclock > a ? p.wallclock : a, '')};
+    // Touchdowns und Safeties der gegnerischen Defense zaehlen nicht als zugelassene Punkte
+    for (const k of T) { const a = def[geg(k)], p = Math.max(0, score[geg(k)] - 6 * (a.def_td || 0) - 2 * (a.safe || 0) - 2 * (a.def_2pt || 0)); def[k][`pts_allow_${p === 0 ? '0' : p < 7 ? '1_6' : p < 14 ? '7_13' : p < 21 ? '14_20' : p < 28 ? '21_27' : p < 35 ? '28_34' : '35p'}`] = 1; }
+    return {sp, def, ende: s.header.competitions[0].status?.type?.state === "post", hat: [...da].map(String), letzter: zuege.reduce((a, p) => p.wallclock > a ? p.wallclock : a, '')};
   }
   // Spieler suchen: erst der genaue Name, sonst passender Vorname (Mitch und Mitchell) und gleicher Nachname, wenn das im Team eindeutig ist
   function finde(r, t, name, istDef) {

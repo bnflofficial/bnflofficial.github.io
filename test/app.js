@@ -366,7 +366,7 @@ function zeigeLive() {
   document.querySelectorAll('[data-live]').forEach(e => { const [w, t] = e.dataset.live.split('|'); e.textContent = da && +w === LIVE.w && t in LIVE.p ? zahl(LIVE.p[t]) : ''; });
   document.querySelectorAll('[data-livechip]').forEach(e => { e.hidden = !(da && +e.dataset.livechip === LIVE.w); const w = LIVE.w, aus = window.NF?.geladen(w) && NF.liste(w).every(g => g.st === 'post'); e.textContent = aus ? 'Endstand' : LIVE.laeuft ? 'Live' : 'Vorläufig'; e.classList.toggle('an', LIVE.laeuft && !aus); });
   document.getElementById('swoche')?.classList.toggle('live', LIVE.laeuft && LIVE.w === woche);
-  document.querySelectorAll('[data-livestand]').forEach(e => { e.hidden = !da; if (da) e.textContent = `${LIVE.laeuft ? 'Live-Punkte' : 'Vorläufige Punkte'} von Sleeper, Stand ${LIVE.zeit.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr.`; });
+  document.querySelectorAll('[data-livestand]').forEach(e => { e.hidden = !da; if (da) e.textContent = `${LIVE.laeuft ? 'Live-Punkte' : 'Vorläufige Punkte'} von ${QUELLE.wer}, Stand ${LIVE.zeit.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr.`; });
 }
 // Sleeper gibt den Matchup-Stand nur jede Minute neu heraus, die Spielerstatistiken alle paar Sekunden. Laeuft etwas, rechnen wir die Punkte der Starter
 // deshalb selbst mit den Punkteregeln der Liga aus. Sind die Statistiken aelter als zweieinhalb Minuten, gilt wieder der Matchup-Stand
@@ -390,10 +390,10 @@ async function ladeLive() {
   const id = SL?.liga[jetzt], l = O.filter(g => g.s === jetzt); if (!id || !l.length || document.hidden) return;
   const w = l.some(g => g.w === woche) ? woche : Math.min(...l.map(g => g.w)), hole = p => fetch('https://api.sleeper.app/v1/' + p).then(r => { if (!r.ok) throw r.status; return r.json(); });
   try {
-    const [st, m] = await Promise.all([hole('state/nfl'), hole(`league/${id}/matchups/${w}`)]);
+    const [st, m] = await Promise.all([NF.bereit().catch(() => null), hole(`league/${id}/matchups/${w}`)]);
     LIVE.m = Object.fromEntries(m.map(x => [SL.roster[jetzt][x.roster_id], {fest: x.custom_points, p: +(x.points ?? 0), pp: x.players_points || {}}]));
     LIVE.st = Object.fromEntries(m.map(x => [SL.roster[jetzt][x.roster_id], (x.starters || []).filter(q => q && q !== '0')]));
-    LIVE.w = w; livePunkte(); LIVE.zeit = new Date(); LIVE.laeuft = +st.season === jetzt && st.season_type === 'regular' && st.week === w; zeigeLive(); dispatchEvent(new Event('bnfl-live'));
+    LIVE.w = w; livePunkte(); LIVE.zeit = new Date(); LIVE.laeuft = st?.jahr === jetzt && st.w === w; zeigeLive(); dispatchEvent(new Event('bnfl-live'));
   } catch {}  // ohne Sleeper bleibt die Seite einfach bei den Daten aus daten.js
 }
 
