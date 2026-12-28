@@ -661,7 +661,8 @@ const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">$
 // Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
 // Laufende Week der BNFL: die frueheste mit offenen Spielen, nach der Saison die letzte gespielte
 const woche = (l => l.length ? Math.min(...l) : Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)))(O.filter(g => g.s === jetzt).map(g => g.w));
-{ const a = document.getElementById('swoche'); if (a) { a.href = url('saison', jetzt, 'spiele', woche); a.innerHTML = `Week <b>${woche}</b>`; } }
+{ const a = document.getElementById('swoche'); if (a) { a.href = '#match';  // fuehrt direkt zum Match des eingeloggten Coaches
+   a.innerHTML = `Week <b>${woche}</b>`; } }
 const MENUE = (() => {
   const kopf = document.querySelector('body > header'), leiste = kopf.querySelector('nav'), feld = document.createElement('div');
   let offen = null, uhr = 0, finger = false; feld.className = 'menue'; feld.id = 'menue'; feld.hidden = true; kopf.append(feld);
@@ -691,7 +692,7 @@ const MENUE = (() => {
   const schnell = kopf.querySelector('.schnell'), griffe = [...leiste.querySelectorAll('a'), ...schnell.querySelectorAll('[data-k]')], amGriff = n => griffe.some(a => a.contains(n));
   griffe.forEach(a => { a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', 'menue');
     a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spaeter(() => auf(a), offen ? 60 : 110); });
-    a.addEventListener('click', e => { if (finger) { e.preventDefault(); offen === a ? zu() : auf(a); } else zu(); }); });
+    a.addEventListener('click', e => { if (finger && a.id !== 'swoche') { e.preventDefault(); offen === a ? zu() : auf(a); } else { zu(); if (a.id === 'swoche') scrollTo(0, 0); } }); });
   addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' || e.pointerType === 'pen'; if (offen && !feld.contains(e.target) && !amGriff(e.target)) zu(); }, true);
   for (const x of [leiste, schnell, feld]) x.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') spaeter(zu, 220); });
   feld.addEventListener('pointerenter', () => clearTimeout(uhr));
@@ -712,7 +713,7 @@ function zeige(behalten) {
   const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  { const an = {swoche: k === 'match' && +p[1] === jetzt && +p[2] === woche || k === 'saison' && +p[1] === jetzt && p[2] === 'spiele' && (!p[3] || +p[3] === woche), saufst: k === 'aufstellung'}; for (const id in an) { const a = document.getElementById(id); an[id] ? a?.setAttribute('aria-current', 'page') : a?.removeAttribute('aria-current'); } }
+  { const an = {swoche: k === 'match' && (!p[1] || +p[1] === jetzt && +p[2] === woche) || k === 'saison' && +p[1] === jetzt && p[2] === 'spiele' && (!p[3] || +p[3] === woche), saufst: k === 'aufstellung'}; for (const id in an) { const a = document.getElementById(id); an[id] ? a?.setAttribute('aria-current', 'page') : a?.removeAttribute('aria-current'); } }
   document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`.toUpperCase();
   const gleich = (k === 'saison' || k === 'draft' || k === 'nfl' || k === 'match') && letzteSeite === k || k === 'duell' && letzteSeite === k;
   // Jede Tabelle bekommt ihren eigenen Wischbereich, damit nie die ganze Seite breiter wird als das Handy
