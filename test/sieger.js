@@ -1,7 +1,8 @@
 'use strict';
-// Hauptbanner der Startseite: Road to ... und die Sieger der laufenden Saison im Wechsel, dazu ein Pop-up beim ersten Besuch.
+// Hauptbanner der Startseite: Week, Ergebnisse, Road to ..., Sieger und Anlaesse im Wechsel, dazu ein Pop-up beim ersten Besuch.
+// Die Infokarten baut app.js (infos), die Knoepfe darunter schalten um. Mehrere Karten einer Gruppe teilen sich einen Knopf.
 // Neue Titel erscheinen von selbst, sobald sie feststehen. Trades und Termine kommen aus anlass.js.
-window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN}) => {
+window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN, infos}) => {
   const TAKT = 9000, ruhig = matchMedia('(prefers-reduced-motion:reduce)');
   let aktuell = 0, pause = ruhig.matches, uhr = 0;
 
@@ -24,26 +25,27 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN})
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel
   const neues = window.NEUES?.({esc}); let liste = [], fertig = false;
-  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t), karten = () => { const l = alle(), n = AN?.liste().length || 0; const k = neues?.karte(); if (k) l.splice(n, 0, k); return l; }, ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
+  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t), kurz = x => x.gruppe || (x.led ? 'Neu' : x.art === 'trade' ? 'Trade' : x.t ? 'Sieger' : x.name),
+    karten = () => { const i = infos(), an = AN?.liste() || [], w = i.filter(x => x.key === 'info|week'), k = neues?.karte(); return [...w, ...an, {road: true, key: 'road', gruppe: 'Road to', aria: 'Road to'}, ...titel(), ...i.filter(x => !w.includes(x)), ...(k ? [k] : [])]; }, ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
   const banner = vorbei => {
-    liste = karten(); if (!liste.length) return roadTo(vorbei); aktuell %= liste.length + 1;
-    return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${[`<div class="sgi">${roadTo(vorbei)}</div>`, ...liste.map(x => x.led ? `<div class="sgi"><div class="sgs ledk"></div></div>` : `<div class="sgi"><a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a></div>`)].join('')}</div>
-      <div class="sgn"><button type="button" class="sgz" data-sg="pause"></button>${['Road to', ...liste.map(x => x.t ? `${x.name}: ${x.t}` : x.aria)].map((n, i) => `<button type="button" data-sg="${i}" aria-label="${esc(n)}"><i></i></button>`).join('')}</div></section>`;
+    liste = karten(); aktuell %= liste.length; const g = [...new Set(liste.map(kurz))];
+    return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${liste.map(x => `<div class="sgi">${x.road ? roadTo(vorbei) : x.info ? x.html : x.led ? '<div class="sgs ledk"></div>' : `<a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a>`}</div>`).join('')}</div>
+      <nav class="sgn wahl" aria-label="Banner umschalten">${g.map(n => { const z = liste.filter(x => kurz(x) === n).length; return `<button type="button" data-sg="${esc(n)}">${esc(n)}${z > 1 ? `<i>${z}</i>` : ''}</button>`; }).join('')}<button type="button" class="sgz" data-sg="pause"></button></nav></section>`;
   };
   const kasten = () => document.querySelector('.sg');
-  const fuelle = i => { const x = liste[i - 1], a = x && kasten()?.querySelectorAll('.sgi')[i]?.firstElementChild; if (a && !a.firstChild) x.led ? neues.baue(a) : a.innerHTML = szene(x); };
+  const fuelle = i => { const x = liste[i], a = x && !x.info && !x.road && kasten()?.querySelectorAll('.sgi')[i]?.firstElementChild; if (a && !a.firstChild) x.led ? neues.baue(a) : a.innerHTML = szene(x); };
   function zeig(i) {
-    const k = kasten(); if (!k) return; const n = liste.length + 1; aktuell = (i + n) % n; fuelle(aktuell);
-    k.querySelectorAll('.sgi').forEach((e, j) => { e.classList.toggle('an', j === aktuell); e.inert = j !== aktuell; }); neues?.zeig(k.querySelector('.ledk'), !!liste[aktuell - 1]?.led);
-    k.querySelectorAll('.sgn [data-sg]:not(.sgz)').forEach((b, j) => j === aktuell ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); takt();
+    const k = kasten(); if (!k) return; const n = liste.length; aktuell = (i + n) % n; fuelle(aktuell);
+    k.querySelectorAll('.sgi').forEach((e, j) => { e.classList.toggle('an', j === aktuell); e.inert = j !== aktuell; }); neues?.zeig(k.querySelector('.ledk'), !!liste[aktuell]?.led);
+    k.querySelectorAll('.sgn [data-sg]:not(.sgz)').forEach(b => b.dataset.sg === kurz(liste[aktuell]) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); takt();
   }
   function takt() {
     clearTimeout(uhr); const k = kasten(); if (!k) return; k.classList.toggle('halt', pause);
     const z = k.querySelector('.sgz'); z.setAttribute('aria-label', pause ? 'Wechsel starten' : 'Wechsel anhalten'); z.classList.toggle('los', pause);
     if (!pause) uhr = setTimeout(() => { const f = kasten(); if (!f) return; if (document.hidden || document.querySelector('dialog[open]') || f.matches(':hover') && matchMedia('(hover:hover)').matches || f.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) return takt(); zeig(aktuell + 1); }, TAKT);
-    setTimeout(() => fuelle((aktuell + 1) % (liste.length + 1)), 1500);
+    setTimeout(() => fuelle((aktuell + 1) % liste.length), 1500);
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-sg]'); if (!b) return; if (b.dataset.sg === 'pause') { pause = !pause; takt(); } else { pause = true; zeig(+b.dataset.sg); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-sg]'); if (!b) return; if (b.dataset.sg === 'pause') { pause = !pause; takt(); } else { const l = liste.flatMap((x, i) => kurz(x) === b.dataset.sg ? [i] : []); pause = true; zeig(l[(l.indexOf(aktuell) + 1) % l.length]); } });
   // Am Handy wischen
   let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { x0 = e.target.closest?.('.sgr') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, {passive: true});
   document.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0, h = Math.abs(e.changedTouches[0].clientY - y0); x0 = null; if (Math.abs(d) > 45 && h < 60) zeig(aktuell + (d < 0 ? 1 : -1)); }, {passive: true});
@@ -61,10 +63,10 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN})
   }
   // Erst zeigen, was schon da ist, dann mit frischen Trades von Sleeper ergaenzen. Frische Anlaesse stehen beim ersten Aufruf vorn
   const keys = l => l.map(x => x.key).join();
-  function frisch() { const k = document.querySelector('.sg') || main()?.querySelector(':scope > .road'), l = karten(); if (!k || keys(l) === keys(liste)) return; const an = liste[aktuell - 1]?.key; k.outerHTML = banner(!!TITEL[jetzt]?.bb); aktuell = 1 + liste.findIndex(x => x.key === an); if (kasten()) zeig(aktuell); }
+  function frisch() { const k = document.querySelector('.sg') || main()?.querySelector(':scope > .road'), l = karten(); if (!k || keys(l) === keys(liste)) return; const an = liste[aktuell]?.key; k.outerHTML = banner(!!TITEL[jetzt]?.bb); aktuell = Math.max(0, liste.findIndex(x => x.key === an)); if (kasten()) zeig(aktuell); }
   const main = () => document.getElementById('inhalt'), da = () => !!document.querySelector('.sg');
   const start = () => { const heim = main()?.querySelector(':scope > .sg, :scope > .road'); if (!heim) return clearTimeout(uhr); if (kasten()) zeig(aktuell);
-    Promise.all([AN?.hole(), new Promise(r => setTimeout(r, 900))]).then(() => { frisch(); if (!da() || document.querySelector('dialog[open]')) return; if (!fertig && !pause && liste[0]?.html) { fertig = true; zeig(1); } popup(liste.filter(x => !x.led && !gesehen.has(x.key))); }); };
+    Promise.all([AN?.hole(), new Promise(r => setTimeout(r, 900))]).then(() => { frisch(); if (!da() || document.querySelector('dialog[open]')) return; const neu = liste.findIndex(x => !x.info && x.html); if (!fertig && !pause && neu >= 0) { fertig = true; zeig(neu); } popup(liste.filter(x => !x.led && !x.info && !x.road && !gesehen.has(x.key))); }); };
   // Bleibt die Startseite offen (z. B. als App am Handy), holt sie sich beim Zurueckkommen nach einer Stunde den neuen Stand samt neuen Titeln
   const geladen = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - geladen > 36e5 && document.querySelector('.sg, .road') && !document.querySelector('dialog[open]')) location.reload(); });
   return {titel, alle, banner, start, popup, vergiss: () => { gesehen.clear(); try { localStorage.removeItem(KEY); } catch {} }};

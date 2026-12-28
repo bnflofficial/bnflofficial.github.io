@@ -36,6 +36,7 @@ window.TOOLS = A => {
     const {p, l, j: pj} = phase(), n = l[l.indexOf(p) + 1] || {name: wtext.off[0], offen: true, k: 'off'}, tag = pj === (j || pj), zeigJ = p.k === 'zu' ? pj + 1 : pj;  // sind Trades geschlossen, zaehlt schon die naechste Saison
     const was = !p.bis ? '' : n.k === 'kd' || p.k === 'kd' ? (p.k === 'kd' ? 'Keeperday in' : 'Schließt in') : p.offen && n.offen ? 'Endet mit dem Draft in' : p.offen ? 'Schließt in' : 'Öffnet in';
     const kopf = tag ? `<div class="tfk"><div><p class="tfs"><i></i>${p.offen ? 'Trades sind offen' : 'Trades sind geschlossen'}</p><h2>${p.name}</h2><p>${p.text}</p></div><div class="tfu">${p.bis ? `<small>${was}</small>${uhrHTML(p.bis)}<small>${wann(p.k === 'off' && p.bis !== termine(pj).keeperday || p.k === 'rs' ? p.bis - 1 : p.bis, p.k === 'kd' || p.k === 'vd')}</small>` : `<b class="folgt">${p.k === 'kd' ? 'Der Termin für den Keeperday folgt' : 'Der Termin für den Draft folgt'}</b>`}</div></div>` : `<h2>Tradefenster ${j}</h2>`;
+    if (ganz === 'kurz') return `<div class="inf trades tf ${p.offen ? 'auf' : 'zu'}">${kopf}<p class="wahl"><a class="knopf" href="${url('trade')}">Zum Trade-Center</a><a class="knopf" href="${url('saison')}">Alle Tradefenster</a></p></div>`;
     return `<section class="band tf ${tag ? p.offen ? 'auf' : 'zu' : ''}">${kopf}${ganz ? X.leiste(j || zeigJ) : `<h3 class="tfj">Alle Tradefenster ${zeigJ}</h3>${X.leiste(zeigJ)}`}</section>`;
   };
   function ticke() {
@@ -89,7 +90,7 @@ window.TOOLS = A => {
   };
   X.chanceStart = () => { if (!X.chanceOffen()) return ''; const w = wochen(jetzt).at(-1);
     rechne(jetzt, w).then(({n, r}) => { const z = document.getElementById('pcstart'); if (z) z.innerHTML = [...n].sort((a, b) => r[b].po - r[a].po).map(t => `<a href="${url('saison', jetzt, 'chance')}" style="${farbe(t)};${ton(r[t].po)}">${logo(t, 60)}<span>${esc(t)}</span><b>${pz(r[t].po, r[t])}</b></a>`).join(''); });
-    return `<section class="band"><div class="kopf"><h2>Playoff-Chance vor Week ${w}</h2><a href="${url('saison', jetzt, 'chance')}">Alle Szenarien</a></div><div class="pcg" id="pcstart"><p class="leise">Wird berechnet …</p></div></section>`; };
+    return {titel: `Playoff-Chance vor Week ${w}`, link: [url('saison', jetzt, 'chance'), 'Alle Szenarien'], html: '<div class="pcg" id="pcstart"><p class="leise">Wird berechnet …</p></div>'}; };
 
   // ---------- Rookie Keeper Spot
   const rksSaison = Math.max(0, ...Object.keys(SL?.draft || {}).filter(s => SL.draft[s].length && SL.rookies?.[s]).map(Number));

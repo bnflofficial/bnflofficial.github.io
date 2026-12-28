@@ -424,37 +424,37 @@ window.EINSTELLUNGEN({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => zei
 window.MF = window.MATCH({S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
-const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN});
+const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN, infos: () => infos()});
 const bestmarken = s => {
   const sg = G.filter(g => g.s === s); if (!sg.length) return ''; const top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
   const sieger = g => esc(nameIn(g.pa > g.pb ? g.a : g.b, s)), verl = g => esc(nameIn(g.pa > g.pb ? g.b : g.a, s));
   return `<section class="band b"><h2>Bestmarken der Saison ${s}</h2>${zahlen([[`Höchster Score: ${sieger(top)} in Week ${top.w}`, pkt(Math.max(top.pa, top.pb), s)], [`Höchster Sieg: ${sieger(hoch)} gegen ${verl(hoch)}`, '+' + pkt(Math.abs(hoch.pa - hoch.pb), s)], [`Knappster Sieg: ${sieger(eng)} gegen ${verl(eng)}`, '+' + pkt(Math.abs(eng.pa - eng.pb), s)]])}</section>`;
 };
-S.start = () => {
-
-  const tab = tabS(jetzt), t = TITEL[jetzt], offen = O.filter(g => g.s === jetzt);
-  const letzte = Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)), last = G.filter(g => g.s === jetzt && g.w === letzte);
-  let tafel, kopf, text;
-  if (t?.bb) {
-    const f = G.find(g => g.s === jetzt && g.bb); tafel = [f];
-    kopf = `${t.bb} gewinnen ${bowl(jetzt)}`; text = `${pkt(Math.max(f.pa, f.pb), jetzt)} zu ${pkt(Math.min(f.pa, f.pb), jetzt)} im Finale der Saison ${jetzt}.`;
-  } else if (offen.length) {
-    const w = Math.min(...offen.map(g => g.w)), l = offen.filter(g => g.w === w), po = l.filter(g => g.typ === 'PO');
-    tafel = (po.length ? po : l.filter(g => g.tag).concat(l.filter(g => !g.tag))).slice(0, 2);
-    kopf = po.length ? (w === 16 ? 'Conference Championships' : runde(jetzt, w, 'PO')) : `Week ${w}`;
-    text = w === 16 ? `Vier Teams sind übrig. Die Sieger aus Week 16 spielen in Week 17 um ${bowl(jetzt)}.` : w === 17 ? `Das Finale der Saison ${jetzt}.` : `Die nächsten Spiele der Saison ${jetzt}.`;
-  } else { tafel = last.slice(0, 2); kopf = `Saison ${jetzt}`; text = `Stand nach Week ${letzte}.`; }
-  const rest = offen.filter(g => !tafel.includes(g) && g.w === tafel[0].w);
-  return `${MEINS.html()}${SG.banner(!!t?.bb)}
-  <section class="band b"><h1>${esc(kopf)}</h1><p>${esc(text)}</p></section>
-  <section class="duelle">${tafel.map(g => duellTafel(g)).join('')}</section><p class="leise livestand" data-livestand hidden></p>
-  ${X.chanceStart()}
-  ${rest.length ? `<section class="band"><h2>Außerdem in Week ${tafel[0].w}</h2>${spiele(rest)}</section>` : ''}
-  <section class="band f"><div class="kopf"><h2>Ergebnisse aus Week ${letzte}</h2><a href="${url('saison', jetzt, 'spiele')}">Alle Spiele ${jetzt}</a></div>${spiele(last)}</section>
-  ${TW[jetzt + '|' + letzte] ? `<section class="band"><h2>Team of the Week, Week ${letzte}</h2>${totw(jetzt, letzte)}</section>` : letzteStars() ? `<section class="band"><h2>Spieler der Woche, Week ${letzteStars()}</h2>${stars(jetzt, letzteStars())}</section>` : ''}
-  <section class="band"><div class="kopf"><h2>Divisionen ${jetzt}</h2><a href="${url('saison', jetzt)}">Ganze Tabelle</a></div><div class="g2">${['NORTH', 'WEST', 'SOUTH', 'EAST'].map(d => { const l = gruppe(tab, jetzt, d); return l.length ? `<div><h3><span class="balken ${d}"></span>${l[0].c ? l[0].c + ' ' : ''}${d}</h3>${tabHTML(l, true)}</div>` : ''; }).join('')}</div>${legende(jetzt)}</section>
-  ${X.fenster()}`;
+// Startseite: alles Aktuelle steckt als Karte im Hauptbanner (sieger.js), darunter schalten beschriftete Knoepfe um
+const infos = () => {
+  const offen = O.filter(g => g.s === jetzt), last = G.filter(g => g.s === jetzt), letzte = Math.max(0, ...last.map(g => g.w)), aus = [];
+  const karte = (k, name, titel, text, link, inhalt) => aus.push({info: true, key: `info|${k}`, gruppe: name, aria: titel, html: `<div class="inf ${k}"><div class="ink"><div><h2>${titel}</h2>${text ? `<p>${text}</p>` : ''}</div>${link ? `<a class="knopf" href="${link[0]}">${link[1]}</a>` : ''}</div>${inhalt}</div>`});
+  const paar = (g, gross) => {
+    const seite = (t, p, o) => `<span class="mwt${!g.offen && p < o ? ' v' : ''}" style="${farbe(t, gz(g))}">${logo(t, 110, gz(g))}<i>${esc(nameIn(t, gz(g)))}</i>${g.offen ? liveB(g, t) : `<b>${pkt(p, g.s)}</b>`}</span>`;
+    const c = DIV[g.s]?.[g.a]?.c, was = g.typ === 'PO' ? g.w === 16 && c ? `${c} Championship` : runde(g.s, g.w, g.typ) : pickText(g) || (g.tag || '').split(' ').filter(x => TAG[x]).map(x => TAG[x]).join(', ');
+    return `<a class="inm${gross ? ' gross' : ''}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${seite(g.a, g.pa, g.pb)}${seite(g.b, g.pb, g.pa)}${was || g.offen ? `<small>${esc(was)}${g.offen ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</small>` : ''}</a>`; };
+  const feld = (l, vorn) => `<div class="ing${l.length - vorn.length > 4 && vorn.length ? ' drei' : ''}">${vorn.map(g => paar(g, true)).join('')}${l.filter(g => !vorn.includes(g)).map(g => paar(g)).join('')}</div>`;
+  const wichtig = l => { const po = l.filter(g => g.typ === 'PO'); return (po.length ? po : l.filter(g => g.tag)).slice(0, 2); };
+  if (offen.length) {
+    const w = Math.min(...offen.map(g => g.w)), l = offen.filter(g => g.w === w), po = l.some(g => g.typ === 'PO');
+    karte('week', `Week ${w}`, po ? w === 16 ? 'Conference Championships' : esc(runde(jetzt, w, 'PO')) : `Week ${w}`, po && w === 16 ? `Die Sieger spielen in Week 17 um ${bowl(jetzt)}.` : '', [url('saison', jetzt, 'spiele', w), 'Alle Spiele'], feld(l, wichtig(l)));
+  }
+  const chance = X.chanceStart(true); if (chance) karte('chance', 'Playoff-Chance', chance.titel, '', chance.link, chance.html);
+  // Wie alles im Banner: nur, was hoechstens zwei Wochen alt ist
+  if (letzte && AN.frisch(letzte)) {
+    const l = last.filter(g => g.w === letzte); karte('ergebnisse', 'Ergebnisse', `Ergebnisse aus Week ${letzte}`, '', [url('saison', jetzt, 'spiele', letzte), 'Alle Spiele'], feld(l, []));
+    if (TW[jetzt + '|' + letzte]) karte('totw', 'Team of the Week', `Team of the Week ${letzte}`, '', null, totw(jetzt, letzte));
+    else if (letzteStars()) karte('totw', 'Spieler der Woche', `Spieler der Week ${letzteStars()}`, '', null, stars(jetzt, letzteStars()));
+  }
+  aus.push({info: true, key: 'info|trades', gruppe: 'Trades', aria: 'Tradefenster', html: X.fenster('kurz')});
+  return aus;
 };
+S.start = () => `<h1 class="nur">BNFL</h1>${MEINS.html()}${SG.banner(!!TITEL[jetzt]?.bb)}`;
 
 S.draft = s => {
   s = +s; const js = X.vorschau ? [X.vorschau, ...draftJahre] : draftJahre; if (!js.includes(s)) s = draftJahre[0];
