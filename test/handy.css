@@ -229,3 +229,29 @@ main select,main .knopf{min-height:38px;font-size:15px;padding-block:4px}footer{
 @media(max-width:759px){.mbn{width:calc(100% - 16px);height:74px;margin-top:9px;border-radius:14px}.mah{padding:0 30px 0 50px;gap:1px}.mah.r{padding:0 50px 0 30px}.mah .logo.logo{left:-28px;top:-10px;width:96px;height:96px}.mah.r .logo.logo{right:-28px}.mah b{font-size:13px}.mah strong{font-size:23px}.mah i{gap:2px;margin-top:3px}.mah u{width:7px;height:4px;border-radius:1.5px}.mbn>small{width:40px;padding:5px 0;font-size:10.5px;border-radius:9px}}
 @media(min-width:760px){.mbn>small{width:70px}}
 @media(max-width:759px){.st-n .dv{display:none}.st-b .mh.mh .mei.mei{flex-wrap:nowrap}}@media(max-width:359px){.st-m .st-n.st-n>b{font-size:12.5px}.st-m .st-n.lang>b{font-size:11px}.st-b .mei.mei{padding:0 5px;font-size:10.5px;gap:4px}}
+/* Kopf und Menueleiste auch auf Tablet und PC wie am Handy: oben Logo, Suche, Team und Aktualisieren, die Bedienung unten. --rd haelt beides auf der Breite des Inhalts */
+@media(min-width:760px){
+:root{--sa:max(0px,env(safe-area-inset-bottom) - 12px);--st:env(safe-area-inset-top);--tabs:calc(70px + var(--sa));--rd:max(16px,(100vw - 1240px)/2)}
+html,html.bandoben{scroll-padding-top:calc(76px + var(--band,0px))}html:not(.bandoben){scroll-padding-top:76px}
+body,.mitband body{padding-bottom:var(--tabs)!important}.mitband:not(.bandoben) body{padding-bottom:calc(var(--band,0px) + var(--tabs))!important}
+body>header{top:0;margin-top:0;width:100%!important;max-width:none;box-sizing:border-box;flex-wrap:nowrap!important;column-gap:10px!important;min-height:calc(62px + var(--st));padding:calc(6px + var(--st)) var(--rd) 6px!important;border-radius:0 0 18px 18px!important;border-width:0 0 1px}
+html body>header::before,html body>header>nav:nth-of-type(n),html body>header>.schnell{display:none!important}
+.marke{padding-left:0}#suche{margin-left:auto}body>header .test{display:block;left:auto;right:calc(var(--rd) + 170px);bottom:-10px}
+.lichter{left:var(--rd);right:var(--rd)}
+#leiste#leiste{position:fixed;z-index:6;inset:auto 0 0;display:flex;justify-content:center;gap:8px;box-sizing:border-box;height:var(--tabs);padding:6px var(--rd) calc(6px + var(--sa))}
+#leiste a{position:relative;flex:1 1 0;max-width:220px;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;padding:0 8px;font-size:13px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap}
+#leiste svg{width:26px;height:26px}#leiste a.live svg{color:#ff5a70}#leiste .mps{position:absolute;top:4px;left:calc(50% + 6px)}#leiste#leiste a:not([aria-current]):hover{background:#ffffff1c!important}#leiste a:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#laufband:not(.oben){bottom:var(--tabs)}.mitband:not(.bandoben) :is(.kbar,.taul){bottom:calc(10px + var(--band,0px) + var(--tabs))}.bandoben :is(.kbar,.taul),html:not(.mitband) :is(.kbar,.taul){bottom:calc(10px + var(--tabs))}
+.tzl{bottom:calc(12px + var(--tabs) + var(--band,0px))}.bandoben .tzl{bottom:calc(12px + var(--tabs))}}
+/* Flache Bildschirme (Handy quer): Zeichen und Text nebeneinander */
+@media(min-width:760px) and (max-height:500px){:root{--tabs:calc(46px + var(--sa))}#leiste a{grid-auto-flow:column;align-items:center;gap:7px}#leiste svg{width:20px;height:20px}#leiste .mps{position:static}body>header{min-height:calc(50px + var(--st))}}
+@media print{#leiste#leiste{display:none}}
+@media(min-width:760px){
+#leiste#leiste{border:0;border-top:1px solid #ffffff3d;border-radius:20px 20px 0 0;background:linear-gradient(#ffffff1f,#ffffff08 45%,#ffffff05),color-mix(in srgb,var(--d2,#141c3a) 72%,transparent);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 #ffffff3d,0 -8px 24px #0006}
+.mitband:not(.bandoben) #leiste#leiste{border-radius:0;border-top-color:#ffffff1f}
+#leiste#leiste a{border:1px solid transparent!important;border-radius:16px!important;background:none!important;box-shadow:none!important;color:#dbe3f8;text-shadow:0 1px 2px #0008;transition:background .18s}
+#leiste#leiste a:not([aria-current]):hover{background:#ffffff1c!important}
+#leiste#leiste a[aria-current]{background:linear-gradient(#ffffff2e,#ffffff0a),var(--ak,#6d63ff)!important;border-color:#ffffff59!important;box-shadow:inset 0 1px 0 #ffffff59,0 3px 10px #0005!important;color:#fff}#leiste#leiste a.live[aria-current] svg{color:#fff}
+#laufband:not(.zu) .lbz{position:static;order:-1;flex:none;align-self:stretch;width:34px;height:auto;margin:0;padding:0;border-radius:0;background:#15161d;border-right:2px solid #000;opacity:1}#laufband.zu:not(.oben) .lbz{padding-bottom:0}}
+/* Tablets: Reiter in einer Zeile zum Wischen, mit der Maus brechen sie um */
+@media(min-width:760px) and (pointer:coarse){.unter.unter,.tcn.tcn{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}:is(.unter,.tcn)::-webkit-scrollbar{display:none}:is(.unter.unter,.tcn.tcn) a{flex:none}}

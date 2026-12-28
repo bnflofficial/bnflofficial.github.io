@@ -1,6 +1,6 @@
 'use strict';
-// Hauptmenue am Handy: feste Leiste am unteren Rand, mit dem Daumen erreichbar. Ein Tipp fuehrt direkt auf die Seite, die Unterseiten stehen dort oben als Reiter.
-// Sie spiegelt nur das Menue im Kopf (Text, aktive Seite, Live-Punkt, Mitteilungszahlen). Ab 760 Pixel Breite blendet handy.css sie aus
+// Hauptmenue auf allen Geraeten: feste Leiste am unteren Rand, mit dem Daumen erreichbar. Ein Tipp fuehrt direkt auf die Seite, die Unterseiten stehen dort oben als Reiter.
+// Sie spiegelt nur das Menue im Kopf (Text, aktive Seite, Live-Punkt, Mitteilungszahlen).
 (() => {
   const kopf = document.querySelector('body>header'), i = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const BILD = {
