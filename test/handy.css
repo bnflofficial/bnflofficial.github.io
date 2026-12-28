@@ -97,8 +97,8 @@ footer{padding-block:10px}
 }
 /* Sprache der Reports: DE oder EN */
 .rkopf,.pn0 h3{display:flex;align-items:center;gap:10px}.rspr{display:inline-flex;gap:3px;margin-left:auto;padding:3px;border-radius:99px;border:1px solid var(--knr,#ffffff3d);background:#ffffff12}.rspr button{min-width:42px;min-height:30px;padding:0 10px;border:0;border-radius:99px;background:none;color:#dbe3f8;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}.rspr button[aria-pressed=true]{background:var(--ak,#6d63ff);color:#fff;box-shadow:inset 0 1px 0 #ffffff4d}.rep.wart{opacity:.55}
-/* Schatten hinter den Spielern in der App: weich auslaufend bis zum Bildrand statt dunkler Fleck mit Kante. Ohne live berechnete Filter, sonst wirft das iPhone Bilder aus dem Speicher */
-@media(pointer:coarse){.bf.bf,.bf.bf.def{background:radial-gradient(50% 62% at 50% 72%,#0007,#0006 30%,#0004 52%,#0002 74%,#00000008 90%,#0000)}.bf.bf.def{background:radial-gradient(50% 50%,#0006,#0004 45%,#0002 72%,#0000)}.pfe header>.bf.bf.bf,.pkf header>.bf.bf.bf,.kpk .bf.bf,.sgs .bf.bf{background:none}}
+/* App: kein Schatten hinter den Spielern. Einer in Bildform muesste live berechnet werden, dann wirft das iPhone in langen Listen Bilder aus dem Speicher */
+@media(pointer:coarse){.bf.bf.bf,.bf.bf.bf.def{background:none}}
 /* Spieleruebersicht im Markt: Zeilen wie bei den Matchups, links das Symbol fuer Holen, Waiver oder Trade */
 .wko{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-bottom:12px}.wko h1{margin:0;font-size:30px}.wko p{margin:0;flex:1 1 260px;max-width:none;font-size:14px;color:#c9d6f2}.wko p b{color:#fff}.wko p span{display:block}.wko .wteam{margin:0}
 .wm[data-s=""] .wf{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);margin-bottom:8px}.plf.plf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.plf button{display:inline-flex;align-items:center;gap:6px}.plf svg{width:15px;height:15px;flex:none}
