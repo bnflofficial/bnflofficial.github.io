@@ -677,7 +677,7 @@ const wind = (() => {
 const GRUPPEN = {
   aufstellung: [['aufstellung', 'Aufstellung'], ['news', 'News']],
   teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates']],
-  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-kader', 'Mein Kader'], ['trade', 'Trade bauen'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']]};
+  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['trade', 'TRADE'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']]};
 // Reiter der Saison: zuerst die laufende Week, dann die Tabellen (BNFL, Conferences, Divisionen), danach alles andere aus dem Jahr
 const jahrPunkte = s => { const tab = tabS(s), hat = k => tab.some(r => r[k]); return [...(s === jetzt ? [['week', '#match', `Week ${woche}`]] : []), ['tabelle', url('saison', s, 'tabelle'), 'BNFL'], ...(hat('c') ? [['conf', url('saison', s, 'conf'), 'Conference']] : []), ...(hat('d') ? [['div', url('saison', s, 'div'), 'Division']] : []), ...[['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length ? [['draft', 'Draft']] : [])].map(([k, n]) => [k, url('saison', s, k), n])]; };
 const jahrReiter = (s, an) => { const l = jahrPunkte(s); if (!l.some(x => x[0] === an)) an = 'tabelle'; return `<nav class="unter" aria-label="Saison ${s}">${l.map(([k, h, n]) => `<a href="${h}" ${k === an ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
@@ -742,8 +742,9 @@ const MENUE = (() => {
 function zeige(behalten) {
   // Fruehere Seiten: Kader stehen bei den Teams, der Wert aus dem Ranking steht in der Spieleruebersicht
   { const a = /^#trade-(kader|analyse|ranking)(?:-(.+))?$/.exec(location.hash); if (a) history.replaceState(history.state, '', a[1] !== 'kader' || /^(alle|frei)$/.test(a[2]) ? '#waiver' : a[2] ? '#team-' + a[2] : '#teams'); }
+  if (location.hash === '#waiver-kader') history.replaceState(history.state, '', '#waiver');
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
-  const seite = k === 'team' ? 'teams' : k === 'trade' && p[1] === 'angebote' ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${/^(kader|antraege)$/.test(p[1]) ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
+  const seite = k === 'team' ? 'teams' : k === 'trade' && p[1] === 'angebote' ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${p[1] === 'antraege' ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
   BILD.setze(main, (k === 'saison' ? jahrReiter(saisons.includes(+p[1]) ? +p[1] : jetzt, p[2]) : k === 'match' ? jahrReiter(saisons.includes(+p[1]) ? +p[1] : jetzt, !p[1] || +p[1] === jetzt && +p[2] === woche ? 'week' : 'spiele') : unterreiter(haupt, seite)) + S[k](...p.slice(1).map(x => x || undefined)));
   const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));

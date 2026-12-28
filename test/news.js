@@ -11,6 +11,7 @@ window.NEUES = ({esc}) => {
     ['2026-12-28', 'My Waiver: deine laufenden Anträge als eigener Tab', '#waiver-antraege'],
     ['2026-12-28', 'Players: alle Spieler auf einen Blick im Reiter Markt', '#waiver'],
     ['2026-12-28', 'Reports auf Deutsch oder Englisch', '#news'],
+    ['2026-12-28', 'Trade kompakt auf einer Seite', '#trade'],
     ['2026-12-28', 'Handy: Menü unten, kompakte Seiten'],
     ['2026-12-28', 'Matchups als kompakte Liste ohne Bilder', '#match'],
     ['2026-12-28', 'Updates stehen jetzt im Reiter Liga', '#updates'],
