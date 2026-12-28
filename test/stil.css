@@ -1471,8 +1471,11 @@ body>header nav{gap:6px!important}body>header nav a{min-height:40px;padding:0 16
 /* Aufstellung direkt unter den Teamlogos, Lage und Knöpfe darunter */
 .aufu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px}.aufu p{margin:0;font-weight:700}.aufu .aul{font-size:24px;line-height:1;color:#4fd99a}.aufu .aul.s1{color:var(--gold)}.aufu .aul.s2{color:#ff7b8f}.aufu p b{color:var(--gold);font-variant-numeric:tabular-nums}.aufu .wahl{margin:0 0 0 auto}
 @media(max-width:800px){.aufu .wahl{margin:0;width:100%}}
-/* Mitteilungspunkte: rot = OUT, gelb = Q oder zu erledigen, neonblau = neu */
-:is(.unter,.menue .mli,.schnell,.sgn,body>header>nav) :is(a,button):has(>.mps),#wer{position:relative}
-.mps.mps{position:absolute;z-index:5;top:-11px;right:-7px;display:flex;gap:1px;padding:0;margin:0;pointer-events:none}#wer>.mps{right:auto;left:-10px;top:-9px}#wer>.mps .mp{min-width:18px;height:18px;padding:0 4px;font-size:11px}body>header>nav,.unter.unter{overflow:visible!important}
-.mp{display:grid;place-items:center;box-sizing:border-box;min-width:21px;height:21px;padding:0 5px;border-radius:99px;font-size:13px;font-weight:700;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;color:#fff;background:#e5283c;box-shadow:0 0 0 2px #0b1024,0 0 9px #ff3b50a6}
-.mp.gelb{color:#1c1400;background:#ffcf33;box-shadow:0 0 0 2px #0b1024,0 0 9px #ffcf3380}.mp.blau{color:#00131f;background:#19d3ff;box-shadow:0 0 0 2px #0b1024,0 0 11px #19d3ffcc}.met a.blau b{color:#3fdcff}
+/* Mitteilungspunkte im Knopf: rot = OUT, gelb = Q oder zu erledigen, neonblau = neu. Dunkler Grund, nur die Zahl ist farbig */
+:is(.unter,.menue .mli,.schnell,.sgn,body>header>nav) :is(a,button):has(>.mps){display:inline-flex;align-items:center;justify-content:center;gap:6px}#wer{position:relative}
+.mps.mps{display:inline-flex;flex:none;gap:3px;padding:0;margin:0;pointer-events:none}
+.mp{display:grid;place-items:center;box-sizing:border-box;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font-size:12px;font-weight:700;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;color:#ff8796;background:#090d1fc7}
+.mp.gelb{color:#ffd65c}.mp.blau{color:#3fdcff}.met a.blau b{color:#3fdcff}
+#wer>.mps{position:absolute;z-index:5;left:50%;bottom:1px;transform:translateX(-50%);gap:2px}#wer>.mps .mp{min-width:15px;height:15px;padding:0 3px;font-size:11px;background:#090d1fe6}
+@media(max-width:640px){:is(.unter,.menue .mli,.schnell,.sgn,body>header>nav) :is(a,button):has(>.mps){gap:4px}.mps.mps{gap:2px}.mp{min-width:15px;height:16px;padding:0 4px;font-size:11px}}
+@media(max-width:640px){.unter a:has(>.mps){flex-wrap:wrap;row-gap:2px}body>header>nav:has(.mps){display:flex!important;gap:5px!important}body>header>nav:has(.mps) a{flex:1 1 auto!important;width:auto!important;padding-inline:5px!important;gap:3px;font-size:13px!important;letter-spacing:-.02em}}
