@@ -1,0 +1,6 @@
+/* Roetliche Faerbung, solange Version 2 gebaut und getestet wird. Zum Abschalten die Zeile mit bau.css in index.html entfernen */
+html.bau:root{--bg:#2a1119;--p1:#e0566a;--p2:#c9404f;--leise:#ecccd1;--link:#ffc9d0;--glas:#ffd5da1f;--glas2:#ffd5da17;--rand:#ffc4cc42;--linie:#ffc4cc29;--d1:#260f16;--d2:#3a1922;--d3:#9c4754;--ak:#b8475a}
+html.bau .test{display:inline-block!important;background:#5a1c29;border-color:#ffb3bf;color:#ffdfe4}
+.bauinfo{width:min(1240px,100% - 28px);margin:20px auto 0;padding:9px 16px;text-align:center;font-size:14px;line-height:1.35;color:#ffe3e7;border:1px solid #ffb3bf66;border-radius:18px;background:#7a263680}
+.bauinfo b{color:#fff}
+html.bau :is(select,input:not([type=checkbox],[type=radio],[type=range]),textarea){background-color:#3a1922}
