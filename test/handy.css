@@ -147,3 +147,15 @@ dialog.sk{width:min(720px,94vw);max-width:none;height:min(780px,88dvh);max-heigh
 .skx{top:auto;bottom:calc(16px + var(--sa,0px));width:52px;height:52px;background:#39415cd9}.skx svg{width:26px;height:26px}}
 .skb .skv .logo{width:34px!important;height:34px!important;min-height:0!important;max-height:34px}
 .skr dt{white-space:nowrap}@media(max-width:359px){.skk{grid-template-columns:132px minmax(0,1fr)}.skr dl{gap:6px 9px}.skr dt{font-size:9px}.skr dd{font-size:13px}}
+/* Teamfarben eine Stufe kraeftiger als in stil.css, eine Stelle fuer die ganze Seite */
+@supports(color:oklch(from red l c h)){[style*="--tb:"]{--tr:oklch(from var(--tb) clamp(.32,l,.5) min(calc(c*.78),.122) h);--ts:oklch(from var(--tb) clamp(.54,l,.76) min(calc(c*.92),.165) h)}}
+.st-z:not(.bank,.ir),.st-m:not(.bank,.ir),.nfl li:not(.bank),.kader.start li,.nwl li button,.tau button{background:linear-gradient(var(--ri),color-mix(in srgb,var(--tr) 60%,var(--kf)),color-mix(in srgb,var(--tr) 12%,color-mix(in srgb,#fff 5%,var(--kf))) 64%)}
+/* Players und Verlauf: Logo gezoomt, unten von der Zeile abgeschnitten */
+.pl>li.ver{background:linear-gradient(90deg,color-mix(in srgb,var(--tr,#334) 62%,#ffffff0a),color-mix(in srgb,var(--tr,#334) 34%,#ffffff0a) 55%,color-mix(in srgb,var(--tr,#334) 52%,#ffffff0a))}
+.pl>li>.plt{position:relative;align-self:stretch;display:block;min-width:0}.pl>li>.plt .logo.logo{position:absolute;left:50%;top:3px;width:84px;height:84px;min-height:0;max-width:none;margin-left:-42px}
+.pl>li>.wn{position:relative;z-index:1;text-shadow:0 0 3px #000a}
+.pl>li{grid-template-columns:40px 62px minmax(0,1fr) 76px repeat(4,74px)}
+@media(max-width:759px){.pl>li{grid-template-columns:32px 44px minmax(0,1fr) 44px 38px 46px}.pl>li>.plt .logo.logo{top:2px;width:58px;height:58px;margin-left:-35px}}
+.skv li{position:relative;overflow:hidden;grid-template-columns:52px minmax(0,1fr) auto;padding-left:6px}.skb .skv .logo.logo{position:absolute;left:2px;top:2px;width:60px!important;height:60px!important;max-height:none}.skv li>span{grid-column:2}
+.pl>li>.plw{position:relative;z-index:1}
+@media(max-width:359px){.pl>li{grid-template-columns:29px 38px minmax(0,1fr) 30px 32px 42px;gap:4px}.pl .bf{width:40px;height:36px}.pz{width:28px;height:28px}.pl>li>.plt .logo.logo{width:50px;height:50px;margin-left:-29px}.pl .wn>b{font-size:11.5px}}
