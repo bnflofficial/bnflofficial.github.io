@@ -1,8 +1,10 @@
 'use strict';
 // LED-Karte im Hauptbanner: die neuesten Aenderungen auf der Website, gleiche Leuchtpunkte wie die grosse LED-Anzeige.
-// Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt
+// Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = [
+    ['2026-12-28', 'Angebote und Match direkt auf der Startseite', '#start'],
+    ['2026-12-28', 'Neuer Reiter Markt für Waiver, Trades und Draft', '#waiver'],
     ['2026-12-28', 'LED-Anzeige zum Zuklappen'],
     ['2026-12-28', 'Ruhigere Farben und kürzeres Menü'],
     ['2026-12-28', 'Match-Seite mit Gegner und Feldposition', '#match'],
@@ -19,10 +21,10 @@ window.NEUES = ({esc}) => {
     ['2026-12-27', 'Aufstellungs-Check für Coaches', '#aufstellung'],
     ['2026-12-27', 'LED-Anzeige mit Live-Punkten'],
     ['2026-12-26', 'NFL-Spielplan mit allen BNFL-Spielern', '#nfl'],
-    ['2026-12-26', 'Trade-Evaluator mit Spielerwerten', '#trade']];
-  const ruhig = matchMedia('(prefers-reduced-motion:reduce)'), tag = d => `${d.slice(8)}.${d.slice(5, 7)}.`, frisch = () => Date.now() - Date.parse(LISTE[0][0]) < 14 * 864e5;
+    ['2026-12-26', 'Trade-Evaluator mit Spielerwerten', '#trade']].filter(x => Date.now() - Date.parse(x[0]) < 14 * 864e5);
+  const ruhig = matchMedia('(prefers-reduced-motion:reduce)'), tag = d => `${d.slice(8)}.${d.slice(5, 7)}.`, frisch = () => LISTE.length > 0;
   let b = null, lauf = 0;
-  const karte = () => ({led: true, art: 'ledk', key: 'neues', stil: '', aria: 'Neu auf der Website'});
+  const karte = () => LISTE.length && ({led: true, art: 'ledk', key: 'neues', stil: '', aria: 'Neu auf der Website'});
   // Passt ein Text nicht in eine Zeile, wird er an den Leerzeichen umbrochen
   const zeilen = (L, t, max) => t.split(' ').reduce((l, w) => { const n = l.length - 1, v = l[n] ? `${l[n]} ${w}` : w; if (L.breit(v) <= max || !l[n]) l[n] = v; else l.push(w); return l; }, ['']);
   function baue(el) {

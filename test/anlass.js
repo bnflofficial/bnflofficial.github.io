@@ -77,5 +77,7 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, 
     const z = TITEL[jetzt]; if (z?.afc && z.bfc && !z.bb) { const ms = Z.berlin(...Z.nflDo(jetzt, 17)); l2.push({art: 'trade duellbanner', key: `finale|${jetzt}`, name: `Finale um ${bowl(jetzt)}`, aria: `${bowl(jetzt)}: ${z.afc} gegen ${z.bfc}`, stil: farbe(z.afc), href: url('saison', jetzt, 'playoffs'), knopf: 'Zu den Playoffs', html: () => duellSzene(z.afc, z.bfc, ms), rang: 0}); }
     return l2.sort((a, b) => a.rang - b.rang);
   }
-  return {hole, liste: () => [...trades().map(tradeAnlass), ...termine()]};
+  // Titel bleiben zwei Wochen im Banner, gerechnet ab dem Dienstag nach der entscheidenden Week
+  const frisch = w => !C || !Z || uhr() - Z.berlin(...Z.nflDo(jetzt, w + 1)) + 2 * TAG < 14 * TAG;
+  return {hole, frisch, liste: () => [...trades().map(tradeAnlass), ...termine()]};
 };

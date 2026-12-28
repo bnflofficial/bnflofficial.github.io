@@ -121,7 +121,6 @@ window.TRADE = A => {
   const V = {a: '', b: '', ga: [], gb: [], t: '', p: '', sort: 'wert', ab: true};
   const bild = (id, p) => `<span class="sf">${A.spielerBild(id, p, besitzer(id))}</span>`;
   const INJ = {Questionable: 'fraglich', Doubtful: 'sehr fraglich', Out: 'fällt aus', IR: 'verletzt (IR)', PUP: 'verletzt (PUP)', Sus: 'gesperrt', NA: 'nicht dabei'}, verl = x => x.inj ? `<span class="tcv">${esc(INJ[x.inj] || x.inj)}</span>` : '';
-  const kopf = (an, arg) => `<nav class="wahl tcn" aria-label="Trade-Center">${[['', 'Trade Evaluator'], ['angebote', `Angebote${window.MARKT?.anMich(C?.wer?.team) ? ` ${MARKT.anMich(C.wer.team)}` : ''}`], ['analyse', 'Meine Team-Analyse'], ['kader', 'Kader und Stats'], ['ranking', 'Ranking']].map(([k, n]) => `<a href="${url('trade', ...(k ? [k] : []))}" ${an === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
   const quelle = () => `<p class="leise tcq">${M.stand ? `Ranking vom ${new Date(M.stand.ab + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'long'})}${M.stand.woche ? `, nach Week ${M.stand.woche}` : ''}. Neu berechnet wird jeden Dienstag. ` : ''}Kader und Stats von heute, ${new Date(M.z).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr. Kader und Stats: Sleeper. Alter: <a href="https://fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a>. <button type="button" class="tcl" data-tc="neu">Neu laden</button></p>`;
   const optionen = (wahl, l = TEAMS) => l.map(t => `<option ${t === wahl ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const zeile = (i, an, attr) => { const v = wz(wert(i)); if (istPick(i)) { const p = PK(i); return `<li><button type="button" ${attr} aria-pressed="${an}"><span class="tcr">R${p.r}</span><span><b>${pickName(i)}</b><small>ca. Spieler ${M.pickRang(p.r)} bis ${M.pickRang(p.r) + 15}${p.von !== V.a && p.von !== V.b || !attr.includes(`data-s="${p.von === V.a ? 'a' : 'b'}"`) ? `, von ${esc(p.von)}` : ''}</small></span><em>${v}</em></button></li>`; }
@@ -316,7 +315,7 @@ window.TRADE = A => {
   // ---------- Seite und Bedienung
   const AN = window.ANGEBOTE({...A, TEAMS, V, wz, wert, geladen: () => !!M, sp: i => SL.spieler[i] || [M?.P[i]?.n || i, M?.P[i]?.p || '', M?.P[i]?.v || ''], stufe: (a, b, ga, gb) => { const d = bilanz(ga, gb).d; return stufeVon(Math.abs(d), d > 0 ? a : b); }});
   S.trade = (ansicht = '', arg) => {
-    const an = ['angebote', 'analyse', 'kader', 'ranking'].includes(ansicht) ? ansicht : '', h = `<section class="band b"><h1>Trade-Center</h1><p>Spielerwerte nach den Regeln der BNFL: 16 Teams, 6 Punkte je Pass-TD, 3 Keeper und RKS.</p></section>${kopf(an)}`;
+    const an = ['angebote', 'analyse', 'kader', 'ranking'].includes(ansicht) ? ansicht : '', h = `<h1 class="nur">${{'': 'Trade Evaluator', angebote: 'Trade-Angebote', analyse: 'Team-Analyse', kader: 'Kader und Stats', ranking: 'Ranking'}[an]}</h1>`;
     if (!SL?.liga) return h + '<section class="band"><p>Die Daten von Sleeper fehlen gerade.</p></section>'; lade();
     if (!M) return h + `<section class="band" aria-live="polite"><p>${fehler ? `${fehler} <button type="button" class="knopf" data-tc="neu">Noch einmal versuchen</button>` : 'Kader und Stats werden geladen …'}</p></section>`;
     return `<div class="tc">${h}${an === 'angebote' ? AN.seite() : an === 'analyse' ? analyse() : an === 'kader' ? kader(arg) : an === 'ranking' ? rangliste() : evaluator()}${quelle()}</div>`;
@@ -337,5 +336,5 @@ window.TRADE = A => {
     const o = s === 'a' ? 'b' : 'a'; if (V[o] === v) { [V.a, V.b, V.ga, V.gb] = [V.b, V.a, V.gb, V.ga]; } else { V[s] = v; V['g' + s] = []; } neu(`[data-tcs="${s}"]`); });
   // Spielerfenster von ueberall oeffnen (Suche, News). Die Werte werden dafuer bei Bedarf erst geladen
   async function oeffne(i) { document.body.classList.add('holt'); try { await lade(); } finally { document.body.classList.remove('holt'); } if (M?.P[i]) spieler(i); else location.hash = url('trade', 'kader', M ? 'alle' : ''); }
-  return {get M() { return M; }, lade: () => Promise.resolve(lade()), oeffne, picksVon, auto, wert, vorschlaege, staerken, trio, elf, urteil, nutzen, V};
+  return {angebote: AN, get M() { return M; }, lade: () => Promise.resolve(lade()), oeffne, picksVon, auto, wert, vorschlaege, staerken, trio, elf, urteil, nutzen, V};
 };

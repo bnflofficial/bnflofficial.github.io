@@ -425,7 +425,13 @@ window.MF = window.MATCH({S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, 
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
 const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN});
+const bestmarken = s => {
+  const sg = G.filter(g => g.s === s); if (!sg.length) return ''; const top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
+  const sieger = g => esc(nameIn(g.pa > g.pb ? g.a : g.b, s)), verl = g => esc(nameIn(g.pa > g.pb ? g.b : g.a, s));
+  return `<section class="band b"><h2>Bestmarken der Saison ${s}</h2>${zahlen([[`Höchster Score: ${sieger(top)} in Week ${top.w}`, pkt(Math.max(top.pa, top.pb), s)], [`Höchster Sieg: ${sieger(hoch)} gegen ${verl(hoch)}`, '+' + pkt(Math.abs(hoch.pa - hoch.pb), s)], [`Knappster Sieg: ${sieger(eng)} gegen ${verl(eng)}`, '+' + pkt(Math.abs(eng.pa - eng.pb), s)]])}</section>`;
+};
 S.start = () => {
+
   const tab = tabS(jetzt), t = TITEL[jetzt], offen = O.filter(g => g.s === jetzt);
   const letzte = Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)), last = G.filter(g => g.s === jetzt && g.w === letzte);
   let tafel, kopf, text;
@@ -438,10 +444,8 @@ S.start = () => {
     kopf = po.length ? (w === 16 ? 'Conference Championships' : runde(jetzt, w, 'PO')) : `Week ${w}`;
     text = w === 16 ? `Vier Teams sind übrig. Die Sieger aus Week 16 spielen in Week 17 um ${bowl(jetzt)}.` : w === 17 ? `Das Finale der Saison ${jetzt}.` : `Die nächsten Spiele der Saison ${jetzt}.`;
   } else { tafel = last.slice(0, 2); kopf = `Saison ${jetzt}`; text = `Stand nach Week ${letzte}.`; }
-  const sg = G.filter(g => g.s === jetzt), top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
-  const sieger = g => g.pa > g.pb ? g.a : g.b, verl = g => g.pa > g.pb ? g.b : g.a;
   const rest = offen.filter(g => !tafel.includes(g) && g.w === tafel[0].w);
-  return `${SG.banner(!!t?.bb)}
+  return `${MEINS.html()}${SG.banner(!!t?.bb)}
   <section class="band b"><h1>${esc(kopf)}</h1><p>${esc(text)}</p></section>
   <section class="duelle">${tafel.map(g => duellTafel(g)).join('')}</section><p class="leise livestand" data-livestand hidden></p>
   ${X.chanceStart()}
@@ -449,12 +453,6 @@ S.start = () => {
   <section class="band f"><div class="kopf"><h2>Ergebnisse aus Week ${letzte}</h2><a href="${url('saison', jetzt, 'spiele')}">Alle Spiele ${jetzt}</a></div>${spiele(last)}</section>
   ${TW[jetzt + '|' + letzte] ? `<section class="band"><h2>Team of the Week, Week ${letzte}</h2>${totw(jetzt, letzte)}</section>` : letzteStars() ? `<section class="band"><h2>Spieler der Woche, Week ${letzteStars()}</h2>${stars(jetzt, letzteStars())}</section>` : ''}
   <section class="band"><div class="kopf"><h2>Divisionen ${jetzt}</h2><a href="${url('saison', jetzt)}">Ganze Tabelle</a></div><div class="g2">${['NORTH', 'WEST', 'SOUTH', 'EAST'].map(d => { const l = gruppe(tab, jetzt, d); return l.length ? `<div><h3><span class="balken ${d}"></span>${l[0].c ? l[0].c + ' ' : ''}${d}</h3>${tabHTML(l, true)}</div>` : ''; }).join('')}</div>${legende(jetzt)}</section>
-  <section class="band b"><h2>Bestmarken der Saison ${jetzt}</h2>${zahlen([
-    [`Höchster Score: ${esc(sieger(top))} in Week ${top.w}`, pkt(Math.max(top.pa, top.pb), jetzt)],
-    [`Höchster Sieg: ${esc(sieger(hoch))} gegen ${esc(verl(hoch))}`, '+' + pkt(Math.abs(hoch.pa - hoch.pb), jetzt)],
-    [`Knappster Sieg: ${esc(sieger(eng))} gegen ${esc(verl(eng))}`, '+' + pkt(Math.abs(eng.pa - eng.pb), jetzt)],
-    ['Spiele seit 2018', zahl(G.length, 0)]])}</section>
-  <section class="band"><div class="kopf"><h2>Die Champions</h2><a href="#ruhmeshalle">Zur Ruhmeshalle</a></div>${banner()}</section>
   ${X.fenster()}`;
 };
 
@@ -496,7 +494,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
   const t = TITEL[s];
   return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p>${t?.bb ? `${esc(nameIn(t.bb, s))} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(nameIn(t.rs, s))}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
   <section class="band"><nav class="wahl" aria-label="Ansicht" style="margin-bottom:24px">${[['tabelle', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] || teil === 'transfers' ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length || teil === 'draft' ? [['draft', 'Draft']] : [])].map(([k, n]) => `<a href="${url('saison', s, k)}" ${k === teil ? 'aria-current="page"' : ''}>${n}</a>`).join('')}${s === jetzt ? '' : ''}</nav>${inhalt}</section>
-  ${s >= jetzt && teil === 'tabelle' ? X.fenster(true, s) : ''}`;
+  ${teil === 'tabelle' ? bestmarken(s) : ''}${s >= jetzt && teil === 'tabelle' ? X.fenster(true, s) : ''}`;
 };
 
 S.teams = () => {
@@ -662,20 +660,25 @@ const wind = (() => {
   };
 })();
 // Unterreiter: Hauptpunkt im Menue und die Seiten, die dazugehoeren
-const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['aufstellung', 'Aufstellungen'], ['waiver', 'Waiver-Markt'], ['news', 'News'], ['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], regeln: [['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram']]};
-const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '';
+// Dieselbe Liste steht im Aufklappmenue und als Reiter ueber der Seite: eine Ebene, jede Seite genau einmal. Adressen mit Bindestrich gehoeren zu trade.js
+const GRUPPEN = {
+  teams: [['teams', 'Alle Teams'], ['aufstellung', 'Aufstellungen'], ['trade-kader', 'Kader & Stats'], ['trade-analyse', 'Analyse'], ['trade-ranking', 'Ranking'], ['news', 'News']],
+  waiver: [['waiver', 'Waiver'], ['trade', 'Trade bauen'], ['trade-angebote', 'Angebote'], ['draft', 'Draft'], ['keeperday', 'Keeperday']],
+  regeln: [['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram']]};
+const gname = (h, n) => { const x = h === 'trade-angebote' ? MARKT.anMich(window.Cloud?.wer?.team) : 0; return x ? `${n} <em class="gz">${x}</em>` : n; };
+const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${gname(h, n)}</a>`).join('')}</nav>` : '';
 // Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
 // Laufende Week der BNFL: die frueheste mit offenen Spielen, nach der Saison die letzte gespielte
 const woche = (l => l.length ? Math.min(...l) : Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)))(O.filter(g => g.s === jetzt).map(g => g.w));
 { const a = document.getElementById('swoche'); if (a) { a.href = '#match';  // fuehrt direkt zum Match des eingeloggten Coaches
    a.innerHTML = `Week <b>${woche}</b>`; } }
+// Bereich "Mein Team" auf der Startseite: steht in meins.js
+window.MEINS = window.MEIN({X, TC, G, O, jetzt, woche, esc, url, logo, farbe, nameIn, liveB, mkey, zeigeLive});
 const MENUE = (() => {
   const kopf = document.querySelector('body > header'), leiste = kopf.querySelector('nav'), feld = document.createElement('div');
   let offen = null, uhr = 0, finger = false; const wer = document.getElementById('wer'); feld.className = 'menue'; feld.id = 'menue'; feld.hidden = true; kopf.append(feld);
   const punkte = {
     saison: () => [['saison', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(jetzt) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(jetzt) ? [['rks', 'RKS']] : []), ...(SL?.liga[jetzt] ? [['transfers', 'Transfers']] : [])].map(([k, n]) => [k === 'saison' ? '#' + k : url('saison', jetzt, k), n]),
-    teams: () => [['#teams', 'Alle Teams'], ['#aufstellung', 'Aufstellungen'], ['#waiver', 'Waiver-Markt'], ['#news', 'News'], ['', 'Draft & Trades'], ['#draft', 'Draft'], [url('trade'), 'Trade Evaluator'], [url('trade', 'angebote'), `Trade-Angebote${MARKT.anMich(Cloud?.wer?.team) ? ` (${MARKT.anMich(Cloud.wer.team)})` : ''}`], [url('trade', 'analyse'), 'Team-Analyse'], [url('trade', 'kader'), 'Kader und Stats'], [url('trade', 'ranking'), 'Ranking'], ['#keeperday', 'Keeperday']],
-    regeln: () => [['#regeln', 'Regeln'], ['#duell', 'Duell'], ['#instagram', 'Instagram'], ['', 'Historie'], ['#rekorde', 'Rekorde'], ['#ruhmeshalle', 'Ruhmeshalle']],
     nfl: () => { const s = NF.stand, ich = window.Cloud?.wer?.team; return [['#nfl', 'Diese Woche'], ...(s && s.w < 22 ? [[url('nfl', s.w + 1), 'Nächste Woche']] : []), ...(s && s.w <= 17 && SL?.kader?.[ich] ? [[url('nfl', s.w, ich), 'Meine Spieler']] : []), [url('nfl', 19), 'Playoffs'], [url('nfl', 'tabellen'), 'Tabellen'], [url('nfl', 'stats'), 'Statistiken']]; }
   };
   // Direkt im Balken: alle Matches der Week mit Punkten, das eigene zuerst. Ein Klick zeigt beide Aufstellungen
@@ -684,14 +687,13 @@ const MENUE = (() => {
     return `<p class="mwh">Week ${woche}<small>Tippe auf ein Match für beide Aufstellungen</small></p><div class="mwk">${l.map(g => `<a href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}" ${mein(g) ? 'class="mein"' : ''}>${seite(g, g.a, g.pa, g.pb)}${seite(g, g.b, g.pb, g.pa)}</a>`).join('')}</div><div class="mli"><a href="${url('saison', jetzt, 'spiele', woche)}">Alle Spiele</a><a href="#aufstellung">Meine Aufstellung</a>${window.NF?.stand ? `<a href="${url('nfl', NF.stand.w)}">NFL-Spiele</a>` : '<a href="#nfl">NFL-Spiele</a>'}</div>`; };
   // Am Teamlogo: alles zum eigenen Team, darunter getrennt die Einstellungen und das Abmelden
   const werfeld = () => {
-    const w = Cloud.wer, t = w.team, s = NF.stand, hier = location.hash, li = (h, n) => `<a href="${h}" ${h === hier ? 'aria-current="page"' : ''}>${n}</a>`;
+    const w = Cloud.wer, t = w.team, hier = location.hash, li = (h, n) => `<a href="${h}" ${h === hier ? 'aria-current="page"' : ''}>${n}</a>`;
     return `<div class="mwer"${t ? ` style="${farbe(t)}"` : ''}>${t ? logo(t, 90) : ''}<div><b>${esc(t || 'Commissioner')}</b><small>${!t ? 'Verwaltet die Liga' : t === FAN.HAUPT ? 'Haupt-Commissioner' : FAN.commish() ? 'Coach und Commissioner' : 'Coach'}</small></div></div>
-      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#aufstellung', 'Aufstellung')}${li('#waiver', 'Waiver-Markt')}${li(url('trade', 'angebote'), `Trade-Angebote${MARKT.anMich(t) ? ` (${MARKT.anMich(t)})` : ''}`)}${li('#match', 'Mein Match')}${li(url('team', t), 'Teamseite')}${li('#coach', 'Keeper und RKS')}${s && s.w <= 17 ? li(url('nfl', s.w, t), 'Meine NFL-Spiele') : ''}${li(url('trade', 'analyse'), 'Team-Analyse')}</div>` : ''}
-      <p class="mlt">Einstellungen</p><div class="mli eins">${li('#einstellungen', 'Liga-Einstellungen')}${FAN.haupt() ? li(url('einstellungen', 'mitglieder'), 'Rechte verteilen') : ''}${FAN.commish() ? li(url('einstellungen', 'werkzeuge'), 'Commissioner-Werkzeuge') : ''}</div>
+      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${li(url('trade', 'angebote'), gname('trade-angebote', 'Angebote'))}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${li('#einstellungen', 'Einstellungen')}</div>`}
       <button type="button" class="mab" data-ab="1">Abmelden</button>`; };
   const inhalt = k => {
     if (k === 'woche') return wochenfeld(); if (k === 'wer') return werfeld();
-    const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, n]), hier = location.hash || '#start', an = k === 'nfl' ? hier : l.filter(([h]) => h && (hier === h || hier.startsWith(h + '-'))).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
+    const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, gname(h, n)]), hier = location.hash || '#start', an = k === 'nfl' ? hier : l.filter(([h]) => h && (hier === h || hier.startsWith(h + '-'))).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
     const link = (h, n, x = '') => `<a href="${h}" ${x} ${h === an || hier === h ? 'aria-current="page"' : ''}>${n}</a>`;
     return `<div class="mli">${l.map(([h, n]) => h ? link(h, n) : `<p class="mlt">${n}</p>`).join('')}</div>${k === 'saison' ? `<div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => link(url('saison', s, 'tabelle'), s)).join('')}</div>` : ''}${k === 'nfl' ? `<div class="mja mwo" role="group" aria-label="Alle Wochen">${Array.from({length: 18}, (_, i) => link(url('nfl', i + 1), i + 1, `class="${i === 16 ? 'nfe' : i > 16 ? 'nfo2' : ''}${NF.stand?.w === i + 1 ? ' wjetzt' : ''}"`)).join('')}</div><p class="nfm">BNFL-Saison bis Week 17</p>` : ''}${k === 'teams' ? `<div class="mte" role="group" aria-label="Alle Teams">${Object.keys(T).filter(t => T[t].aktiv).sort().map(t => link(url('team', t), `${logo(t, 90)}<span>${esc(t)}</span>`, `style="${farbe(t)}" aria-label="${esc(t)}"`)).join('')}</div>` : ''}`;
   };
@@ -721,7 +723,7 @@ const MENUE = (() => {
 })();
 function zeige(behalten) {
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
-  const seite = k === 'team' ? 'teams' : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
+  const seite = k === 'team' ? 'teams' : k === 'trade' && /^(angebote|analyse|kader|ranking)$/.test(p[1]) ? `trade-${p[1]}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
   BILD.setze(main, unterreiter(haupt, seite) + S[k](...p.slice(1).map(x => x || undefined)));
   const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));

@@ -1,15 +1,17 @@
 'use strict';
 // v2: Trade-Angebote im Trade-Center. Gerechnet und gespeichert wird in markt.js, hier steht nur die Oberflaeche.
 window.ANGEBOTE = ({esc, url, logo, farbe, posi, spielerBild, profil, sp, zeige, TEAMS, V, stufe, wz, wert, geladen}) => {
-  const ich = () => window.Cloud?.wer?.team || '', hier = () => /^#trade-angebote/.test(location.hash), HB = {team: ''}, fuer = () => FAN.commish() && TEAMS.includes(HB.team) ? HB.team : ich();
+  const ich = () => window.Cloud?.wer?.team || '', hier = () => /^#trade-angebote/.test(location.hash), vorn = () => /^(#start)?$/.test(location.hash), neu = () => vorn() ? window.MEINS.neu() : zeige(true), HB = {team: ''}, fuer = () => FAN.commish() && TEAMS.includes(HB.team) ? HB.team : ich();
   let N = null, gegen = null; const melde = (t, s) => { N = {t, s}; }, meldung = () => { const h = N ? `<p class="esm${N.s ? ' schlecht' : ''}" role="status">${esc(N.t)}</p>` : ''; N = null; return h; };
   const TG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], z2 = n => String(n).padStart(2, '0'), wann = z => { const d = new Date(z); return `${TG[d.getDay()]} ${z2(d.getDate())}.${z2(d.getMonth() + 1)}., ${z2(d.getHours())}:${z2(d.getMinutes())}`; }, art = id => { const p = sp(id)[1]; return /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p; };
   const T = n => MARKT.zeig(n), teil = i => { if (MARKT.istPick(i)) { const [, j, r, von] = i.split(':'); return `<li><span class="tcr">R${r}</span><span><b>${r}. Runde ${j}</b><small>Draft-Pick, ursprünglich ${esc(isNaN(von) ? von : T(von))}</small></span>${wertHTML(i)}</li>`; } return `<li><span class="sf">${spielerBild(i, art(i))}</span><span><b${profil(i)}>${esc(sp(i)[0])}</b><small>${posi(art(i))} ${esc(sp(i)[2] || '')}</small></span>${wertHTML(i)}</li>`; };
   const wertHTML = i => geladen() ? `<em title="Wert im Ranking">${wz(wert(MARKT.zuTeam(i)))}</em>` : '';
   const haelfte = (t, rein, raus) => `<div style="${farbe(t)}"><h3>${logo(t, 60)}<span><b>${esc(t)}</b><small>bekommt</small></span></h3><ul>${rein.map(teil).join('')}</ul>${raus.length ? `<p class="anr">Entlässt dafür ${raus.map(i => esc(sp(i)[0])).join(', ')}</p>` : ''}</div>`;
+  // Aus Sicht des eigenen Teams, fuer die Startseite
+  const meine = x => { const h = (t, l, n, k) => `<div style="${farbe(t)}"><h3>${logo(t, 60)}<span><b>${n}</b><small>${k}</small></span></h3><ul>${l.map(teil).join('')}</ul></div>`, a = T(x.a), b = T(x.b); return h(a, x.ga, 'Du bekommst', `von ${esc(a)}`) + '<span class="tauf" aria-hidden="true">⇄</span>' + h(b, x.gb, 'Du gibst ab', `an ${esc(a)}`); };
   const chip = (a, b, ga, gb) => { if (!geladen()) return ''; const s = stufe(a, b, ga.map(MARKT.zuTeam), gb.map(MARKT.zuTeam)); return `<span class="anf ${s[0]}">${esc(s[1])}</span>`; };
   const ST = {abgelehnt: 'Abgelehnt', zurueck: 'Zurückgezogen', abgelaufen: 'Abgelaufen', ungueltig: 'Nicht zustande gekommen', veto: 'Gestoppt', gegen: 'Mit Gegenangebot beantwortet', fertig: 'Vollzogen'};
-  const karte = (x, knoepfe = '', zeile = '') => { const a = T(x.a), b = T(x.b); return `<article class="ank ${x.st}"><div class="ankk"><span>${zeile}</span>${chip(a, b, x.ga, x.gb)}</div><div class="anp">${haelfte(a, x.gb, x.wa)}<span class="tauf" aria-hidden="true">⇄</span>${haelfte(b, x.ga, x.wb)}</div>${x.text ? `<blockquote>${esc(x.text)}<cite>${esc(a)}</cite></blockquote>` : ''}${knoepfe ? `<div class="wahl">${knoepfe}</div>` : ''}</article>`; };
+  const karte = (x, knoepfe = '', zeile = '', ich) => { const a = T(x.a), b = T(x.b); return `<article class="ank ${x.st}"><div class="ankk"><span>${zeile}</span>${chip(a, b, x.ga, x.gb)}</div><div class="anp">${ich ? meine(x) : `${haelfte(a, x.gb, x.wa)}<span class="tauf" aria-hidden="true">⇄</span>${haelfte(b, x.ga, x.wb)}`}</div>${x.text ? `<blockquote>${esc(x.text)}<cite>${esc(a)}</cite></blockquote>` : ''}${knoepfe ? `<div class="wahl">${knoepfe}</div>` : ''}</article>`; };
   const kn = (k, x, n, voll) => `<button type="button" class="knopf${voll ? ' voll' : ''}" data-an="${k}|${x.id}">${n}</button>`;
   // Woran ein zugesagter Trade noch haengt
   const wartet = x => x.frei === 'com' && !x.ok ? 'Wartet auf die Freigabe durch einen Commissioner' : x.frei === 'frist' && !x.ok && x.ab > Date.now() ? `Einspruch möglich bis ${wann(x.ab)}` : x.warte ? `Wird nach Week ${x.warte} vollzogen, weil ein Spieler schon gespielt hat` : 'Wird gleich vollzogen';
@@ -24,6 +26,12 @@ window.ANGEBOTE = ({esc, url, logo, farbe, posi, spielerBild, profil, sp, zeige,
         <h2>Gesendet</h2>${raus.length ? raus.map(x => karte(x, kn('weg', x, 'Zurückziehen'), zeit(x))).join('') : '<p class="leise">Kein offenes Angebot. Stelle im Trade Evaluator einen Trade zusammen und sende ihn ab.</p>'}`}
         ${prf.length ? `<h2>Zugesagt</h2>${prf.map(x => { const v = x.frei === 'frist' && !x.ok && x.ab > Date.now(), dabei = x.a === n || x.b === n; return karte(x, (v && t && !dabei ? kn('veto', x, x.veto.includes(n) ? 'Einspruch zurücknehmen' : 'Einspruch einlegen') : '') + (com && !x.ok && x.frei !== 'sofort' ? kn('frei', x, 'Freigeben', true) : '') + (com ? kn('stop', x, 'Stoppen') : ''), `${wartet(x)}${v ? `, ${x.veto.length} von ${W.stimmen} Stimmen dagegen` : ''}`); }).join('')}` : ''}
         ${zu.length ? `<h2>Abgeschlossen</h2>${zu.map(x => karte(x, '', `<b class="${x.st === 'fertig' ? 'wja' : 'wnein'}">${ST[x.st]}</b> ${wann(x.zu)}${x.grund ? `. ${esc(x.grund)}` : ''}`)).join('')}` : ''}</section>`;
+  }
+  // Startseite: offene Angebote an das eigene Team und Trades, die auf die Freigabe warten, gleich mit Knoepfen
+  let kurz = {h: '', z: 0};
+  function start(t) {
+    if (N) kurz = {h: meldung(), z: Date.now()}; const n = t ? MARKT.nr(t) : '', l = [...MARKT.trades()].reverse(), rein = t ? l.filter(x => x.st === 'offen' && x.b === n) : [], frei = FAN.commish() ? l.filter(x => x.st === 'zugesagt' && x.frei === 'com' && !x.ok) : [], m = Date.now() - kurz.z < 12e3 ? kurz.h : '';
+    return m || rein.length || frei.length ? `<div class="mea">${m}${rein.map(x => karte(x, kn('an', x, 'Annehmen', true) + kn('gegen', x, 'Gegenangebot') + kn('nein', x, 'Ablehnen'), `<b>${x.gegen ? 'Gegenangebot' : 'Angebot'} von ${esc(T(x.a))}</b>${x.bis ? ` bis ${wann(x.bis)}` : ''}`, true)).join('')}${frei.map(x => karte(x, kn('frei', x, 'Freigeben', true) + kn('stop', x, 'Stoppen'), '<b>Trade wartet auf deine Freigabe</b>')).join('')}</div>` : '';
   }
   // Knopf unter dem Ergebnis im Trade Evaluator. Der eigene Coach sendet, ein Commissioner auch fuer Team 1
   const rolle = () => { const i = ich(); return i && V.a === i ? ['a', 'b'] : i && V.b === i ? ['b', 'a'] : FAN.commish() ? ['a', 'b'] : null; };
@@ -41,7 +49,7 @@ window.ANGEBOTE = ({esc, url, logo, farbe, posi, spielerBild, profil, sp, zeige,
       <p class="wdf" role="alert"></p><div class="wahl"><button type="button" class="knopf voll" data-anja ${z ? 'disabled' : ''}>${esc(ja)}</button><button type="button" class="knopf" data-anzu>Abbrechen</button></div>`;
     d.addEventListener('close', () => { d.remove(); vor?.focus?.({preventScroll: true}); }); d.addEventListener('click', e => {
       if (e.target === d || e.target.closest('[data-anzu]')) return d.close(); const o = e.target.closest('[data-ano]'); if (o) { const i = o.dataset.ano; if (wahl.has(i)) wahl.delete(i); else { if (wahl.size >= z) wahl.delete([...wahl][0]); wahl.add(i); } d.querySelectorAll('[data-ano]').forEach(b => b.setAttribute('aria-pressed', wahl.has(b.dataset.ano))); d.querySelector('[data-anja]').disabled = wahl.size !== z; return; }
-      if (e.target.closest('[data-anja]')) try { tun([...wahl], d); d.close(); if (hier()) zeige(true); else location.hash = url('trade', 'angebote'); } catch (x) { d.querySelector('.wdf').textContent = x.message; }
+      if (e.target.closest('[data-anja]')) try { tun([...wahl], d); d.close(); if (hier() || vorn()) neu(); else location.hash = url('trade', 'angebote'); } catch (x) { d.querySelector('.wdf').textContent = x.message; }
     }); document.body.append(d); d.showModal(); addEventListener('hashchange', () => d.close(), {once: true});
   }
   function senden() {
@@ -57,10 +65,10 @@ window.ANGEBOTE = ({esc, url, logo, farbe, posi, spielerBild, profil, sp, zeige,
   };
   document.addEventListener('click', e => {
     const b = e.target.closest?.('[data-an]'); if (!b) return; const [k, id] = b.dataset.an.split('|'); if (k === 'senden') return senden();
-    try { if (k === 'fenster') { FAN.aendere(y => { y.trade = {...y.trade, fenster: id}; }, id === 'offen' ? 'Tradefenster geöffnet' : 'Tradefenster wieder nach Kalender'); melde(id === 'offen' ? 'Trades sind jetzt geöffnet.' : 'Das Tradefenster folgt wieder dem Kalender.'); MARKT.takt(); } else { const x = MARKT.trades().find(y => y.id === +id); if (!x) throw Error('Dieses Angebot gibt es nicht mehr.'); KLICK[k](x); if (k === 'an' || k === 'gegen') return; } } catch (x) { melde(x.message, true); } zeige(true);
+    try { if (k === 'fenster') { FAN.aendere(y => { y.trade = {...y.trade, fenster: id}; }, id === 'offen' ? 'Tradefenster geöffnet' : 'Tradefenster wieder nach Kalender'); melde(id === 'offen' ? 'Trades sind jetzt geöffnet.' : 'Das Tradefenster folgt wieder dem Kalender.'); MARKT.takt(); } else { const x = MARKT.trades().find(y => y.id === +id); if (!x) throw Error('Dieses Angebot gibt es nicht mehr.'); KLICK[k](x); if (k === 'an' || k === 'gegen') return; } } catch (x) { melde(x.message, true); } neu();
   });
   document.addEventListener('change', e => { if (e.target.matches?.('[data-ant]')) { HB.team = e.target.value; zeige(true); } });
   // Zahl der offenen Angebote am Teamlogo oben rechts
   const marke = () => { const w = document.getElementById('wer'), n = MARKT.anMich(ich()); if (w) { if (n) w.dataset.n = n; else delete w.dataset.n; } }; addEventListener('bnfl-markt', marke); setInterval(marke, 5000); marke();
-  return {seite, knopf, vergiss: () => { gegen = null; }};
+  return {seite, start, knopf, vergiss: () => { gegen = null; }};
 };

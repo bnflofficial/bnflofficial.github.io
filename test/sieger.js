@@ -10,7 +10,7 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN})
     const z = TITEL[jetzt]; if (!z) return []; const d = z.div || {};
     return [['bowl', z.bb, 'Brezel Bowl Champion', bowl(jetzt), `img/bowls3d/${jetzt}.webp`], ['conf', z.afc, 'Conference Champion', 'AFC', 'img/liga3d/AFC.webp'], ['conf', z.bfc, 'Conference Champion', 'BFC', 'img/liga3d/BFC.webp'],
       ['rs', z.rs, 'Regular Season Champion', `Saison ${jetzt}`, 'img/liga3d/RS.webp'], ...['NORTH', 'SOUTH', 'WEST', 'EAST'].map(k => ['div', d[k], 'Division Champion', `Division ${k[0] + k.slice(1).toLowerCase()}`, `img/liga3d/${k}.webp`])]
-      .filter(x => x[1]).map(([art, t, name, wo, bild]) => ({art, t, name, wo, bild, titel: {bowl: `${wo} Champion`, conf: `${wo} Champion`, rs: `Regular Season Champion ${jetzt}`, div: `${wo} Champion`}[art], key: `${jetzt}|${art}|${wo}|${t}`}));
+      .filter(x => x[1] && (!AN || AN.frisch({bowl: 17, conf: 16}[x[0]] || 13))).map(([art, t, name, wo, bild]) => ({art, t, name, wo, bild, titel: {bowl: `${wo} Champion`, conf: `${wo} Champion`, rs: `Regular Season Champion ${jetzt}`, div: `${wo} Champion`}[art], key: `${jetzt}|${art}|${wo}|${t}`}));
   };
 
   // ---------- Szene: das Titel-Logo schlaegt in der Mitte ein, dann fluten Farbe, Teamlogos und Name herein
@@ -24,7 +24,7 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN})
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel
   const neues = window.NEUES?.({esc}); let liste = [], fertig = false;
-  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t), karten = () => { const l = alle(), n = AN?.liste().length || 0; if (neues) l.splice(n, 0, neues.karte()); return l; }, ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
+  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t), karten = () => { const l = alle(), n = AN?.liste().length || 0; const k = neues?.karte(); if (k) l.splice(n, 0, k); return l; }, ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
   const banner = vorbei => {
     liste = karten(); if (!liste.length) return roadTo(vorbei); aktuell %= liste.length + 1;
     return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${[`<div class="sgi">${roadTo(vorbei)}</div>`, ...liste.map(x => x.led ? `<div class="sgi"><div class="sgs ledk"></div></div>` : `<div class="sgi"><a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a></div>`)].join('')}</div>

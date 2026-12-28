@@ -6,7 +6,7 @@ window.CHECK = ({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, log
   // Status von Sleeper: [Text, Stufe]. Stufe 2 = spielt nicht, 1 = unsicher
   const VERL = {Out: ['Fällt aus', 2], IR: ['Verletztenliste', 2], PUP: ['Verletztenliste', 2], DNR: ['Fällt aus', 2], COV: ['Fällt aus', 2], NA: ['Nicht verfügbar', 2], Sus: ['Gesperrt', 2], Doubtful: ['Einsatz sehr fraglich', 2], Questionable: ['Einsatz fraglich', 1]};
   const hole = u => fetch(u).then(r => { if (!r.ok) throw r.status; return r.json(); }), nr = t => Object.entries(SL?.roster?.[jetzt] || {}).find(x => x[1] === t)?.[0], ich = () => window.Cloud?.wer?.rolle === 'coach' ? Cloud.wer.team : '';
-  const hier = () => /^#aufstellung(-|$)/.test(location.hash), neu = () => { if (hier()) zeige(true); }; let probe = false;
+  const hier = () => /^#aufstellung(-|$)/.test(location.hash), neu = () => { if (hier()) zeige(true); else window.MEINS?.neu(); }; let probe = false;
   // Aufstellung gilt eine Minute, Verletzungen zehn Minuten. Schlaegt ein Abruf fehl, bleibt der alte Stand stehen
   function lade(w) {
     const x = lager[w] ??= {z: 0}; if (x.p || Date.now() - x.z < 55e3) return;
@@ -90,5 +90,12 @@ window.CHECK = ({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, log
   let wer = '';
   setInterval(() => { if (!hier() || document.hidden) return; if (wer !== ich()) { wer = ich(); return neu(); } document.querySelectorAll('[data-aub]').forEach(e => { const d = e.dataset.aub - Date.now(); if (d < 0) return neu(); const x = dauer(d); if (e.textContent !== x) e.textContent = x; });
     const w = +location.hash.split('-')[1] || +document.querySelector('.auk [aria-current]')?.textContent.replace(/\D/g, '') || NF.stand?.w; if (w && lager[w] && ich() && Date.now() - lager[w].z > 6e4) lade(w); }, 1000);
-  return {probe: an => { probe = an; neu(); }};
+  // Kurzfassung fuer die Startseite: Week, Probleme und noch offene Starter
+  function kurz(t) {
+    const s = NF.stand; if (!s) { NF.bereit().then(neu, () => {}); return null; } if (s.jahr !== jetzt || s.w > ENDE || !liga || !nr(t)) return {aus: true};
+    const roh = w => lager[w]?.m?.[nr(t)]; let w = s.w; lade(w); if (!roh(w)) return null;
+    if (w < ENDE && lager[w].plan && roh(w).alle.every(id => { const k = NF.team(id), g = k && NF.inWoche(w, k); return !g || g.st !== 'pre'; })) { lade(++w); if (!roh(w)) return null; }
+    const l = roh(w).st.map(id => info(id, w)); return {w, rot: l.filter(x => x.stufe === 2).length, gelb: l.filter(x => x.stufe === 1).length, offen: l.filter(x => x.g && !x.zu).length};
+  }
+  return {kurz, probe: an => { probe = an; neu(); }};
 };
