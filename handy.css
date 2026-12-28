@@ -265,3 +265,25 @@ html body>header::before,html body>header>nav:nth-of-type(n),html body>header>.s
 .st-b:has(.st-m .st-sl:not(.aus)) .st-m.bank:has(.ende){background:linear-gradient(var(--ri),color-mix(in srgb,#d8dde7 34%,var(--kf)),color-mix(in srgb,#d8dde7 20%,var(--kf)) 46%)}
 .st-b:has(.st-m .st-sl:not(.aus)) .st-m:has(.ende) .st-n>b{color:#d3daec}
 .st-m.start.start.start .st-n.st-n small{margin-top:0}
+/* Home-Button in der oberen Leiste */
+#home{flex:none;order:1;display:grid;place-items:center;box-sizing:border-box;width:40px;height:40px;margin-left:auto;border-radius:50%;border:1px solid #ffffff38;background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff26;color:#fff;touch-action:manipulation}
+#home:hover{background:#ffffff2b}#home:active{transform:scale(.94)}#home[aria-current]{background:#ffffff30;border-color:#ffffff70}
+body>header>#home+#suche{margin-left:0}
+@media(max-width:759px){#home{width:36px;height:36px}body>header .test{right:190px}}
+@media(min-width:760px){body>header>#home{order:0}body>header .test{right:calc(var(--rd) + 220px)}}
+@media(max-width:359px){body>header{column-gap:5px!important}.marke>span{font-size:11px}}
+/* Matchup: Tipp auf die Week oeffnet alle Weeks */
+.st-wk{display:inline-flex;align-items:baseline;justify-content:center;max-width:100%;margin:0;padding:5px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;touch-action:manipulation}
+.st-wk:hover,.st-wk:active{background:#ffffff1c}
+.st-wk i{align-self:center;width:.36em;height:.36em;margin:-.15em 0 0 .5em;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);opacity:.85}
+.pkd.wod{width:min(760px,94vw);max-height:86dvh;box-sizing:border-box;padding:14px;border:1px solid #ffffff2e;border-radius:22px;background:var(--d2,#14203c);overflow:hidden}.pkd.wod[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.pkd.wod::backdrop{background:#04060fb8}
+.woh{display:grid;grid-template-columns:1fr 40px;align-items:center;margin-bottom:12px}.wod h2{margin:0;font-size:22px;line-height:1.1}.woh p{grid-row:2;margin:3px 0 0;font-size:14px;line-height:1.2;color:#c9d3ee}
+.woh button{grid-area:1/2/3/3;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #ffffff38;background:#ffffff14;color:#fff;font:600 24px/1 system-ui,sans-serif;cursor:pointer}
+.wod nav{display:grid;overflow:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.wod nav a{position:relative;display:grid;align-content:center;gap:4px;min-height:84px;box-sizing:border-box;padding:9px 12px;overflow:hidden;border-radius:14px;color:#fff;text-decoration:none;background:linear-gradient(100deg,color-mix(in srgb,#fff 9%,var(--d2,#111a38)) 40%,color-mix(in srgb,var(--tr,#8f9abb) 46%,var(--d2,#111a38)))}
+.wod nav a:hover{filter:brightness(1.15)}.wod nav a[aria-current]{box-shadow:inset 0 0 0 2px #fff}
+.wod nav img{position:absolute;right:-14px;top:12px;width:88px;height:88px;min-height:0;max-width:none;object-fit:contain;border-radius:0;opacity:.6}
+.wod nav :is(b,span,small){position:relative;text-shadow:0 1px 4px #000c}.wod nav b{font-size:18px;line-height:1}.wod nav span{font-size:13.5px;line-height:1.1;color:#dbe2f5}.wod nav small{font-size:14px;line-height:1;font-weight:700;color:#fff}
+.wod nav .sieg small{color:#7fe3a6}.wod nav .nied small{color:#ff9aa5}
+@media(max-width:759px){.pkd.wod{padding:12px 10px}.wod nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wod nav a{min-height:68px;padding:7px 10px}.wod nav img{width:72px;height:72px;right:-12px;top:8px}}
