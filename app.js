@@ -656,7 +656,7 @@ const wind = (() => {
   };
 })();
 // Unterreiter: Hauptpunkt im Menue und die Seiten, die dazugehoeren
-const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['aufstellung', 'Aufstellungen'], ['news', 'News'], ['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], regeln: [['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram']]};
+const GRUPPEN = {teams: [['teams', 'Alle Teams'], ['aufstellung', 'Aufstellungen'], ['news', 'News'], ['draft', 'Draft'], ['trade', 'Trades'], ['keeperday', 'Keeperday']], saison: [['saison', 'Saison'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram']]};
 const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '';
 // Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
 // Laufende Week der BNFL: die frueheste mit offenen Spielen, nach der Saison die letzte gespielte
@@ -667,9 +667,8 @@ const MENUE = (() => {
   const kopf = document.querySelector('body > header'), leiste = kopf.querySelector('nav'), feld = document.createElement('div');
   let offen = null, uhr = 0, finger = false; feld.className = 'menue'; feld.id = 'menue'; feld.hidden = true; kopf.append(feld);
   const punkte = {
-    saison: () => [['saison', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(jetzt) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(jetzt) ? [['rks', 'RKS']] : []), ...(SL?.liga[jetzt] ? [['transfers', 'Transfers']] : [])].map(([k, n]) => [k === 'saison' ? '#' + k : url('saison', jetzt, k), n]),
+    saison: () => [['saison', 'Tabellen'], ['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(jetzt) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(jetzt) ? [['rks', 'RKS']] : []), ...(SL?.liga[jetzt] ? [['transfers', 'Transfers']] : [])].map(([k, n]) => [k === 'saison' ? '#' + k : url('saison', jetzt, k), n]).concat([['', 'Liga']], GRUPPEN.saison.slice(1).map(([h, n]) => ['#' + h, n])),
     teams: () => [['#teams', 'Alle Teams'], ['#aufstellung', 'Aufstellungen'], ['#news', 'News'], ['', 'Draft & Trades'], ['#draft', 'Draft'], [url('trade'), 'Trade Evaluator'], [url('trade', 'analyse'), 'Team-Analyse'], [url('trade', 'kader'), 'Kader und Stats'], [url('trade', 'ranking'), 'Ranking'], ['#keeperday', 'Keeperday']],
-    regeln: () => [['#regeln', 'Regeln'], ['#duell', 'Duell'], ['#instagram', 'Instagram'], ['', 'Historie'], ['#rekorde', 'Rekorde'], ['#ruhmeshalle', 'Ruhmeshalle']],
     nfl: () => { const s = NF.stand, ich = window.Cloud?.wer?.team; return [['#nfl', 'Diese Woche'], ...(s && s.w < 22 ? [[url('nfl', s.w + 1), 'Nächste Woche']] : []), ...(s && s.w <= 17 && SL?.kader?.[ich] ? [[url('nfl', s.w, ich), 'Meine Spieler']] : []), [url('nfl', 19), 'Playoffs'], [url('nfl', 'tabellen'), 'Tabellen'], [url('nfl', 'stats'), 'Statistiken']]; }
   };
   // Direkt im Balken: alle Matches der Week mit Punkten, das eigene zuerst. Ein Klick zeigt beide Aufstellungen
@@ -680,7 +679,9 @@ const MENUE = (() => {
     if (k === 'woche') return wochenfeld();
     const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, n]), hier = location.hash || '#start', an = k === 'nfl' ? hier : l.filter(([h]) => h && (hier === h || hier.startsWith(h + '-'))).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
     const link = (h, n, x = '') => `<a href="${h}" ${x} ${h === an || hier === h ? 'aria-current="page"' : ''}>${n}</a>`;
-    return `<div class="mli">${l.map(([h, n]) => h ? link(h, n) : `<p class="mlt">${n}</p>`).join('')}</div>${k === 'saison' ? `<div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => link(url('saison', s, 'tabelle'), s)).join('')}</div>` : ''}${k === 'nfl' ? `<div class="mja mwo" role="group" aria-label="Alle Wochen">${Array.from({length: 18}, (_, i) => link(url('nfl', i + 1), i + 1, `class="${i === 16 ? 'nfe' : i > 16 ? 'nfo2' : ''}${NF.stand?.w === i + 1 ? ' wjetzt' : ''}"`)).join('')}</div><p class="nfm">BNFL-Saison bis Week 17</p>` : ''}${k === 'teams' ? `<div class="mte" role="group" aria-label="Alle Teams">${Object.keys(T).filter(t => T[t].aktiv).sort().map(t => link(url('team', t), `${logo(t, 90)}<span>${esc(t)}</span>`, `style="${farbe(t)}" aria-label="${esc(t)}"`)).join('')}</div>` : ''}`;
+    const mli = l => `<div class="mli">${l.map(([h, n]) => h ? link(h, n) : `<p class="mlt">${n}</p>`).join('')}</div>`, bis = l.findIndex(([h]) => !h);
+    // LIGA: erst die Saison mit allen Jahren, darunter Regeln, Rekorde usw.
+    return `${k === 'saison' ? `${mli(l.slice(0, bis))}<div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => link(url('saison', s, 'tabelle'), s)).join('')}</div>${mli(l.slice(bis))}` : mli(l)}${k === 'nfl' ? `<div class="mja mwo" role="group" aria-label="Alle Wochen">${Array.from({length: 18}, (_, i) => link(url('nfl', i + 1), i + 1, `class="${i === 16 ? 'nfe' : i > 16 ? 'nfo2' : ''}${NF.stand?.w === i + 1 ? ' wjetzt' : ''}"`)).join('')}</div><p class="nfm">BNFL-Saison bis Week 17</p>` : ''}${k === 'teams' ? `<div class="mte" role="group" aria-label="Alle Teams">${Object.keys(T).filter(t => T[t].aktiv).sort().map(t => link(url('team', t), `${logo(t, 90)}<span>${esc(t)}</span>`, `style="${farbe(t)}" aria-label="${esc(t)}"`)).join('')}</div>` : ''}`;
   };
   function zu() { clearTimeout(uhr); if (!offen) return; offen.setAttribute('aria-expanded', 'false'); offen = null; feld.hidden = true; }
   function auf(a) {

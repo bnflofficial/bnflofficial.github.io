@@ -1,4 +1,4 @@
-/* Dunkelblaues Glas-Design, Farbschimmer je Team (--tb = Teamfarbe) */
+/* Testversion: dunkelblaues Glas-Design, Farbschimmer je Team (--tb = Teamfarbe) */
 :root{color-scheme:dark;--bg:#0a1022;--ink:#f2f5ff;--leise:#b3bdd6;--link:#b9c4ff;--rot:#ff8aa5;--gold:#f6cd6b;
 --glas:#ffffff12;--glas2:#ffffff0d;--rand:#ffffff24;--linie:#ffffff1a;--licht:inset 0 1px 0 #ffffff2e,0 10px 34px #0000003d;--r:26px;--p1:#3a2be0;--p2:#1c6fd6}
 *{box-sizing:border-box;min-width:0}
@@ -20,6 +20,7 @@ img{max-width:100%}a{color:var(--link)}
 header,.band,.duell,footer{width:min(1240px,100% - 28px);margin-inline:auto;border:1px solid var(--rand);box-shadow:var(--licht)}
 header{position:sticky;top:12px;z-index:5;margin-top:12px;border-radius:999px;display:flex;align-items:center;gap:8px 22px;padding:6px 10px 6px 20px;background:color-mix(in srgb,var(--d2,#141c3a) 54.9%,transparent);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 .marke{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:24px;font-weight:700}.marke img{height:42px;width:auto}
+.test{font-size:13px;font-weight:400;border:1px solid #f6cd6b90;color:#f6cd6b;border-radius:99px;padding:1px 9px}
 nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:2px}
 header nav{margin-left:auto}
 nav a{flex:none;color:#fff;text-decoration:none;padding:9px 14px;white-space:nowrap;border-radius:99px;border:1px solid transparent}
@@ -743,6 +744,7 @@ button:disabled{opacity:.42;cursor:not-allowed!important}
 .tcn{gap:4px 26px;border-bottom:1px solid var(--rand)}.tcn a{background:none!important;border:0;border-bottom:3px solid transparent;border-radius:0;box-shadow:none!important;padding:8px 2px}.tcn a[aria-current]{border-color:var(--ak,#a49dff)}
 @media(min-width:760px) and (max-width:1160px){body>header{flex-wrap:nowrap;border-radius:999px;padding:6px 10px 6px 20px}body>header nav{width:auto;margin-left:auto;order:0;-webkit-mask:none;mask:none;padding:0}body>header #wer{order:2;margin-left:0}}
 @media(max-width:640px){.unter{margin-top:24px}body>header nav{gap:0}body>header nav a{padding:8px 6px;font-size:clamp(11.5px,3.4vw,14px)}.tcn{gap:0 18px}.tcn a{font-size:14.5px}}
+@media(max-width:900px){.test{display:none}}
 /* ---------- Kader und Stats: Balken in NFL-Farbe, gezoomte Logos, grosse Zahlen */
 .tkteams{width:min(1240px,100% - 28px);margin:14px auto 0;display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:6px;overflow:visible}.tkteams a{position:relative;height:58px;padding:0;overflow:hidden;border-radius:14px;border:1px solid #ffffff1c;background:linear-gradient(color-mix(in srgb,var(--tr) 62%,transparent),color-mix(in srgb,var(--tr) 22%,transparent)),#ffffff0b;display:grid;place-items:center;opacity:.78;transition:opacity .2s,transform .2s}
 .tkteams img{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;max-width:none;object-fit:contain;filter:none;scale:1}.tkteams a:hover{opacity:1;transform:translateY(-2px)}.tkteams a[aria-current]{opacity:1;border:2px solid #fff;box-shadow:0 0 0 2px var(--ak,#6d63ff),0 6px 18px #0009}.tkteams .txt{background:#ffffff14;font-weight:700;font-size:17px;opacity:1}.tkteams .txt[aria-current]{background:var(--ak,#6d63ff)}
@@ -1184,6 +1186,7 @@ main table tr[style]>td>.t .logo.logo[src*="CHEESIES-W7"]{-webkit-mask:linear-gr
 @media(min-width:1161px){body>header nav a{padding-inline:8px;font-size:15px}body>header{column-gap:10px}.marke>span{font-size:16px}.schnell a{padding:0 12px;font-size:15px}}
 @media(min-width:1161px) and (max-width:1330px){body>header nav a{padding-inline:5px;font-size:13.5px}body>header nav a[aria-expanded]::after{width:5px;height:5px;margin-left:4px}.schnell a{padding:0 10px;font-size:13.5px}}
 .mwt{padding-left:70px}.mwt .logo{left:-14px}@media(max-width:480px){.mwt{padding-left:46px}.mwt .logo{left:-20px}}
+.test{position:absolute;left:76px;bottom:-12px;font-size:11px;padding:1px 8px;background:#14204a;z-index:2}
 .sud .sub .logo{height:60px;min-height:0;max-height:none;border-radius:0;object-fit:contain}
 /* Punkte und Datum sind ueberall verschieden: Punkte im dunklen Kaestchen, Week und Datum hellblau auf dunklem Streifen */
 .seite b:not(:empty),.duell>span>b[data-live]:not(:empty),.bz .bp:not(:empty){padding:3px 9px;border-radius:10px;background:#070b1cb8;border:1px solid #ffffff3d;color:#fff;text-shadow:none}
@@ -1349,3 +1352,21 @@ span[data-psp]{cursor:pointer}span[data-psp]:hover>b,.kader span[data-psp]:hover
 :is(.bf.pn~:is(.st-n,.tkn,span:not(.bf,.pos,.st-w,.st-l))>b,.sf:has(>.bf.pn)+* b:first-child,.sf:has(>.bf.pn)~span>b,.pkf header>.bf.pn+div h2)::after{content:"";display:inline-block;width:.86em;height:.86em;min-width:13px;min-height:13px;margin-left:7px;vertical-align:-.08em;background:#b9c8f2;opacity:.75;-webkit-mask:var(--zt) center/contain no-repeat;mask:var(--zt) center/contain no-repeat}
 :root{--zt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h14v16H5a2 2 0 0 1-2-2zM17 9h4v9a2 2 0 0 1-2 2h-2M7 8.500h6M7 12.500h6M7 16.500h4'/%3E%3C/svg%3E")}
 .nfl .bf.pn~span>b{display:block}.bank .bf.pn~.st-n>b::after{background:#fff}
+
+/* ---------- Ein Knopf-Look fuer alles: Hauptmenue, Reiter, Aufklappmenue und Knoepfe sehen aus wie "Aufstellung" im Kopfbalken */
+:root{--kn:linear-gradient(#ffffff2e,#ffffff12);--knr:#ffffff45;--knl:inset 0 1px 0 #ffffff38}
+.wahl a,.wahl button,.knopf{background-color:transparent;background-image:var(--kn);border-color:var(--knr);box-shadow:var(--knl);color:#fff;font-weight:700;justify-content:center;text-align:center}
+.wahl a:hover,.wahl button:hover,.knopf:hover{background-color:#ffffff1c}
+.wahl [aria-current],.wahl [aria-pressed=true],.knopf.voll{background-color:var(--ak,#6d63ff);background-image:none;border-color:var(--ak,#a49dff)}
+body>header nav a,.unter a,.tcn.tcn a,.menue .mli a,.menue .mja a,.menue .mab{display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;border:1px solid var(--knr);border-radius:99px;background:var(--kn)!important;box-shadow:var(--knl)!important;color:#fff;font-weight:700;text-align:center}
+:is(body>header nav a,.unter a,.menue .mli a,.menue .mja a,.menue .mab):is(:hover,:focus-visible,[aria-expanded=true]),.tcn.tcn a:hover{background:#ffffff36!important}
+:is(body>header nav a,.unter a,.tcn.tcn a,.menue .mli a,.menue .mja a)[aria-current]{background:var(--ak,#6d63ff)!important;border-color:var(--ak,#a49dff)}
+body>header nav a[aria-expanded]::after{display:none!important}
+body>header nav{gap:6px!important}body>header nav a{min-height:40px;padding:0 16px!important}
+.unter{padding:0;gap:8px;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-wrap:wrap}.unter a{min-height:44px;padding:8px 18px}
+.tcn.tcn{gap:8px;border:0}.tcn.tcn a{min-height:44px;padding:8px 18px}
+.menue .mli{gap:6px}.menue .mli a{min-height:42px;padding:8px 12px;font-size:16px}.menue .mja a{min-height:38px;padding:0}.menue .mlt{margin-top:6px}
+@media(min-width:760px) and (max-width:1330px){body>header nav a{padding:0 11px!important;font-size:14px!important}}
+@media(max-width:759px){body>header nav a{flex:1;min-height:36px;padding:0 4px!important;font-size:14px!important}.menue .mli a{font-size:14px;padding:8px 6px}.menue .mja a{font-size:15px}}
+@media(max-width:640px){.unter,.tcn.tcn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:auto;max-width:none;overflow:visible}.unter a,.tcn.tcn a{min-height:38px;padding:4px 3px;font-size:12px;letter-spacing:-.01em;line-height:1.1;white-space:normal}.tcn.tcn{margin-inline:14px}
+  :is(.unter,.tcn.tcn):has(a:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}:is(.unter,.tcn.tcn):has(a:nth-child(5):last-child) a{grid-column:span 2}:is(.unter,.tcn.tcn):has(a:nth-child(5):last-child) a:nth-child(n+4){grid-column:span 3}}
