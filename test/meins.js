@@ -27,10 +27,10 @@ window.MEIN = ({X, TC, G, O, jetzt, woche, esc, url, logo, farbe, nameIn, liveB,
   }
   function html() {
     const C = window.Cloud, w = C?.wer, t = w?.team;
-    if (!w) return C?.bereit ? '<section class="mein gast" id="meins"><a href="#anmelden"><b>Coach-Login</b><small>Angebote, Match und Aufstellung direkt hier</small></a></section>' : '<section id="meins" hidden></section>';
+    if (!w) return C?.bereit ? '<section class="meinb gast" id="meins"><a href="#anmelden"><b>Coach-Login</b><small>Angebote, Match und Aufstellung direkt hier</small></a></section>' : '<section id="meins" hidden></section>';
     if (MARKT.d && MARKT.trades().some(x => x.st === 'offen' || x.st === 'zugesagt') && !TC.M && !holt) { holt = true; TC.lade().then(neu, () => {}); }  // Werte fuer die Fairness-Anzeige
     const an = MARKT.d && MARKT.planDa() ? TC.angebote.start(t) : ''; if (!t && !an) return '<section id="meins" hidden></section>';
-    return `<section class="mein" id="meins" aria-label="Mein Team" ${t ? `style="${farbe(t)}"` : ''}>${t ? `<div class="mek"><a class="men" href="${url('team', t)}">${logo(t, 220)}<b>${esc(t)}</b></a><nav class="met" aria-label="Mein Team auf einen Blick">${match(t)}${aufstellung(t)}${trades(t)}${waiver(t)}${keeper(t)}</nav></div>` : ''}${an}</section>`;
+    return `<section class="meinb" id="meins" aria-label="Mein Team" ${t ? `style="${farbe(t)}"` : ''}>${t ? `<div class="mek"><a class="men" href="${url('team', t)}">${logo(t, 220)}<b>${esc(t)}</b></a><nav class="met" aria-label="Mein Team auf einen Blick">${match(t)}${aufstellung(t)}${trades(t)}${waiver(t)}${keeper(t)}</nav></div>` : ''}${an}</section>`;
   }
   function neu() { const e = da(); if (!e) return; const h = html(); if (h === stand) return; stand = h; e.outerHTML = h; zeigeLive(); }
   addEventListener('bnfl-markt', neu); addEventListener('bnfl-aufstellung', neu); setInterval(() => { if (!document.hidden) neu(); }, 4000);

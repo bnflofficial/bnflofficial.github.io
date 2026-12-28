@@ -665,7 +665,7 @@ const GRUPPEN = {
   teams: [['teams', 'Alle Teams'], ['aufstellung', 'Aufstellungen'], ['trade-kader', 'Kader & Stats'], ['trade-analyse', 'Analyse'], ['trade-ranking', 'Ranking'], ['news', 'News']],
   waiver: [['waiver', 'Waiver'], ['trade', 'Trade bauen'], ['trade-angebote', 'Angebote'], ['draft', 'Draft'], ['keeperday', 'Keeperday']],
   saison: [['saison', 'Saison'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram']]};
-const gname = (h, n) => { const x = h === 'trade-angebote' ? MARKT.anMich(window.Cloud?.wer?.team) : 0; return x ? `${n} <em class="gz">${x}</em>` : n; };
+const gname = (h, n) => { const x = h === 'trade-angebote' ? MARKT.anMich(window.Cloud?.wer?.team) : 0; return x ? `${n} <em class="mzahl">${x}</em>` : n; };
 const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${gname(h, n)}</a>`).join('')}</nav>` : '';
 // Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
 // Laufende Week der BNFL: die frueheste mit offenen Spielen, nach der Saison die letzte gespielte

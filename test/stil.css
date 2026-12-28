@@ -1414,9 +1414,9 @@ span[data-psp]{cursor:pointer}span[data-psp]:hover>b,.kader span[data-psp]:hover
 @media(max-width:700px){.tranw{grid-template-columns:1fr}.anp,.anz{grid-template-columns:1fr}.ank .tauf{justify-self:center;transform:rotate(90deg);line-height:1}.ank{padding:10px}}
 
 /* ---------- Flachere Struktur: eine Reihe Reiter, alles auf einen Blick, und "Mein Team" auf der Startseite (meins.js) */
-.gz{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#ffd977;color:#1a1530;font-style:normal;font-weight:700;font-size:13px}
+.mzahl{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#ffd977;color:#1a1530;font-style:normal;font-weight:700;font-size:13px}
 .tc>h1+*{margin-top:18px}
-.mein{width:min(1240px,100% - 28px);margin:18px auto 0;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,color-mix(in srgb,var(--tr,#334) 42%,#0e1630),color-mix(in srgb,var(--tr,#334) 10%,#101a36) 70%);border:1px solid var(--rand);box-shadow:var(--licht)}
+.meinb{width:min(1240px,100% - 28px);margin:18px auto 0;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,color-mix(in srgb,var(--tr,#334) 42%,#0e1630),color-mix(in srgb,var(--tr,#334) 10%,#101a36) 70%);border:1px solid var(--rand);box-shadow:var(--licht)}
 .mek{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:stretch}
 .men{position:relative;display:flex;align-items:center;min-height:86px;padding:0 10px 0 118px;overflow:hidden;color:#fff;text-decoration:none;font-size:20px}.men .logo{position:absolute;left:-14px;top:50%;width:126px;height:126px;margin-top:-63px}.men b{text-shadow:0 1px 5px #000a}
 .met{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:10px}
