@@ -85,4 +85,15 @@ footer{padding-block:10px}
 /* LED-Band: der Pfeil zum Zuklappen hat ein eigenes Feld und liegt nicht mehr auf der Schrift */
 #laufband:not(.zu) .lbz{position:static;order:-1;flex:none;align-self:stretch;width:30px;height:auto;margin:0;padding:0;border-radius:0;background:#15161d;border-right:2px solid #000;opacity:1}
 #laufband.zu:not(.oben) .lbz{padding-bottom:0}
+/* Menueleiste unten aus Glas wie der Kopfbalken, die Punkte sehen aus wie die uebrigen Knoepfe */
+#leiste#leiste{gap:4px;padding:5px 6px calc(5px + var(--sa));border:0;border-top:1px solid #ffffff3d;border-radius:18px 18px 0 0;background:linear-gradient(#ffffff1f,#ffffff08 45%,#ffffff05),color-mix(in srgb,var(--d2,#141c3a) 56%,transparent);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 #ffffff3d,0 -8px 24px #0006}
+.mitband:not(.bandoben) #leiste#leiste{border-radius:0;border-top-color:#ffffff1f}
+#leiste#leiste a{border:1px solid transparent!important;border-radius:14px!important;color:#dbe3f8;text-shadow:0 1px 2px #0008;transition:background .18s}
+#leiste#leiste a::before{display:none}#leiste#leiste a:active{background:#ffffff24!important}
+#leiste#leiste a[aria-current]{background:linear-gradient(#ffffff2e,#ffffff0a),var(--ak,#6d63ff)!important;border-color:#ffffff59!important;box-shadow:inset 0 1px 0 #ffffff59,0 3px 10px #0005!important;color:#fff}#leiste#leiste a.live[aria-current] svg{color:#fff}
+:root{--tabs:calc(60px + var(--sa))}
+/* News: auch die wichtigste Meldung als flache Zeile */
+.nwk.nwk,.nwk.nwk.auf{grid-template-columns:76px minmax(0,1fr);gap:0 8px;min-height:0;margin-bottom:6px;border-radius:14px}.nwk.nwk :is(.nwb,.bf),.nwk.nwk.auf :is(.nwb,.bf){width:78px}.nwk.nwk>div{padding:8px 10px 8px 0;background:none!important}.nwk.nwk h3,.nwk.nwk.auf h3{font-size:16px;margin:3px 0}.nwk.nwk p.nwx,.nwk.nwk.auf p.nwx{font-size:13.5px;line-height:1.35}
 }
+/* Sprache der Reports: DE oder EN */
+.rkopf,.pn0 h3{display:flex;align-items:center;gap:10px}.rspr{display:inline-flex;gap:3px;margin-left:auto;padding:3px;border-radius:99px;border:1px solid var(--knr,#ffffff3d);background:#ffffff12}.rspr button{min-width:42px;min-height:30px;padding:0 10px;border:0;border-radius:99px;background:none;color:#dbe3f8;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}.rspr button[aria-pressed=true]{background:var(--ak,#6d63ff);color:#fff;box-shadow:inset 0 1px 0 #ffffff4d}.rep.wart{opacity:.55}

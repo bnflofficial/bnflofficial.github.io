@@ -22,7 +22,7 @@ window.CHECK = ({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, log
   function info(id, w) {
     if (!id || id === '0') return {id: '0', stufe: 2, text: 'Nicht besetzt'};
     const k = NF.team(id), g = k && NF.inWoche(w, k), st = V[w]?.p[id], v = VERL[st], zu = !!g && g.st !== 'pre', plan = lager[w]?.plan;
-    const x = {id, w, g, zu, wann: g && !zu ? NF.wann(g) : '', gegen: g ? g.h.k === k ? `vs ${g.a.k}` : `bei ${g.h.k}` : '', stufe: 0, text: ''};
+    const x = {id, w, g, zu, wann: g && !zu ? NF.wann(g) : '', gegen: g ? g.h.k === k ? `vs ${g.a.k}` : `@ ${g.h.k}` : '', stufe: 0, text: ''};
     if (zu) return x;
     if (!k) return {...x, stufe: 2, text: 'Ohne NFL-Team'}; if (plan && !g) return {...x, stufe: 2, text: 'Spielfrei'};
     return v ? {...x, stufe: v[1], text: v[0]} : x;

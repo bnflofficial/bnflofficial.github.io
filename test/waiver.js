@@ -22,7 +22,7 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
     }).catch(() => { K.fehler = true; K.z = Date.now() - 87e4; }).then(() => { K.l_ = false; if (hier()) zeige(true); });
   }
   const PR = id => K.p[id]?.pr ?? 0, schnitt = x => x?.gp ? x.pkt / x.gp : 0, VK = {Questionable: ['Q', 'q'], Doubtful: ['D', 'q'], Out: ['OUT', 'o'], IR: ['IR', 'o'], PUP: ['PUP', 'o'], Sus: ['SUS', 'o'], DNR: ['OUT', 'o'], NA: ['NA', 'o'], COV: ['OUT', 'o']}, verl = id => { const v = VK[K.p[id]?.v]; return v ? `<i class="st-v ${v[1]}">${v[0]}</i>` : ''; };
-  const gegen = id => { const k = NF.team(id), g = k && NF.inWoche(K.w || NF.stand.w, k); return g ? `${g.h.k === k ? 'vs' : 'bei'} ${g.h.k === k ? g.a.k : g.h.k}` : k && NF.geladen(K.w) ? 'Spielfrei' : ''; };
+  const gegen = id => { const k = NF.team(id), g = k && NF.inWoche(K.w || NF.stand.w, k); return g ? `${g.h.k === k ? 'vs' : '@'} ${g.h.k === k ? g.a.k : g.h.k}` : k && NF.geladen(K.w) ? 'Spielfrei' : ''; };
   const bild = (id, t) => spielerBild(id, art(id), t), wer = (id, zusatz = '') => `<div class="wn"><b${profil(id)}>${esc(sp(id)[0])}${verl(id)}</b><small>${posi(art(id))}${esc([art(id) === 'DEF' ? 'Defense' : sp(id)[2] || 'ohne Team', gegen(id)].filter(Boolean).join(', '))}${zusatz}</small></div>`;
   const zahlen = id => { const x = K.p[id]; return `<span class="wz1">${x ? zahl(x.pr, 1) : '–'}</span><span class="wz2">${x?.gp ? zahl(schnitt(x), 1) : '–'}</span><span class="wz3">${x?.gp ? zahl(x.pkt, 1) : '–'}</span>`; };
 

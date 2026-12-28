@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-28', 'Reports auf Deutsch oder Englisch', '#news'],
     ['2026-12-28', 'Handy: Menü unten, kompakte Seiten'],
     ['2026-12-28', 'Matchups als kompakte Liste ohne Bilder', '#match'],
     ['2026-12-28', 'Updates stehen jetzt im Reiter Liga', '#updates'],
