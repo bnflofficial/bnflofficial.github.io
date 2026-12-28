@@ -6,20 +6,21 @@
 #leiste{display:none}
 /* ---------- Handy */
 @media(max-width:759px){
-:root{--tabs:calc(54px + env(safe-area-inset-bottom))}
+/* --sa: Platz fuer den Strich am unteren Rand von iPhones, --st: Kerbe oben, wenn die Seite als App laeuft */
+:root{--sa:max(0px,env(safe-area-inset-bottom) - 12px);--st:env(safe-area-inset-top);--tabs:calc(54px + var(--sa))}
 html,html.bandoben{scroll-padding-top:calc(60px + var(--band,0px))}html:not(.bandoben){scroll-padding-top:60px}
 body,.mitband body{padding-bottom:var(--tabs)!important}.mitband:not(.bandoben) body{padding-bottom:calc(var(--band,0px) + var(--tabs))!important}
 /* Kopf: eine Zeile */
-body>header{top:0;margin-top:0;width:100%!important;max-width:none;box-sizing:border-box;flex-wrap:nowrap!important;min-height:50px;padding:5px 10px!important;border-radius:0 0 16px 16px!important;border-width:0 0 1px}
+body>header{top:0;margin-top:0;width:100%!important;max-width:none;box-sizing:border-box;flex-wrap:nowrap!important;min-height:calc(50px + var(--st));padding:calc(5px + var(--st)) 10px 5px!important;border-radius:0 0 16px 16px!important;border-width:0 0 1px}
 html body>header::before,html body>header>nav:nth-of-type(n),html body>header>.schnell{display:none!important}
 .marke img{width:30px;height:38px}.marke>span{font-size:12.5px;line-height:1.1}#suche,#neuladen{width:36px;height:36px}#suche{margin-left:auto}
 body>header .test{left:auto;right:150px;bottom:-9px;font-size:9.5px;padding:0 7px}
 .lichter{height:14px}
 /* Hauptmenue unten */
-#leiste{position:fixed;z-index:6;inset:auto 0 0;display:flex;height:54px;padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--d1,#0a1022) 94%,#000);border-top:1px solid #ffffff2e}
+#leiste{position:fixed;z-index:6;inset:auto 0 0;display:flex;box-sizing:border-box;height:var(--tabs);padding-bottom:var(--sa);background:color-mix(in srgb,var(--d1,#0a1022) 94%,#000);border-top:1px solid #ffffff2e}
 #leiste a{position:relative;flex:1 1 auto;display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;padding:0 3px;color:#aeb9d6;font-size:10px;font-weight:700;letter-spacing:-.01em;line-height:1;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 #leiste svg{width:22px;height:22px}#leiste a[aria-current]{color:#fff}#leiste a[aria-current]::before{content:"";position:absolute;top:-1px;left:18%;right:18%;height:3px;border-radius:0 0 4px 4px;background:var(--ak,#6d63ff)}
-#leiste a.live svg{color:#ff5a70}#leiste .mps{position:absolute;top:3px;left:calc(50% + 5px)}#leiste .mp{min-width:15px;height:15px;padding:0 4px;font-size:10px}
+#leiste a.live svg{color:#ff5a70}#leiste .mps{position:absolute;top:3px;left:calc(50% + 2px)}#leiste .mp{min-width:15px;height:15px;padding:0 4px;font-size:10px}
 #laufband:not(.oben){bottom:var(--tabs);padding-block:3px}.mitband:not(.bandoben) :is(.kbar,.taul){bottom:calc(8px + var(--band,0px) + var(--tabs))}.bandoben :is(.kbar,.taul),html:not(.mitband) :is(.kbar,.taul){bottom:calc(8px + var(--tabs))}
 .tzl{bottom:calc(10px + var(--tabs) + var(--band,0px))}.bandoben .tzl{bottom:calc(10px + var(--tabs))}
 /* Reiter: eine Zeile zum Wischen */
@@ -81,4 +82,7 @@ footer{padding-block:10px}
 .st-z:not(.leer)>.st-n{display:contents}.st-z:not(.leer)>.st-n>b{grid-area:n;align-self:end;min-width:0}.st-z:not(.leer)>.st-n>small{grid-area:s;align-self:start;line-height:1.3}.st-z:not(.leer)>.st-l{grid-area:l;align-self:start;margin:0;line-height:1.3;min-width:0}.st-z .st-l .ende{display:none}
 .st-z:not(.leer)>.bf.bf{grid-area:b;align-self:end}
 .met.met{display:flex!important;flex-wrap:wrap}.met.met a{flex:1 1 auto}.met.met .mm{flex:1 1 100%}.met.met small{letter-spacing:-.02em}
+/* LED-Band: der Pfeil zum Zuklappen hat ein eigenes Feld und liegt nicht mehr auf der Schrift */
+#laufband:not(.zu) .lbz{position:static;order:-1;flex:none;align-self:stretch;width:30px;height:auto;margin:0;padding:0;border-radius:0;background:#15161d;border-right:2px solid #000;opacity:1}
+#laufband.zu:not(.oben) .lbz{padding-bottom:0}
 }
