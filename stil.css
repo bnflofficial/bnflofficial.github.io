@@ -1,4 +1,4 @@
-/* Testversion: dunkelblaues Glas-Design, Farbschimmer je Team (--tb = Teamfarbe) */
+/* Dunkelblaues Glas-Design, Farbschimmer je Team (--tb = Teamfarbe) */
 :root{color-scheme:dark;--bg:#0a1022;--ink:#f2f5ff;--leise:#b3bdd6;--link:#b9c4ff;--rot:#ff8aa5;--gold:#f6cd6b;
 --glas:#ffffff12;--glas2:#ffffff0d;--rand:#ffffff24;--linie:#ffffff1a;--licht:inset 0 1px 0 #ffffff2e,0 10px 34px #0000003d;--r:26px;--p1:#3a2be0;--p2:#1c6fd6}
 *{box-sizing:border-box;min-width:0}
@@ -20,7 +20,6 @@ img{max-width:100%}a{color:var(--link)}
 header,.band,.duell,footer{width:min(1240px,100% - 28px);margin-inline:auto;border:1px solid var(--rand);box-shadow:var(--licht)}
 header{position:sticky;top:12px;z-index:5;margin-top:12px;border-radius:999px;display:flex;align-items:center;gap:8px 22px;padding:6px 10px 6px 20px;background:color-mix(in srgb,var(--d2,#141c3a) 54.9%,transparent);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 .marke{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:24px;font-weight:700}.marke img{height:42px;width:auto}
-.test{font-size:13px;font-weight:400;border:1px solid #f6cd6b90;color:#f6cd6b;border-radius:99px;padding:1px 9px}
 nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:2px}
 header nav{margin-left:auto}
 nav a{flex:none;color:#fff;text-decoration:none;padding:9px 14px;white-space:nowrap;border-radius:99px;border:1px solid transparent}
@@ -744,7 +743,6 @@ button:disabled{opacity:.42;cursor:not-allowed!important}
 .tcn{gap:4px 26px;border-bottom:1px solid var(--rand)}.tcn a{background:none!important;border:0;border-bottom:3px solid transparent;border-radius:0;box-shadow:none!important;padding:8px 2px}.tcn a[aria-current]{border-color:var(--ak,#a49dff)}
 @media(min-width:760px) and (max-width:1160px){body>header{flex-wrap:nowrap;border-radius:999px;padding:6px 10px 6px 20px}body>header nav{width:auto;margin-left:auto;order:0;-webkit-mask:none;mask:none;padding:0}body>header #wer{order:2;margin-left:0}}
 @media(max-width:640px){.unter{margin-top:24px}body>header nav{gap:0}body>header nav a{padding:8px 6px;font-size:clamp(11.5px,3.4vw,14px)}.tcn{gap:0 18px}.tcn a{font-size:14.5px}}
-@media(max-width:900px){.test{display:none}}
 /* ---------- Kader und Stats: Balken in NFL-Farbe, gezoomte Logos, grosse Zahlen */
 .tkteams{width:min(1240px,100% - 28px);margin:14px auto 0;display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:6px;overflow:visible}.tkteams a{position:relative;height:58px;padding:0;overflow:hidden;border-radius:14px;border:1px solid #ffffff1c;background:linear-gradient(color-mix(in srgb,var(--tr) 62%,transparent),color-mix(in srgb,var(--tr) 22%,transparent)),#ffffff0b;display:grid;place-items:center;opacity:.78;transition:opacity .2s,transform .2s}
 .tkteams img{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;max-width:none;object-fit:contain;filter:none;scale:1}.tkteams a:hover{opacity:1;transform:translateY(-2px)}.tkteams a[aria-current]{opacity:1;border:2px solid #fff;box-shadow:0 0 0 2px var(--ak,#6d63ff),0 6px 18px #0009}.tkteams .txt{background:#ffffff14;font-weight:700;font-size:17px;opacity:1}.tkteams .txt[aria-current]{background:var(--ak,#6d63ff)}
@@ -1186,7 +1184,6 @@ main table tr[style]>td>.t .logo.logo[src*="CHEESIES-W7"]{-webkit-mask:linear-gr
 @media(min-width:1161px){body>header nav a{padding-inline:8px;font-size:15px}body>header{column-gap:10px}.marke>span{font-size:16px}.schnell a{padding:0 12px;font-size:15px}}
 @media(min-width:1161px) and (max-width:1330px){body>header nav a{padding-inline:5px;font-size:13.5px}body>header nav a[aria-expanded]::after{width:5px;height:5px;margin-left:4px}.schnell a{padding:0 10px;font-size:13.5px}}
 .mwt{padding-left:70px}.mwt .logo{left:-14px}@media(max-width:480px){.mwt{padding-left:46px}.mwt .logo{left:-20px}}
-.test{position:absolute;left:76px;bottom:-12px;font-size:11px;padding:1px 8px;background:#14204a;z-index:2}
 .sud .sub .logo{height:60px;min-height:0;max-height:none;border-radius:0;object-fit:contain}
 /* Punkte und Datum sind ueberall verschieden: Punkte im dunklen Kaestchen, Week und Datum hellblau auf dunklem Streifen */
 .seite b:not(:empty),.duell>span>b[data-live]:not(:empty),.bz .bp:not(:empty){padding:3px 9px;border-radius:10px;background:#070b1cb8;border:1px solid #ffffff3d;color:#fff;text-shadow:none}
