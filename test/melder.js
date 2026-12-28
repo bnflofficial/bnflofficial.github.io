@@ -20,7 +20,7 @@ window.MELDER = ({jetzt, O, G, X}) => {
     return {trade: M.anMich(t) + M.trades().filter(x => x.a === n && x.zu > seit('trade|' + t) && /^(fertig|abgelehnt|ungueltig|veto)$/.test(x.st)).length, waiver: M.d.tx.filter(x => x.art === 'waiver' && x.n === n && x.z > seit('waiver|' + t)).length};
   }
   function neues() {
-    const l = window.NEUES?.liste || []; if (!l.length) return 0; const i = l.findIndex(x => x[1] === da.neues); return i >= 0 ? i : l.filter(x => x[0] === l[0][0]).length;
+    const l = window.NEUES?.liste || []; if (!l.length) return 0; if (hier('#updates')) merke('neues', l[0][1]); const i = l.findIndex(x => x[1] === da.neues); return i >= 0 ? i : l.filter(x => x[0] === l[0][0]).length;
   }
   function zaehle() {
     if (probe) return {auf: {rot: 2, gelb: 1}, news: 4, trade: window.MARKT ? 1 : 0, waiver: 2, keeper: 1, neu: 3};
@@ -33,16 +33,14 @@ window.MELDER = ({jetzt, O, G, X}) => {
   function setze(e, html) { if (!e) return; let p = e.querySelector(':scope>.mps'); if (!html) return p?.remove(); if (p && p.dataset.h === html) return; if (!p) { p = document.createElement('span'); p.className = 'mps'; e.append(p); } p.dataset.h = html; p.innerHTML = html; }
   function male() {
     const z = zaehle(), v2 = !!window.MARKT, blau = (n, eins, viele) => punkt('blau', n, wort(n, eins, viele)), kp = punkt('gelb', z.keeper, '1 Keeper-Abgabe offen');
-    const auf = punkt('rot', z.auf.rot, TEXT.rot(z.auf.rot)) + punkt('gelb', z.auf.gelb, TEXT.gelb(z.auf.gelb)), news = blau(z.news, 'Spieler mit neuen Meldungen', 'Spieler mit neuen Meldungen'), trade = blau(z.trade, 'Neuigkeit zu Trades', 'Neuigkeiten zu Trades'), waiver = blau(z.waiver, 'Waiver-Ergebnis', 'Waiver-Ergebnisse');
-    const seite = {'#aufstellung': auf, '#news': news, '#trade-angebote': trade, '#waiver': waiver, '#keeperday': kp, '#coach': kp};
+    const auf = punkt('rot', z.auf.rot, TEXT.rot(z.auf.rot)) + punkt('gelb', z.auf.gelb, TEXT.gelb(z.auf.gelb)), news = blau(z.news, 'Spieler mit neuen Meldungen', 'Spieler mit neuen Meldungen'), trade = blau(z.trade, 'Neuigkeit zu Trades', 'Neuigkeiten zu Trades'), neu = blau(z.neu, 'Neuerung auf der Website', 'Neuerungen auf der Website'), waiver = blau(z.waiver, 'Waiver-Ergebnis', 'Waiver-Ergebnisse');
+    const seite = {'#aufstellung': auf, '#news': news, '#trade-angebote': trade, '#waiver': waiver, '#keeperday': kp, '#coach': kp, '#updates': neu};
     [...(document.querySelector('.unter')?.querySelectorAll('a') || []), ...document.querySelectorAll('.menue .mli a,.schnell a')].forEach(a => setze(a, seite[a.hash] || ''));
-    const haupt = {'#teams': news + (v2 ? '' : kp), '#waiver': blau(z.trade + z.waiver, 'Neuigkeit im Markt', 'Neuigkeiten im Markt') + kp};
+    const haupt = {'#saison': neu, '#teams': news + (v2 ? '' : kp), '#waiver': blau(z.trade + z.waiver, 'Neuigkeit im Markt', 'Neuigkeiten im Markt') + kp};
     document.querySelectorAll('body>header>nav a').forEach(a => setze(a, haupt[a.hash] || '')); setze(document.getElementById('wer'), trade + kp);
-    setze(document.querySelector('.sgn [data-sg="Neu"]'), blau(z.neu, 'Neuerung auf der Website', 'Neuerungen auf der Website'));
   }
   let r = 0; const bald = () => { if (!r) r = requestAnimationFrame(() => { r = 0; male(); }); };
   const kopf = document.querySelector('body>header'); new MutationObserver(bald).observe(kopf, {childList: true, subtree: true}); new MutationObserver(bald).observe(document.getElementById('inhalt'), {childList: true});
-  document.addEventListener('click', e => { if (e.target.closest('.sgn [data-sg="Neu"]') && NEUES.liste?.length) { merke('neues', NEUES.liste[0][1]); bald(); } });
   for (const n of ['hashchange', 'bnfl-markt', 'bnfl-aufstellung', 'storage']) addEventListener(n, () => { if (n === 'storage') da = lies(); bald(); });
   setInterval(() => { if (!document.hidden) male(); }, 5000); male();
   return {male, probe: an => { probe = an; male(); }};

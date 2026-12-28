@@ -153,9 +153,17 @@ function twKachel(g) {
   if (g.offen || !l[0].length && !l[1].length) return '';
   return `<div class="tw"><em>Team of the Week</em>${l.map(y => `<ul>${y.map(x => `<li${potw(x)}>${posi(x.pos)}<span>${esc(x.n)}</span>${schild(x)}<b>${zahl(x.p, 1)}</b></li>`).join('')}</ul>`).join('')}</div>`;
 }
+// Nummer des Spielers fuers Foto. Vor 2025 steht nur der Nachname fest: Der volle Name kommt dann aus dem Draft dieser Saison, am besten vom selben Team.
+// Ist er nicht eindeutig, gibt es kein Foto, damit nie ein falsches Gesicht erscheint
+const twFoto = x => { const id = twId(x, x.s, x.w); if (id || !SL) return id; const [, n, k] = x.n.toLowerCase().match(/^(.+?)(?: (\w)[,.])?$/) || [], l = n.split(' ').pop();
+  const passt = q => q[0].toLowerCase().split(/[ -]/).includes(l) && (!k || q[0].toLowerCase()[0] === k) && (x.pos === 'FX' ? /^(RB|WR|TE)$/ : x.pos === 'DL' ? /^(DL|DE|DT|LB|DB|CB|S)$/ : RegExp(`^${x.pos}$`)).test(q[1]), rein = q => q[0].toLowerCase().replace(/[.']| (jr|sr|i{2,3}|iv)\b/g, ''), alle = Object.entries(SL.spieler);
+  if (x.pos === 'DEF') { const da = alle.filter(e => passt(e[1])); return da.length === 1 ? da[0][0] : ''; }
+  const dr = draftVon(x.s).filter(y => passt(sp(y[3]))), eigen = dr.filter(y => y[2] === x.t), q = (eigen.length === 1 ? eigen : dr.length === 1 ? dr : [])[0]; if (!q) return ''; if (!Array.isArray(q[3])) return q[3];
+  const da = alle.filter(e => rein(e[1]) === rein(q[3]) && (e[1][1] === q[3][1] || x.pos === 'DL')); return da.length === 1 ? da[0][0] : ''; };
+const kopfBild = (id, p, t) => id ? spielerBild(id, p, t) : '';
 function totw(s, w) {
   const l = TW[s + '|' + w]; if (!l) return '';
-  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t, gz({s, w}))}"${potw(x)}>${posi(x.pos)}<b${pktKlick(twId(x, s, w), s, w, x.t)}>${zahl(x.p)}</b><strong>${esc(x.n)}</strong>${schild(x)}<small>${logo(x.t, 22, gz({s, w}))}${esc(nameIn(x.t, gz({s, w})))}</small></a>`).join('')}</div>`;
+  return `<div class="stars zehn">${l.map(x => `<a href="${url('team', x.t)}" style="${farbe(x.t, gz({s, w}))}"${potw(x)}>${posi(x.pos)}<b${pktKlick(twId(x, s, w), s, w, x.t)}>${zahl(x.p)}</b><strong>${esc(x.n)}</strong>${schild(x)}<small>${logo(x.t, 22, gz({s, w}))}${esc(nameIn(x.t, gz({s, w})))}</small>${kopfBild(twFoto(x), x.pos, x.t)}</a>`).join('')}</div>`;
 }
 function totwTeam(t) {
   const l = Object.values(TW).flat().filter(x => x.t === t); if (!l.length) return '';
@@ -301,7 +309,7 @@ function stars(s, w) {
   // Nur Teams, die laut Spielplan in dieser Woche ein Spiel hatten (nicht: Freilos oder ausgeschieden)
   const dabei = new Set(G.filter(g => g.s === +s && g.w === +w).flatMap(g => [g.a, g.b]));
   const l = Object.entries(x).filter(([t]) => dabei.has(t)).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: sp(id)[1]}))).sort((a, b) => b.p - a.p);
-  return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map(y => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}">${posi(y.pos)}<b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small></a>`).join('')}</div>`;
+  return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map(y => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}">${posi(y.pos)}<b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small>${kopfBild(y.id, y.pos, y.t)}</a>`).join('')}</div>`;
 }
 const letzteStars = () => Math.max(0, ...Object.keys(SL?.w[jetzt] || {}).map(Number));
 function kader(t) {
@@ -353,7 +361,7 @@ const liveB = (g, t) => `<b data-live="${g.s === jetzt ? g.w + '|' + esc(t) : ''
 function zeigeLive() {
   const da = LIVE.w && Object.values(LIVE.p).some(p => p > 0);
   document.querySelectorAll('[data-live]').forEach(e => { const [w, t] = e.dataset.live.split('|'); e.textContent = da && +w === LIVE.w && t in LIVE.p ? zahl(LIVE.p[t]) : ''; });
-  document.querySelectorAll('[data-livechip]').forEach(e => { e.hidden = !(da && +e.dataset.livechip === LIVE.w); e.textContent = LIVE.laeuft ? 'Live' : 'Vorläufig'; e.classList.toggle('an', LIVE.laeuft); });
+  document.querySelectorAll('[data-livechip]').forEach(e => { e.hidden = !(da && +e.dataset.livechip === LIVE.w); const w = LIVE.w, aus = window.NF?.geladen(w) && NF.liste(w).every(g => g.st === 'post'); e.textContent = aus ? 'Endstand' : LIVE.laeuft ? 'Live' : 'Vorläufig'; e.classList.toggle('an', LIVE.laeuft && !aus); });
   document.getElementById('swoche')?.classList.toggle('live', LIVE.laeuft && LIVE.w === woche);
   document.querySelectorAll('[data-livestand]').forEach(e => { e.hidden = !da; if (da) e.textContent = `${LIVE.laeuft ? 'Live-Punkte' : 'Vorläufige Punkte'} von Sleeper, Stand ${LIVE.zeit.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr.`; });
 }
@@ -377,7 +385,7 @@ async function ladeStat() {
 }
 async function ladeLive() {
   const id = SL?.liga[jetzt], l = O.filter(g => g.s === jetzt); if (!id || !l.length || document.hidden) return;
-  const w = Math.min(...l.map(g => g.w)), hole = p => fetch('https://api.sleeper.app/v1/' + p).then(r => { if (!r.ok) throw r.status; return r.json(); });
+  const w = l.some(g => g.w === woche) ? woche : Math.min(...l.map(g => g.w)), hole = p => fetch('https://api.sleeper.app/v1/' + p).then(r => { if (!r.ok) throw r.status; return r.json(); });
   try {
     const [st, m] = await Promise.all([hole('state/nfl'), hole(`league/${id}/matchups/${w}`)]);
     LIVE.m = Object.fromEntries(m.map(x => [SL.roster[jetzt][x.roster_id], {fest: x.custom_points, p: +(x.points ?? 0), pp: x.players_points || {}}]));
@@ -425,6 +433,9 @@ window.MF = window.MATCH({S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, 
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
 const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN, infos: () => infos()});
+// Neues auf der Website: eigene Seite im Reiter Liga (news.js)
+const NEU = window.NEUES({esc});
+S.updates = () => NEU.html();
 const bestmarken = s => {
   const sg = G.filter(g => g.s === s); if (!sg.length) return ''; const top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
   const sieger = g => esc(nameIn(g.pa > g.pb ? g.a : g.b, s)), verl = g => esc(nameIn(g.pa > g.pb ? g.b : g.a, s));
@@ -432,22 +443,21 @@ const bestmarken = s => {
 };
 // Startseite: alles Aktuelle steckt als Karte im Hauptbanner (sieger.js), darunter schalten beschriftete Knoepfe um
 const infos = () => {
-  const offen = O.filter(g => g.s === jetzt), last = G.filter(g => g.s === jetzt), letzte = Math.max(0, ...last.map(g => g.w)), aus = [];
+  const last = G.filter(g => g.s === jetzt), letzte = Math.max(0, ...last.map(g => g.w)), aus = [];
   const karte = (k, name, titel, text, link, inhalt) => aus.push({info: true, key: `info|${k}`, gruppe: name, aria: titel, html: `<div class="inf ${k}"><div class="ink"><div><h2>${titel}</h2>${text ? `<p>${text}</p>` : ''}</div>${link ? `<a class="knopf" href="${link[0]}">${link[1]}</a>` : ''}</div>${inhalt}</div>`});
   const paar = (g, gross) => {
     const seite = (t, p, o) => `<span class="mwt${!g.offen && p < o ? ' v' : ''}" style="${farbe(t, gz(g))}">${logo(t, 110, gz(g))}<i>${esc(nameIn(t, gz(g)))}</i>${g.offen ? liveB(g, t) : `<b>${pkt(p, g.s)}</b>`}</span>`;
     const c = DIV[g.s]?.[g.a]?.c, was = g.typ === 'PO' ? g.w === 16 && c ? `${c} Championship` : runde(g.s, g.w, g.typ) : pickText(g) || (g.tag || '').split(' ').filter(x => TAG[x]).map(x => TAG[x]).join(', ');
-    return `<a class="inm${gross ? ' gross' : ''}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${seite(g.a, g.pa, g.pb)}${seite(g.b, g.pb, g.pa)}${was || g.offen ? `<small>${esc(was)}${g.offen ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : ''}</small>` : ''}</a>`; };
+    return `<a class="inm${gross ? ' gross' : ''}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${seite(g.a, g.pa, g.pb)}${seite(g.b, g.pb, g.pa)}<small>${esc(was)}${g.offen ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : '<span class="chip live">Endstand</span>'}</small></a>`; };
   const feld = (l, vorn) => `<div class="ing${l.length - vorn.length > 4 && vorn.length ? ' drei' : ''}">${vorn.map(g => paar(g, true)).join('')}${l.filter(g => !vorn.includes(g)).map(g => paar(g)).join('')}</div>`;
   const wichtig = l => { const po = l.filter(g => g.typ === 'PO'); return (po.length ? po : l.filter(g => g.tag)).slice(0, 2); };
-  if (offen.length) {
-    const w = Math.min(...offen.map(g => g.w)), l = offen.filter(g => g.w === w), po = l.some(g => g.typ === 'PO');
+  const l = [...G, ...O].filter(g => g.s === jetzt && g.w === woche), w = woche, po = l.some(g => g.typ === 'PO');
+  if (l.some(g => g.offen) || l.length && AN.frisch(w))
     karte('week', `Week ${w}`, po ? w === 16 ? 'Conference Championships' : esc(runde(jetzt, w, 'PO')) : `Week ${w}`, po && w === 16 ? `Die Sieger spielen in Week 17 um ${bowl(jetzt)}.` : '', [url('saison', jetzt, 'spiele', w), 'Alle Spiele'], feld(l, wichtig(l)));
-  }
+
   const chance = X.chanceStart(true); if (chance) karte('chance', 'Playoff-Chance', chance.titel, '', chance.link, chance.html);
   // Wie alles im Banner: nur, was hoechstens zwei Wochen alt ist
   if (letzte && AN.frisch(letzte)) {
-    const l = last.filter(g => g.w === letzte); karte('ergebnisse', 'Ergebnisse', `Ergebnisse aus Week ${letzte}`, '', [url('saison', jetzt, 'spiele', letzte), 'Alle Spiele'], feld(l, []));
     if (TW[jetzt + '|' + letzte]) karte('totw', 'Team of the Week', `Team of the Week ${letzte}`, '', null, totw(jetzt, letzte));
     else if (letzteStars()) karte('totw', 'Spieler der Woche', `Spieler der Week ${letzteStars()}`, '', null, stars(jetzt, letzteStars()));
   }
@@ -664,11 +674,14 @@ const wind = (() => {
 const GRUPPEN = {
   teams: [['teams', 'Alle Teams'], ['aufstellung', 'Aufstellungen'], ['trade-kader', 'Kader & Stats'], ['trade-analyse', 'Analyse'], ['trade-ranking', 'Ranking'], ['news', 'News']],
   waiver: [['waiver', 'Waiver'], ['trade', 'Trade bauen'], ['trade-angebote', 'Angebote'], ['draft', 'Draft'], ['keeperday', 'Keeperday']],
-  saison: [['saison', 'Saison'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram']]};
+  saison: [['saison', 'Saison'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates']]};
 const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '';
 // Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
-// Laufende Week der BNFL: die frueheste mit offenen Spielen, nach der Saison die letzte gespielte
-const woche = (l => l.length ? Math.min(...l) : Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)))(O.filter(g => g.s === jetzt).map(g => g.w));
+// Laufende Week der BNFL: Sie wechselt donnerstags um 6 Uhr. Bis Mittwochabend stehen also die Endstaende der alten Week da
+// Gibt es fuer die neue Week noch keine Paarungen, bleibt die letzte stehen
+const wocheUm = ms => { const l = uniq([...G, ...O].filter(g => g.s === jetzt).map(g => g.w)).sort((a, b) => a - b), {berlin, nflDo} = X.zeit; return l.filter(w => ms >= berlin(...nflDo(jetzt, w), 6)).pop() ?? l[0]; };
+const woche = window.WOCHE = wocheUm(Date.now());
+setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]') && wocheUm(Date.now()) !== woche) location.reload(); }, 60000);
 { const a = document.getElementById('swoche'); if (a) { a.href = '#match';  // fuehrt direkt zum Match des eingeloggten Coaches
    a.innerHTML = `Week <b>${woche}</b>`; } }
 // Bereich "Mein Team" auf der Startseite: steht in meins.js
@@ -740,7 +753,7 @@ function zeige(behalten) {
   { const u = main.querySelector('.unter'), x = u?.querySelector('[aria-current]'); if (x) u.scrollLeft = x.offsetLeft - u.offsetLeft - (u.clientWidth - x.offsetWidth) / 2; }
   const m = document.querySelector('header nav'), akt = m.querySelector('[aria-current]'); if (akt) m.scrollLeft = akt.offsetLeft - m.offsetLeft - 90; else m.scrollLeft = 0;
   letzteSeite = k;
-  zeigeLive(); wind(); X.nachher(); window.SP?.nachher(); SG.start();
+  zeigeLive(); wind(); X.nachher(); window.SP?.nachher(); SG.start(); NEU.start();
 }
 addEventListener('hashchange', () => { MENUE.zu(); if (location.hash !== '#inhalt') zeige(); });
 document.addEventListener('change', e => {

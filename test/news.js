@@ -1,8 +1,10 @@
 'use strict';
-// LED-Karte im Hauptbanner: die neuesten Aenderungen auf der Website, gleiche Leuchtpunkte wie die grosse LED-Anzeige.
+// LED-Tafel im Reiter Liga unter Updates: die neuesten Aenderungen auf der Website, gleiche Leuchtpunkte wie die grosse LED-Anzeige.
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-28', 'Updates stehen jetzt im Reiter Liga', '#updates'],
+    ['2026-12-28', 'Spielergesichter im Team of the Week', '#start'],
     ['2026-12-28', 'Mitteilungspunkte mit Zahlen am Menü'],
     ['2026-12-28', 'Aufstellung direkt unter den Teamlogos', '#aufstellung'],
     ['2026-12-28', 'Startseite aufgeräumt: alles im Hauptbanner', '#start'],
@@ -28,7 +30,7 @@ window.NEUES = ({esc}) => {
     ['2026-12-26', 'Trade-Evaluator mit Spielerwerten', '#trade']].filter(x => Date.now() - Date.parse(x[0]) < 14 * 864e5);
   const ruhig = matchMedia('(prefers-reduced-motion:reduce)'), tag = d => `${d.slice(8)}.${d.slice(5, 7)}.`, frisch = () => LISTE.length > 0;
   let b = null, lauf = 0;
-  const karte = () => LISTE.length && ({led: true, art: 'ledk', key: 'neues', stil: '', aria: 'Neu auf der Website'});
+  const html = () => LISTE.length ? '<h1 class="nur">Updates</h1><div class="sgs ledk updt"></div>' : '<section class="band"><h1>Updates</h1><p>In den letzten zwei Wochen gab es nichts Neues.</p></section>';
   // Passt ein Text nicht in eine Zeile, wird er an den Leerzeichen umbrochen
   const zeilen = (L, t, max) => t.split(' ').reduce((l, w) => { const n = l.length - 1, v = l[n] ? `${l[n]} ${w}` : w; if (L.breit(v) <= max || !l[n]) l[n] = v; else l.push(w); return l; }, ['']);
   function baue(el) {
@@ -36,13 +38,15 @@ window.NEUES = ({esc}) => {
     b = {el, tafel: el.firstChild, t: 0, stand: ''}; new ResizeObserver(() => { if (b?.el === el) { masse(); male(true); } }).observe(el); masse();
   }
   function masse() {
-    const L = window.LB?.led, d = devicePixelRatio || 1, w = b.el.clientWidth, h = b.el.clientHeight; if (!L || !w || b.w === w && b.h === h && b.d === d) return; Object.assign(b, {w, h, d});
-    const schmal = w < 640, P = b.P = Math.max(2, Math.round(w * d / (schmal ? 158 : 318))), sp = b.sp = Math.ceil(w * d / P), H = b.H = Math.ceil(h * d / P);
+    const L = window.LB?.led, d = devicePixelRatio || 1, w = b.el.clientWidth; if (!L || !w || b.w === w && b.d === d) return; Object.assign(b, {w, d});
+    const schmal = w < 640, P = b.P = Math.max(2, Math.round(w * d / (schmal ? 158 : 318))), sp = b.sp = Math.ceil(w * d / P);
+    // Zeilen einteilen: oben der Kopf, darunter alle Eintraege
+    const rand = schmal ? 7 : 12, l0 = rand + L.breit('27.12.') + 8, max = sp - l0 - rand, oben = schmal ? 40 : 35; b.rand = rand; b.l0 = l0; b.r = [];
+    for (let y = oben, i = 0; i < LISTE.length; i++) { const t = zeilen(L, LISTE[i][1], max), hh = t.length * 9 + 5; b.r.push({y, h: hh, t, x: LISTE[i]}); y += hh; }
+    const luft = 3; b.r.forEach((r, i) => { r.y += i * luft; r.h += luft; });
+    // Die Tafel wird so hoch, dass alle Eintraege darauf passen
+    const H = b.H = b.r.at(-1).y + b.r.at(-1).h + 4; b.el.style.height = Math.ceil(H * P / d) + b.el.offsetHeight - b.el.clientHeight + 'px';
     b.tafel.width = sp * P; b.tafel.height = H * P; b.tafel.style.width = sp * P / d + 'px'; b.tafel.style.height = H * P / d + 'px'; b.maske = L.maske(P, sp * P, H * P);
-    // Zeilen einteilen: oben der Kopf, unten bleibt Platz fuer die Punkte zum Umschalten
-    const rand = schmal ? 7 : 12, l0 = rand + L.breit('27.12.') + 8, max = sp - l0 - rand, ende = H - Math.ceil(30 * d / P), oben = schmal ? 40 : 35; b.rand = rand; b.l0 = l0; b.r = [];
-    for (let y = oben, i = 0; i < LISTE.length; i++) { const t = zeilen(L, LISTE[i][1], max), hh = t.length * 9 + 5; if (y + hh > ende) break; b.r.push({y, h: hh, t, x: LISTE[i]}); y += hh; }
-    const rest = Math.max(0, ende - (b.r.at(-1).y + b.r.at(-1).h)), luft = Math.min(4, Math.floor(rest / b.r.length)); b.r.forEach((r, i) => { r.y += i * luft; r.h += luft; });
     b.el.lastChild.innerHTML = b.r.map(({y, h, x}) => { const s = `style="top:${(y - 3) * P / d}px;height:${h * P / d}px"`, n = `<span class="nur">${tag(x[0])} ${esc(x[1])}</span>`; return x[2] ? `<a href="${x[2]}" ${s}>${n}</a>` : `<p ${s}>${n}</p>`; }).join('');
     b.bild = null;
   }
@@ -61,8 +65,8 @@ window.NEUES = ({esc}) => {
     if (frisch() && blink && (fertig || b.t > .5)) { x.fillStyle = L.ROT; x.fillRect(b.neu * P, 11 * P, 23 * P, 14 * P); const k = L.leer(23, 14); L.text(k.getContext('2d'), 'NEU', 3, 3, L.WEISS); x.drawImage(k, b.neu * P, 11 * P, 23 * P, 14 * P); }
     x.drawImage(b.maske, 0, 0);
   }
-  let z0 = 0; const takt = t => { if (!b?.el.isConnected || !b.an) { lauf = 0; return; } lauf = requestAnimationFrame(takt); if (t - z0 < 32) return; const dt = Math.min(.1, (t - z0) / 1000); z0 = t; if (document.hidden) return; if (!b.P) masse(); b.t += dt; male(); };
+  let z0 = 0; const takt = t => { if (!b?.el.isConnected || !b.an) { lauf = 0; return; } lauf = requestAnimationFrame(takt); if (t - z0 < 32) return; const dt = Math.min(.1, (t - z0) / 1000); z0 = t; if (document.hidden) return; if (!b.P) masse(); if (!b.P) return; b.t += dt; male(); };
   // Laeuft nur, solange die Karte zu sehen ist, und beginnt jedes Mal von vorn
-  function zeig(el, an) { if (!an) { if (b) b.an = false; return; } baue(el); if (!b || b.an) return; b.an = true; b.t = 0; b.stand = ''; male(true); if (!lauf) { z0 = performance.now(); lauf = requestAnimationFrame(takt); } }
-  return {karte, baue, zeig};
+  function zeig(el, an) { if (!an || !el) { if (b) b.an = false; return; } if (b?.el !== el) b = null; baue(el); if (!b || b.an) return; b.an = true; b.t = 0; b.stand = ''; male(true); if (!lauf) { z0 = performance.now(); lauf = requestAnimationFrame(takt); } }
+  return {html, start: () => zeig(document.querySelector('.ledk'), true)};
 };
