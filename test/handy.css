@@ -1,0 +1,84 @@
+/* Kompakter Aufbau nach dem Vorbild von Sleeper. Gleich in v1 und v2, steht nach stil.css */
+/* ---------- Matchups: keine Spielerbilder, Name aussen, Punkte innen, Position in der Mitte */
+.st-m,.st-m.start{grid-template:"n w" auto "l w" auto/minmax(0,1fr) auto;min-height:60px;padding:7px 10px 7px 16px}
+.st-m.r{grid-template:"w n" auto "w l" auto/auto minmax(0,1fr);padding:7px 16px 7px 10px}
+.st-m.leer{grid-template:"n"/1fr}.st-r{gap:4px}
+#leiste{display:none}
+/* ---------- Handy */
+@media(max-width:759px){
+:root{--tabs:calc(54px + env(safe-area-inset-bottom))}
+html,html.bandoben{scroll-padding-top:calc(60px + var(--band,0px))}html:not(.bandoben){scroll-padding-top:60px}
+body,.mitband body{padding-bottom:var(--tabs)!important}.mitband:not(.bandoben) body{padding-bottom:calc(var(--band,0px) + var(--tabs))!important}
+/* Kopf: eine Zeile */
+body>header{top:0;margin-top:0;width:100%!important;max-width:none;box-sizing:border-box;flex-wrap:nowrap!important;min-height:50px;padding:5px 10px!important;border-radius:0 0 16px 16px!important;border-width:0 0 1px}
+html body>header::before,html body>header>nav:nth-of-type(n),html body>header>.schnell{display:none!important}
+.marke img{width:30px;height:38px}.marke>span{font-size:12.5px;line-height:1.1}#suche,#neuladen{width:36px;height:36px}#suche{margin-left:auto}
+body>header .test{left:auto;right:150px;bottom:-9px;font-size:9.5px;padding:0 7px}
+.lichter{height:14px}
+/* Hauptmenue unten */
+#leiste{position:fixed;z-index:6;inset:auto 0 0;display:flex;height:54px;padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--d1,#0a1022) 94%,#000);border-top:1px solid #ffffff2e}
+#leiste a{position:relative;flex:1 1 auto;display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;padding:0 3px;color:#aeb9d6;font-size:10px;font-weight:700;letter-spacing:-.01em;line-height:1;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#leiste svg{width:22px;height:22px}#leiste a[aria-current]{color:#fff}#leiste a[aria-current]::before{content:"";position:absolute;top:-1px;left:18%;right:18%;height:3px;border-radius:0 0 4px 4px;background:var(--ak,#6d63ff)}
+#leiste a.live svg{color:#ff5a70}#leiste .mps{position:absolute;top:3px;left:calc(50% + 5px)}#leiste .mp{min-width:15px;height:15px;padding:0 4px;font-size:10px}
+#laufband:not(.oben){bottom:var(--tabs);padding-block:3px}.mitband:not(.bandoben) :is(.kbar,.taul){bottom:calc(8px + var(--band,0px) + var(--tabs))}.bandoben :is(.kbar,.taul),html:not(.mitband) :is(.kbar,.taul){bottom:calc(8px + var(--tabs))}
+.tzl{bottom:calc(10px + var(--tabs) + var(--band,0px))}.bandoben .tzl{bottom:calc(10px + var(--tabs))}
+/* Reiter: eine Zeile zum Wischen */
+.unter.unter,.tcn.tcn,main .wahl,.sgn.sgn{display:flex!important;flex-wrap:nowrap;justify-content:flex-start;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+:is(.unter,.tcn,.wahl,.sgn)::-webkit-scrollbar{display:none}
+.unter.unter{box-sizing:border-box;width:100%!important;max-width:none;margin:10px 0 0;padding:0 10px;border-radius:0}.lichter~*{--x:0}
+.unter.unter a,.tcn.tcn a,main .wahl :is(a,button),.sgn.sgn button{flex:0 0 auto!important;width:auto;min-height:32px;padding:0 13px;font-size:12.5px;line-height:1;letter-spacing:0;white-space:nowrap}
+.unter.unter a:has(>.mps){flex-wrap:nowrap}.tcn.tcn{margin:8px 0 0;width:100%;padding:0 10px;box-sizing:border-box}
+.sgn.sgn{margin:0 0 8px;padding:0 10px}.sgn.sgn .sgz{width:32px!important;padding:0}.sg{width:100%!important;margin:10px 0 16px!important}.sgr{margin-inline:8px}
+/* Flaechen: weniger Rand, weniger Luft */
+.band.band{width:calc(100% - 16px);box-sizing:border-box;margin-block:10px;padding:12px 10px;border-radius:16px}:is(.tcx,.nw,.nl2,.es,.meinb,.tcm,.tcq){width:calc(100% - 16px)}:is(.tcx,.nw,.nl2,.es) .band.band{width:100%}
+main h1{font-size:22px;margin-block:0 6px}main h2{font-size:18px}.kopf{gap:6px 12px;margin-bottom:10px;align-items:center}main p{line-height:1.35}
+main select,main .knopf{min-height:36px;font-size:14px;padding-block:4px}
+footer{padding-block:10px}
+/* Startseite */
+.meinb{margin-top:10px;border-radius:16px}.men.men{min-height:40px;padding-left:66px}.men .logo{width:68px;height:68px;margin-top:-34px;left:-8px}.men b{font-size:16px}
+.met{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px;padding:6px}.met a{grid-column:span 2!important;min-height:42px;padding:4px 8px;border-radius:10px}.met .mm{grid-column:1/-1!important}.met small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.met b{font-size:12.5px}.met .mm b{font-size:16px}
+.met:not(:has(.mm)) a:last-child:nth-child(odd){grid-column:span 2!important}
+.sg{--h:0px}.inf{padding:10px 8px;gap:8px;justify-content:flex-start}.ink h2{font-size:18px}.ink p{font-size:12px;margin-top:2px}.inm.inm .mwt{height:32px}.inm.gross.gross .mwt{height:36px}
+/* Matchup */
+.st-s.st-s{padding:8px 6px!important}.st-o{grid-template-columns:36px 1fr 36px;margin-bottom:6px}.st-o h1{font-size:19px;margin:0}.st-o small{font-size:12.5px;margin-left:6px}.st-o a{width:34px;height:32px;border-radius:10px;font-size:22px}
+.st-ls{gap:5px;margin-bottom:6px;padding:2px}.st-ls a{flex-basis:104px;border-radius:10px}.st-ls span{height:25px;padding-right:7px}.st-ls .logo{width:42px;height:42px;margin-top:-21px;left:-4px}.st-ls b{font-size:14px}
+.st-b .mk.mk{height:106px;border-radius:14px}.st-b .mk.mk:has(.mei){height:124px}.st-b .mh>span.nope,.st-b .mh.mh>span{padding:8px 9px;justify-content:flex-start}.st-b .mk:has(.mei) .mh>span{padding-bottom:26px}
+.mh.mh>.logo{width:128px;height:128px;margin-top:-72px;left:-44px;opacity:.55}.mh.mh.r>.logo{left:auto;right:-44px}.mh.mh span b{font-size:14.5px}.mh.mh small{font-size:10.5px;margin:2px 0 0}.mh.mh strong{margin:auto 0 0;font-size:29px}.mh .st-j{font-size:11px;margin:2px 0 0}
+.st-b .mei.mei{height:22px;padding:0 8px;flex-wrap:nowrap;font-size:10px;gap:6px}.st-b .mh .mei i{flex:0 0 auto;gap:2px;margin:0;order:0}.mei u{width:7px;height:6px;border-radius:2px}.st-b .mei span{display:none}.st-b .mei span:last-child{display:inline}.st-b .mh .mei b{font-size:11.5px}.st-b .mh.r .mei i{order:9}
+.st-b .mk .mitte{scale:.62;translate:0 -6px}
+.st-b .mt.mt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin:0;padding:6px;font-size:13px}.st-b .mt .chip{margin:0;font-size:10.5px;padding:1px 8px}.st-b .mtip{display:none}.st-b h3{margin:10px 0 5px;font-size:14px}.st-b h3 span{font-size:14px}
+.st-r{gap:3px}.st-r li{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}.st-p .pos,.st-p .st-ir{width:28px;font-size:9.5px;padding:3px 0}
+.st-m.st-m{grid-template:"n w" auto "l w" auto/minmax(0,1fr) auto;align-content:center;min-height:48px;padding:4px 5px 4px 9px;column-gap:4px;row-gap:1px;border-radius:9px}.st-m.r.r{grid-template:"w n" auto "w l" auto/auto minmax(0,1fr);padding:4px 9px 4px 5px}.st-m.leer.leer{grid-template:"n"/1fr}
+.st-m .st-n>b{font-size:12.5px;letter-spacing:-.02em;line-height:1.1;overflow-wrap:normal}.st-m .st-n small{font-size:10px;margin-top:1px;gap:0 4px}.st-m .st-n small .pos{min-width:0;padding:0 4px;font-size:9px;line-height:12px}.st-m.start .st-n small .pos{display:none}.st-m .st-l{font-size:10px;line-height:1.15;letter-spacing:-.01em}.st-m .st-l .ende{display:none}.st-m .st-v,.st-z .st-v{margin-left:3px;padding:0 3px;font-size:9.5px;line-height:13px;vertical-align:1px}
+.st-m .st-w>b{font-size:14.5px}.st-m .st-w>b[data-pkt]{padding:3px 4px;border-radius:7px}.st-m .st-w small{font-size:9.5px}.st-m .st-w small i{display:none}.st-ft{font-size:9.5px}.st-fd{height:6px;margin:2px 0 1px}
+.mtw{font-size:9px}.st-m .pws img{height:14px}
+.st-u{flex-wrap:nowrap;margin-top:10px;gap:5px}.st-u .knopf.knopf{flex:1 1 0;min-width:0;order:0;font-size:10.5px;padding:3px 5px;line-height:1.1}
+/* Aufstellung und Kader */
+.st-t{gap:12px}.st-t ul{gap:3px}.st-t h3{margin:0 2px 5px;font-size:15px;gap:8px}.st-t h3 small{font-size:12px}.st-t h3 b{font-size:18px}.st-t ul+h3{margin-top:12px}
+.st-z.st-z{grid-template-columns:38px 46px minmax(0,1fr) auto;column-gap:6px;min-height:52px;padding:3px 7px 3px 6px;border-radius:10px}.st-z.leer.leer{grid-template-columns:38px 1fr;min-height:42px}.st-z>.bf.bf{width:54px;margin:0 0 -3px -4px}.st-z .st-n>b{font-size:14px;line-height:1.1}.st-t .st-z .st-n .vl{display:none}.st-t .st-z .st-n .vk{display:inline}.st-z .st-n small{font-size:11px;margin-top:0}.st-z .st-l{font-size:11px;margin-top:1px}.st-z .st-w>b{font-size:17px}.st-z .st-w small{font-size:10.5px}
+.st-z>.pos,.st-z>.tzk .pos{font-size:11px}
+#leiste a.inaktiv,#leiste a{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.ink h2{font-size:16px}.ink .knopf.knopf{min-height:30px;padding:3px 11px;font-size:11.5px}
+/* Starter im Matchup: zwei Zeilen, NFL-Team vor dem Gegner */
+.st-m.start.start .st-n{display:contents}.st-m.start.start .st-n>b{grid-area:n;align-self:end}.st-m.start.start .st-n small{grid-area:s;align-self:start;display:block;line-height:1.25;color:#fff}
+.st-m.start.start:not(.leer){grid-template:"n n w" auto "s l w" auto/auto minmax(0,1fr) auto;min-height:43px}.st-m.r.start.start:not(.leer){grid-template:"w n n" auto "w l s" auto/auto minmax(0,1fr) auto}.st-m.start .st-l{line-height:1.25!important;margin-top:1px!important}
+.st-tw a.st-tw,.st-tw a{flex:0 0 46px!important}
+/* Seitentitel stehen schon im aktiven Reiter: am Handy entfallen sie samt Einleitung */
+.unter+.band.b:not(:has(a,button,select,img,.kopf)){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+.unter+.band.b.band:has(>.wahl){margin:8px 0 0;width:100%;padding:0;background:none;border:0;box-shadow:none;border-radius:0}.unter+.band.b:has(>.wahl)>:is(h1,p){display:none}.unter+.band.b>.wahl{margin:0!important;padding-inline:10px}
+.unter+.band.b:has(#saisonwahl){margin:8px auto 0;padding:0 2px}.unter+.band.b .kopf{flex-wrap:nowrap}.unter+.band.b .kopf p{font-size:12px;margin:0}.unter+.band.b .kopf h1{margin:0}.unter+.band.b .kopf label{font-size:0;flex:none}
+/* Kopffelder mit Teamlogo */
+.held.held{padding:10px!important;min-height:0!important}.held>div{gap:12px!important}.held>div>.logo,.held>div>img,.wkopf img.logo{width:72px!important;height:72px!important;margin:0!important}.held h1{font-size:20px!important;margin:0 0 2px!important}.held p{font-size:12.5px;line-height:1.35;margin:2px 0 0}
+.wteam{margin-top:6px;font-size:12px}.wteam select{padding:4px 28px 4px 10px;min-height:32px;font-size:14px}.wf{gap:6px!important}.wf select,.wf input{padding:6px 9px!important;min-height:36px}
+/* Team-Auswahl: eine Zeile zum Wischen */
+.tkteams.tkteams,.nfp .tkteams.tkteams{display:flex!important;box-sizing:border-box;width:100%;margin:8px 0 0;padding:3px 10px;gap:5px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.nfp .tkteams.tkteams{padding-inline:3px}.tkteams::-webkit-scrollbar{display:none}
+.tkteams.tkteams a{flex:0 0 46px!important;height:44px;border-radius:12px}.tkteams.tkteams a.txt{flex:0 0 auto!important;padding:0 12px;font-size:13px}.tkteams.tkteams img{width:68px;height:68px;margin:-34px}
+.tkkopf.tkkopf{min-height:0!important;padding-block:12px;gap:8px}.tkkopf .logo{width:170px!important;height:170px!important;top:-34px!important;right:-34px!important}.tkkopf h2{font-size:24px!important}.tkkopf dd{font-size:26px!important;margin-block:0}.tkkopf dt{font-size:11px!important}
+.teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.unter+.tc>.band.b:first-child:not(:has(a,button,select)){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+/* Aufstellung: Name, darunter NFL-Team und Gegner in einer Zeile */
+.st-z.st-z:not(.leer){grid-template:"p b n n w" auto "p b s l w" auto/38px 46px auto minmax(0,1fr) auto;row-gap:1px;column-gap:6px;align-content:center;min-height:50px}
+.st-z:not(.leer)>.st-n{display:contents}.st-z:not(.leer)>.st-n>b{grid-area:n;align-self:end;min-width:0}.st-z:not(.leer)>.st-n>small{grid-area:s;align-self:start;line-height:1.3}.st-z:not(.leer)>.st-l{grid-area:l;align-self:start;margin:0;line-height:1.3;min-width:0}.st-z .st-l .ende{display:none}
+.st-z:not(.leer)>.bf.bf{grid-area:b;align-self:end}
+.met.met{display:flex!important;flex-wrap:wrap}.met.met a{flex:1 1 auto}.met.met .mm{flex:1 1 100%}.met.met small{letter-spacing:-.02em}
+}

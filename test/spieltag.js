@@ -33,7 +33,7 @@ window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spi
     const k = NF.team(id), g = spiel(id, w); if (!g) return k && NF.geladen(w) ? '<span class="st-sl">Spielfrei</span>' : '';
     const heim = g.h.k === k, ich = heim ? g.h : g.a, er = heim ? g.a : g.h, geg = `${heim ? 'vs' : 'bei'} ${er.k}`;
     if (g.st === 'pre') return `<span class="st-sl">${geg} <b>${esc(NF.wann(g))}</b></span>`;
-    if (g.st === 'post') return `<span class="st-sl aus">${geg} <b>${ich.p}:${er.p}</b> Ende</span>`;
+    if (g.st === 'post') return `<span class="st-sl aus">${geg} <b>${ich.p}:${er.p}</b><span class="ende"> Ende</span></span>`;
     return `<span class="st-sl li">${geg} <b>${ich.p}:${er.p}</b> <em>${/HALFTIME/.test(g.art) ? 'Halbzeit' : g.q > 4 ? `OT ${g.uhr}` : `Q${g.q} ${g.uhr}`}</em></span>${/HALFTIME/.test(g.art) ? '' : feld(g, k)}`;
   }
   // Punkte: in der laufenden Week aus LIVE, sonst der mitgegebene Wert
