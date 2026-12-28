@@ -116,7 +116,22 @@ window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, s
     } catch {}
     return {status: status.slice(0, 6), news, eilig: eilig.slice(0, 3)};
   }
+  // LED-Anzeige ohne Live-Spiele: News zu den eigenen Spielern (48 Stunden) und die grossen Schlagzeilen zu NFL-Spielern von ESPN (36 Stunden). Keine Spielberichte
+  const deutsch = (l, n = 95) => DEUTSCH.sprache !== 'de' ? l : Promise.all(l.map(async y => { const x = await Promise.race([DEUTSCH.text(y.en), new Promise(ok => setTimeout(() => ok(y.en), 6000))]); if (x !== y.en) y.text = n > 95 ? kurz(x, n).replace(' …', '...') : ersterSatz(x.replace(/ Quelle: .*$/, '')); return y; }));
+  async function extra(t) {
+    // Meldungen zum Einsatz in einem Spiel, das schon vorbei ist, interessieren nicht mehr
+    const vorbei = y => { const k = NF.team(y.id), g = k && NF.stand && NF.inWoche(NF.stand.w, k); return y.art === 'Fitness' && g?.st === 'post' && y.d < +g.d + 36e5; };
+    const wem = besitz(), eigen = async () => { if (!TEAMS.includes(t)) return []; const je = new Set(), l = (await meldungen(`led-${t}`, spieler(t), 60)).filter(y => !y.lang && y.art !== 'Video' && y.art !== 'Leistung' && y.d > Date.now() - NEU && !vorbei(y)).sort((a, b) => b.d - a.d).filter(y => !je.has(y.id) && je.add(y.id)).slice(0, 6); return deutsch(l.map(y => ({meld: true, id: y.id, t, name: sp(y.id)[0], href: url('news', t), kopf: 'Dein Team', art: 'mein', en: y.h, text: ersterSatz(y.h), z: y.d}))); };
+    const gross = async () => {
+      const j = await hole('https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=50'), je = new Set(), ernst = /\b(suspen\w+|torn|tear|surgery|trade[ds]?|sign(?:s|ed)?|retir\w+|released?|waived?|season-ending|injured reserve|out for|to miss|expected to|activated|return(?:s|ed)?|benched|starter|MVP|record)\b/i;
+      const l = (j.articles || []).filter(a => a.type === 'HeadlineNews' && !a.premium && Date.parse(a.published) > Date.now() - 36 * 36e5).map(a => {
+        const c = a.categories || [], n = c.filter(y => y.type === 'athlete' && y.description).map(y => y.description).find(y => a.headline.includes(y) || a.headline.includes(y.replace(/ (Jr|Sr|I{2,3})\.?$/, '').split(' ').pop())); if (!n) return null;
+        const id = vonName(n) || '', e = E?.get(glatt(n))?.[0]; return {meld: true, id: id || n, t: wem[id] || '', nfl: !wem[id], name: n, q: wem[id] ? '' : e?.v || TEAMID[c.find(y => y.type === 'team')?.teamId] || '', href: wem[id] ? url('news', wem[id]) : '#nfl', kopf: 'NFL', art: 'nfl', en: a.headline.replace(/season-ending ([\w' ]*?)surgery/i, '$1surgery and is out for the season').replace(/^Sources?: /, ''), text: a.headline, z: Date.parse(a.published), r: (wem[id] ? 3 : e?.p ? 1 : 0) + (ernst.test(a.headline) ? 2 : 0)}; }).filter(y => y && !je.has(y.id) && je.add(y.id)).sort((a, b) => b.r - a.r || b.z - a.z).slice(0, 6);
+      return deutsch(l, 150);
+    };
+    await lade().catch(() => {}); const [a, b] = await Promise.all([eigen().catch(() => []), gross().catch(() => [])]); return {eigen: a, gross: b};
+  }
   // Spieler eines Teams mit Meldungen seit einem Zeitpunkt, fuer die Mitteilungspunkte
   const seit = (t, z) => spieler(t).filter(id => neu(id) && finde(id).d > z).length;
-  return {neu, seit, fenster, lade, led, nachricht, vonName, match, get da() { return !!E; }};
+  return {neu, seit, fenster, lade, led, extra, nachricht, vonName, match, get da() { return !!E; }};
 };

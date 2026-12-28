@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-28', 'LED-Anzeige mit Rekorden, Spieler-News und großen NFL-News', '#start'],
     ['2026-12-28', 'Menüleiste unten jetzt auch am PC und Tablet', '#start'],
     ['2026-12-28', 'Gegner und Spielstand über der Aufstellung', '#aufstellung'],
     ['2026-12-28', 'Spielerfenster kompakt mit Tabs und Game Log'],
