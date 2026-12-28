@@ -158,4 +158,4 @@ dialog.sk{width:min(720px,94vw);max-width:none;height:min(780px,88dvh);max-heigh
 @media(max-width:759px){.pl>li{grid-template-columns:32px 44px minmax(0,1fr) 44px 38px 46px}.pl>li>.plt .logo.logo{top:2px;width:58px;height:58px;margin-left:-35px}}
 .skv li{position:relative;overflow:hidden;grid-template-columns:52px minmax(0,1fr) auto;padding-left:6px}.skb .skv .logo.logo{position:absolute;left:2px;top:2px;width:60px!important;height:60px!important;max-height:none}.skv li>span{grid-column:2}
 .pl>li>.plw{position:relative;z-index:1}
-@media(max-width:359px){.pl>li{grid-template-columns:29px 38px minmax(0,1fr) 30px 32px 42px;gap:4px}.pl .bf{width:40px;height:36px}.pz{width:28px;height:28px}.pl>li>.plt .logo.logo{width:50px;height:50px;margin-left:-29px}.pl .wn>b{font-size:11.5px}}
+@media(max-width:359px){.pl>li{grid-template-columns:29px 38px minmax(0,1fr) 30px 32px 42px;gap:4px}.pl .bf{width:40px;height:36px}.pz{width:28px;height:28px}.pl>li>.plt .logo.logo{width:46px;height:46px;margin-left:-32px}.pl .wn>b{font-size:11.5px}}
