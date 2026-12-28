@@ -1470,3 +1470,6 @@ body>header nav{gap:6px!important}body>header nav a{min-height:40px;padding:0 16
 .inm .mwt{padding-left:90px}.inm.gross .mwt{padding-left:150px}
 @media(max-width:640px){.sgn.sgn{margin-bottom:10px}.inf .ink{flex-wrap:nowrap}.ink .knopf{flex:none}.inm .mwt,.inm.gross .mwt{padding-left:39px}.inm .mwt .logo,.inm.gross .mwt .logo{left:-15px;width:49px;height:49px;margin-top:-24px}.inm .mwt i,.inm.gross .mwt i{font-size:10.5px}.inm .mwt b,.inm.gross .mwt b{font-size:15px}}
 .sgn.sgn button{flex:none}@media(max-width:640px){.sgn.sgn{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.sgn.sgn button{font-size:11px;letter-spacing:-.02em;padding:3px 2px;gap:3px}.sgn.sgn i{font-size:11px;padding:0 5px}}
+/* Aufstellung direkt unter den Teamlogos, Lage und Knöpfe darunter */
+.aufu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px}.aufu p{margin:0;font-weight:700}.aufu .aul{font-size:24px;line-height:1;color:#4fd99a}.aufu .aul.s1{color:var(--gold)}.aufu .aul.s2{color:#ff7b8f}.aufu p b{color:var(--gold);font-variant-numeric:tabular-nums}.aufu .wahl{margin:0 0 0 auto}
+@media(max-width:800px){.aufu .wahl{margin:0;width:100%}}

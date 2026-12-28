@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = [
+    ['2026-12-28', 'Aufstellung direkt unter den Teamlogos', '#aufstellung'],
     ['2026-12-28', 'Startseite aufgeräumt: alles im Hauptbanner', '#start'],
     ['2026-12-28', 'Saison steht jetzt im Reiter Liga', '#saison'],
     ['2026-12-28', 'Angebote und Match direkt auf der Startseite', '#start'],
