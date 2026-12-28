@@ -3,6 +3,9 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-28', 'Neuer Reiter 2026 mit Week und Tabellen für BNFL, Conference und Division', '#match'],
+    ['2026-12-28', 'Teams stehen jetzt im Reiter Liga', '#teams'],
+    ['2026-12-28', 'Players: alle Spieler auf einen Blick im Reiter Markt', '#waiver'],
     ['2026-12-28', 'Reports auf Deutsch oder Englisch', '#news'],
     ['2026-12-28', 'Handy: Menü unten, kompakte Seiten'],
     ['2026-12-28', 'Matchups als kompakte Liste ohne Bilder', '#match'],
@@ -11,7 +14,6 @@ window.NEUES = ({esc}) => {
     ['2026-12-28', 'Mitteilungspunkte mit Zahlen am Menü'],
     ['2026-12-28', 'Aufstellung direkt unter den Teamlogos', '#aufstellung'],
     ['2026-12-28', 'Startseite aufgeräumt: alles im Hauptbanner', '#start'],
-    ['2026-12-28', 'Saison steht jetzt im Reiter Liga', '#saison'],
     ['2026-12-28', 'Angebote und Match direkt auf der Startseite', '#start'],
     ['2026-12-28', 'Neuer Reiter Markt für Waiver, Trades und Draft', '#waiver'],
     ['2026-12-28', 'LED-Anzeige zum Zuklappen'],

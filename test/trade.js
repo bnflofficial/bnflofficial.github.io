@@ -336,5 +336,7 @@ window.TRADE = A => {
     const o = s === 'a' ? 'b' : 'a'; if (V[o] === v) { [V.a, V.b, V.ga, V.gb] = [V.b, V.a, V.gb, V.ga]; } else { V[s] = v; V['g' + s] = []; } neu(`[data-tcs="${s}"]`); });
   // Spielerfenster von ueberall oeffnen (Suche, News). Die Werte werden dafuer bei Bedarf erst geladen
   async function oeffne(i) { document.body.classList.add('holt'); try { await lade(); } finally { document.body.classList.remove('holt'); } if (M?.P[i]) spieler(i); else location.hash = url('trade', 'kader', M ? 'alle' : ''); }
-  return {angebote: AN, get M() { return M; }, lade: () => Promise.resolve(lade()), oeffne, picksVon, auto, wert, vorschlaege, staerken, trio, elf, urteil, nutzen, V};
+  // Aus der Spieleruebersicht: Trade um einen Spieler bauen, der schon vergeben ist
+  async function um(i, von, ich) { try { await lade(); } catch {} AN.vergiss(); if (TEAMS.includes(ich)) V.a = ich; V.b = von; if (V.a === V.b) V.a = TEAMS.find(t => t !== von); V.ga = []; V.gb = [i]; location.hash = '#trade'; }
+  return {um, angebote: AN, get M() { return M; }, lade: () => Promise.resolve(lade()), oeffne, picksVon, auto, wert, vorschlaege, staerken, trio, elf, urteil, nutzen, V};
 };

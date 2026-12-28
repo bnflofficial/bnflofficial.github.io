@@ -16,7 +16,7 @@ window.MELDER = ({jetzt, O, G, X}) => {
   }
   function markt(t) {
     const M = window.MARKT; if (!M?.d) return {trade: 0, waiver: 0}; const n = M.nr(t);
-    if (hier('#trade-angebote')) merke('trade|' + t, Date.now()); if (hier('#waiver') || hier('#waiver-verlauf')) merke('waiver|' + t, Date.now());
+    if (hier('#trade-angebote')) merke('trade|' + t, Date.now()); if (hier('#waiver-verlauf')) merke('waiver|' + t, Date.now());
     return {trade: M.anMich(t) + M.trades().filter(x => x.a === n && x.zu > seit('trade|' + t) && /^(fertig|abgelehnt|ungueltig|veto)$/.test(x.st)).length, waiver: M.d.tx.filter(x => x.art === 'waiver' && x.n === n && x.z > seit('waiver|' + t)).length};
   }
   function neues() {
@@ -34,9 +34,9 @@ window.MELDER = ({jetzt, O, G, X}) => {
   function male() {
     const z = zaehle(), v2 = !!window.MARKT, blau = (n, eins, viele) => punkt('blau', n, wort(n, eins, viele)), kp = punkt('gelb', z.keeper, '1 Keeper-Abgabe offen');
     const auf = punkt('rot', z.auf.rot, TEXT.rot(z.auf.rot)) + punkt('gelb', z.auf.gelb, TEXT.gelb(z.auf.gelb)), news = blau(z.news, 'Spieler mit neuen Meldungen', 'Spieler mit neuen Meldungen'), trade = blau(z.trade, 'Neuigkeit zu Trades', 'Neuigkeiten zu Trades'), neu = blau(z.neu, 'Neuerung auf der Website', 'Neuerungen auf der Website'), waiver = blau(z.waiver, 'Waiver-Ergebnis', 'Waiver-Ergebnisse');
-    const seite = {'#aufstellung': auf, '#news': news, '#trade-angebote': trade, '#waiver': waiver, '#keeperday': kp, '#coach': kp, '#updates': neu};
+    const seite = {'#aufstellung': auf, '#news': news, '#trade-angebote': trade, '#waiver-verlauf': waiver, '#keeperday': kp, '#coach': kp, '#updates': neu};
     [...(document.querySelector('.unter')?.querySelectorAll('a') || []), ...document.querySelectorAll('.menue .mli a,.schnell a')].forEach(a => setze(a, seite[a.hash] || ''));
-    const haupt = {'#saison': neu, '#teams': news + (v2 ? '' : kp), '#waiver': blau(z.trade + z.waiver, 'Neuigkeit im Markt', 'Neuigkeiten im Markt') + kp};
+    const haupt = {'#teams': blau(z.neu + z.news, 'Neuigkeit in Liga', 'Neuigkeiten in Liga') + (v2 ? '' : kp), '#waiver': blau(z.trade + z.waiver, 'Neuigkeit im Markt', 'Neuigkeiten im Markt') + kp};
     document.querySelectorAll('body>header>nav a').forEach(a => setze(a, haupt[a.hash] || '')); setze(document.getElementById('wer'), trade + kp);
   }
   let r = 0; const bald = () => { if (!r) r = requestAnimationFrame(() => { r = 0; male(); }); };

@@ -2,7 +2,7 @@
 // v2: Seite des Waiver-Markts. Gerechnet und gespeichert wird in markt.js, hier steht nur die Oberflaeche.
 window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, zeige}) => {
   const POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'], TEAMS = Object.keys(SL.kader).sort(), hier = () => /^#waiver(-|$)/.test(location.hash), ich = () => window.Cloud?.wer?.team || '';
-  const V = {pos: '', stat: 'frei', q: '', sort: 'pr', mehr: 40, team: ''}, art = id => { const p = sp(id)[1]; return /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p; };
+  const V = {pos: '', stat: 'alle', q: '', sort: 'pr', mehr: 40, team: ''}, art = id => { const p = sp(id)[1]; return /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p; };
   const fuer = () => FAN.commish() && TEAMS.includes(V.team) ? V.team : ich();  // Commissioner koennen fuer jedes Team handeln
   let N = null; const melde = (t, s) => { N = {t, s}; }, meldung = () => { const h = N ? `<p class="esm${N.s ? ' schlecht' : ''}" role="status">${esc(N.t)}</p>` : ''; N = null; return h; };
   const TG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], wann = z => { const d = new Date(z); return `${TG[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}., ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -27,21 +27,33 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
   const zahlen = id => { const x = K.p[id]; return `<span class="wz1">${x ? zahl(x.pr, 1) : '–'}</span><span class="wz2">${x?.gp ? zahl(schnitt(x), 1) : '–'}</span><span class="wz3">${x?.gp ? zahl(x.pkt, 1) : '–'}</span>`; };
 
   // ---------- Bereiche
-  const SEITEN = [['', 'Spieler holen'], ['kader', 'Mein Kader'], ['verlauf', 'Verlauf']], ALT = {antraege: '', reihenfolge: 'verlauf', vorgaenge: 'verlauf'};  // ALT: fruehere Adressen
+  const SEITEN = [['', 'Players'], ['kader', 'Mein Kader'], ['verlauf', 'Verlauf']], ALT = {antraege: '', reihenfolge: 'verlauf', vorgaenge: 'verlauf'};  // ALT: fruehere Adressen
   function treffer() {
     const q = V.q.trim().toLowerCase(), l = K.l.filter(x => (!V.pos || x.pos === V.pos) && (!q || sp(x.id)[0].toLowerCase().includes(q) || (sp(x.id)[2] || '').toLowerCase() === q)).map(x => ({...x, t: MARKT.teamVon(x.id), f: 0}));
     for (const x of l) if (!x.t) x.f = MARKT.faellig(x.id); const s = {pr: x => x.pr, sn: schnitt, pkt: x => x.pkt}[V.sort];
-    return l.filter(x => V.stat === 'alle' || (V.stat === 'frei' ? !x.t : V.stat === 'sofort' ? !x.t && !x.f : !x.t && x.f)).sort((a, b) => s(b) - s(a) || b.pkt - a.pkt);
+    return l.filter(x => V.stat === 'alle' || (V.stat === 'weg' ? x.t : V.stat === 'sofort' ? !x.t && !x.f : !x.t && x.f)).sort((a, b) => s(b) - s(a) || b.pkt - a.pkt);
   }
+  // Symbol links: Plus holt sofort, die Uhr stellt einen Waiver-Antrag, die Pfeile bauen einen Trade mit dem Team, dem der Spieler gehoert
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, SYM = {sofort: svg('<path d="M12 5v14M5 12h14"/>'), waiver: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), weg: svg('<path d="M4 8.5h15M15.5 5l3.5 3.5L15.5 12M20 15.5H5M8.5 12 5 15.5 8.5 19"/>'), mein: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>')};
+  const kurz = x => x.pos === 'DEF' ? sp(x.id)[0] : sp(x.id)[0].replace(/^(\S)\S*\s+/, '$1. ');
+  function zeichen(x, t, meine) {
+    const n = esc(sp(x.id)[0]), z = (k, h, titel) => h.replace('>', ` class="pz ${k}" title="${titel}" aria-label="${titel}">${SYM[k] || SYM.waiver}`);
+    if (x.t && x.t === t) return z('mein', '<a href="#waiver-kader"></a>', `${n} ist in deinem Kader`);
+    if (x.t) return z('weg', `<button type="button" data-wu="${esc(x.id)}|${esc(x.t)}"></button>`, `Trade um ${n} mit ${esc(x.t)} bauen`);
+    if (meine.some(a => a.rein === x.id)) return z('wan', '<span></span>', `Antrag für ${n} läuft`); const k = x.f ? 'waiver' : 'sofort';
+    return !MARKT.offen() ? z(k, '<span></span>', 'Der Markt ist geschlossen') : z(k, t ? `<button type="button" data-wh="${esc(x.id)}"></button>` : '<a href="#anmelden"></a>', x.f ? `Waiver-Antrag für ${n} stellen` : `${n} sofort holen`);
+  }
+  const werte = x => { const w = {pr: [zahl(x.pr, 1), 'Proj'], sn: [x.gp ? zahl(schnitt(x), 1) : '–', 'Schnitt'], pkt: [x.gp ? zahl(x.pkt, 1) : '–', 'Saison']}; return (V.sort === 'pkt' ? ['sn', 'pr', 'pkt'] : V.sort === 'sn' ? ['pr', 'pkt', 'sn'] : ['sn', 'pkt', 'pr']).map((k, i) => `<span class="plw${i === 2 ? ' an' : i ? ' breit' : ''}"><b>${w[k][0]}</b><small>${w[k][1]}</small></span>`).join(''); };
+  const reihe = (k, l) => `<div class="wahl plf" role="group" aria-label="${k === 'pos' ? 'Position' : 'Verfügbarkeit'}">${l.map(([v, n, s]) => `<button type="button" data-wc="${k}|${v}" aria-pressed="${V[k] === v}">${s ? SYM[s] : ''}${n}</button>`).join('')}</div>`;
   function liste() {
     if (!K.z || K.l_ && !K.l.length) return '<p class="leise">Die Spieler werden geladen …</p>'; if (!K.l.length) return '<p class="leise">Die Spieler sind gerade nicht erreichbar. Versuche es in einer Minute noch einmal.</p>';
     const l = treffer(), t = fuer(), meine = t ? MARKT.antraege(t) : []; if (!l.length) return '<p class="leise">Dazu gibt es keinen Spieler.</p>';
-    return `<ul class="wl">${l.slice(0, V.mehr).map(x => `<li ${x.t ? `style="${farbe(x.t)}" class="ver"` : ''}>${bild(x.id, x.t)}${wer(x.id)}${zahlen(x.id)}<div class="wk">${x.t ? `<a href="${url('team', x.t)}" title="${esc(x.t)}" aria-label="Bei ${esc(x.t)}">${logo(x.t, 60)}</a>` : meine.some(a => a.rein === x.id) ? '<em class="wan">Beantragt</em>' : !MARKT.offen() ? '' : t ? `<button type="button" class="knopf${x.f ? '' : ' voll'}" data-wh="${esc(x.id)}">${x.f ? 'Antrag' : 'Holen'}</button>` : `<em>${x.f ? 'Waiver' : 'Frei'}</em>`}${!x.t && x.f ? `<small>${wann(x.f).replace(/,.*/, '')}</small>` : ''}</div></li>`).join('')}</ul>${l.length > V.mehr ? `<p class="wahl"><button type="button" class="knopf" data-wm="1">Mehr zeigen (${l.length - V.mehr})</button></p>` : ''}`;
+    return `<ul class="pl">${l.slice(0, V.mehr).map(x => `<li class="${x.t ? 'ver' : x.f ? 'wai' : 'fr'}" ${x.t ? `style="${farbe(x.t)}"` : ''}>${zeichen(x, t, meine)}${bild(x.id, x.t)}<div class="wn"><b${profil(x.id)}>${esc(kurz(x))}${verl(x.id)}</b><small>${posi(x.pos)}${esc([x.pos === 'DEF' ? '' : sp(x.id)[2] || 'ohne Team', gegen(x.id)].filter(Boolean).join(' '))}${!x.t && x.f ? `<i>bis ${wann(x.f).replace(/,.*/, '')}</i>` : ''}</small></div>${x.t ? `<a class="plt" href="${url('team', x.t)}" title="${esc(x.t)}" aria-label="Bei ${esc(x.t)}">${logo(x.t, 60)}</a>` : '<span></span>'}${werte(x)}</li>`).join('')}</ul>${l.length > V.mehr ? `<p class="wahl"><button type="button" class="knopf" data-wm="1">Mehr zeigen (${l.length - V.mehr})</button></p>` : ''}`;
   }
   const kopfzeile = `<div class="wkz" aria-hidden="true"><span>Spieler</span><span class="wz1">Proj</span><span class="wz2">Schnitt</span><span class="wz3">Saison</span><span></span></div>`;
   const wahl = (k, l) => `<select data-wv="${k}" aria-label="${{pos: 'Position', stat: 'Verfügbarkeit', sort: 'Sortierung'}[k]}">${l.map(([v, n]) => `<option value="${v}" ${V[k] === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   const INHALT = {
-    '': () => `${INHALT.antraege()}<div class="wf"><input type="search" data-wq placeholder="Spieler oder NFL-Team" aria-label="Spieler suchen" value="${esc(V.q)}">${wahl('pos', [['', 'Alle Positionen'], ...POS.map(p => [p, p])])}${wahl('stat', [['frei', 'Alle verfügbaren'], ['sofort', 'Sofort zu haben'], ['waiver', 'Auf dem Waiver'], ['alle', 'Alle Spieler']])}${wahl('sort', [['pr', `Projection Week ${K.w || NF.stand.w}`], ['sn', 'Schnitt je Spiel'], ['pkt', 'Punkte der Saison']])}</div>${kopfzeile}<div data-wli>${liste()}</div>`,
+    '': () => `${fuer() ? INHALT.antraege() : ''}<div class="wf"><input type="search" data-wq placeholder="Spieler, Team" aria-label="Spieler suchen" value="${esc(V.q)}">${wahl('sort', [['pr', `Proj Week ${K.w || NF.stand.w}`], ['sn', 'Schnitt'], ['pkt', 'Saison']])}</div>${reihe('pos', [['', 'Alle'], ...POS.map(p => [p, p])])}${reihe('stat', [['alle', 'Alle'], ['sofort', 'Frei', 'sofort'], ['waiver', 'Waiver', 'waiver'], ['weg', 'Vergeben', 'weg']])}<div data-wli>${liste()}</div>`,
     antraege: () => { const t = fuer(); if (!t) return login(); const l = MARKT.antraege(t), faab = FAN.E().waiver.art === 'faab';
       return l.length ? `<div class="wlz"><h2>Deine Anträge</h2><p>Diese Anträge gelten der Reihe nach von oben. ${l.length > 1 ? 'Den wichtigsten Spieler nach oben schieben.' : ''} Andere Teams sehen sie nicht.</p><ol class="wl wa">${l.map((a, i) => `<li><i class="wnr">${i + 1}</i>${bild(a.rein)}${wer(a.rein, a.raus ? `<span class="wraus">dafür geht ${esc(sp(a.raus)[0])}</span>` : '')}<div class="wk"><b>${wann(MARKT.faellig(a.rein) || Date.now())}</b>${faab ? `<small>Gebot ${a.gebot}</small>` : ''}</div><div class="wkn">${l.length > 1 ? `<button type="button" class="knopf" data-ws="${a.id}|-1" aria-label="Nach oben" ${i ? '' : 'disabled'}>↑</button><button type="button" class="knopf" data-ws="${a.id}|1" aria-label="Nach unten" ${i < l.length - 1 ? '' : 'disabled'}>↓</button>` : ''}<button type="button" class="knopf" data-wx="${a.id}">Zurückziehen</button></div></li>`).join('')}</ol></div>` : ''; },
     ergebnis: () => { const t = fuer(), fertig = t ? MARKT.d.tx.filter(x => x.art === 'waiver' && x.n === MARKT.nr(t)).slice(0, 20) : [];
@@ -60,13 +72,10 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
     return {h, i, html: `<ol class="wab">${[[`${tag}, 9 Uhr`, 'Auswertung aller Anträge'], ['Danach', 'Freie Spieler sofort zu haben'], ['Ab Anstoß', 'Gespielte Starter fest, freie Spieler auf dem Waiver'], ['Nach dem letzten Spiel', 'Anträge für die nächste Auswertung']].map(([a, b], k) => `<li ${k === i ? 'class="an" aria-current="step"' : ''}><b>${a}</b><span>${b}</span></li>`).join('')}</ol>`};
   }
   S.waiver = seite => {
-    seite = ALT[seite] ?? seite; const an = SEITEN.some(s => s[0] === seite) ? seite : '', t = fuer(), kopf = x => `<section class="band held auk wkopf" ${t ? `style="${farbe(t)}"` : ''}><div>${t ? logo(t, 220) : ''}<div><h1>Waiver</h1>${x}</div></div></section>`;
-    if (!MARKT.d || !MARKT.planDa()) { MARKT.lauf().then(() => { if (hier()) zeige(true); }); return kopf(`<p aria-live="polite">${esc(MARKT.fehler) || 'Die Kader werden geladen …'}</p>`); }
+    seite = ALT[seite] ?? seite; const an = SEITEN.some(s => s[0] === seite) ? seite : '', t = fuer(), kopf = x => `<div class="wko"><h1>${SEITEN.find(s => s[0] === an)[1]}</h1>${x}</div>`;
+    if (!MARKT.d || !MARKT.planDa()) { MARKT.lauf().then(() => { if (hier()) zeige(true); }); return `<section class="band wm" data-s="${an}">${kopf(`<p aria-live="polite">${esc(MARKT.fehler) || 'Die Kader werden geladen …'}</p>`)}</section>`; }
     lade(); const a = ablauf(), offen = MARKT.offen(), n = t ? MARKT.antraege(t).length : 0, platz = t ? MARKT.reihe().indexOf(MARKT.nr(t)) + 1 : 0, faab = FAN.E().waiver.art === 'faab';
-    return `${kopf(`<p>${offen ? `Nächste Hauptauswertung <b>${wann(a.h)} Uhr</b>, in ${dauer(a.h - Date.now())}` : 'Bis zur nächsten Saison geschlossen'}</p>${t ? `<p>${faab ? `Budget <b>${MARKT.budget(t)}</b>` : `Waiver-Platz <b>${platz}</b> von 16`}${n ? `, ${n} ${n === 1 ? 'Antrag läuft' : 'Anträge laufen'}` : ''}</p>` : ''}
-      ${FAN.commish() ? `<label class="wteam">Handeln für <select data-wt>${TEAMS.map(x => `<option ${x === t ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}`)}
-      <nav class="unter wun" aria-label="Bereiche des Waiver-Markts">${SEITEN.map(([k, x]) => `<a href="${k ? url('waiver', k) : '#waiver'}" ${k === an ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav>
-      <section class="band wm" data-s="${an}">${meldung()}${INHALT[an]()}</section>`;
+    return `<section class="band wm" data-s="${an}">${kopf(`<p>${offen ? `Auswertung <b>${wann(a.h)}</b>, in ${dauer(a.h - Date.now())}` : 'Markt bis zur nächsten Saison geschlossen'}${t ? `<span>${faab ? `Budget <b>${MARKT.budget(t)}</b>` : `Waiver-Platz <b>${platz}</b> von 16`}${n ? `, ${n} ${n === 1 ? 'Antrag läuft' : 'Anträge laufen'}` : ''}</span>` : '<span><a href="#anmelden">Anmelden</a>, um Spieler zu holen</span>'}</p>${FAN.commish() ? `<label class="wteam">Handeln für <select data-wt>${TEAMS.map(x => `<option ${x === t ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}`)}${meldung()}${INHALT[an]()}</section>`;
   };
 
   // ---------- Fenster zum Holen: Wer geht dafuer, und was passiert dann
@@ -88,7 +97,7 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
   const tu = (f, t) => { try { f(); if (t) melde(t); } catch (e) { melde(e.message, true); } zeige(true); };
   document.addEventListener('click', e => {
     if (!hier()) return; const q = s => e.target.closest?.(`[data-${s}]`), t = fuer(); let b;
-    if (b = q('wh')) return fenster(b.dataset.wh); if (b = q('wm')) { V.mehr += 40; const li = document.querySelector('[data-wli]'); li.innerHTML = liste(); return; }
+    if (b = q('wh')) return fenster(b.dataset.wh); if (b = q('wc')) { const [k, v] = b.dataset.wc.split('|'); V[k] = v; V.mehr = 40; return zeige(true); } if (b = q('wu')) { const [id, von] = b.dataset.wu.split('|'); return TC.um(id, von, t); } if (b = q('wm')) { V.mehr += 40; const li = document.querySelector('[data-wli]'); li.innerHTML = liste(); return; }
     if (b = q('we')) { const id = b.dataset.we, x = FAN.E().waiver.tage; return frage(`${sp(id)[0]} entlassen?${x ? ` Der Spieler liegt dann ${x} ${x === 1 ? 'Tag' : 'Tage'} auf dem Waiver.` : ''}`, 'Entlassen', () => tu(() => MARKT.entlasse(t, id), `${sp(id)[0]} wurde entlassen.`)); }
     if (b = q('wi')) { const [id, an] = b.dataset.wi.split('|'); return tu(() => MARKT.ir(t, id, an === '1'), an === '1' ? `${sp(id)[0]} steht jetzt auf IR.` : `${sp(id)[0]} ist wieder im Kader.`); }
     if (b = q('wx')) return tu(() => MARKT.zurueck(t, +b.dataset.wx), 'Antrag zurückgezogen.'); if (b = q('ws')) { const [id, r] = b.dataset.ws.split('|'); return tu(() => MARKT.schiebe(t, +id, +r)); } if (b = q('wr')) { const [x, r] = b.dataset.wr.split('|'); return tu(() => MARKT.rang(x, +r)); }
