@@ -15,9 +15,9 @@ window.MELDER = ({jetzt, O, G, X}) => {
     const C = window.Cloud, ph = X.phase?.(), j = ph && ph.j + (ph.p.k === 'zu'), kd = C?.termine?.[j]?.keeperday, uhr = C?.uhr?.() || Date.now(); return kd && uhr < kd && kd - uhr < 14 * TAG && !C.abgaben?.[j]?.[t] ? 1 : 0;
   }
   function markt(t) {
-    const M = window.MARKT; if (!M?.d) return {trade: 0, waiver: 0}; const n = M.nr(t);
+    const M = window.MARKT; if (!M?.d) return {trade: 0, waiver: 0, antrag: 0}; const n = M.nr(t);
     if (hier('#trade-angebote')) merke('trade|' + t, Date.now()); if (hier('#waiver-verlauf')) merke('waiver|' + t, Date.now());
-    return {trade: M.anMich(t) + M.trades().filter(x => x.a === n && x.zu > seit('trade|' + t) && /^(fertig|abgelehnt|ungueltig|veto)$/.test(x.st)).length, waiver: M.d.tx.filter(x => x.art === 'waiver' && x.n === n && x.z > seit('waiver|' + t)).length};
+    return {antrag: M.antraege(t).length, trade: M.anMich(t) + M.trades().filter(x => x.a === n && x.zu > seit('trade|' + t) && /^(fertig|abgelehnt|ungueltig|veto)$/.test(x.st)).length, waiver: M.d.tx.filter(x => x.art === 'waiver' && x.n === n && x.z > seit('waiver|' + t)).length};
   }
   function neues() {
     const l = window.NEUES?.liste || []; if (!l.length) return 0; if (hier('#updates')) merke('neues', l[0][1]); const i = l.findIndex(x => x[1] === da.neues); return i >= 0 ? i : l.filter(x => x[0] === l[0][0]).length;
@@ -34,7 +34,7 @@ window.MELDER = ({jetzt, O, G, X}) => {
   function male() {
     const z = zaehle(), v2 = !!window.MARKT, blau = (n, eins, viele) => punkt('blau', n, wort(n, eins, viele)), kp = punkt('gelb', z.keeper, '1 Keeper-Abgabe offen');
     const auf = punkt('rot', z.auf.rot, TEXT.rot(z.auf.rot)) + punkt('gelb', z.auf.gelb, TEXT.gelb(z.auf.gelb)), news = blau(z.news, 'Spieler mit neuen Meldungen', 'Spieler mit neuen Meldungen'), trade = blau(z.trade, 'Neuigkeit zu Trades', 'Neuigkeiten zu Trades'), neu = blau(z.neu, 'Neuerung auf der Website', 'Neuerungen auf der Website'), waiver = blau(z.waiver, 'Waiver-Ergebnis', 'Waiver-Ergebnisse');
-    const seite = {'#aufstellung': auf, '#news': news, '#trade-angebote': trade, '#waiver-verlauf': waiver, '#keeperday': kp, '#coach': kp, '#updates': neu};
+    const seite = {'#aufstellung': auf, '#news': news, '#trade-angebote': trade, '#waiver-verlauf': waiver, '#waiver-antraege': blau(z.antrag, 'Antrag läuft', 'Anträge laufen'), '#keeperday': kp, '#coach': kp, '#updates': neu};
     [...(document.querySelector('.unter')?.querySelectorAll('a') || []), ...document.querySelectorAll('.menue .mli a,.schnell a')].forEach(a => setze(a, seite[a.hash] || ''));
     const haupt = {'#teams': blau(z.neu + z.news, 'Neuigkeit in Liga', 'Neuigkeiten in Liga') + (v2 ? '' : kp), '#waiver': blau(z.trade + z.waiver, 'Neuigkeit im Markt', 'Neuigkeiten im Markt') + kp};
     document.querySelectorAll('body>header>nav a').forEach(a => setze(a, haupt[a.hash] || '')); setze(document.getElementById('wer'), trade + kp);

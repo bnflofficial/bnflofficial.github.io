@@ -5,6 +5,7 @@ window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
     ['2026-12-28', 'Neuer Reiter 2026 mit Week und Tabellen für BNFL, Conference und Division', '#match'],
     ['2026-12-28', 'Teams stehen jetzt im Reiter Liga', '#teams'],
+    ['2026-12-28', 'My Waiver: deine laufenden Anträge als eigener Tab', '#waiver-antraege'],
     ['2026-12-28', 'Players: alle Spieler auf einen Blick im Reiter Markt', '#waiver'],
     ['2026-12-28', 'Reports auf Deutsch oder Englisch', '#news'],
     ['2026-12-28', 'Handy: Menü unten, kompakte Seiten'],
