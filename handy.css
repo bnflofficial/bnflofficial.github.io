@@ -287,3 +287,5 @@ body>header>#home+#suche{margin-left:0}
 .wod nav :is(b,span,small){position:relative;text-shadow:0 1px 4px #000c}.wod nav b{font-size:18px;line-height:1}.wod nav span{font-size:13.5px;line-height:1.1;color:#dbe2f5}.wod nav small{font-size:14px;line-height:1;font-weight:700;color:#fff}
 .wod nav .sieg small{color:#7fe3a6}.wod nav .nied small{color:#ff9aa5}
 @media(max-width:759px){.pkd.wod{padding:12px 10px}.wod nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wod nav a{min-height:68px;padding:7px 10px}.wod nav img{width:72px;height:72px;right:-12px;top:8px}}
+/* Auswahlrahmen nur bei Bedienung mit der Tastatur (Klasse tasten aus leiste.js), nie beim Tippen oder Klicken */
+html:not(.tasten) :focus,html:not(.tasten) :focus-visible{outline:none!important}

@@ -26,3 +26,6 @@
   const haupt = document.getElementById('inhalt'), mitte = () => haupt.querySelectorAll('.unter,.tcn,.wahl,.sgn,.tkteams').forEach(n => { const a = n.querySelector('[aria-current],[aria-pressed=true]'); if (a && n.scrollWidth > n.clientWidth + 2 && n._m !== (a.getAttribute('href') || a.textContent)) { n._m = a.getAttribute('href') || a.textContent; n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; } });
   let m = 0; new MutationObserver(() => { m ||= requestAnimationFrame(() => { m = 0; mitte(); }); }).observe(haupt, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed']});
 })();
+// Auswahlrahmen: erst nach der Tab-Taste zeigen, beim naechsten Tippen oder Klicken wieder weg
+addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('tasten'); }, true);
+for (const a of ['pointerdown', 'touchstart']) addEventListener(a, () => document.documentElement.classList.remove('tasten'), {capture: true, passive: true});

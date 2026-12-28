@@ -290,3 +290,5 @@ body>header>#home+#suche{margin-left:0}
 /* Hinweis der Datenschicht (quelle.js): NFL-Daten sind gerade nicht aktuell */
 #qalt{margin:10px auto 0;max-width:1240px;width:calc(100% - 24px);padding:9px 14px;border-radius:12px;background:#3a2b10;color:#ffd58a;font-size:13px;font-weight:700;text-align:center;text-transform:uppercase}
 #qalt[hidden]{display:none}
+/* Auswahlrahmen nur bei Bedienung mit der Tastatur (Klasse tasten aus leiste.js), nie beim Tippen oder Klicken */
+html:not(.tasten) :focus,html:not(.tasten) :focus-visible{outline:none!important}
