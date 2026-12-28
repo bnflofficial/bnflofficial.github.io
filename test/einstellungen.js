@@ -18,7 +18,7 @@ window.EINSTELLUNGEN = ({S, SL, esc, url, logo, farbe, posi, jetzt, zeige}) => {
   try { N = JSON.parse(sessionStorage.getItem('bnfl-v2-ok')); sessionStorage.removeItem('bnfl-v2-ok'); } catch {}
   const melde = (t, schlecht) => { N = {t, schlecht}; }, meldung = () => { const h = N ? `<p class="esm${N.schlecht ? ' schlecht' : ''}" role="status">${esc(N.t)}</p>` : ''; N = null; return h; };
   // Plaetze und Punktesystem greifen ueberall ein, deshalb laedt die Seite danach einmal neu
-  const neuLaden = t => { try { sessionStorage.setItem('bnfl-v2-ok', JSON.stringify({t})); } catch {} location.reload(); };
+  const neuLaden = t => { try { sessionStorage.setItem('bnfl-v2-ok', JSON.stringify({t})); } catch {} if (!window.NETZ) return location.reload(); NETZ.fertig().then(ok => { if (ok) return location.reload(); try { sessionStorage.removeItem('bnfl-v2-ok'); } catch {} zeige(true); }); };
 
   const kurzfassung = x => ({mitglieder: `${TEAMS.length} Teams, ${1 + x.cs.length} Commissioner`, kader: `${FAN.PLATZ.length} Starter, ${x.bank} Bank, ${x.ir} IR`, punkte: `${komma(wert('rec'))} je Catch, ${komma(wert('pass_td'))} je Pass-Touchdown`, waiver: WAHL.waiver.art[1][x.waiver.art], trades: x.trade.fenster === 'offen' ? 'Immer offen' : x.trade.fenster === 'zu' ? 'Geschlossen' : `Bis Week ${x.trade.ende}`, werkzeuge: 'Aufstellungen und Punkte', protokoll: x.log.length ? `${x.log.length} ${x.log.length === 1 ? 'Eintrag' : 'Einträge'}` : 'Noch leer'});
   const speichern = t => darf() ? `<p class="wahl"><button class="knopf voll">${t || 'Speichern'}</button></p>` : '', aus = () => darf() ? '' : 'disabled';

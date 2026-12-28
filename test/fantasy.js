@@ -3,6 +3,7 @@
 // Alle Seiten holen die Aufstellungen ueber denselben Abruf, deshalb setzen wir unsere Aufstellung genau dort ein: Match, LED-Anzeige, Teamseite und NFL-Seite ziehen von allein mit.
 // Die Kader kommen aus markt.js. Noch von Sleeper: Spielerstatistiken, Projections und Verletzungen. Gespeichert wird vorerst nur in diesem Browser.
 window.FAN = (() => {
+  const NZ = window.NETZ;
   const SL = window.SLEEPER, HAUPT = 'CHEESIES', jetzt = Math.max(...Object.keys(SL.liga).map(Number)), liga = SL.liga[jetzt], KEY = 'bnfl-v2-aufstellung', ENDE = 17;
   let TEAM = SL.roster[jetzt];  // Teamnummer -> Name, app.js reicht die Anzeigenamen nach (HAWKS heisst dort GOHAWKS)
   const roh = {}, statL = {};  // roh: Woche -> Team -> {alle, start}
@@ -14,7 +15,9 @@ window.FAN = (() => {
   // Rechte: CHEESIES ist Haupt-Commissioner und verteilt die Rechte. Sie gelten zusaetzlich zum Team-Login
   const wer = () => window.Cloud?.wer, haupt = () => wer()?.rolle === 'admin' || wer()?.team === HAUPT, istCom = t => t === HAUPT || E().cs.includes(t), commish = () => haupt() || !!wer()?.team && istCom(wer().team);
   // Jede Aenderung eines Commissioners kommt ins Protokoll, das alle sehen
-  function aendere(f, text) { if (!commish()) throw Error('Das dürfen nur Commissioner.'); const x = E(); f(x); if (text) x.log = [{z: Date.now(), wer: wer().team || 'Commissioner', text}, ...x.log].slice(0, 150); try { localStorage.setItem(LK, JSON.stringify(x)); } catch { throw Error('Speichern hat nicht geklappt. Der Speicher dieses Browsers ist gesperrt oder voll.'); } dispatchEvent(new Event('bnfl-liga')); }
+  function aendere(f, text) {
+    if (NZ?.wieder) return; if (!commish()) throw Error('Das dürfen nur Commissioner.'); NZ?.pruefe(); const x = E(), csAlt = x.cs.join(), eintrag = text && {z: Date.now(), wer: wer().team || 'Commissioner', text}, tue = y => { f(y); if (text) y.log = [eintrag, ...y.log].slice(0, 150); return y; }; tue(x);
+    if (NZ) { const op = () => { if (x.cs.join() !== csAlt) NZ.setze('live/com', Object.fromEntries(x.cs.map(t => [t, true]))).catch(e => leiste(`<b>Rechte nicht gespeichert.</b> ${esc(e.message)}`, 9000)); NZ.op('liga', y => { const v = {...structuredClone(GRUND), ...y, cs: E().cs}; tue(v); delete v.cs; return v; }); }; NZ.halte ? NZ.halte.push(op) : op(); } try { localStorage.setItem(LK, JSON.stringify(x)); } catch { throw Error('Speichern hat nicht geklappt. Der Speicher dieses Browsers ist gesperrt oder voll.'); } dispatchEvent(new Event('bnfl-liga')); }
   const PLATZ = (p => ARTEN.flatMap(a => Array(p[a] || 0).fill(a)))(E().platz), STD = ARTEN.flatMap(a => Array(GRUND.platz[a]).fill(a)).join(); Object.assign(window.PUNKTESYSTEM, E().punkte);
   const eigen = t => !!t;
   // Commissioner-Modus: gilt fuer genau ein Team und endet beim Verlassen der Aufstellung
@@ -92,11 +95,12 @@ window.FAN = (() => {
   const lies1 = s => /^\d+$/.test(s) ? +s : s.slice(1), schreib = x => typeof x === 'number' ? String(x) : `b${x}`;
   const nochDa = () => gew && document.querySelector('[data-tz]') && darf(gew.t);
   function sichere(t, w, st) {
+    if (NZ) try { NZ.pruefe(); } catch (e) { leiste(`<b>Nicht gespeichert.</b> ${esc(e.message)}`, 6000); return; }
     const alt = stand(t, w) || [], n = l => l.filter(id => !frei(id)).map(name).join(', '), rein = st.filter(id => !alt.includes(id)), raus = alt.filter(id => !st.includes(id));
     if (modus(t)) aendere(() => {}, `Aufstellung ${t}, Week ${w}: ${n(rein) ? `${n(rein)} rein` : 'Plätze getauscht'}${n(raus) ? `, ${n(raus)} raus` : ''}`);
     const d = lies(); d.ab ??= w; const m = d[fach(t, w)] ??= {}; m[w] = {st, pl: PLATZ.join(), zeit: Date.now()};
     if (!merke(d)) return leiste('<b>Speichern hat nicht geklappt.</b> Der Speicher dieses Browsers ist gesperrt oder voll.', 6000);
-    dispatchEvent(new CustomEvent('bnfl-aufstellung', {detail: {t, w, st}})); return true;
+    NZ?.auf(t, w, {st, pl: PLATZ.join(), zeit: Date.now() + NZ.versatz}); dispatchEvent(new CustomEvent('bnfl-aufstellung', {detail: {t, w, st}})); return true;
   }
   function tausche(nach) {
     const {t, w, x: von} = gew, alt = stand(t, w), neu = versuch(t, w, von, nach); gew = null; if (!neu) return male('<b>Das geht nicht mehr.</b> Einer der beiden hat inzwischen gespielt oder passt nicht auf den Platz.');
@@ -135,7 +139,21 @@ window.FAN = (() => {
   // Macht aus dem Positionsschild einer Zeile einen Knopf. Gesperrte Spieler bekommen ein Schloss
   const SCHLOSS = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>', PFEILE = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v15M3.500 7.500 7 4l3.500 3.500M17 20V5m-3.500 11.500L17 20l3.500-3.500"/></svg>';
   const knopf = (schild, x, id, t, w) => sperre(id, w, t) ? `<span class="tzk zu" title="Gesperrt, das Spiel hat begonnen">${schild}${SCHLOSS}</span>` : `<button type="button" class="tzk" data-tz="${esc(schreib(x))}" data-tzw="${esc(t)}|${w}" aria-label="${esc(frei(id) ? 'Freien Platz besetzen' : `${name(id)} tauschen`)}">${schild}${PFEILE}</button>`;
-  return {probe, namen: x => { TEAM = x; }, HAUPT, ARTEN, PLATZ, PSTD, GRUND, E, aendere, eigen, haupt, istCom, commish, modus, setzeModus, ab,
+  // ---------- Gemeinsamer Speicher: Was die anderen aendern, landet hier im selben Fach wie eigene Aenderungen
+  const START = JSON.stringify([E().platz, E().punkte]);  // damit wurde die Seite aufgebaut
+  function bauLiga() {
+    const x = NZ.stand('liga') || {}; x.cs = Object.keys(NZ.s.com || {}); const neu = JSON.stringify(x); if (neu === localStorage.getItem(LK)) return; try { localStorage.setItem(LK, neu); } catch {} dispatchEvent(new Event('bnfl-liga'));
+    // Kaderplaetze und Punkteregeln stecken in jeder Seite, dafuer einmal neu laden
+    const los = () => { if (JSON.stringify([E().platz, E().punkte]) === START) return; if (document.querySelector('dialog[open], main form') || !NZ.ruhig('liga')) return setTimeout(los, 5000); location.reload(); }; setTimeout(los, 2500);
+  }
+  function bauAuf() {
+    const m = NZ.stand('markt'); if (!m) return; const d = {ab: m.saat.ab}, alt = lies();
+    for (const [t, l] of Object.entries(NZ.s.auf || {})) for (const [w, x] of Object.entries(l || {})) { const y = JSON.parse(x.json); if (y.zeit >= m.start) (d[stamm(t)] ??= {})[w.slice(1)] = y; }
+    for (const [n, st] of Object.entries(m.saat.st)) { const t = SL.roster[jetzt][n]; if (!Object.keys(d[t] || {}).some(k => +k <= m.saat.w)) d[t] = {...d[t], [m.saat.w]: {st, pl: STD, zeit: m.start}}; }
+    merke(d); for (const n in TEAM) { const t = stamm(TEAM[n]); for (const w in d[t]) if (JSON.stringify(d[t][w].st) !== JSON.stringify(alt[t]?.[w]?.st)) dispatchEvent(new CustomEvent('bnfl-aufstellung', {detail: {t: TEAM[n], w: +w, st: stand(TEAM[n], +w) || d[t][w].st}})); }
+  }
+  if (NZ) { NZ.bei('liga', bauLiga); NZ.bei('com', bauLiga); NZ.bei('auf', bauAuf); }
+  return {probe, hinweis: leiste, bauAuf, namen: x => { TEAM = x; if (NZ?.da) bauAuf(); }, HAUPT, ARTEN, PLATZ, PSTD, GRUND, E, aendere, eigen, haupt, istCom, commish, modus, setzeModus, ab,
     // Echte Starter, auch waehrend der Probekader laeuft: zuletzt gespeicherte Aufstellung bis Week w
     starter: (t, w) => { const a = lies()[stamm(t)] || {}, k = Object.keys(a).map(Number).filter(x => x <= w).sort((x, y) => y - x)[0]; return a[k]?.st || stand(t, w) || []; },
     // Startaufstellungen aus Sleeper merken. aufNeu verwirft vorher alle eigenen

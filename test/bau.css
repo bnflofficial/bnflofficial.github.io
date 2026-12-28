@@ -4,3 +4,4 @@ html.bau .test{display:inline-block!important;background:#5a1c29;border-color:#f
 .bauinfo{width:min(1240px,100% - 28px);margin:20px auto 0;padding:9px 16px;text-align:center;font-size:14px;line-height:1.35;color:#ffe3e7;border:1px solid #ffb3bf66;border-radius:18px;background:#7a263680}
 .bauinfo b{color:#fff}
 html.bau :is(select,input:not([type=checkbox],[type=radio],[type=range]),textarea){background-color:#3a1922}
+#netz{display:inline-block;margin-left:4px;padding:0 9px;border-radius:99px;background:#ffffff1f;color:#ffd977;white-space:nowrap}#netz.an{color:#8df0b8}

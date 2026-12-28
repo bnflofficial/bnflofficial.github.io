@@ -1,9 +1,9 @@
 'use strict';
 // Anmeldung, Termine, Regeln und Keeper-Auswahl. Gespeichert wird bei Firebase (Firestore), angesprochen ohne Zusatzbibliothek.
 // Ohne Zugangsdaten laeuft am eigenen Rechner und auf der Testseite (window.TEST) ein Probebetrieb, der nur in diesem Browser speichert.
-window.CLOUD = {};
+window.CLOUD ??= {};
 window.Cloud = (() => {
-  const {projekt, schluessel} = window.CLOUD, echt = !!(projekt && schluessel), probe = !echt && (!!window.TEST || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+  const {projekt, schluessel, db: rt} = window.CLOUD, echt = !!(projekt && schluessel), probe = !echt && (!!window.TEST || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   const ADMIN = 'commish@bnfl.example', lies = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) ?? sonst; } catch { return sonst; } }, merke = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const C = {bereit: echt || probe, probe, wer: null, termine: {}, regeln: null, abgaben: {}, keeper: {}, vergeben: {}, fehler: ''};
   C.uhr = () => Date.now() + (probe ? lies('bnfl-probe-uhr', 0) : 0);
@@ -36,22 +36,25 @@ window.Cloud = (() => {
   if (!echt) { C.lade = async () => {}; C.alleKeeper = async () => null; return C; }
 
   // ---------- Firebase
-  const FS = `https://firestore.googleapis.com/v1/projects/${projekt}/databases/(default)/documents`, ID = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  const FS = `https://firestore.googleapis.com/v1/projects/${projekt}/databases/(default)/documents`, ID = `${window.CLOUD.anm || 'https://identitytoolkit.googleapis.com'}/v1/accounts:`;
   const TEXT = {INVALID_LOGIN_CREDENTIALS: 'PIN oder Passwort stimmt nicht.', INVALID_PASSWORD: 'PIN oder Passwort stimmt nicht.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Zu viele Versuche. Bitte später noch einmal.', PERMISSION_DENIED: 'Dafür fehlt die Berechtigung, oder die Frist ist vorbei.'};
   let sitzung = lies('bnfl-sitzung', null);  // {marke, erneuern, bis, uid, mail}
-  const hole = async (u, o = {}) => { const r = await fetch(u, o), j = await r.json().catch(() => ({})); if (!r.ok) { const m = j.error?.status === 'PERMISSION_DENIED' ? 'PERMISSION_DENIED' : String(j.error?.message || r.status).split(' ')[0]; throw Object.assign(Error(TEXT[m] || 'Das hat nicht geklappt. Bitte später noch einmal versuchen.'), {art: r.status, kurz: m}); } return j; };
+  const hole = async (u, o = {}) => { const r = await fetch(u, o), j = await r.json().catch(() => ({})); if (!r.ok) { const m = j.error?.status === 'PERMISSION_DENIED' || r.status === 401 ? 'PERMISSION_DENIED' : String(j.error?.message || r.status).split(' ')[0]; throw Object.assign(Error(TEXT[m] || 'Das hat nicht geklappt. Bitte später noch einmal versuchen.'), {art: r.status === 401 ? 403 : r.status, kurz: m}); } return j; };
   const post = o => ({method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(o)});
   const marke = async () => {
     if (!sitzung) return ''; if (sitzung.bis > Date.now() + 60000) return sitzung.marke;
-    const r = await hole(`https://securetoken.googleapis.com/v1/token?key=${schluessel}`, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({grant_type: 'refresh_token', refresh_token: sitzung.erneuern})});
+    const r = await hole(`${window.CLOUD.anm || 'https://securetoken.googleapis.com'}/v1/token?key=${schluessel}`, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({grant_type: 'refresh_token', refresh_token: sitzung.erneuern})});
     sitzung = {...sitzung, marke: r.id_token, erneuern: r.refresh_token, bis: Date.now() + r.expires_in * 1000}; merke('bnfl-sitzung', sitzung); return sitzung.marke;
   };
   const kopf = async () => { const m = await marke(); return m ? {Authorization: `Bearer ${m}`} : {}; };
   const wert = v => v == null ? {nullValue: null} : v instanceof Date ? {timestampValue: v.toISOString()} : {stringValue: String(v)};
   const aus = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, 'timestampValue' in v ? Date.parse(v.timestampValue) : v.stringValue ?? null])), name = d => decodeURIComponent(d.name.split('/').pop());
-  const dok = async (pfad, mit) => { try { return aus(await hole(`${FS}/${pfad}?key=${schluessel}`, {headers: mit ? await kopf() : {}, cache: 'no-store'})); } catch (e) { if (e.art === 404) return null; throw e; } };
-  const liste = async (pfad, mit) => ((await hole(`${FS}/${pfad}?key=${schluessel}&pageSize=100`, {headers: mit ? await kopf() : {}, cache: 'no-store'})).documents || []).map(d => [name(d), aus(d)]);
-  const schreibe = async (pfad, o) => hole(`${FS}/${pfad}?key=${schluessel}`, {method: 'PATCH', headers: {'Content-Type': 'application/json', ...await kopf()}, body: JSON.stringify({fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, wert(v)]))})});
+  C.marke = marke; C.uid = () => sitzung?.uid;
+  // Testseite: dieselben Daten in der Realtime Database statt in Firestore
+  const RT = async (pfad, mit, o) => { const m = mit ? await marke() : ''; return hole(`${rt.replace(/\/$/, '')}/${pfad}.json${m ? `?auth=${encodeURIComponent(m)}` : ''}`, o || {cache: 'no-store'}); };
+  const dok = rt ? (pfad, mit) => RT(pfad, mit) : async (pfad, mit) => { try { return aus(await hole(`${FS}/${pfad}?key=${schluessel}`, {headers: mit ? await kopf() : {}, cache: 'no-store'})); } catch (e) { if (e.art === 404) return null; throw e; } };
+  const liste = rt ? async (pfad, mit) => Object.entries(await RT(pfad, mit) || {}).filter(x => x[1]) : async (pfad, mit) => ((await hole(`${FS}/${pfad}?key=${schluessel}&pageSize=100`, {headers: mit ? await kopf() : {}, cache: 'no-store'})).documents || []).map(d => [name(d), aus(d)]);
+  const schreibe = rt ? (pfad, o) => RT(pfad, true, {method: 'PUT', body: JSON.stringify({...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? null : v instanceof Date ? +v : String(v)])), von: C.wer?.team || o.von || ''})}) : async (pfad, o) => hole(`${FS}/${pfad}?key=${schluessel}`, {method: 'PATCH', headers: {'Content-Type': 'application/json', ...await kopf()}, body: JSON.stringify({fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, wert(v)]))})});
   const nummer = {}, holeCoaches = async () => { for (const [t, x] of await liste('coach')) { nummer[t] = +x.nr || 1; C.vergeben[t] = !!x.seit; } };
   const rolle = () => !sitzung ? null : sitzung.mail === ADMIN ? {rolle: 'admin'} : sitzung.team && sitzung.mail === konto(sitzung.team, nummer[sitzung.team] || 1) ? {rolle: 'coach', team: sitzung.team} : null;
   C.lade = async () => {
