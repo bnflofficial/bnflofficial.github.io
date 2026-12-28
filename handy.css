@@ -259,9 +259,8 @@ html body>header::before,html body>header>nav:nth-of-type(n),html body>header>.s
 @media(max-width:759px){.st-b .st-r{gap:6px}.st-m.start.start.start:not(.leer){min-height:66px;row-gap:5px}.st-m.bank.bank,.st-m.ir.ir{min-height:62px;row-gap:4px}.st-m.st-m.st-m{padding:7px 6px 7px 10px;border-radius:12px}.st-m.r.r.r{padding:7px 10px 7px 6px}.st-m .st-w{gap:5px}.st-m .st-n small{margin-top:3px}}
 @media(max-width:359px){.st-m.st-m.st-m{padding-inline:8px 5px}.st-m.r.r.r{padding-inline:5px 8px}}
 @media(min-width:760px){.st-b .st-r{gap:8px}.st-m.start.start.start:not(.leer){min-height:76px;row-gap:5px;padding-block:9px}.st-m.bank.bank,.st-m.ir.ir{min-height:74px;row-gap:4px;padding-block:9px}.st-m.st-m{padding-inline:20px 12px}.st-m.r.r{padding-inline:12px 20px}}
-/* Spieler, deren Spiel vorbei ist: kleiner Haken. Solange im Match noch jemand spielt, tritt ihre Zeile dazu etwas zurueck */
-.st-m .st-w>b{position:relative}.st-b:has(.st-m .st-sl:not(.aus)) .st-m:has(.st-l .ende) .st-w>b::after{content:"";position:absolute;top:-6px;right:-6px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:var(--hk) center/8px no-repeat #2f7d58;border:1px solid #a9e6c480}.st-b:has(.st-m .st-sl:not(.aus)) .st-m.r:has(.st-l .ende) .st-w>b::after{right:auto;left:-6px}
-.st-m{--hk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m2 8.6 4 4L14 3.8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* Spieler, deren Spiel vorbei ist: ohne farbigen Rand und etwas ruhiger, solange im Match noch jemand spielt */
+.st-b:has(.st-m .st-sl:not(.aus)) .st-m:has(.st-l .ende):not(.top,.ir){box-shadow:none}
 .st-b:has(.st-m .st-sl:not(.aus)) .st-m.start:has(.ende){background:linear-gradient(var(--ri),color-mix(in srgb,var(--tr) 24%,var(--kf)),color-mix(in srgb,#000 14%,var(--kf)) 60%)}
 .st-b:has(.st-m .st-sl:not(.aus)) .st-m.bank:has(.ende){background:linear-gradient(var(--ri),color-mix(in srgb,#d8dde7 34%,var(--kf)),color-mix(in srgb,#d8dde7 20%,var(--kf)) 46%)}
 .st-b:has(.st-m .st-sl:not(.aus)) .st-m:has(.ende) .st-n>b{color:#d3daec}

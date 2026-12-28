@@ -3,7 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
-    ['2026-12-28', 'Matchup luftiger, Haken bei Spielern mit beendetem Spiel', '#match'],
+    ['2026-12-28', 'Matchup luftiger, Farbrand nur noch bei Spielern, die noch spielen', '#match'],
     ['2026-12-28', 'Menüleiste unten jetzt auch am PC und Tablet', '#start'],
     ['2026-12-28', 'Gegner und Spielstand über der Aufstellung', '#aufstellung'],
     ['2026-12-28', 'Trade kompakt auf einer Seite', '#trade'],
