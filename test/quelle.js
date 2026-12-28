@@ -53,5 +53,5 @@ window.QUELLE = (() => {
   };
   // Alte Kopien wegraeumen, damit der Speicher klein bleibt
   setTimeout(async () => { try { const c = await oeffne(); for (const k of await c?.keys() || []) { const r = await c.match(k); if (Date.now() - (+r?.headers.get('x-z') || 0) > HALT * TAG) c.delete(k); } } catch {} }, 2e4);
-  return {stat, antwort, hol, get wer() { return aktuell ? 'ESPN' : 'Sleeper'; }};
+  return {stat, antwort, hol, get veraltet() { return 'punkte' in alt; }, get wer() { return aktuell ? 'ESPN' : 'Sleeper'; }};
 })();

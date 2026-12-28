@@ -31,7 +31,7 @@ window.MARKT = (() => {
   let starten = null; async function start(frisch) {
     const j = u => holeEcht(`https://api.sleeper.app/v1/${u}`, {cache: 'no-store'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), w = Math.min(ENDE, (await j('state/nfl')).week || ENDE);
     const [ro, tx, mu] = await Promise.all([j(`league/${liga}/rosters`), j(`league/${liga}/transactions/${w}`).catch(() => []), j(`league/${liga}/matchups/${w}`)]), pk = await holePicks(), jz = NU(), tage = E().waiver.tage;
-    const x = {v: 1, start: jz, w, lauf: jz, kader: {}, ir: {}, reihe: ro.sort((a, b) => a.settings.waiver_position - b.settings.waiver_position).map(y => String(y.roster_id)), geld: {}, weg: {}, antraege: [], tx: [], wk: {}, name: {}, n: 1, trades: [], picks: pk, saat: {w, ab: (SL.fertig[jetzt] || 0) + 1, st: Object.fromEntries(mu.map(y => [String(y.roster_id), y.starters || []]))}};
+    const x = {v: 1, start: jz, w, lauf: jz, kader: {}, ir: {}, reihe: ro.sort((a, b) => a.settings.waiver_position - b.settings.waiver_position).map(y => String(y.roster_id)), geld: {}, weg: {}, antraege: [], tx: [], wk: {}, name: {}, n: 1, trades: [], picks: pk, erg: (lies() || D)?.erg || {}, saat: {w, ab: (SL.fertig[jetzt] || 0) + 1, st: Object.fromEntries(mu.map(y => [String(y.roster_id), y.starters || []]))}};
     for (const y of ro) { const n = String(y.roster_id); x.ir[n] = y.reserve || []; x.kader[n] = (y.players || []).filter(id => !x.ir[n].includes(id)); }
     const da = new Set([...Object.values(x.kader), ...Object.values(x.ir)].flat()); for (const t of tx) if (t.status === 'complete') for (const id in t.drops || {}) if (!da.has(id) && t.status_updated + tage * TAG > jz) x.weg[id] = t.status_updated + tage * TAG;
     const fehlt = [...da].filter(id => !SL.spieler[id]); await Promise.all(fehlt.map(id => holeEcht(`https://api.sleeper.com/players/nfl/${encodeURIComponent(id)}`).then(r => r.json()).then(p => { if (p?.position) x.name[id] = [`${p.first_name} ${p.last_name}`, p.position, p.team || '']; }).catch(() => {})));
@@ -178,7 +178,24 @@ window.MARKT = (() => {
       const neu = schritt(); if (!neu) return; if (NZ) { D = lies() || D; if (NZ.kann()) NZ.op('markt', wieder(schritt), {still: true}); return; } sichere(); melde();
     } catch (e) { console.warn('Waiver:', e); } finally { lief = false; }
   }
-  const lauf = async () => { try { await bereit(); await NF.bereit(); await Promise.all([NF.lade(NF.stand.w), NF.stand.w > 1 && NF.lade(NF.stand.w - 1)]); irDa(); takt(); } catch {} };
+  // ---------- Week abrechnen: Sind alle NFL-Spiele vorbei, wird das Ergebnis aus unseren Aufstellungen gespeichert. Es zaehlt ab dann ueberall, die Liga in Sleeper spielt keine Rolle.
+  // Bis zwei Tage nach dem letzten Spiel kommen noch Korrekturen der NFL-Statistik dazu, danach steht es fest. Nur ein Commissioner kann es dann noch aendern (Punkte korrigieren)
+  const ERG = w => `${jetzt}|${w}`; let rechnet = false; const zuletzt = {};
+  async function abschluss() {
+    if (rechnet || !D || NZ && (!NZ.kann() || !NZ.s.markt) || !NF.stand || NF.stand.jahr !== jetzt) return; rechnet = true; try {
+      for (let w = D.saat?.ab ?? FAN.ab(); w <= Math.min(ENDE, NF.stand.w); w++) {
+        const alt = D.erg?.[ERG(w)], korr = JSON.stringify(E().korr[w] || {}); if (alt && (alt.fest || Date.now() - (zuletzt[w]?.z || 0) < 18e5) && alt.k === korr) continue;
+        await NF.lade(w); const l = NF.liste(w).filter(g => !/POSTPONED|CANCEL/.test(g.art)), ende = Math.max(...l.map(g => +g.d)), jz = NU(); if (!l.length || l.some(g => g.st !== 'post') || jz < ende + 5 * 36e5) continue;
+        let t; if (alt?.fest) { t = structuredClone(alt.t); for (const n in t) { const k = E().korr[w]?.[TEAM[n]]; t[n] = [k ?? Math.round(t[n][2].reduce((s, y) => s + y[1], 0) * 100) / 100, t[n][1], t[n][2], ...(k != null ? [1] : [])]; } } else t = await FAN.ergebnis(w);
+        zuletzt[w] = {z: Date.now()}; if (!t || !alt?.fest && QUELLE.veraltet) continue; const q = alt?.fest ? alt.q : QUELLE.wer, fest = !!alt?.fest || jz > ende + (q === 'Sleeper' ? 54 : 144) * 36e5; if (alt && alt.q === 'Sleeper' && q !== 'Sleeper') continue;
+        const neu = {t, q, k: korr, fest, z: jz}, gleich = (a, b) => a && JSON.stringify([a.t, a.k, a.fest]) === JSON.stringify([b.t, b.k, b.fest]); if (gleich(alt, neu)) continue;
+        const setz = () => { const da = D.erg?.[ERG(w)]; if (gleich(da, neu) || da?.fest && !alt?.fest) return false; D.erg = {...D.erg, [ERG(w)]: neu}; };
+        if (NZ) NZ.op('markt', wieder(setz), {still: true}); else { D = lies() || D; if (setz() !== false) { sichere(); melde(); } }
+      }
+    } catch (e) { console.warn('Abrechnung:', e); } finally { rechnet = false; }
+  }
+  addEventListener('bnfl-liga', () => setTimeout(abschluss, 500));
+  const lauf = async () => { try { await bereit(); await NF.bereit(); await Promise.all([NF.lade(NF.stand.w), NF.stand.w > 1 && NF.lade(NF.stand.w - 1)]); irDa(); takt(); abschluss(); } catch {} };
   addEventListener('storage', e => { if (e.key === KEY) { D = lies(); if (D) melde(); } });
   D = lies(); verteile();
   return {...api, ...tradeHilfe, reihe, lauf, takt, bereit, faellig, offen, haupt, letzterHaupt, planDa, name, fest: (t, id) => fest(nr(t), id), max, irOk, irDa, darf, teamVon: id => D && zeig(teamVon(id)), get d() { return D; }, get fehler() { return fehler; }, nr, zeig,

@@ -9,7 +9,7 @@ window.ergaenze = (B, SL, AW) => {
   B.div.forEach(([s, t, d, c]) => (DIV[s] ??= {})[t] = {d, c: c && c !== '–' ? c : null});
   const paar = (a, b) => [a, b].sort().join('|'), sieger = g => g[5] === g[6] ? null : g[5] > g[6] ? g[3] : g[4], verlierer = g => g[5] === g[6] ? null : g[5] > g[6] ? g[4] : g[3];
   const punkte = (s, w, t) => w <= (SL.fertig[s] || 0) ? SL.w[s]?.[w]?.[t]?.[0] : null;
-  const neu = [], rsNeu = new Set(), jahre = Object.keys(SL.liga).map(Number).sort();
+  const neu = [], rsNeu = new Set(B.rsWeg ? [B.rsWeg] : []), jahre = Object.keys(SL.liga).map(Number).sort();
 
   // ---------- TNF, MNF und Match of the Week: nur wenn die Art in dieser Woche noch nicht vergeben ist
   for (const [s, ws] of Object.entries(SL.wahl || {})) for (const [w, arten] of Object.entries(ws)) {
@@ -198,6 +198,23 @@ function awards(B, AW) {
   for (const [s, i, n] of AW.mvp || []) { let z = B.mvp.find(y => y[0] === s); if (!z) B.mvp.push(z = [s, ...Array(7).fill(null)]); z[i] ??= n; }
 }
 
+// Eigene Ergebnisse: Ab der Week, seit der diese App die Liga fuehrt, zaehlen nur die Abrechnungen aus markt.js. Was Sleeper oder daten.js fuer diese Weeks melden, wird nicht benutzt
+function eigene(B, SL) {
+  const D = window.MARKT?.d; if (!D) return; const s = Math.max(...Object.keys(SL.liga).map(Number)), E = D.erg || {};
+  const ab = D.saat?.ab ?? FAN.ab(), von = Math.min(ab, ...Object.keys(E).map(k => k.split('|').map(Number)).filter(x => x[0] === s).map(x => x[1])); let f = Math.min(SL.fertig[s] || 0, von - 1);
+  for (const w in SL.w[s]) if (+w > f) delete SL.w[s][w]; for (const [k, x] of Object.entries(E)) { const [j, w] = k.split('|'); (SL.w[j] ??= {})[w] = Object.fromEntries(Object.entries(x.t).map(([n, y]) => [SL.roster[j][n], y])); }
+  while (E[`${s}|${f + 1}`]) f++; SL.fertig[s] = f;
+  const raus = B.spiele.filter(g => g[0] === s && g[1] >= von); B.spiele = B.spiele.filter(g => !raus.includes(g)); B.offen = B.offen.filter(o => !(o[0] === s && o[1] > von && o[2] !== 'RS'));
+  for (const g of raus) if (g[2] === 'RS' || g[1] === von) B.offen.push([s, g[1], g[2], g[3], g[4], g[10] || '']); if (raus.some(g => g[2] === 'RS')) B.rsWeg = s;
+  const z = B.titel.find(x => x[0] === s); if (z) { z[1] = z[2] = null; if (von <= 16) z[4] = z[5] = null; if (von <= 13) for (const i of [3, 6, 7, 8, 9]) z[i] = null; }
+}
+const ergStand = () => { const D = window.MARKT?.d; return D ? JSON.stringify([D.saat?.ab, Object.entries(D.erg || {}).map(([k, x]) => [k, x.t])]) : ''; };
+// Kommt waehrend des Besuchs ein neues Ergebnis dazu, laedt die Seite einmal neu, sobald niemand etwas eingibt
+function beiNeuem(alt) {
+  const los = () => { const n = ergStand(); if (!n || n === alt) return; if (document.hidden || document.querySelector('dialog[open], main form, .tzan') || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName) || window.NETZ && !NETZ.ruhig('markt')) return void setTimeout(los, 5000); try { if (sessionStorage.getItem('bnfl-erg') === n) return; sessionStorage.setItem('bnfl-erg', n); } catch { return; } location.reload(); };
+  let uhr = 0; addEventListener('bnfl-markt', () => { clearTimeout(uhr); uhr = setTimeout(los, 1500); }); los();
+}
+
 // Ist sleeper.js aelter als drei Stunden, holt die Seite inzwischen beendete Wochen selbst. Danach startet app.js.
 (async () => {
   const B = window.BNFL, SL = window.SLEEPER, quelle = document.currentScript.src, api = 'https://api.sleeper.app/';
@@ -219,6 +236,8 @@ function awards(B, AW) {
   const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 4000);
   try { await nachladen(ab.signal); } catch (e) { console.warn('Sleeper:', e); } clearTimeout(uhr);
   // Geht beim Rechnen etwas schief, bleibt der Stand aus daten.js unveraendert
-  try { const k = structuredClone(B); window.AUTO = window.ergaenze(k, SL, window.AWARDS); window.BNFL = k; } catch (e) { console.warn('Auswertung:', e); }
+  if (window.NETZ && !window.MARKT?.d) await Promise.race([MARKT.bereit().catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+  const ergAlt = ergStand(); beiNeuem(ergAlt);
+  try { const k = structuredClone(B); eigene(k, SL); window.AUTO = window.ergaenze(k, SL, window.AWARDS); window.BNFL = k; } catch (e) { console.warn('Auswertung:', e); }
   const a = document.createElement('script'); a.src = quelle.replace('auto.js', 'app.js'); document.body.append(a);
 })();

@@ -56,8 +56,8 @@ window.FAN = (() => {
       return {sl: sl.value, wir: wir.value, es: es.value, z: Date.now()};
     },
     schalte: an => { try { an ? localStorage.removeItem(PK) : localStorage.setItem(PK, '1'); } catch {} location.reload(); }};
-  function gilt(d, t, w, alle, start) {
-    const m = d[fach(t, w)] || {}, mein = eigen(t), vor = Object.keys(m).map(Number).filter(x => mein ? x <= w : x === w).sort((a, b) => b - a)[0];  // Teams, die noch in Sleeper aufstellen: nur die vom Commissioner geaenderte Week
+  function gilt(d, t, w, alle, start, f = fach(t, w)) {
+    const m = d[f] || {}, mein = eigen(t), vor = Object.keys(m).map(Number).filter(x => mein ? x <= w : x === w).sort((a, b) => b - a)[0];  // Teams, die noch in Sleeper aufstellen: nur die vom Commissioner geaenderte Week
     return verteile(vor ? m[vor].st : start, vor && m[vor].pl || STD).map(id => frei(id) || !alle.includes(id) ? '0' : id);
   }
   // Wer aufgestellt werden darf: der Kader ohne die Spieler auf IR
@@ -75,6 +75,12 @@ window.FAN = (() => {
   }
   const WEG = new RegExp(`/v1/league/${liga}/matchups/(\\d+)$`);
   // Die Liga kommt nur aus unserer App: Matchups ab der ersten eigenen Week, Kader, Picks und Regeln. Danach wird Sleeper nicht gefragt, es liefert nur Spielerdaten und Bilder
+  // Endergebnis einer Week aus unseren Aufstellungen: Platznummer des Teams -> [Punkte, Bankpunkte, [[Spieler, Punkte], ...], Korrektur ja/nein], gleicher Aufbau wie in sleeper.js
+  async function ergebnis(w) {
+    const pkt = await statistik(w), d = lies(), r2 = n => Math.round(n * 100) / 100, x = {}; for (const n in TEAM) { const t = TEAM[n], alle = MARKT.alle(n, w); if (!alle?.length) return null;
+      const st = gilt(d, t, w, MARKT.aktiv(n, w) || alle, MARKT.d.saat?.st?.[n] || [], stamm(t)).filter(id => !frei(id)), p = id => pkt[id] || 0, k = E().korr[w]?.[t], s = r2(st.reduce((a, id) => a + p(id), 0));
+      x[n] = [k ?? s, r2(alle.filter(id => !st.includes(id)).reduce((a, id) => a + p(id), 0)), st.map(id => [id, p(id)]), ...(k != null ? [1] : [])]; } return x;
+  }
   const LIGA = `https://api.sleeper.app/v1/league/${liga}`, ausApp = o => new Response(JSON.stringify(o), {headers: {'Content-Type': 'application/json'}});
   const eigeneWoche = w => { if (!MARKT.d || w < ab()) return null; const l = Object.keys(TEAM).map(n => ({roster_id: +n, players: MARKT.alle(n, w), starters: MARKT.d.saat?.st?.[n] || [], players_points: {}, points: 0, custom_points: null})); return l.every(y => y.players) ? l : null; };
   window.fetch = async (u, o) => {
@@ -159,7 +165,7 @@ window.FAN = (() => {
     merke(d); for (const n in TEAM) { const t = stamm(TEAM[n]); for (const w in d[t]) if (JSON.stringify(d[t][w].st) !== JSON.stringify(alt[t]?.[w]?.st)) dispatchEvent(new CustomEvent('bnfl-aufstellung', {detail: {t: TEAM[n], w: +w, st: stand(TEAM[n], +w) || d[t][w].st}})); }
   }
   if (NZ) { NZ.bei('liga', bauLiga); NZ.bei('com', bauLiga); NZ.bei('auf', bauAuf); }
-  return {probe, hinweis: leiste, bauAuf, namen: x => { TEAM = x; if (NZ?.da) bauAuf(); }, HAUPT, ARTEN, PLATZ, PSTD, GRUND, E, aendere, eigen, haupt, istCom, commish, modus, setzeModus, ab,
+  return {probe, hinweis: leiste, bauAuf, namen: x => { TEAM = x; if (NZ?.da) bauAuf(); }, HAUPT, ARTEN, PLATZ, PSTD, GRUND, E, aendere, eigen, haupt, istCom, commish, modus, setzeModus, ab, ergebnis,
     // Echte Starter, auch waehrend der Probekader laeuft: zuletzt gespeicherte Aufstellung bis Week w
     starter: (t, w) => { const a = lies()[stamm(t)] || {}, k = Object.keys(a).map(Number).filter(x => x <= w).sort((x, y) => y - x)[0]; return a[k]?.st || stand(t, w) || []; },
     // Startaufstellungen aus Sleeper merken. aufNeu verwirft vorher alle eigenen
