@@ -739,6 +739,8 @@ const MENUE = (() => {
   });
   return {zu};
 })();
+// Auf dem Handy klappt schon die Markierung per Code ein Auswahlfeld auf. Nach einer Wahl ginge es sonst gleich noch einmal auf
+if (matchMedia('(pointer: coarse)').matches) HTMLSelectElement.prototype.focus = () => {};
 function zeige(behalten) {
   // Fruehere Seiten: Kader stehen bei den Teams, der Wert aus dem Ranking steht in der Spieleruebersicht
   { const a = /^#trade-(kader|analyse|ranking)(?:-(.+))?$/.exec(location.hash); if (a) history.replaceState(history.state, '', a[1] !== 'kader' || /^(alle|frei)$/.test(a[2]) ? '#waiver' : a[2] ? '#team-' + a[2] : '#teams'); }
