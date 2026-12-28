@@ -42,7 +42,7 @@ window.ANGEBOTE = ({esc, url, logo, farbe, posi, spielerBild, profil, sp, zeige,
     d.addEventListener('close', () => { d.remove(); vor?.focus?.({preventScroll: true}); }); d.addEventListener('click', e => {
       if (e.target === d || e.target.closest('[data-anzu]')) return d.close(); const o = e.target.closest('[data-ano]'); if (o) { const i = o.dataset.ano; if (wahl.has(i)) wahl.delete(i); else { if (wahl.size >= z) wahl.delete([...wahl][0]); wahl.add(i); } d.querySelectorAll('[data-ano]').forEach(b => b.setAttribute('aria-pressed', wahl.has(b.dataset.ano))); d.querySelector('[data-anja]').disabled = wahl.size !== z; return; }
       if (e.target.closest('[data-anja]')) try { tun([...wahl], d); d.close(); if (hier()) zeige(true); else location.hash = url('trade', 'angebote'); } catch (x) { d.querySelector('.wdf').textContent = x.message; }
-    }); document.body.append(d); d.showModal();
+    }); document.body.append(d); d.showModal(); addEventListener('hashchange', () => d.close(), {once: true});
   }
   function senden() {
     const r = rolle(); if (!r) return; const [x, y] = r, t = V[x], u = V[y], [weg, rein] = MARKT.fuelle(t, u, V['g' + x], V['g' + y]), g = gegen && gegen.von === t && gegen.an === u ? gegen.id : 0;

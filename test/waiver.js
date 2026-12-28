@@ -77,11 +77,11 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
     d.addEventListener('close', () => { d.remove(); vor?.focus?.({preventScroll: true}); }); d.addEventListener('click', e => {
       if (e.target === d || e.target.closest('[data-wzu]')) return d.close(); const o = e.target.closest('[data-wo]'); if (o) { raus = o.dataset.wo; d.querySelectorAll('[data-wo]').forEach(b => b.setAttribute('aria-pressed', b === o)); d.querySelector('[data-wja]').disabled = false; return; }
       if (e.target.closest('[data-wja]')) try { const z = MARKT.hole(t, id, raus || '', +d.querySelector('.wgeb input')?.value || 0); melde(z ? `Antrag für ${sp(id)[0]} gestellt. Ausgewertet wird ${wann(z)} Uhr.` : `${sp(id)[0]} ist jetzt im Kader${raus ? `, ${sp(raus)[0]} wurde entlassen` : ''}.`); d.close(); zeige(true); document.querySelector('.wm')?.scrollIntoView({block: 'nearest'}); } catch (x) { d.querySelector('.wdf').textContent = x.message; }
-    }); document.body.append(d); d.showModal();
+    }); document.body.append(d); d.showModal(); addEventListener('hashchange', () => d.close(), {once: true});
   }
   function frage(text, ja, f) {  // Sicherheitsfrage vor dem Entlassen
     const d = document.createElement('dialog'), vor = document.activeElement; d.className = 'pkd wd'; d.innerHTML = `<h3>${esc(text)}</h3><div class="wahl"><button type="button" class="knopf voll" data-wja>${esc(ja)}</button><button type="button" class="knopf" data-wzu>Abbrechen</button></div>`; d.addEventListener('close', () => { d.remove(); vor?.focus?.({preventScroll: true}); });
-    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-wzu]')) d.close(); if (e.target.closest('[data-wja]')) { d.close(); f(); } }); document.body.append(d); d.showModal();
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-wzu]')) d.close(); if (e.target.closest('[data-wja]')) { d.close(); f(); } }); document.body.append(d); d.showModal(); addEventListener('hashchange', () => d.close(), {once: true});
   }
   const tu = (f, t) => { try { f(); if (t) melde(t); } catch (e) { melde(e.message, true); } zeige(true); };
   document.addEventListener('click', e => {
