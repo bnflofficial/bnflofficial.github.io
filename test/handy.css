@@ -181,3 +181,32 @@ dialog.sk{width:min(720px,94vw);max-width:none;height:min(780px,88dvh);max-heigh
 @media(max-width:759px){.tvw{grid-template-columns:52px minmax(0,1fr) repeat(3,58px)}}
 @media(max-width:359px){.tvh .tvz{grid-template-columns:30px minmax(0,1fr) auto 8px}.tvh .tvz:disabled{grid-template-columns:30px minmax(0,1fr) auto}.tvh .tvq{padding-left:50px}.tvh .tvq .logo.logo{width:50px;height:50px}.tvz{grid-template-columns:30px minmax(0,1fr) auto;gap:4px;padding:0 5px 0 4px}.tvz .sf,.tvz .sf .bf{width:32px;height:32px}.tvz b{font-size:10.5px}.tvw{grid-template-columns:50px minmax(0,1fr) repeat(3,50px)}}
 .tvz b:has(u){display:flex;align-items:center}.tvz b u{min-width:0;overflow:hidden;text-overflow:ellipsis;text-decoration:none}.tvz b .st-v{flex:none}
+/* ---------- PC: derselbe kompakte Aufbau wie in der App, nur mit groesserer Schrift */
+@media(min-width:760px){
+.unter+.band.b:not(:has(a,button,select,img,.kopf)),.unter+.tc>.band.b:first-child:not(:has(a,button,select)){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+.unter+.band.b.band:has(>.wahl){margin-block:10px 0;padding:0;background:none;border:0;box-shadow:none;border-radius:0}.unter+.band.b:has(>.wahl)>:is(h1,p){display:none}.unter+.band.b>.wahl{margin:0}
+.unter+.band.b:has(#saisonwahl){margin-block:10px 0;padding:0 2px}.unter+.band.b .kopf{margin:0}.unter+.band.b .kopf :is(h1,p){margin:0}
+.unter.unter{margin-top:18px}.meinb.meinb{margin-top:16px}.tcn.tcn{margin-block:8px 0}.unter.unter a,.tcn.tcn a,main .wahl :is(a,button),.sgn.sgn button{min-height:36px;padding-block:0;font-size:14px;line-height:1}
+.band.band{margin-block:12px;padding:16px;border-radius:18px}main h1{font-size:30px;margin-block:0 8px}main h2{font-size:22px;margin-top:0}.kopf{gap:6px 14px;margin-bottom:12px;align-items:center}main p{line-height:1.4}
+main select,main .knopf{min-height:38px;font-size:15px;padding-block:4px}footer{padding-block:12px}
+/* Startseite */
+.meinb{margin-top:12px}.sgn.sgn{margin-block:0 8px}.sg{margin-block:12px 18px!important;--h:0px}.inf{padding:14px 16px;gap:10px;justify-content:flex-start}.ink h2{font-size:26px}.ink p{margin-top:2px;font-size:14px}
+/* Aufstellung und Kader: zwei Zeilen je Spieler */
+.st-t ul{gap:4px}.st-t h3{margin:0 2px 6px}
+.st-z.st-z:not(.leer){grid-template:"p b n n w" auto "p b s l w" auto/54px 70px auto minmax(0,1fr) auto;row-gap:2px;column-gap:9px;align-content:center;min-height:62px;padding-block:4px}.st-z.leer.leer{min-height:52px}
+.st-z:not(.leer)>.st-n{display:contents}.st-z:not(.leer)>.st-n>b{grid-area:n;align-self:end;min-width:0;line-height:1.15}.st-z:not(.leer)>.st-n>small{grid-area:s;align-self:start;line-height:1.35;margin:0}.st-z:not(.leer)>.st-l{grid-area:l;align-self:start;margin:0;line-height:1.35;min-width:0}.st-z .st-l .ende{display:none}.st-z:not(.leer)>.bf.bf{grid-area:b;align-self:end;margin-bottom:-4px}
+/* Starter im Matchup */
+.st-m.start.start .st-n{display:contents}.st-m.start.start .st-n>b{grid-area:n;align-self:end}.st-m.start.start .st-n small{grid-area:s;align-self:start;display:block;line-height:1.3;color:#fff}.st-m.start .st-n small .pos,.st-m .st-l .ende{display:none}
+.st-m.start.start:not(.leer){grid-template:"n n w" auto "s l w" auto/auto minmax(0,1fr) auto;align-content:center;min-height:54px;padding-block:5px;column-gap:7px;row-gap:1px}.st-m.r.start.start:not(.leer){grid-template:"w n n" auto "w l s" auto/auto minmax(0,1fr) auto}.st-m.start .st-l{line-height:1.3!important;margin-top:0!important}
+/* Kopffelder und Teamauswahl */
+.held.held{padding:12px 16px!important;min-height:0!important}.held>div{gap:16px!important}.held>div>.logo,.held>div>img,.wkopf img.logo{width:104px!important;height:104px!important;margin:0!important}.held h1{font-size:30px!important;margin:0 0 2px!important}.held p{margin:2px 0 0}
+.tkkopf.tkkopf{min-height:0!important;padding-block:14px}.tkkopf h2{font-size:32px!important}
+/* Teams: vier flache Kacheln nebeneinander ueber die ganze Breite */
+.teams:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.teams:not(:has(>:nth-child(5)))>a{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;box-sizing:border-box;height:92px;min-height:0;padding:0 10px 0 136px;text-align:left}.teams:not(:has(>:nth-child(5)))>a .logo{position:absolute;left:4px;top:8px;width:116px;height:116px;margin:0;object-fit:contain}
+.st-b .mk.mk{height:200px}
+}
+@media(min-width:760px) and (max-width:1099px){.teams:not(:has(>:nth-child(5)))>a{height:74px;padding-left:92px;font-size:14px}.teams:not(:has(>:nth-child(5)))>a .logo{left:0;top:6px;width:80px;height:80px}}
+@media(min-width:760px){.sgn.sgn:first-child{margin-top:20px}.held.tca p{max-width:none}}
+@media(min-width:760px) and (max-width:1099px){.st-b .mei span{display:none}.st-b .mei span:last-child{display:inline}.st-b .mh.mh>.logo{opacity:.5}}
+/* Dieselben flachen Teamkacheln auch in der App */
+@media(max-width:759px){.teams.teams{gap:5px}.teams>a.tk,.teams.teams>a{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;box-sizing:border-box;height:58px;min-height:0;padding:0 4px 0 78px;border-radius:11px;text-align:left;font-size:13px;line-height:1.2}.teams.teams>a .logo{position:absolute;left:4px;top:5px;width:60px;height:60px;margin:0;object-fit:contain}.teams.teams>a small{font-size:11.5px}}
