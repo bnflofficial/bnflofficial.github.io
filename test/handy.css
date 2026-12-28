@@ -34,7 +34,7 @@ body>header .test{left:auto;right:150px;bottom:-9px;font-size:9.5px;padding:0 7p
 .band.band{width:calc(100% - 16px);box-sizing:border-box;margin-block:10px;padding:12px 10px;border-radius:16px}:is(.tcx,.nw,.nl2,.es,.meinb,.tcm,.tcq){width:calc(100% - 16px)}:is(.tcx,.nw,.nl2,.es) .band.band{width:100%}
 main h1{font-size:22px;margin-block:0 6px}main h2{font-size:18px}.kopf{gap:6px 12px;margin-bottom:10px;align-items:center}main p{line-height:1.35}
 main select,main .knopf{min-height:36px;font-size:14px;padding-block:4px}
-footer{padding-block:10px}
+footer{padding-block:10px}footer[hidden]{display:none}
 /* Startseite */
 .meinb{margin-top:10px;border-radius:16px}.men.men{min-height:40px;padding-left:66px}.men .logo{width:68px;height:68px;margin-top:-34px;left:-8px}.men b{font-size:16px}
 .met{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px;padding:6px}.met a{grid-column:span 2!important;min-height:42px;padding:4px 8px;border-radius:10px}.met .mm{grid-column:1/-1!important}.met small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.met b{font-size:12.5px}.met .mm b{font-size:16px}

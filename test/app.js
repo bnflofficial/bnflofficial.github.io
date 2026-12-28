@@ -758,7 +758,7 @@ function zeige(behalten) {
   const w = main.querySelector('.wochen [aria-current]'); if (w) w.parentNode.scrollLeft = w.offsetLeft - w.parentNode.offsetLeft - 120;
   { const u = main.querySelector('.unter'), x = u?.querySelector('[aria-current]'); if (x) u.scrollLeft = x.offsetLeft - u.offsetLeft - (u.clientWidth - x.offsetWidth) / 2; }
   const m = document.querySelector('header nav'), akt = m.querySelector('[aria-current]'); if (akt) m.scrollLeft = akt.offsetLeft - m.offsetLeft - 90; else m.scrollLeft = 0;
-  letzteSeite = k;
+  letzteSeite = k; document.querySelector('body > footer').hidden = k !== 'start';  // Fussbereich nur auf der Startseite
   zeigeLive(); wind(); X.nachher(); window.SP?.nachher(); SG.start(); NEU.start();
 }
 addEventListener('hashchange', () => { MENUE.zu(); if (location.hash !== '#inhalt') zeige(); });
