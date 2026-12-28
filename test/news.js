@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-28', 'Spielerfenster kompakt mit Tabs und Game Log'],
     ['2026-12-28', 'Neuer Reiter 2026 mit Week und Tabellen für BNFL, Conference und Division', '#match'],
     ['2026-12-28', 'Teams stehen jetzt im Reiter Liga', '#teams'],
     ['2026-12-28', 'Wert aus dem Ranking bei den Players und in jedem Kader', '#waiver'],
