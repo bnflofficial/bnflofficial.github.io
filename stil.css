@@ -1367,3 +1367,43 @@ body>header nav{gap:6px!important}body>header nav a{min-height:40px;padding:0 16
 @media(max-width:759px){body>header nav a{flex:1;min-height:36px;padding:0 4px!important;font-size:14px!important}.menue .mli a{font-size:14px;padding:8px 6px}.menue .mja a{font-size:15px}}
 @media(max-width:640px){.unter,.tcn.tcn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:auto;max-width:none;overflow:visible}.unter a,.tcn.tcn a{min-height:38px;padding:4px 3px;font-size:12px;letter-spacing:-.01em;line-height:1.1;white-space:normal}.tcn.tcn{margin-inline:14px}
   :is(.unter,.tcn.tcn):has(a:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}:is(.unter,.tcn.tcn):has(a:nth-child(5):last-child) a{grid-column:span 2}:is(.unter,.tcn.tcn):has(a:nth-child(5):last-child) a:nth-child(n+4){grid-column:span 3}}
+
+/* ---------- Startseite: Infokarten im Hauptbanner, darunter die Knoepfe zum Umschalten */
+.sg{margin-bottom:28px}.sgi{align-items:stretch}
+.inf{box-sizing:border-box;min-width:0;min-height:var(--h);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(16px,2.4vw,30px);border:1px solid #ffffff38;border-radius:var(--r);background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--ak,#4a6bd6) 34%,transparent),transparent 70%),linear-gradient(160deg,var(--d2,#141c3a),var(--d1,#0a1022))}
+.ink{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}.ink h2{margin:0;font-size:clamp(26px,3.6vw,44px);line-height:1}.ink p{margin:8px 0 0;max-width:none;color:#d3daec}
+.ing{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.inm{grid-column:span 3;display:flex;flex-direction:column;overflow:hidden;border:1px solid #ffffff38;border-radius:18px;background:#070b1c80;color:#fff;text-decoration:none}.inm:hover{border-color:#fff;text-decoration:none}.ing.drei .inm{grid-column:span 4}.ing .inm.gross{grid-column:span 6}
+.inm .mwt{height:52px}.inm .mwt .logo{width:92px;height:92px;margin-top:-46px}.inm .mwt{padding-left:80px}.inm .mwt i{font-size:16px}.inm .mwt b{font-size:23px}
+.inm.gross .mwt{height:72px;padding-left:132px}.inm.gross .mwt .logo{width:140px;height:140px;margin-top:-70px}.inm.gross .mwt i{font-size:clamp(18px,2vw,26px)}.inm.gross .mwt b{font-size:clamp(26px,3vw,38px)}
+.inm>small{display:flex;align-items:center;justify-content:center;gap:8px;min-height:28px;padding:3px 8px;font-size:13px;font-weight:700;color:#bcd3ff;text-align:center}
+.inf .stars{gap:10px}.inf .pcg{grid-template-columns:repeat(4,minmax(0,1fr))}.inf.trades{gap:22px}.inf.tf.auf,.inf.tf.zu{background:linear-gradient(120deg,color-mix(in srgb,var(--z) 30%,transparent),transparent 60%),linear-gradient(160deg,var(--d2,#141c3a),var(--d1,#0a1022))}.inf .tfk h2{font-size:clamp(28px,4vw,48px);line-height:1}.inf .wahl{margin:0}
+.sgn.sgn{position:static;flex-wrap:wrap;gap:8px;margin-top:12px}.sgn.sgn button{display:inline-flex;width:auto;height:auto;min-height:40px;padding:6px 16px;gap:7px;border:1px solid var(--knr);background:var(--kn);font-size:15px}.sgn.sgn [aria-current]{background:var(--ak,#6d63ff);border-color:var(--ak,#a49dff)}
+.sgn.sgn i,.sgn.sgn [aria-current] i{width:auto;height:auto;padding:1px 7px;border-radius:99px;background:#ffffff33;font-style:normal;font-size:13px}.sgn.sgn .sgz{width:44px;padding:0}
+@media(max-width:900px){.inm,.ing.drei .inm{grid-column:span 6}.inf .pcg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.inf{padding:16px 10px;gap:12px}.ink{padding-inline:4px}.ink h2{font-size:23px}.ink p{font-size:14px;margin-top:4px}.ink .knopf{min-height:36px;padding:4px 14px;font-size:13px}.ing{gap:7px}.inm{border-radius:14px}
+  .inm .mwt,.inm.gross .mwt{height:38px;padding:0 7px 0 38px;gap:4px}.inm .mwt .logo,.inm.gross .mwt .logo{left:-17px;width:56px;height:56px;margin-top:-28px}.inm .mwt i,.inm.gross .mwt i{font-size:11px;letter-spacing:-.03em}.inm .mwt b,.inm.gross .mwt b{font-size:15.5px}.inm.gross .mwt{height:50px}.inm>small{min-height:22px;padding:2px 4px;font-size:10.5px;gap:4px}.inm>small .chip{font-size:10px;padding:1px 6px}
+  .inf .stars.stars{grid-template-columns:1fr 1fr;gap:6px}.inf .stars a{min-height:70px;padding:7px 9px;gap:3px 6px;border-radius:13px}.inf .stars b{font-size:18px}.inf .stars strong{font-size:13.5px}.inf .stars small{font-size:11px}.inf .stars small .logo{width:78px;height:78px;right:-14px;bottom:-18px}.inf .stars .pw,.inf .stars .pws{display:none}
+  .inf .pcg{gap:5px}.inf .pcg a{padding:2px 8px 2px 4px;gap:6px;font-size:12px}.inf .pcg .logo{width:32px;height:32px}.inf .pcg b{font-size:15px}
+  .sgn.sgn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sgn.sgn button{min-height:38px;padding:4px 3px;font-size:12px;line-height:1.1}.sgn.sgn .sgz{width:auto}}
+.sg{display:flex;flex-direction:column}.sgn.sgn{order:-1;margin:0 0 12px}
+.inm .mwt{padding-left:90px}.inm.gross .mwt{padding-left:150px}
+@media(max-width:640px){.sgn.sgn{margin-bottom:10px}.inf .ink{flex-wrap:nowrap}.ink .knopf{flex:none}.inm .mwt,.inm.gross .mwt{padding-left:39px}.inm .mwt .logo,.inm.gross .mwt .logo{left:-15px;width:49px;height:49px;margin-top:-24px}.inm .mwt i,.inm.gross .mwt i{font-size:10.5px}.inm .mwt b,.inm.gross .mwt b{font-size:15px}}
+.sgn.sgn button{flex:none}@media(max-width:640px){.sgn.sgn{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.sgn.sgn button{font-size:11px;letter-spacing:-.02em;padding:3px 2px;gap:3px}.sgn.sgn i{font-size:11px;padding:0 5px}}
+/* Aufstellung direkt unter den Teamlogos, Lage und Knöpfe darunter */
+.aufu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px}.aufu p{margin:0;font-weight:700}.aufu .aul{font-size:24px;line-height:1;color:#4fd99a}.aufu .aul.s1{color:var(--gold)}.aufu .aul.s2{color:#ff7b8f}.aufu p b{color:var(--gold);font-variant-numeric:tabular-nums}.aufu .wahl{margin:0 0 0 auto}
+@media(max-width:800px){.aufu .wahl{margin:0;width:100%}}
+/* Mitteilungspunkte im Knopf: rot = OUT, gelb = Q oder zu erledigen, neonblau = neu. Dunkler Grund, nur die Zahl ist farbig */
+:is(.unter,.menue .mli,.schnell,.sgn,body>header>nav) :is(a,button):has(>.mps){display:inline-flex;align-items:center;justify-content:center;gap:6px}#wer{position:relative}
+.mps.mps{display:inline-flex;flex:none;gap:3px;padding:0;margin:0;pointer-events:none}
+.mp{display:grid;place-items:center;box-sizing:border-box;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font-size:12px;font-weight:700;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;color:#ff8796;background:#090d1fc7}
+.mp.gelb{color:#ffd65c}.mp.blau{color:#3fdcff}.met a.blau b{color:#3fdcff}
+#wer>.mps{position:absolute;z-index:5;left:50%;bottom:1px;transform:translateX(-50%);gap:2px}#wer>.mps .mp{min-width:15px;height:15px;padding:0 3px;font-size:11px;background:#090d1fe6}
+@media(max-width:640px){:is(.unter,.menue .mli,.schnell,.sgn,body>header>nav) :is(a,button):has(>.mps){gap:4px}.mps.mps{gap:2px}.mp{min-width:15px;height:16px;padding:0 4px;font-size:11px}}
+@media(max-width:640px){.unter a:has(>.mps){flex-wrap:wrap;row-gap:2px}body>header>nav:has(.mps){display:flex!important;gap:5px!important}body>header>nav:has(.mps) a{flex:1 1 auto!important;width:auto!important;padding-inline:5px!important;gap:3px;font-size:13px!important;letter-spacing:-.02em}}
+/* Team of the Week: Gesicht vor dem Teamlogo */
+.stars a>.bf{position:absolute!important;z-index:-1;right:-6px;bottom:0;width:min(66%,132px);pointer-events:none}.stars a:has(>.bf) small .logo{z-index:-2;opacity:.75}.stars a>.bf.def{width:min(54%,100px);right:4px;bottom:6px}
+@media(max-width:640px){.inf .stars a>.bf{width:86px;right:-8px}.inf .stars a>.bf.def{width:64px;right:4px}}
+/* Updates: LED-Tafel als eigene Seite im Reiter Liga */
+.sgs.ledk.updt{width:auto;max-width:1240px;height:70vh;min-height:0;margin:20px max(14px,calc((100% - 1240px)/2)) 28px}
+.ing.ing .inm:only-child{grid-column:1/-1}
+@media(min-width:641px) and (max-width:1000px){.inm.gross .mwt{padding-left:122px}.inm.gross .mwt .logo{width:118px;height:118px;margin-top:-59px}.inm.gross .mwt i{font-size:16px}.inm.gross .mwt b{font-size:24px}}

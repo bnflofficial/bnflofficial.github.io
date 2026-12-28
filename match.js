@@ -60,7 +60,7 @@ window.MATCH = ({S, siegt, zeige, pktKlick, profil, SL, G, O, jetzt, esc, url, l
   // ---------- Seite #match-Saison-Week-Team
   const stand = {}, key = g => [g.s, g.w, g.a].join('|'), adresse = g => url('match', g.s, g.w, g.a), hier = () => /^#match(-|$)/.test(location.hash); let offen = null, zuletzt = '', richtung = 0;
   const alle = [...G, ...O], woche = (s, w) => alle.filter(g => g.s === s && g.w === w).sort((a, b) => (b.typ === 'PO') - (a.typ === 'PO'));
-  const heute = () => { const l = O.filter(g => g.s === jetzt), w = Math.min(...l.map(g => g.w)), t = window.Cloud?.wer?.team, m = l.length ? woche(jetzt, w) : woche(jetzt, Math.max(...G.filter(g => g.s === jetzt).map(g => g.w))); return m.find(g => g.a === t || g.b === t) || m[0] || alle[0]; };
+  const heute = () => { const t = window.Cloud?.wer?.team, m = woche(jetzt, window.WOCHE); return m.find(g => g.a === t || g.b === t) || m[0] || alle[0]; };
   async function hol(g) {
     const k = `${g.s}|${g.w}`, x = stand[k] ??= {z: 0, d: null};  // ein Abruf gilt fuer alle Matches der Week
     if (x.l || x.fertig || Date.now() - x.z < 55e3) return; x.l = true; x.z = Date.now();

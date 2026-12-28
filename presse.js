@@ -115,5 +115,7 @@ window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, s
     } catch {}
     return {status: status.slice(0, 6), news, eilig: eilig.slice(0, 3)};
   }
-  return {neu, fenster, lade, led, nachricht, vonName, match, get da() { return !!E; }};
+  // Spieler eines Teams mit Meldungen seit einem Zeitpunkt, fuer die Mitteilungspunkte
+  const seit = (t, z) => spieler(t).filter(id => neu(id) && finde(id).d > z).length;
+  return {neu, seit, fenster, lade, led, nachricht, vonName, match, get da() { return !!E; }};
 };
