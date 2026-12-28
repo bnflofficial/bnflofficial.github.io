@@ -28,7 +28,7 @@ window.NFLPLAN = ({pktKlick, profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, l
     lager[w] = {...(x || {z: 0, l: []}), p}; return p;
   }
   const team = id => { const [, p, v] = sp(id); return p === 'DEF' ? kz(id) : v ? kz(v) : ''; }, hat = (g, k) => g.a.k === k || g.h.k === k;
-  const gegner = (g, k) => g.h.k === k ? `vs ${g.a.k}` : `bei ${g.h.k}`, wann = g => !g.fest ? `${tagK(g.d)} offen` : `${tagK(g.d)} ${uhr(g.d)}`;
+  const gegner = (g, k) => g.h.k === k ? `vs ${g.a.k}` : `@ ${g.h.k}`, wann = g => !g.fest ? `${tagK(g.d)} offen` : `${tagK(g.d)} ${uhr(g.d)}`;
   const status = g => /POSTPONED/.test(g.art) ? 'Verschoben' : /CANCEL/.test(g.art) ? 'Abgesagt' : g.st === 'in' ? /HALFTIME/.test(g.art) ? 'Halbzeit' : g.q > 4 ? `Verlängerung ${g.uhr}` : `${g.q}. Viertel ${g.uhr}` : g.st === 'post' ? g.q > 4 ? 'Endstand n. V.' : 'Endstand' : g.fest ? `${uhr(g.d)} Uhr` : 'Zeit offen';
   // Naechstes oder laufendes Spiel eines NFL-Teams aus dieser und der naechsten Woche. Erst nach vorschau() gefuellt
   const naechstes = k => { if (!stand || !k) return null; const g = [stand.w, stand.w + 1].filter(w => w <= ENDE).flatMap(w => lager[w]?.l || []).find(g => g.st !== 'post' && hat(g, kz(k))); return g && {g, live: g.st === 'in', zeit: g.st === 'in' ? 'Live' : g.d - Date.now() > 5184e5 ? `${datum(g.d)} ${g.fest ? uhr(g.d) : 'offen'}` : wann(g), gegen: gegner(g, kz(k)), d: +g.d, lang: g.st === 'in' ? 'Läuft gerade' : `${tagL(g.d)}, ${g.fest ? uhr(g.d) + ' Uhr' : 'Zeit noch offen'}`}; };

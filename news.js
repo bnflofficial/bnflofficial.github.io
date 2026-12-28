@@ -3,12 +3,20 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-28', 'Matchup luftiger, Haken bei Spielern mit beendetem Spiel', '#match'],
+    ['2026-12-28', 'Menüleiste unten jetzt auch am PC und Tablet', '#start'],
+    ['2026-12-28', 'Gegner und Spielstand über der Aufstellung', '#aufstellung'],
+    ['2026-12-28', 'Trade kompakt auf einer Seite', '#trade'],
+    ['2026-12-28', 'Spielerfenster kompakt mit Tabs und Game Log'],
+    ['2026-12-28', 'Neuer Reiter 2026 mit Week und Tabellen für BNFL, Conference und Division', '#match'],
+    ['2026-12-28', 'Teams stehen jetzt im Reiter Liga', '#teams'],
+    ['2026-12-28', 'Handy: Menü unten, kompakte Seiten'],
+    ['2026-12-28', 'Matchups als kompakte Liste ohne Bilder', '#match'],
     ['2026-12-28', 'Updates stehen jetzt im Reiter Liga', '#updates'],
     ['2026-12-28', 'Spielergesichter im Team of the Week', '#start'],
     ['2026-12-28', 'Mitteilungspunkte mit Zahlen am Menü'],
     ['2026-12-28', 'Aufstellung direkt unter den Teamlogos', '#aufstellung'],
     ['2026-12-28', 'Startseite aufgeräumt: alles im Hauptbanner', '#start'],
-    ['2026-12-28', 'Saison steht jetzt im Reiter Liga', '#saison'],
     ['2026-12-28', 'LED-Anzeige zum Zuklappen'],
     ['2026-12-28', 'Ruhigere Farben und kürzeres Menü'],
     ['2026-12-28', 'Match-Seite mit Gegner und Feldposition', '#match'],

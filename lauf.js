@@ -174,7 +174,7 @@ window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl,
   function masse() {
     if (buehne) { wandMasse(); return; }
     ort(); if (wahl.zu) return; const d = devicePixelRatio || 1, b = platz.clientWidth; if (!b) return;
-    P = Math.max(1, 1.6 * d, Math.round((innerWidth < 700 ? 2.25 : 3) * GROESSE[wahl.g][1] * d) || 2); const oben = wahl.o === 'oben'; if (oben) P = (hoehe(hauptbalken.getBoundingClientRect()) - 4) * d / H; fein = 1;
+    P = Math.max(1, 1.6 * d, Math.round((innerWidth < 700 || innerHeight < 500 ? 1.6 : 3) * GROESSE[wahl.g][1] * d) || 2); const oben = wahl.o === 'oben'; if (oben) P = (hoehe(hauptbalken.getBoundingClientRect()) - 4) * d / H; fein = 1;
     // Passt kein ganzer Bildpunkt in die Hoehe, wird groesser gemalt und verkleinert gezeigt, damit das Bild die Anzeige ausfuellt
     const ganz = Math.floor(P + .05); if (oben && (ganz < 2 || ganz / P < .95)) { const z = Math.max(3, Math.ceil(P)); fein = P / z; P = z; } else P = Math.max(2, oben ? ganz : Math.round(P));
     spalten = Math.ceil(b * d / P / fein);
