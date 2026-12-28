@@ -69,6 +69,5 @@ window.ANGEBOTE = ({esc, url, logo, farbe, posi, spielerBild, profil, sp, zeige,
   });
   document.addEventListener('change', e => { if (e.target.matches?.('[data-ant]')) { HB.team = e.target.value; zeige(true); } });
   // Zahl der offenen Angebote am Teamlogo oben rechts
-  const marke = () => { const w = document.getElementById('wer'), n = MARKT.anMich(ich()); if (w) { if (n) w.dataset.n = n; else delete w.dataset.n; } }; addEventListener('bnfl-markt', marke); setInterval(marke, 5000); marke();
   return {seite, start, knopf, vergiss: () => { gegen = null; }};
 };

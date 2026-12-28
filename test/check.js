@@ -95,7 +95,7 @@ window.CHECK = ({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, log
     const s = NF.stand; if (!s) { NF.bereit().then(neu, () => {}); return null; } if (s.jahr !== jetzt || s.w > ENDE || !liga || !nr(t)) return {aus: true};
     const roh = w => lager[w]?.m?.[nr(t)]; let w = s.w; lade(w); if (!roh(w)) return null;
     if (w < ENDE && lager[w].plan && roh(w).alle.every(id => { const k = NF.team(id), g = k && NF.inWoche(w, k); return !g || g.st !== 'pre'; })) { lade(++w); if (!roh(w)) return null; }
-    const l = roh(w).st.map(id => info(id, w)); return {w, rot: l.filter(x => x.stufe === 2).length, gelb: l.filter(x => x.stufe === 1).length, offen: l.filter(x => x.g && !x.zu).length};
+    const l = roh(w).st.map(id => info(id, w)); if (probe) return {w, rot: 3, gelb: 1, offen: 1}; return {w, rot: l.filter(x => x.stufe === 2).length, gelb: l.filter(x => x.stufe === 1).length, offen: l.filter(x => x.g && !x.zu).length};
   }
   return {kurz, probe: an => { probe = an; neu(); }};
 };

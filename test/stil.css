@@ -1410,11 +1410,9 @@ span[data-psp]{cursor:pointer}span[data-psp]:hover>b,.kader span[data-psp]:hover
 .anr{margin:6px 0 0;font-size:13px;color:#f0b9b9}.ank blockquote{margin:10px 0 0;padding:8px 14px;border-radius:12px;background:#ffffff0f;font-size:15px}.ank cite{display:block;font-style:normal;font-size:12.5px;color:#b9c6e8}.ank .wahl{margin:10px 0 0}.ank:is(.abgelehnt,.zurueck,.abgelaufen,.ungueltig,.gegen,.veto) .anp{opacity:.6}
 .and h2{margin:0 0 6px}.and{overflow:auto}.anz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anz>div>small{font-size:13px;color:#b9c6e8}.and .wwahl{max-height:30dvh!important}.and button[data-ano]{display:grid;width:100%;grid-template-columns:52px minmax(0,1fr) 54px;gap:10px;align-items:center;min-height:54px;font:inherit;color:inherit;text-align:left;border:2px solid transparent;border-radius:12px;background:#ffffff0c;padding:0 10px 0 4px;cursor:pointer;overflow:hidden}.and button[data-ano][aria-pressed=true]{border-color:#ffd98a;background:#ffd98a1f}.and button[data-ano]:disabled{opacity:.45;cursor:not-allowed}
 .ant{display:grid;gap:6px;margin-top:12px;font-size:14px;color:#b9c6e8}.ant.zl{display:flex;align-items:center;gap:12px}.ant textarea,.ant select{font:inherit;font-size:16px;color:var(--ink);background:#0f1a33;border:1px solid #ffffff2e;border-radius:12px;padding:10px 12px;resize:vertical}
-#wer{position:relative}#wer[data-n]::before{content:attr(data-n);position:absolute;left:-5px;top:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#e0404f;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;z-index:3;line-height:1}
 @media(max-width:700px){.tranw{grid-template-columns:1fr}.anp,.anz{grid-template-columns:1fr}.ank .tauf{justify-self:center;transform:rotate(90deg);line-height:1}.ank{padding:10px}}
 
 /* ---------- Flachere Struktur: eine Reihe Reiter, alles auf einen Blick, und "Mein Team" auf der Startseite (meins.js) */
-.mzahl{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#ffd977;color:#1a1530;font-style:normal;font-weight:700;font-size:13px}
 .tc>h1+*{margin-top:18px}
 .meinb{width:min(1240px,100% - 28px);margin:18px auto 0;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,color-mix(in srgb,var(--tr,#334) 42%,#0e1630),color-mix(in srgb,var(--tr,#334) 10%,#101a36) 70%);border:1px solid var(--rand);box-shadow:var(--licht)}
 .mek{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:stretch}
@@ -1473,3 +1471,8 @@ body>header nav{gap:6px!important}body>header nav a{min-height:40px;padding:0 16
 /* Aufstellung direkt unter den Teamlogos, Lage und Knöpfe darunter */
 .aufu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px}.aufu p{margin:0;font-weight:700}.aufu .aul{font-size:24px;line-height:1;color:#4fd99a}.aufu .aul.s1{color:var(--gold)}.aufu .aul.s2{color:#ff7b8f}.aufu p b{color:var(--gold);font-variant-numeric:tabular-nums}.aufu .wahl{margin:0 0 0 auto}
 @media(max-width:800px){.aufu .wahl{margin:0;width:100%}}
+/* Mitteilungspunkte: rot = OUT, gelb = Q oder zu erledigen, neonblau = neu */
+:is(.unter,.menue .mli,.schnell,.sgn,body>header>nav) :is(a,button):has(>.mps),#wer{position:relative}
+.mps.mps{position:absolute;z-index:5;top:-11px;right:-7px;display:flex;gap:1px;padding:0;margin:0;pointer-events:none}#wer>.mps{right:auto;left:-10px;top:-9px}#wer>.mps .mp{min-width:18px;height:18px;padding:0 4px;font-size:11px}body>header>nav,.unter.unter{overflow:visible!important}
+.mp{display:grid;place-items:center;box-sizing:border-box;min-width:21px;height:21px;padding:0 5px;border-radius:99px;font-size:13px;font-weight:700;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;color:#fff;background:#e5283c;box-shadow:0 0 0 2px #0b1024,0 0 9px #ff3b50a6}
+.mp.gelb{color:#1c1400;background:#ffcf33;box-shadow:0 0 0 2px #0b1024,0 0 9px #ffcf3380}.mp.blau{color:#00131f;background:#19d3ff;box-shadow:0 0 0 2px #0b1024,0 0 11px #19d3ffcc}.met a.blau b{color:#3fdcff}

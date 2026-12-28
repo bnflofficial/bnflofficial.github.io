@@ -2,7 +2,8 @@
 // LED-Karte im Hauptbanner: die neuesten Aenderungen auf der Website, gleiche Leuchtpunkte wie die grosse LED-Anzeige.
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
-  const LISTE = [
+  const LISTE = window.NEUES.liste = [
+    ['2026-12-28', 'Mitteilungspunkte mit Zahlen am Menü'],
     ['2026-12-28', 'Aufstellung direkt unter den Teamlogos', '#aufstellung'],
     ['2026-12-28', 'Startseite aufgeräumt: alles im Hauptbanner', '#start'],
     ['2026-12-28', 'Saison steht jetzt im Reiter Liga', '#saison'],

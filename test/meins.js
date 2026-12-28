@@ -19,7 +19,7 @@ window.MEIN = ({X, TC, G, O, jetzt, woche, esc, url, logo, farbe, nameIn, liveB,
   }
   function trades(t) {
     if (!MARKT.d || !MARKT.planDa()) return ''; const n = MARKT.anMich(t), raus = MARKT.trades().filter(x => x.st === 'offen' && x.a === MARKT.nr(t)).length, f = MARKT.fenster();
-    return feld(url('trade', ...(n || raus || !f.offen ? ['angebote'] : [])), 'Trades', n ? `${n} ${n === 1 ? 'Angebot' : 'Angebote'}` : raus ? `${raus} gesendet` : f.offen ? 'Offen' : 'Geschlossen', n ? 'gelb' : '');
+    return feld(url('trade', ...(n || raus || !f.offen ? ['angebote'] : [])), 'Trades', n ? `${n} ${n === 1 ? 'Angebot' : 'Angebote'}` : raus ? `${raus} gesendet` : f.offen ? 'Offen' : 'Geschlossen', n ? 'blau' : '');
   }
   function keeper(t) {
     const C = window.Cloud, ph = X.phase?.(), j = ph && ph.j + (ph.p.k === 'zu'), kd = C?.termine?.[j]?.keeperday; if (!kd || C.uhr() >= kd) return ''; const ab = C.abgaben?.[j]?.[t];

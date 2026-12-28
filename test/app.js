@@ -665,8 +665,7 @@ const GRUPPEN = {
   teams: [['teams', 'Alle Teams'], ['aufstellung', 'Aufstellungen'], ['trade-kader', 'Kader & Stats'], ['trade-analyse', 'Analyse'], ['trade-ranking', 'Ranking'], ['news', 'News']],
   waiver: [['waiver', 'Waiver'], ['trade', 'Trade bauen'], ['trade-angebote', 'Angebote'], ['draft', 'Draft'], ['keeperday', 'Keeperday']],
   saison: [['saison', 'Saison'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram']]};
-const gname = (h, n) => { const x = h === 'trade-angebote' ? MARKT.anMich(window.Cloud?.wer?.team) : 0; return x ? `${n} <em class="mzahl">${x}</em>` : n; };
-const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${gname(h, n)}</a>`).join('')}</nav>` : '';
+const unterreiter = (g, k) => g ? `<nav class="unter" aria-label="Unterseiten">${GRUPPEN[g].map(([h, n]) => `<a href="#${h}" ${h === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '';
 // Aufklappmenue im Hauptbalken: ein Feld fuer alle Punkte. Maus: drueberfahren. Finger: antippen klappt auf und zu. Tastatur: Pfeil nach unten, Escape
 // Laufende Week der BNFL: die frueheste mit offenen Spielen, nach der Saison die letzte gespielte
 const woche = (l => l.length ? Math.min(...l) : Math.max(...G.filter(g => g.s === jetzt).map(g => g.w)))(O.filter(g => g.s === jetzt).map(g => g.w));
@@ -689,11 +688,11 @@ const MENUE = (() => {
   const werfeld = () => {
     const w = Cloud.wer, t = w.team, hier = location.hash, li = (h, n) => `<a href="${h}" ${h === hier ? 'aria-current="page"' : ''}>${n}</a>`;
     return `<div class="mwer"${t ? ` style="${farbe(t)}"` : ''}>${t ? logo(t, 90) : ''}<div><b>${esc(t || 'Commissioner')}</b><small>${!t ? 'Verwaltet die Liga' : t === FAN.HAUPT ? 'Haupt-Commissioner' : FAN.commish() ? 'Coach und Commissioner' : 'Coach'}</small></div></div>
-      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${li(url('trade', 'angebote'), gname('trade-angebote', 'Angebote'))}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${li('#einstellungen', 'Einstellungen')}</div>`}
+      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${li(url('trade', 'angebote'), 'Angebote')}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${li('#einstellungen', 'Einstellungen')}</div>`}
       <button type="button" class="mab" data-ab="1">Abmelden</button>`; };
   const inhalt = k => {
     if (k === 'woche') return wochenfeld(); if (k === 'wer') return werfeld();
-    const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, gname(h, n)]), hier = location.hash || '#start', an = k === 'nfl' ? hier : l.filter(([h]) => h && (hier === h || hier.startsWith(h + '-'))).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
+    const l = punkte[k]?.() || GRUPPEN[k].map(([h, n]) => ['#' + h, n]), hier = location.hash || '#start', an = k === 'nfl' ? hier : l.filter(([h]) => h && (hier === h || hier.startsWith(h + '-'))).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
     const link = (h, n, x = '') => `<a href="${h}" ${x} ${h === an || hier === h ? 'aria-current="page"' : ''}>${n}</a>`;
     const mli = l => `<div class="mli">${l.map(([h, n]) => h ? link(h, n) : `<p class="mlt">${n}</p>`).join('')}</div>`, bis = l.findIndex(([h]) => !h);
     // LIGA: erst die Saison mit allen Jahren, darunter Regeln, Rekorde usw.
@@ -777,6 +776,7 @@ window.THEMA?.spiele([...G, ...O]); window.THEMA?.beiWechsel((neu, alt) => { if 
 // LED-Laufband mit Spielstaenden und Touchdowns: steht in lauf.js
 window.LB = window.LAUFBAND({typFarbe: g => TON[typen(g)[0]]?.[0], O, DIV, LIVE, NF, jetzt, bg: t => bg(t, tz7(jetzt)), logo: (t, px) => logo(t, px, tz7(jetzt)), sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
 window.PR = window.PRESSE({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zahl, pkt, vorher, LIVE, TC, NF, zeige: b => zeige(b)});
+window.MP = window.MELDER({jetzt, O, G, X});
 window.NLG = window.NFLLIGA({SL, NFLF, jetzt, esc, url, logo, farbe, sp, spielerBild, PR, nflLogo: NF.nflLogo, zeige: b => zeige(b)});
 window.SU = window.SUCHE({SL, G, O, T, D, TITEL, RETRO, ANZEIGE, datei, jetzt, saisons, woche, url, esc, logo, farbe, sp, posi, bowl, X, TC, NF});
 window.SP = window.PLAYS({NF, NFLF, esc, sp, zahl, zeige: b => zeige(b), LB});
