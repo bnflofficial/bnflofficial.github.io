@@ -312,14 +312,17 @@ function stars(s, w) {
   return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map(y => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}">${posi(y.pos)}<b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small>${kopfBild(y.id, y.pos, y.t)}</a>`).join('')}</div>`;
 }
 const letzteStars = () => Math.max(0, ...Object.keys(SL?.w[jetzt] || {}).map(Number));
+// Wert aus dem Ranking, dezent neben Position und NFL-Team
+const rkw = id => { const w = TC.M?.P[id]?.W; return w ? `<i class="rkw" title="Wert im Ranking">${zahl(w, w < 9.95 ? 1 : 0)}</i>` : ''; };
 function kader(t) {
+  if (SL?.kader[t] && !TC.M) TC.lade().then(() => { if (TC.M && location.hash === url('team', t)) zeige(true); }, () => {});
   const k = SL?.kader[t]; if (!k) return ''; const heute = window.ST?.team(t);
-  if (heute) return `<section class="band"><div class="hkz"><h2>Aufstellung ${NF.stand?.w ? `Week ${NF.stand.w}` : ''}</h2><a class="knopf" href="${url('trade', 'kader', t)}">Kader und Stats</a></div>${heute}</section>`;
+  if (heute) return `<section class="band"><div class="hkz"><h2>Kader ${NF.stand?.w ? `Week ${NF.stand.w}` : ''}</h2>${FAN.commish() ? `<a class="knopf" href="${url('aufstellung', t)}">Aufstellung</a>` : ''}</div>${heute.replace(/<\/small><\/span>(?=<span class="st-l" data-stl="([^"|]+)\|)/g, (m, id) => rkw(id) + m)}</section>`;
   const s = Math.max(...Object.keys(SL.liga).map(Number)), sum = {};
   for (const w of Object.values(SL.w[s] || {})) for (const [id, p] of w[t]?.[2] || []) { const x = sum[id] ??= [0, 0]; x[0] += p; x[1]++; }
-  const liste = (l, k2) => `<ul class="kader ${k2}" style="${farbe(t)}">${l.map(id => `<li><span${profil(id)}>${spName(id)}</span><b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
+  const liste = (l, k2) => `<ul class="kader ${k2}" style="${farbe(t)}">${l.map(id => `<li><span${profil(id)}>${spName(id)}${rkw(id)}</span><b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
   const bank = [...k[1]].sort((a, b) => POS.indexOf(sp(a)[1]) - POS.indexOf(sp(b)[1]) || (sum[b]?.[0] || 0) - (sum[a]?.[0] || 0));
-  return `<section class="band"><div class="hkz"><h2>Kader ${s}</h2><a class="knopf" href="${url('trade', 'kader', t)}">Kader und Stats</a></div><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0], 'start')}</div><div><h3>Bank</h3>${liste(bank, 'ersatz')}${k[2].length ? `<h3 style="margin-top:22px">Verletztenliste</h3>${liste(k[2], 'ersatz')}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
+  return `<section class="band"><h2>Kader ${s}</h2><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0], 'start')}</div><div><h3>Bank</h3>${liste(bank, 'ersatz')}${k[2].length ? `<h3 style="margin-top:22px">Verletztenliste</h3>${liste(k[2], 'ersatz')}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
 }
 function transfers(s) {
   const l = SL?.transfers[s]; if (!l?.length) return '<p>Für diese Saison gibt es keine Transfers von Sleeper.</p>';
@@ -412,7 +415,7 @@ function spielerBild(id, p, t, gross) {
   return `<span class="bf${def ? ' def' : ''}${da ? ' bko' : ''}${window.PR?.neu(id) ? ' pn' : ''}" data-pid="${esc(id)}"><img class="${def ? 'bh' : 'bk'}"${da ? '' : ' loading="lazy"'} alt="" src="${bild}" onload="this.closest('.bf').classList.add('bko')" onerror="this.closest('.bf').classList.add('bko');this.remove()"></span>`;
 }
 const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, logo, farbe, bg, nameIn, sp, posi, spName, bil, jetzt, zeige: b => zeige(b), tabS, gruppe, team, ligaKopf, draftVon, PICK, siegt});
-// Trade-Center mit Evaluator, Team-Analyse und Kadern: steht in trade.js
+// Trade-Center mit Evaluator und Angeboten: steht in trade.js
 const TC = window.TC = window.TRADE({profil, pktKlick, jetzt, spielerBild, draftVon, S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
 // NFL-Spielplan und Anstosszeiten der Spieler: steht in nfl.js
 window.NF = window.NFLPLAN({pktKlick, profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
@@ -524,7 +527,7 @@ S.team = t => {
   const topS = Object.entries(spieler).sort((a, b) => b[1].length - a[1].length || Math.max(...b[1]) - Math.max(...a[1])).slice(0, 8);
   const mvp = D.mvp.flatMap(m => ['Coach of the Year', 'MVP QB', 'MVP RB', 'MVP WR', 'MVP TE', 'MVP Rookie', 'Brezel-Bowl-MVP'].flatMap((n, i) => (m[i + 1] || '').split(' / ').filter(x => K[x.match(/\((\w+)\)/)?.[1]] === t).map(x => [m[0], n, x.replace(/ \(\w+\)/, '')]))).reverse();
   const aktuell = [...l.filter(g => g.s === js[0]), ...von(t, O).filter(g => g.s === js[0])];
-  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p>${SL?.kader?.[t] ? `<p class="hkad"><a class="knopf voll" href="${url('trade', 'kader', t)}">Kader und Stats</a><a class="knopf" href="${url('news', t)}">News</a></p>` : ''}</div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)]])}${sammlung(tl)}</div></section>
+  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p>${SL?.kader?.[t] ? `<p class="hkad"><a class="knopf" href="${url('news', t)}">News</a></p>` : ''}</div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)]])}${sammlung(tl)}</div></section>
   ${kader(t)}
   ${logoTimeline(t)}
   ${trikots(t)}
@@ -672,7 +675,8 @@ const wind = (() => {
 // Unterreiter: Hauptpunkt im Menue und die Seiten, die dazugehoeren
 // Dieselbe Liste steht im Aufklappmenue und als Reiter ueber der Seite: eine Ebene, jede Seite genau einmal. Adressen mit Bindestrich gehoeren zu trade.js
 const GRUPPEN = {
-  teams: [['teams', 'Teams'], ['news', 'News'], ['trade-kader', 'Kader & Stats'], ['trade-ranking', 'Ranking'], ['trade-analyse', 'Analyse'], ['', 'Liga'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates']],
+  aufstellung: [['aufstellung', 'Aufstellung'], ['news', 'News']],
+  teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates']],
   waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-kader', 'Mein Kader'], ['trade', 'Trade bauen'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']]};
 // Reiter der Saison: zuerst die laufende Week, dann die Tabellen (BNFL, Conferences, Divisionen), danach alles andere aus dem Jahr
 const jahrPunkte = s => { const tab = tabS(s), hat = k => tab.some(r => r[k]); return [...(s === jetzt ? [['week', '#match', `Week ${woche}`]] : []), ['tabelle', url('saison', s, 'tabelle'), 'BNFL'], ...(hat('c') ? [['conf', url('saison', s, 'conf'), 'Conference']] : []), ...(hat('d') ? [['div', url('saison', s, 'div'), 'Division']] : []), ...[['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length ? [['draft', 'Draft']] : [])].map(([k, n]) => [k, url('saison', s, k), n])]; };
@@ -736,13 +740,15 @@ const MENUE = (() => {
   return {zu};
 })();
 function zeige(behalten) {
+  // Fruehere Seiten: Kader stehen bei den Teams, der Wert aus dem Ranking steht in der Spieleruebersicht
+  { const a = /^#trade-(kader|analyse|ranking)(?:-(.+))?$/.exec(location.hash); if (a) history.replaceState(history.state, '', a[1] !== 'kader' || /^(alle|frei)$/.test(a[2]) ? '#waiver' : a[2] ? '#team-' + a[2] : '#teams'); }
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
-  const seite = k === 'team' ? 'teams' : k === 'trade' && /^(angebote|analyse|kader|ranking)$/.test(p[1]) ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${/^(kader|antraege)$/.test(p[1]) ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
+  const seite = k === 'team' ? 'teams' : k === 'trade' && p[1] === 'angebote' ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${/^(kader|antraege)$/.test(p[1]) ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
   BILD.setze(main, (k === 'saison' ? jahrReiter(saisons.includes(+p[1]) ? +p[1] : jetzt, p[2]) : k === 'match' ? jahrReiter(saisons.includes(+p[1]) ? +p[1] : jetzt, !p[1] || +p[1] === jetzt && +p[2] === woche ? 'week' : 'spiele') : unterreiter(haupt, seite)) + S[k](...p.slice(1).map(x => x || undefined)));
   const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  { const an = {swoche: k === 'match' || k === 'saison', saufst: k === 'aufstellung', wer: ['einstellungen', 'verwaltung', 'coach', 'anmelden'].includes(k)};  // Seiten, die zum Teamsymbol gehoeren, markieren das Symbol statt LIGA
+  { const an = {swoche: k === 'match' || k === 'saison', saufst: k === 'aufstellung' || k === 'news', wer: ['einstellungen', 'verwaltung', 'coach', 'anmelden'].includes(k)};  // Seiten, die zum Teamsymbol gehoeren, markieren das Symbol statt LIGA
     for (const id in an) { const a = document.getElementById(id); an[id] ? a?.setAttribute('aria-current', 'page') : a?.removeAttribute('aria-current'); } }
   document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`.toUpperCase();
   const gleich = (k === 'saison' || k === 'draft' || k === 'nfl' || k === 'match') && letzteSeite === k || k === 'duell' && letzteSeite === k;

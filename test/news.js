@@ -5,6 +5,8 @@ window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
     ['2026-12-28', 'Neuer Reiter 2026 mit Week und Tabellen für BNFL, Conference und Division', '#match'],
     ['2026-12-28', 'Teams stehen jetzt im Reiter Liga', '#teams'],
+    ['2026-12-28', 'Wert aus dem Ranking bei den Players und in jedem Kader', '#waiver'],
+    ['2026-12-28', 'News direkt neben deiner Aufstellung', '#news'],
     ['2026-12-28', 'My Waiver: deine laufenden Anträge als eigener Tab', '#waiver-antraege'],
     ['2026-12-28', 'Players: alle Spieler auf einen Blick im Reiter Markt', '#waiver'],
     ['2026-12-28', 'Reports auf Deutsch oder Englisch', '#news'],
@@ -25,7 +27,7 @@ window.NEUES = ({esc}) => {
     ['2026-12-27', 'NFL-Tabellen und Statistiken', '#nfl-tabellen'],
     ['2026-12-27', 'Suche für Spieler, Teams und Rekorde'],
     ['2026-12-27', 'Week und Aufstellung direkt im Hauptbalken'],
-    ['2026-12-27', 'Beste Keeper überarbeitet', '#trade-analyse'],
+    ['2026-12-27', 'Beste Keeper überarbeitet'],
     ['2026-12-27', 'Live-Punkte und Bank im NFL-Spielplan', '#nfl'],
     ['2026-12-27', 'Throwback-Logos in Week 7 und Logo-Timeline', '#saison-2026-spiele-7'],
     ['2026-12-27', 'Themes für Halloween, Thanksgiving und mehr'],

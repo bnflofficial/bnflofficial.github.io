@@ -64,7 +64,7 @@ window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, s
   S.news = wahl => {
     const t = TEAMS.includes(wahl) ? wahl : wahl === 'alle' ? '' : TEAMS.includes(ich()) ? ich() : '';
     if (!TEAMS.length) return kopfband('News', 'Die Kader fehlen gerade.'); if (!E) lade().then(() => { if (hier() && !t) zeige(true); }, () => {});
-    const reihe = `<nav class="tkteams" aria-label="Team wählen"><a class="txt" href="${url('news', 'alle')}" ${t ? '' : 'aria-current="page"'}>Alle</a>${TEAMS.map(y => `<a style="${farbe(y)}" href="${url('news', y)}" ${y === t ? 'aria-current="page"' : ''} aria-label="${esc(y)}" title="${esc(y)}">${logo(y, 90)}</a>`).join('')}</nav>`;
+    const reihe = t && t === ich() ? '' : `<nav class="tkteams" aria-label="Team wählen"><a class="txt" href="${url('news', 'alle')}" ${t ? '' : 'aria-current="page"'}>Alle</a>${TEAMS.map(y => `<a style="${farbe(y)}" href="${url('news', y)}" ${y === t ? 'aria-current="page"' : ''} aria-label="${esc(y)}" title="${esc(y)}">${logo(y, 90)}</a>`).join('')}</nav>`;
     if (!t) return kopfband('News', 'Alle Meldungen zu den Spielern, nach Teams sortiert. Die Zahl zeigt die neuen Meldungen der letzten 48 Stunden.') + reihe + alle();
     const ids = spieler(t), k = 'z' + t, x = N[k], alt = !x?.l || Date.now() - x.z > 6e5; if (alt && !x?.p && !x?.fehler) meldungen(k, ids, 90).then(() => { if (hier()) zeige(true); }, () => { N[k] = {fehler: true}; setTimeout(() => { if (N[k]?.fehler) delete N[k]; }, 6e4); if (hier()) zeige(true); });
     if (TC && !TC.M) TC.lade().then(() => { if (hier() && TC.M) zeige(true); }, () => {}); NF?.vorschau().then(() => { if (!S.news.plan) { S.news.plan = true; if (hier()) zeige(true); } }, () => {});
