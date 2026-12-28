@@ -19,6 +19,9 @@
   new MutationObserver(() => { bald ||= requestAnimationFrame(male); }).observe(kopf, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-current', 'class', 'href']}); male();
   // Noch einmal auf den aktiven Punkt getippt: nach oben, wie in jeder App
   bar.addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.getAttribute('href') === location.hash) scrollTo({top: 0, behavior: 'smooth'}); });
+  // Home-Button oben: auf der Startseite markiert, dort fuehrt ein Tipp nach oben
+  const home = kopf.querySelector('#home'), da = () => /^#?(start)?$/.test(location.hash), marke = () => da() ? home.setAttribute('aria-current', 'page') : home.removeAttribute('aria-current');
+  if (home) { marke(); addEventListener('hashchange', marke); home.addEventListener('click', () => { if (da()) scrollTo({top: 0, behavior: 'smooth'}); }); }
   // Reiter in einer Zeile: der aktive rutscht in die Mitte
   const haupt = document.getElementById('inhalt'), mitte = () => haupt.querySelectorAll('.unter,.tcn,.wahl,.sgn,.tkteams').forEach(n => { const a = n.querySelector('[aria-current],[aria-pressed=true]'); if (a && n.scrollWidth > n.clientWidth + 2 && n._m !== (a.getAttribute('href') || a.textContent)) { n._m = a.getAttribute('href') || a.textContent; n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; } });
   let m = 0; new MutationObserver(() => { m ||= requestAnimationFrame(() => { m = 0; mitte(); }); }).observe(haupt, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed']});

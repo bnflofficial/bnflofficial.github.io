@@ -265,3 +265,10 @@ html body>header::before,html body>header>nav:nth-of-type(n),html body>header>.s
 .st-b:has(.st-m .st-sl:not(.aus)) .st-m.bank:has(.ende){background:linear-gradient(var(--ri),color-mix(in srgb,#d8dde7 34%,var(--kf)),color-mix(in srgb,#d8dde7 20%,var(--kf)) 46%)}
 .st-b:has(.st-m .st-sl:not(.aus)) .st-m:has(.ende) .st-n>b{color:#d3daec}
 .st-m.start.start.start .st-n.st-n small{margin-top:0}
+/* Home-Button in der oberen Leiste */
+#home{flex:none;order:1;display:grid;place-items:center;box-sizing:border-box;width:40px;height:40px;margin-left:auto;border-radius:50%;border:1px solid #ffffff38;background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff26;color:#fff;touch-action:manipulation}
+#home:hover{background:#ffffff2b}#home:active{transform:scale(.94)}#home[aria-current]{background:#ffffff30;border-color:#ffffff70}
+body>header>#home+#suche{margin-left:0}
+@media(max-width:759px){#home{width:36px;height:36px}body>header .test{right:190px}}
+@media(min-width:760px){body>header>#home{order:0}body>header .test{right:calc(var(--rd) + 220px)}}
+@media(max-width:359px){body>header{column-gap:5px!important}.marke>span{font-size:11px}}
