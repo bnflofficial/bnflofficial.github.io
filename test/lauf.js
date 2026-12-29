@@ -3,7 +3,7 @@
 // Vor dem ersten Spiel der Week kommen naechste Spiele, anstehende Matches und Termine, aber nichts, was schon im Hauptbanner steht.
 // Punkte und Aufstellungen kommen aus LIVE (app.js, Sleeper), die Touchdowns aus den Spielberichten von ESPN.
 // Ein Spielbericht wird nur geladen, wenn sich der Spielstand um mindestens 3 Punkte bewegt hat
-window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat, WI}) => {
+window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl, TITEL, X, SG, url, ladeStat, WI}) => {
   const H = 28, TEMPO = 34, GOLD = '#ffc526', WEISS = '#ffffff', ROT = '#ff2f45', GRUEN = '#3dff86', GRAU = '#aab4d4';  // H = Reihen, TEMPO = Punkte je Sekunde
   const BERICHT = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=', ruhig = matchMedia('(prefers-reduced-motion:reduce)');
   // ---------- Pixelschrift 5 x 7: je Zeichen sieben Reihen, jede Reihe ist eine Zahl zur Basis 32
@@ -115,11 +115,24 @@ window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl,
     const kg = d.kopf.length < 2 ? 2 : 1, k = breit(d.kopf, kg) + 10, e = d.q ? breit(d.q) + 10 : 0, n = breit(d.name), r = d.nfl ? 6 : 36, b = r + Math.max(n + 7 + breit(d.t) + e, breit(d.text)) + 8; x.fillStyle = MF[d.art]; x.fillRect(l, 0, k, H); text(x, d.kopf, l + 5, kg > 1 ? 7 : 11, WEISS, kg); ruhigGrund(x, d.t, l + k, 0, b, H); const c = !d.nfl && pixel(d.t), i = l + k + r; if (c) x.drawImage(c, l + k + 1, -1);
     text(x, d.name, i, 4, GOLD); text(x, d.t, i + n + 7, 4, WEISS); if (d.q) text(x, d.q, i + n + 7 + breit(d.t) + 10, 4, GRAU); text(x, d.text, i, 16, WEISS); return k + b;
   }
+  // Nur BNFL-Teams, die noch ein Match vor sich haben oder gerade spielen. Week 14: Teams mit Bye sind auch noch dabei. null: keine Einschraenkung (Off-Season)
+  const nochTeams = () => {
+    const w = woche(), fertig = plan?.length && plan.every(g => g.st === 'post'), l = O.filter(g => g.s === jetzt), k = l.filter(g => g.w > w || g.w === w && !fertig), s = new Set((k.length ? k : l).flatMap(g => [g.a, g.b])); if (!s.size) return null;
+    if (w === 14 && !l.some(g => g.w > w)) { const da = new Set([...O, ...G].filter(g => g.s === jetzt && g.w === w).flatMap(g => [g.a, g.b])); Object.keys(LIVE.st || {}).forEach(t => { if (!da.has(t)) s.add(t); }); } return s;
+  };
+  // Jede Meldung laeuft hoechstens dreimal durch und hoechstens sechs Stunden, gemerkt auf dem Geraet. Derselbe Spieler kommt erst mit einer wirklich neuen Meldung wieder
+  const GES = 'bnfl-led-gesehen'; let gesehen = {}, gezeigt = []; const liesM = () => { try { gesehen = JSON.parse(localStorage.getItem(GES)) || {}; } catch {} }; liesM();
+  const neuDa = (d, e) => !e || (e.k || '') !== (d.art === 'aus' ? 'aus' : '') && d.art === 'aus' || (d.z || 0) > e.z + 6 * 36e5, frischM = d => { const e = gesehen[d.id]; return neuDa(d, e) || e.n < 3 && Date.now() - e.s < 6 * 36e5; };
+  function merkM(durch) {  // durch: ein Durchlauf ist geschafft
+    if (document.hidden || !gezeigt.length) return; liesM(); const u = Date.now();  // neu lesen: andere Tabs zaehlen mit
+    for (const d of gezeigt) { let e = gesehen[d.id]; if (neuDa(d, e)) e = gesehen[d.id] = {n: 0, s: u, z: d.z || 0, k: d.art === 'aus' ? 'aus' : ''}; if (durch) e.n++; }
+    for (const id in gesehen) if (u - gesehen[id].s > 4 * 864e5) delete gesehen[id]; try { localStorage.setItem(GES, JSON.stringify(gesehen)); } catch {}
+  }
   // Laeuft ein NFL-Spiel, bleiben nur Ausfaelle und frische News, keine Spielberichte
-  const meldListe = () => { const s = sicht(), aus = plan?.length && plan.every(g => g.st === 'post'), noch = d => vonTeam(d.id) && vonTeam(d.id).st !== 'post'; return [...s.status.filter(noch), ...s.news.filter(d => !d.leistung && (aus || noch(d)) && (!laufend().length || d.z > Date.now() - 3 * 36e5))]; };
+  const meldListe = () => { const s = sicht(), aus = plan?.length && plan.every(g => g.st === 'post'), noch = d => vonTeam(d.id) && vonTeam(d.id).st !== 'post'; return [...s.status.filter(noch), ...s.news.filter(d => !d.leistung && (aus || noch(d)) && (!laufend().length || d.z > Date.now() - 3 * 36e5))].filter(frischM); };
   async function holeMeld() {
     const live = laufend().length > 0; if (meldLauf || document.hidden || !window.PR?.led || !LIVE.st || Date.now() - meldZeit < (live ? 18e4 : 6e5)) return; meldLauf = true; meldZeit = Date.now();
-    try { const m = await PR.led(woche(), live); status = m.status; news = m.news; melde(...m.eilig); bald(); } catch {} finally { meldLauf = false; }
+    try { const m = await PR.led(woche(), live, nochTeams()); status = m.status; news = m.news; melde(...m.eilig); bald(); } catch {} finally { meldLauf = false; }
   }
   // ---------- Abwechslung ohne Live-Spiele: Wissenswertes (wissen.js), News zu den eigenen Spielern und grosse NFL-News. Nach jedem Durchlauf kommen andere
   const WF = {rekord: '#6a3fc0', saison: '#0b6b62', spieler: '#a8480e', duell: '#8f1f4a', titel: '#8a6a00', mein: '#0b7a3b'}; let durchlauf = Math.floor(Math.random() * 40), extra = {eigen: [], gross: []}, extraZeit = 0, extraWer = '', extraLauf = false;
@@ -129,11 +142,11 @@ window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl,
   }
   const mein = () => C?.wer?.rolle === 'coach' ? C.wer.team : '', drei = l => l.length <= 3 ? l : [0, 1, 2].map(i => l[(durchlauf * 3 + i) % l.length]).filter((y, i, a) => a.indexOf(y) === i);
   async function holeExtra() {
-    const t = mein(); if (!info || extraLauf || document.hidden || !window.PR?.extra || (t === extraWer && Date.now() - extraZeit < 6e5)) return; extraLauf = true; extraWer = t; extraZeit = Date.now();
-    try { extra = await PR.extra(t); bald(); } catch {} finally { extraLauf = false; }
+    const t = mein(); if (!info || !plan || extraLauf || document.hidden || !window.PR?.extra || (t === extraWer && Date.now() - extraZeit < 6e5)) return; extraLauf = true; extraWer = t; extraZeit = Date.now();
+    try { extra = await PR.extra(t, nochTeams()); bald(); } catch {} finally { extraLauf = false; }
   }
   setInterval(holeExtra, 5000);
-  const weiter = () => { if (info) { durchlauf++; baue(); } };
+  const weiter = () => { const n = gezeigt.length; merkM(true); if (info) durchlauf++; if (info || n) baue(); };
   // ---------- Ohne Live-Spiele: Countdowns, naechste NFL-Spiele, anstehende Matches und Titel
   const C = window.Cloud, uhr = () => C?.uhr?.() ?? Date.now(), dt = (ms, o) => new Date(ms).toLocaleString('de-DE', {timeZone: 'Europe/Berlin', ...o}), tagK = ms => `${dt(ms, {weekday: 'short'}).replace('.', '')} ${dt(ms, {day: 'numeric', month: 'numeric'})}`, zeitK = ms => dt(ms, {hour: '2-digit', minute: '2-digit'});
   const rest = ms => { const s = Math.max(0, Math.floor((ms - uhr()) / 1000)), t = Math.floor(s / 86400), z = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':'); return (t ? `${t} ${t === 1 ? 'Tag' : 'Tage'} ` : '') + z; };
@@ -164,10 +177,10 @@ window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl,
     const c = band || leer(9000, H), x = c.getContext('2d'); x.clearRect(0, 0, 9000, H); let q = 0; bloecke = [];
     const rein = (f, g, ...y) => { if (q > 8300) return; const b = f(x, q, ...y); bloecke.push({l: q, b, g, href: y[0]?.href}); q += b + 3; q += trenner(x, q) + 3; };
     rein(kopfBlock); let s; const dazu = meldListe(); if (info) {
-      const n = infos(), da = new Set(dazu.map(d => d.id)), m = [...dazu, ...drei(extra.eigen.filter(d => !da.has(d.id))), ...drei(extra.gross.filter(d => !da.has(d.id) && !extra.eigen.some(y => y.id === d.id)))], bunt = n.slice(n.fest), je = Math.max(1, Math.ceil(bunt.length / (m.length || 1))); dazu.splice(0, dazu.length, ...m); tafeln = n; n.slice(0, n.fest).forEach(([f, d, g]) => rein(f, g, d));
+      const n = infos(), da = new Set(dazu.map(d => d.id)), m = [...dazu, ...drei(extra.eigen.filter(d => !da.has(d.id) && frischM(d))), ...drei(extra.gross.filter(d => !da.has(d.id) && frischM(d) && !extra.eigen.some(y => y.id === d.id)))], bunt = n.slice(n.fest), je = Math.max(1, Math.ceil(bunt.length / (m.length || 1))); dazu.splice(0, dazu.length, ...m); tafeln = n; n.slice(0, n.fest).forEach(([f, d, g]) => rein(f, g, d));
       for (let i = 0, k = 0; i < bunt.length || k < m.length;) { for (let j = 0; j < je && i < bunt.length; j++, i++) rein(bunt[i][0], bunt[i][2], bunt[i][1]); if (k < m.length) rein(meldBlock, null, m[k++]); } s = n.map(([f, d]) => f === wissenBlock ? `${d.titel}: ${d.wert}, ${d.n}, ${d.text}` : f === uhrBlock ? `${d.titel}: ${d.o}, ${d.u}` : f === titelBlock ? `${d.titel}: ${d.t}` : f === nflBlock ? `${d.a.k} gegen ${d.h.k}` : `${art(d)}: ${d.na || d.a} gegen ${d.nb || d.b}`).join('. ') + '.'; }
     else { tafeln = l.map(g => [matchBlock, g]); l.forEach(g => rein(matchBlock, g, g)); sicht().tds.slice(0, 6).forEach(d => rein(tdBlock, l.find(g => g.a === d.t || g.b === d.t), d)); s = l.map(g => `${g.na || g.a} ${pz(g.a)} gegen ${g.nb || g.b} ${pz(g.b)}`).join(', ') + '.'; }
-    if (!info) dazu.forEach(d => rein(meldBlock, null, d)); if (dazu.length) s += ' ' + dazu.map(d => `${d.kopf}: ${[d.name, d.t || d.q].filter(Boolean).join(", ")}. ${d.text}`).join(' ').replace(/([^.]) (?=News:|OUT:|[QD]:|Dein Team:|NFL:)/g, '$1. ');
+    if (!info) dazu.forEach(d => rein(meldBlock, null, d)); gezeigt = [...dazu]; merkM(false); if (dazu.length) s += ' ' + dazu.map(d => `${d.kopf}: ${[d.name, d.t || d.q].filter(Boolean).join(", ")}. ${d.text}`).join(' ').replace(/([^.]) (?=News:|OUT:|[QD]:|Dein Team:|NFL:)/g, '$1. ');
     // Zweites Band fuer die LED-Wand: ohne die Matches, denn die stehen dort auf den Tafeln
     tickBl = []; tickLang = 0; if (buehne) { const y = tickBand ??= leer(9000, H), v = y.getContext('2d'); v.clearRect(0, 0, 9000, H); let p = 0; const l2 = [...(info ? [] : sicht().tds.slice(0, 6).map(d => [tdBlock, d])), ...dazu.map(d => [meldBlock, d])]; if (l2.length) for (const [f, d] of [[kopfBlock], ...l2]) { if (p > 8300) break; tickBl.push(p); p += f(v, p, d) + 3; p += trenner(v, p) + 3; } tickLang = p; }
     band = c; lang = q; if (lesen.textContent !== s) lesen.textContent = s; neuMalen = true; if (buehne) wandMasse();
