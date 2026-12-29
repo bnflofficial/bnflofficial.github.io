@@ -444,3 +444,8 @@ html{overscroll-behavior-y:contain}
 .plw.rk small .tcpf{display:block;font-size:12.5px;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums}
 .rkw+.tcpf{display:inline;margin-left:5px;font-size:.86em}
 @media(max-width:759px){.plw.rk small .tcpf{font-size:11.5px}.rkw+.tcpf{margin-left:4px}}
+
+/* Players: Spielerbilder etwas groesser, unten am Rahmen der Zeile abgeschnitten */
+.pl>li>.bf.bf{align-self:stretch;justify-self:center;position:relative;top:4px;width:78px;height:auto;min-height:0;margin:0 -8px}
+@media(max-width:759px){.pl>li>.bf.bf{width:60px;top:5px}.pl>li{grid-template-columns:32px 46px minmax(0,1fr) 42px 38px 46px}}
+@media(max-width:359px){.pl>li>.bf.bf{width:54px;top:9px;margin:0 -7px}.pl>li{grid-template-columns:29px 40px minmax(0,1fr) 28px 32px 42px}}
