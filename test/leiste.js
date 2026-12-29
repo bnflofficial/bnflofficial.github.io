@@ -29,3 +29,19 @@
 // Auswahlrahmen: erst nach der Tab-Taste zeigen, beim naechsten Tippen oder Klicken wieder weg
 addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('tasten'); }, true);
 for (const a of ['pointerdown', 'touchstart']) addEventListener(a, () => document.documentElement.classList.remove('tasten'), {capture: true, passive: true});
+// iPad und iPhone: Nach dem Schliessen der Tastatur bleibt der sichtbare Bereich manchmal verschoben, dann haengen Menue und Kopf mitten im Bild.
+// Erst wird er mit einem kleinen Ruck zurueckgesetzt. Bleibt der Versatz, ruecken die festen Leisten um genau diesen Wert nach.
+(() => {
+  const v = window.visualViewport, w = document.documentElement; if (!v) return; let z = [], war = false;
+  const feld = e => !!e?.matches?.('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,[contenteditable=true]');
+  const tastatur = () => feld(document.activeElement) || v.height * v.scale < innerHeight - 80;
+  const setz = () => { const o = !tastatur() && Math.abs(v.scale - 1) < .02 ? Math.round(v.offsetTop) : 0; w.classList.toggle('versetzt', o > 1); if (o > 1) w.style.setProperty('--vv', o + 'px'); else w.style.removeProperty('--vv'); };
+  const ruck = () => { if (tastatur()) return; const x = scrollX, y = scrollY; scrollTo({left: x, top: y > 0 ? y - 1 : 1, behavior: 'instant'}); setTimeout(() => { if (Math.abs(scrollY - y) <= 2) scrollTo({left: x, top: y, behavior: 'instant'}); setz(); }, 30); };
+  const heile = () => { z.forEach(clearTimeout); z = [80, 350, 900].map(t => setTimeout(ruck, t)); };
+  document.addEventListener('focusin', e => { if (feld(e.target)) { war = true; setz(); } });
+  document.addEventListener('focusout', e => { if (feld(e.target)) heile(); });
+  document.addEventListener('close', () => { war = false; heile(); }, true);
+  addEventListener('hashchange', () => { if (feld(document.activeElement)) document.activeElement.blur(); if (war || v.offsetTop > 1) { war = false; heile(); } });
+  addEventListener('orientationchange', heile); addEventListener('pageshow', heile); document.addEventListener('visibilitychange', () => { if (!document.hidden) heile(); });
+  v.addEventListener('resize', setz); v.addEventListener('scroll', setz);
+})();
