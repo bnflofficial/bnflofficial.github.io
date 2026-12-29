@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-29', 'Seite nach unten ziehen, um neu zu laden', '#start'],
     ['2026-12-29', 'Player of the Week als eigenes Banner', '#start'],
     ['2026-12-29', 'Waiver in den Playoffs: Tabelle nach Week 13, nur Teams mit Match', '#waiver-verlauf'],
     ['2026-12-29', 'Gewonnene Trophäen in den Teamkacheln', '#teams'],
