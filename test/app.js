@@ -529,7 +529,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
 };
 
 S.teams = () => {
-  const karte = t => { const r = stat(t.n, von(t.n)); return `<a href="${url('team', t.n)}" style="${farbe(t.n)}">${logo(t.n, 104)}<b>${esc(t.n)}<small>${bil(r.w, r.l, r.x)}</small></b></a>`; };
+  const karte = t => { const r = stat(t.n, von(t.n)), siege = titelVon(t.n).some(x => x[2] === 4) ? pokaleVon(t.n) : ''; return `<a href="${url('team', t.n)}" style="${farbe(t.n)}">${logo(t.n, 104)}<b>${esc(t.n)}<small>${bil(r.w, r.l, r.x)}</small></b>${siege}</a>`; };
   const divs = ['NORTH', 'SOUTH', 'WEST', 'EAST'], alt = D.teams.filter(t => !t.aktiv);
   return `<section class="band b"><h1>Teams</h1><p>${D.teams.filter(t => t.aktiv).length} aktive Franchises, ${alt.length} ehemalige. Die Bilanz zählt alle Spiele seit 2018.</p></section>
   ${divs.map((d, i) => `<section class="band ${i % 2 ? 'f' : ''}">${ligaKopf(d, d)}<div class="teams">${D.teams.filter(t => t.aktiv && DIV[jetzt][t.n]?.d === d).map(karte).join('')}</div></section>`).join('')}
