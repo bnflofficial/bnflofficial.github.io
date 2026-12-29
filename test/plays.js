@@ -25,11 +25,11 @@ window.PLAYS = ({NF, NFLF, esc, sp, zahl, zeige, LB}) => {
     if (m = RI.exec(t)) { const td = /TOUCHDOWN/.test(t); o(m[1], 'Interception', td ? -3 : -2); d(m[2], 'Interception', td); d('*', 'Interception', td); return l; }
     if (/ pass incomplete| spiked /.test(t)) return l;
     const i = t.indexOf('FUMBLES'), h = i < 0 ? t : t.slice(0, i), td = /TOUCHDOWN/.test(h) || i >= 0 && /, and recovers at [^.]*\. TOUCHDOWN/.test(t), weg = i >= 0 && /RECOVERED by/.test(t.slice(i)); let traeger = '';
-    if (m = RS.exec(h)) { traeger = m[1]; const w = (m[3] || '').split(/;|,| and /).map(x => x.trim()).filter(x => new RegExp(`^${N}$`).test(x)); w.forEach(n => d(n, w.length > 1 ? 'Halber Sack' : 'Sack')); d('*', 'Sack'); }
+    if (m = RS.exec(h)) { traeger = m[1]; const w = (m[3] || '').split(/;|,| and /).map(x => x.trim()).filter(x => new RegExp(`^${N}$`).test(x)); w.forEach(n => d(n, w.length > 1 ? 'Half Sack' : 'Sack')); d('*', 'Sack'); }
     else if (m = RP.exec(h)) { const y = weit(h.slice(m.index)); o(m[1], `${y} Yd Pass`, y * .04 + (td ? 6 : 0), td); o(m[2], `${y} Yd Catch`, 1 + y * .1 + (td ? 6 : 0), td); traeger = m[2]; }
-    else if (!/ pass /.test(h) && (m = RL.exec(h))) { const y = weit(h.slice(m.index)); o(m[1], `${y} Yd Lauf`, y * .1 + (td ? 6 : 0), td); traeger = m[1]; }
+    else if (!/ pass /.test(h) && (m = RL.exec(h))) { const y = weit(h.slice(m.index)); o(m[1], `${y} Yd Rush`, y * .1 + (td ? 6 : 0), td); traeger = m[1]; }
     const rest = i >= 0 && !weg && /recovered by [A-Z]+-\S+ at [^.]*\. (.*)/.exec(t.slice(i))?.[1]; if (rest && RP.test(rest)) l.push(...lies(rest));
-    if (i >= 0 && traeger) { o(traeger, weg ? 'Fumble verloren' : 'Fumble', weg ? -2 : -1); if (weg) d('*', 'Fumble erobert', /TOUCHDOWN/.test(t.slice(i))); }
+    if (i >= 0 && traeger) { o(traeger, weg ? 'Fumble Lost' : 'Fumble', weg ? -2 : -1); if (weg) d('*', 'Fumble Recovery', /TOUCHDOWN/.test(t.slice(i))); }
     return l;
   }
   const kader = k => Object.entries(NF.kader).filter(([id]) => NF.team(id) === k).map(([id, x]) => ({id, t: x.t, bank: !!x.art, n: sp(id)[0], pos: sp(id)[1]}));
@@ -79,9 +79,9 @@ window.PLAYS = ({NF, NFLF, esc, sp, zahl, zeige, LB}) => {
 
   // ---------- Boxscore und Teamstatistik
   const GR = {passing: 'Passing', rushing: 'Rushing', receiving: 'Receiving', defensive: 'Defense', interceptions: 'Interceptions', fumbles: 'Fumbles', kicking: 'Kicking', punting: 'Punting', kickReturns: 'Kick Returns', puntReturns: 'Punt Returns'}, de = v => String(v ?? '–').replace(/(\d)\.(\d)/g, '$1,$2').replace(/^--$/, '–');
-  const SPALTE = {'C/ATT': 'Comp/Att', YDS: 'Yds', AVG: 'Ø', LONG: 'Lang', TGTS: 'Targets', CAR: 'Läufe', REC: 'Rec', 'QB HTS': 'QB-Hits', SACKS: 'Sacks', TOT: 'Tackles', SOLO: 'Solo', NO: 'Anzahl', PTS: 'Pkt', FUM: 'Fumbles', LOST: 'Verloren', RTG: 'Rating', 'In 20': 'In 20'};
+  const SPALTE = {'C/ATT': 'Comp/Att', YDS: 'Yds', AVG: 'Ø', LONG: 'Lang', TGTS: 'Targets', CAR: 'Rushes', REC: 'Rec', 'QB HTS': 'QB-Hits', SACKS: 'Sacks', TOT: 'Tackles', SOLO: 'Solo', NO: 'Anzahl', PTS: 'Pkt', FUM: 'Fumbles', LOST: 'Verloren', RTG: 'Rating', 'In 20': 'In 20'};
   const bruch = v => { const [a, b] = String(v).split('-').map(Number); return b ? a / b : 0; }, sek = v => { const [m, s] = String(v).split(':').map(Number); return m * 60 + (s || 0); };
-  const ST = [['totalYards', 'Yards gesamt'], ['netPassingYards', 'Passing Yards'], ['rushingYards', 'Rushing Yards'], ['totalOffensivePlays', 'Plays'], ['yardsPerPlay', 'Yards pro Play'], ['firstDowns', '1st Downs'], ['thirdDownEff', '3rd Downs', bruch, v => v.replace('-', ' von ')], ['fourthDownEff', '4th Downs', bruch, v => v.replace('-', ' von ')], ['redZoneAttempts', 'Red Zone', bruch, v => v.replace('-', ' von ')], ['possessionTime', 'Ballbesitz', sek], ['turnovers', 'Ballverluste'], ['sacksYardsLost', 'Sacks kassiert', v => +v.split('-')[0], v => v.split('-')[0]], ['totalPenaltiesYards', 'Strafen', v => +v.split('-')[0], v => v.replace(/^(\d+)-(\d+)$/, '$1 ($2 Yds)')]];
+  const ST = [['totalYards', 'Yards gesamt'], ['netPassingYards', 'Passing Yards'], ['rushingYards', 'Rushing Yards'], ['totalOffensivePlays', 'Plays'], ['yardsPerPlay', 'Yards pro Play'], ['firstDowns', '1st Downs'], ['thirdDownEff', '3rd Downs', bruch, v => v.replace('-', ' von ')], ['fourthDownEff', '4th Downs', bruch, v => v.replace('-', ' von ')], ['redZoneAttempts', 'Red Zone', bruch, v => v.replace('-', ' von ')], ['possessionTime', 'Ballbesitz', sek], ['turnovers', 'Turnovers'], ['sacksYardsLost', 'Sacks kassiert', v => +v.split('-')[0], v => v.split('-')[0]], ['totalPenaltiesYards', 'Penalties', v => +v.split('-')[0], v => v.replace(/^(\d+)-(\d+)$/, '$1 ($2 Yds)')]];
   const farbe = k => (NFLF[k] || ['#33406e'])[0], hell = k => { const [a, b] = NFLF[k] || ['#33406e', '#8fa0d0'], h = f => { const v = parseInt(f.slice(1), 16); return (v >> 16 & 255) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; }; return /^#[0-9a-f]{6}$/i.test(b) && h(a) < 70 ? b : a; };
   function boxHTML(id) {
     const x = lager[id], g = NF.spiel(id) || spiele[id], j = x?.j; if (!j) return `<p class="leise" aria-live="polite">${x?.fehler ? 'Der Spielbericht ist gerade nicht erreichbar.' : 'Der Spielbericht wird geladen …'}</p>`;

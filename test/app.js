@@ -342,7 +342,7 @@ function kader(t) {
   for (const w of Object.values(SL.w[s] || {})) for (const [id, p] of w[t]?.[2] || []) { const x = sum[id] ??= [0, 0]; x[0] += p; x[1]++; }
   const liste = (l, k2) => `<ul class="kader ${k2}" style="${farbe(t)}">${l.map(id => `<li><span${profil(id)}>${spName(id)}${rkw(id)}</span><b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
   const bank = [...k[1]].sort((a, b) => POS.indexOf(sp(a)[1]) - POS.indexOf(sp(b)[1]) || (sum[b]?.[0] || 0) - (sum[a]?.[0] || 0));
-  return `<section class="band"><h2>Kader ${s}</h2><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0], 'start')}</div><div><h3>Bank</h3>${liste(bank, 'ersatz')}${k[2].length ? `<h3 style="margin-top:22px">Verletztenliste</h3>${liste(k[2], 'ersatz')}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
+  return `<section class="band"><h2>Kader ${s}</h2><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0], 'start')}</div><div><h3>Bank</h3>${liste(bank, 'ersatz')}${k[2].length ? `<h3 style="margin-top:22px">Injured Reserve</h3>${liste(k[2], 'ersatz')}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
 }
 function transfers(s) {
   const l = SL?.transfers[s]; if (!l?.length) return '<p>Für diese Saison gibt es keine Transfers von Sleeper.</p>';

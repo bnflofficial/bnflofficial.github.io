@@ -407,10 +407,10 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     const t = p.text || '', y = +(/ (\d+) Yds? /i.exec(t)?.[1] || 0); let m;
     if (m = /^(.+?) (\d+) Yds? Field Goal\b(?! (?:Return|Block|Miss|No Good))/i.exec(t)) return {was: `${m[2]} Yd Field Goal`, l: [[m[1], m[2] < 40 ? 3 : m[2] < 50 ? 4 : m[2] < 60 ? 5 : 6, 'K']], fg: true};  // 3 Punkte, ab 40 Yards 4, ab 50 dann 5, ab 60 dann 6
     if (m = /^(.+?) \d+ Yds? pass from (.+?)(?= \(| PAT|\s*$)/i.exec(t)) return {was: `${y} Yd Pass`, l: [[m[2], 6 + y * .04], [m[1], 7 + y * .1]]};
-    if (m = /^(.+?) \d+ Yds? (?:rush|run)/i.exec(t)) return {was: `${y} Yd Lauf`, l: [[m[1], 6 + y * .1]]};
+    if (m = /^(.+?) \d+ Yds? (?:rush|run)/i.exec(t)) return {was: `${y} Yd Rush`, l: [[m[1], 6 + y * .1]]};
     const n = (/^(.+?) (?:\d+ Yds?|Fumble|Interception|Blocked)/i.exec(t) || [])[1] || '', eigen = /own/i.test(p.type?.text || '');
     if (/interception/i.test(t)) return {was: `${y} Yd Interception`, l: [[n, 8, 'DL']], def: 8};
-    if (/block/i.test(t.split('(')[0])) return {was: 'Geblockter Kick', l: [[n, 8, 'DL']], def: 7};
+    if (/block/i.test(t.split('(')[0])) return {was: 'Blocked Kick', l: [[n, 8, 'DL']], def: 7};
     if (/fumble/i.test(t)) return {was: y ? `${y} Yd Fumble` : 'Fumble', l: [[n, 7]], def: eigen ? 0 : 7};
     if (/punt|kickoff/i.test(t)) return {was: `${y} Yd Return`, l: [[n, 6 + y * .04]], def: 6};
     return null;
