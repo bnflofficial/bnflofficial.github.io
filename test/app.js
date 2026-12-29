@@ -314,10 +314,13 @@ function potwVon(l, s, w) {
   const sp1 = G.filter(g => g.s === +s && g.w === +w), po = sp1.filter(g => g.typ === 'PO'), sp2 = po.length ? po : sp1, sieg = new Set(sp2.filter(g => g.pa !== g.pb).map(g => g.pa > g.pb ? g.a : g.b)), da = l.filter(y => /^(QB|RB|WR|TE)$/.test(y.pos) && sp2.some(g => g.a === y.t || g.b === y.t));
   const top = da[0], b = da.find(y => sieg.has(y.t)); return !b || top.p > b.p * 1.25 ? top : b;
 }
-function stars(s, w) {
-  const x = SL?.w[s]?.[w]; if (!x) return '';
+function starter(s, w) {
+  const x = SL?.w[s]?.[w]; if (!x) return [];
   // Die besten Starter aller BNFL-Teams, aufgestellt wie das Team of the Week
-  const art = p => /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p === 'FB' ? 'RB' : p, l = Object.entries(x).filter(([t]) => T[t]).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: art(sp(id)[1])}))).sort((a, b) => b.p - a.p);
+  const art = p => /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p === 'FB' ? 'RB' : p, l = Object.entries(x).filter(([t]) => T[t]).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: art(sp(id)[1])}))).sort((a, b) => b.p - a.p); return l;
+}
+function stars(s, w) {
+  const l = starter(s, w); if (!l.length) return '';
   const elf = []; for (const platz of ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FX', 'K', 'DEF', 'DL']) { const y = l.find(y => !elf.some(z => z.y === y) && (platz === 'FX' ? /^(RB|WR|TE)$/.test(y.pos) : y.pos === platz)); if (y) elf.push({y, platz}); }
   const best = potwVon(l, s, w);
   // Reicht es nicht unter die Besten aller Teams, bekommt der Player of the Week den schwaechsten Platz seiner Position
@@ -459,6 +462,12 @@ const bestmarken = s => {
   return `<section class="band b"><h2>Bestmarken der Saison ${s}</h2>${zahlen([[`Höchster Score: ${sieger(top)} in Week ${top.w}`, pkt(Math.max(top.pa, top.pb), s)], [`Höchster Sieg: ${sieger(hoch)} gegen ${verl(hoch)}`, '+' + pkt(Math.abs(hoch.pa - hoch.pb), s)], [`Knappster Sieg: ${sieger(eng)} gegen ${verl(eng)}`, '+' + pkt(Math.abs(eng.pa - eng.pb), s)]])}</section>`;
 };
 // Startseite: alles Aktuelle steckt als Karte im Hauptbanner (sieger.js), darunter schalten beschriftete Knoepfe um
+// Player of the Week als eigenes Banner: der eingetragene Award, sonst der berechnete
+function potwBanner(s, w) {
+  const tw = TW[s + '|' + w], e = tw?.find(x => x.lila), y = tw ? e && {t: e.t, p: e.p, pos: e.pos, id: twFoto(e), n: e.n} : (b => b && {...b, n: sp(b.id)[0]})(potwVon(starter(s, w), s, w)); if (!y) return '';
+  const z = gz({s, w}), g = G.find(g => g.s === s && g.w === w && [g.a, g.b].includes(y.t)), n = y.id && !Array.isArray(y.id) && sp(y.id)[0] || y.n, o = g && (g.a === y.t ? g.b : g.a), [vor, ...nach] = n.split(' ');
+  return `<a class="pdw" href="${g ? url('match', s, w, y.t) : url('team', y.t)}" style="${farbe(y.t, z)}" aria-label="Player of the Week ${w}: ${esc(n)}, ${esc(nameIn(y.t, z))}"><span class="pdl">${logo(y.t, 300, z)}</span>${kopfBild(y.id, y.pos, y.t)}<span class="pdk"><img src="img/typ/POTW.webp" alt=""><small>Player of the Week ${w}</small></span><span class="pdn">${nach.length ? `<i>${esc(vor)}</i>` : ''}<b>${esc(nach.join(' ') || vor)}</b><small>${posi(y.pos)}${esc(nameIn(y.t, z))}</small></span><span class="pdp"><b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b>${g ? `<small>${pkt(g.a === y.t ? g.pa : g.pb, s)} : ${pkt(g.a === y.t ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</small>` : ''}</span></a>`;
+}
 const infos = () => {
   const last = G.filter(g => g.s === jetzt), letzte = Math.max(0, ...last.map(g => g.w)), aus = [];
   const karte = (k, name, titel, text, link, inhalt) => aus.push({info: true, key: `info|${k}`, gruppe: name, aria: titel, html: `<div class="inf ${k}"><div class="ink"><div><h2>${titel}</h2>${text ? `<p>${text}</p>` : ''}</div>${link ? `<a class="knopf" href="${link[0]}">${link[1]}</a>` : ''}</div>${inhalt}</div>`});
@@ -475,6 +484,7 @@ const infos = () => {
   const chance = X.chanceStart(true); if (chance) karte('chance', 'Playoff-Chance', chance.titel, '', chance.link, chance.html);
   // Wie alles im Banner: nur, was hoechstens zwei Wochen alt ist
   if (letzte && AN.frisch(letzte)) {
+    const pw = potwBanner(jetzt, letzte); if (pw) aus.push({info: true, key: 'info|potw', gruppe: 'Player of the Week', aria: `Player of the Week ${letzte}`, html: pw});
     if (TW[jetzt + '|' + letzte]) karte('totw', 'Team of the Week', `Team of the Week ${letzte}`, '', null, totw(jetzt, letzte));
     else if (SL?.w[jetzt]?.[letzte]) karte('totw', 'Spieler der Woche', `Spieler der Week ${letzte}`, '', null, stars(jetzt, letzte));
   }
