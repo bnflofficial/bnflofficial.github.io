@@ -316,15 +316,20 @@ function potwVon(l, s, w) {
 }
 function starter(s, w) {
   const x = SL?.w[s]?.[w]; if (!x) return [];
-  // Die besten Starter aller BNFL-Teams, aufgestellt wie das Team of the Week
-  const art = p => /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p === 'FB' ? 'RB' : p, l = Object.entries(x).filter(([t]) => T[t]).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: art(sp(id)[1])}))).sort((a, b) => b.p - a.p); return l;
+  // Alle Starter der BNFL-Teams, die in dieser Woche ein Match hatten, auch in den Draftoffs
+  const da = new Set(G.filter(g => g.s === +s && g.w === +w).flatMap(g => [g.a, g.b]));
+  const art = p => /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p === 'FB' ? 'RB' : p, l = Object.entries(x).filter(([t]) => T[t] && (!da.size || da.has(t))).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: art(sp(id)[1])}))).sort((a, b) => b.p - a.p); return l;
 }
+// Team of the Week: je Platz der Spieler mit den meisten Punkten
+function elfVon(l) {
+  const elf = []; for (const platz of ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FX', 'K', 'DEF', 'DL']) { const y = l.find(y => !elf.some(z => z.y === y) && (platz === 'FX' ? /^(RB|WR|TE)$/.test(y.pos) : y.pos === platz)); if (y) elf.push({y, platz}); }
+  return elf;
+}
+// Der Player of the Week kommt aus dem Team of the Week. Nur wenn dort niemand in Frage kommt, zaehlen alle Starter
+const potwDer = (l, s, w) => potwVon(elfVon(l).map(z => z.y).sort((a, b) => b.p - a.p), s, w) || potwVon(l, s, w);
 function stars(s, w) {
   const l = starter(s, w); if (!l.length) return '';
-  const elf = []; for (const platz of ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FX', 'K', 'DEF', 'DL']) { const y = l.find(y => !elf.some(z => z.y === y) && (platz === 'FX' ? /^(RB|WR|TE)$/.test(y.pos) : y.pos === platz)); if (y) elf.push({y, platz}); }
-  const best = potwVon(l, s, w);
-  // Reicht es nicht unter die Besten aller Teams, bekommt der Player of the Week den schwaechsten Platz seiner Position
-  if (best && !elf.some(z => z.y === best)) { const z = elf.filter(z => z.platz === best.pos || z.platz === 'FX' && best.pos !== 'QB').pop(); if (z) z.y = best; }
+  const elf = elfVon(l), best = potwDer(l, s, w);
   return `<div class="stars zehn">${elf.map(({y, platz}) => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}"${y === best ? ' class="potw"' : ''}>${posi(platz)}<b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong>${y === best ? schild({lila: 1}) : ''}<small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small>${kopfBild(y.id, y.pos, y.t)}</a>`).join('')}</div>`;
 }
 // Wert aus dem Ranking, dezent neben Position und NFL-Team
@@ -464,7 +469,7 @@ const bestmarken = s => {
 // Startseite: alles Aktuelle steckt als Karte im Hauptbanner (sieger.js), darunter schalten beschriftete Knoepfe um
 // Player of the Week als eigenes Banner: der eingetragene Award, sonst der berechnete
 function potwBanner(s, w) {
-  const tw = TW[s + '|' + w], e = tw?.find(x => x.lila), y = tw ? e && {t: e.t, p: e.p, pos: e.pos, id: twFoto(e), n: e.n} : (b => b && {...b, n: sp(b.id)[0]})(potwVon(starter(s, w), s, w)); if (!y) return '';
+  const tw = TW[s + '|' + w], e = tw?.find(x => x.lila), y = tw ? e && {t: e.t, p: e.p, pos: e.pos, id: twFoto(e), n: e.n} : (b => b && {...b, n: sp(b.id)[0]})(potwDer(starter(s, w), s, w)); if (!y) return '';
   const z = gz({s, w}), g = G.find(g => g.s === s && g.w === w && [g.a, g.b].includes(y.t)), n = y.id && !Array.isArray(y.id) && sp(y.id)[0] || y.n, o = g && (g.a === y.t ? g.b : g.a), [vor, ...nach] = n.split(' ');
   return `<a class="pdw" href="${g ? url('match', s, w, y.t) : url('team', y.t)}" style="${farbe(y.t, z)}" aria-label="Player of the Week ${w}: ${esc(n)}, ${esc(nameIn(y.t, z))}"><span class="pdl">${logo(y.t, 300, z)}</span>${kopfBild(y.id, y.pos, y.t)}<span class="pdk"><img src="img/typ/POTW.webp" alt=""><small>Player of the Week ${w}</small></span><span class="pdn">${nach.length ? `<i>${esc(vor)}</i>` : ''}<b>${esc(nach.join(' ') || vor)}</b><small>${posi(y.pos)}${esc(nameIn(y.t, z))}</small></span><span class="pdp"><b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b>${g ? `<small>${pkt(g.a === y.t ? g.pa : g.pb, s)} : ${pkt(g.a === y.t ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</small>` : ''}</span></a>`;
 }
