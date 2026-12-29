@@ -324,3 +324,21 @@ html.versetzt :is(body>header,#leiste,#laufband,.mitlauf,.schnee){translate:0 va
 #leiste a[href="#match"] span::after{content:"";width:.38em;height:.38em;margin-top:.22em;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(45deg);opacity:.75}
 .sad nav{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.sad nav b{font-size:24px}.sad nav small{font-size:12.5px;font-weight:400;color:#c9d3ee}.sad nav img{opacity:.95;right:-4px}
 @media(max-width:759px){.sad nav{grid-template-columns:repeat(2,minmax(0,1fr))}.sad nav b{font-size:21px}.sad nav img{width:70px;height:70px;right:-6px}.sad nav a{min-height:78px}}
+/* Matchup: Spielerbild am Aussenrand. Es liegt frei im Kasten und veraendert dessen Groesse nicht */
+.st-b .st-m{position:relative}
+.st-b .st-m>.bf.bf.bf{position:absolute;bottom:0;left:6px;width:100px;margin:0}.st-b .st-m.r>.bf.bf.bf{left:auto;right:6px}
+@media(min-width:760px){.st-b .st-m.st-m.st-m.st-m:not(.leer,.weg){padding-left:114px}.st-b .st-m.r.r.r.r:not(.leer,.weg){padding-left:12px;padding-right:114px}}
+@media(max-width:759px){
+.st-b .st-m>.bf.bf.bf{left:-7px;width:68px}.st-b .st-m.r>.bf.bf.bf{right:-7px}
+.st-b .st-m.st-m.st-m.st-m:not(.leer,.weg){grid-template:"n n" auto "s w" 24px "l l" auto/auto minmax(0,1fr);row-gap:0;column-gap:4px;padding:3px 6px 3px 59px;align-items:center}
+.st-b .st-m.r.r.r.r:not(.leer,.weg){grid-template:"n n" auto "w s" 24px "l l" auto/minmax(0,1fr) auto;padding:3px 59px 3px 6px}
+.st-b .st-m.bank.bank:not(.leer,.weg),.st-b .st-m.ir.ir:not(.leer,.weg){min-height:65.1px}
+.st-b .st-m:not(.leer)>.st-n{display:contents}.st-b .st-m:not(.leer)>.st-n>b{grid-area:n;align-self:end;white-space:nowrap;min-width:0}
+.st-b .st-m:not(.leer)>.st-n.st-n>small{grid-area:s;align-self:center!important;margin:0;display:flex;flex-wrap:nowrap}
+.st-b .st-m:not(.leer)>.st-l.st-l{align-self:start;white-space:nowrap;font-size:11px}
+.st-b .st-m:not(.leer)>.st-w{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-start;gap:5px}.st-b .st-m.r:not(.leer)>.st-w{flex-direction:row}
+}
+@media(min-width:760px) and (max-width:1099px){.st-b .st-m .st-n .vl{display:none}.st-b .st-m .st-n .vk{display:inline}.st-b .st-m .st-n>b{white-space:nowrap}}
+@media(max-width:374px){.st-b .st-m>.bf.pn~.st-n>b::after{display:none}}
+/* Handy: Stehen Punkte und Projektion nebeneinander, faellt beim Starter das Teamkuerzel weg (Trikot zeigt es), auf der Bank die Projektion */
+@media(max-width:759px){.st-b .st-m.start:has(>.st-w>[data-pkt]+small)>.st-n>small,.st-b .st-m.bank>.st-w>[data-pkt]+small,.st-b .st-m.ir>.st-w>[data-pkt]+small{display:none!important}.st-b .st-m>.st-w{grid-column:auto}}
