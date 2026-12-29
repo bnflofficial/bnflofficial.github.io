@@ -745,10 +745,11 @@ const MENUE = (() => {
     const seite = (g, t, p, o) => `<span class="mwt${!g.offen && p < o ? ' v' : ''}" style="${farbe(t, gz(g))}">${logo(t, 90, gz(g))}<i>${esc(T[t]?.aktiv ? t : nameIn(t, g.s))}</i>${g.offen ? liveB(g, t) : `<b>${pkt(p, g.s)}</b>`}</span>`;
     return `<p class="mwh">Week ${woche}<small>Tippe auf ein Match für beide Aufstellungen</small></p><div class="mwk">${l.map(g => `<a href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}" ${mein(g) ? 'class="mein"' : ''}>${seite(g, g.a, g.pa, g.pb)}${seite(g, g.b, g.pb, g.pa)}${BL.logo(g)}</a>`).join('')}</div><div class="mli">${jahrPunkte(jetzt).slice(1).map(([, h, n]) => `<a href="${h}">${n}</a>`).join('')}</div><div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => `<a href="${url('saison', s, 'tabelle')}">${s}</a>`).join('')}</div>`; };
   // Am Teamlogo: alles zum eigenen Team, darunter getrennt die Einstellungen und das Abmelden
+  const CHATBILD = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.2 9 7.3s-4 7.3-9 7.3c-1 0-2-.1-2.9-.4L4.5 20.5l1.1-3.7C4 15.5 3 13.5 3 11.3 3 7.2 7 4 12 4Z"/><path d="M8 11.300h.01M12 11.300h.01M16 11.300h.01"/></svg>';
   const werfeld = () => {
     const w = Cloud.wer, t = w.team, hier = location.hash, li = (h, n) => `<a href="${h}" ${h === hier ? 'aria-current="page"' : ''}>${n}</a>`;
     return `<div class="mwer"${t ? ` style="${farbe(t)}"` : ''}>${t ? logo(t, 90) : ''}<div><b>${esc(t || 'Commissioner')}</b><small>${!t ? 'Verwaltet die Liga' : FAN.nur ? 'Coach' : t === FAN.HAUPT ? 'Haupt-Commissioner' : FAN.commish() ? 'Coach und Commissioner' : 'Coach'}</small></div></div>
-      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${FAN.nur ? li('#trade', 'Trade') : li(url('trade', 'angebote'), 'Angebote')}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${FAN.nur ? li('#news', 'News') : li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${FAN.nur ? li('#verwaltung', 'Verwaltung') : li('#einstellungen', 'Einstellungen')}</div>`}
+      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#chat', `${CHATBILD}Chat`)}${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${FAN.nur ? li('#trade', 'Trade') : li(url('trade', 'angebote'), 'Angebote')}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${FAN.nur ? li('#news', 'News') : li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${li('#chat', `${CHATBILD}Chat`)}${FAN.nur ? li('#verwaltung', 'Verwaltung') : li('#einstellungen', 'Einstellungen')}</div>`}
       <button type="button" class="mab" data-ab="1">Abmelden</button>`; };
   const inhalt = k => {
     if (k === 'woche') return wochenfeld(); if (k === 'wer') return werfeld();
@@ -794,7 +795,7 @@ function zeige(behalten) {
   const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  { const an = {swoche: k === 'match' || k === 'saison', saufst: k === 'aufstellung' || k === 'news', wer: ['einstellungen', 'verwaltung', 'coach', 'anmelden'].includes(k)};  // Seiten, die zum Teamsymbol gehoeren, markieren das Symbol statt LIGA
+  { const an = {swoche: k === 'match' || k === 'saison', saufst: k === 'aufstellung' || k === 'news', wer: ['chat', 'einstellungen', 'verwaltung', 'coach', 'anmelden'].includes(k)};  // Seiten, die zum Teamsymbol gehoeren, markieren das Symbol statt LIGA
     for (const id in an) { const a = document.getElementById(id); an[id] ? a?.setAttribute('aria-current', 'page') : a?.removeAttribute('aria-current'); } }
   ORT = [k, ...p.slice(1)]; SAISON.knopfText();
   document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`.toUpperCase();
@@ -843,7 +844,7 @@ window.THEMA?.spiele([...G, ...O]); window.THEMA?.beiWechsel((neu, alt) => { if 
 window.WI = window.WISSEN({D, G, O, T, SL, LIVE, TITEL, jetzt, bowl, zahl, nameIn, sp, url});
 window.LB = window.LAUFBAND({WI, typFarbe: g => TON[typen(g)[0]]?.[0], O, G, DIV, LIVE, NF, jetzt, bg: t => bg(t, tz7(jetzt)), logo: (t, px) => logo(t, px, tz7(jetzt)), sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
 window.PR = window.PRESSE({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zahl, pkt, vorher, LIVE, TC, NF, zeige: b => zeige(b)});
-window.CHT = window.CHAT({S, esc, logo, farbe, nameIn, jetzt, zeige: b => zeige(b)});
+window.CHT = window.CHAT({S, T, esc, logo, farbe, nameIn, url, jetzt, zeige: b => zeige(b)});
 window.MP = window.MELDER({jetzt, O, G, X});
 window.NLG = window.NFLLIGA({SL, NFLF, jetzt, esc, url, logo, farbe, sp, spielerBild, PR, nflLogo: NF.nflLogo, zeige: b => zeige(b)});
 window.SU = window.SUCHE({SL, G, O, T, D, TITEL, RETRO, ANZEIGE, datei, jetzt, saisons, woche, url, esc, logo, farbe, sp, posi, bowl, X, TC, NF});

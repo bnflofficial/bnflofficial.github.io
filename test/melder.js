@@ -34,10 +34,10 @@ window.MELDER = ({jetzt, O, G, X}) => {
   function male() {
     const z = zaehle(), v2 = !!window.MARKT, blau = (n, eins, viele) => punkt('blau', n, wort(n, eins, viele)), kp = punkt('gelb', z.keeper, '1 Keeper-Abgabe offen');
     const auf = punkt('rot', z.auf.rot, TEXT.rot(z.auf.rot)) + punkt('gelb', z.auf.gelb, TEXT.gelb(z.auf.gelb)), news = blau(z.news, 'Spieler mit neuen Meldungen', 'Spieler mit neuen Meldungen'), trade = blau(z.trade, 'Neuigkeit zu Trades', 'Neuigkeiten zu Trades'), neu = blau(z.neu, 'Neuerung auf der Website', 'Neuerungen auf der Website'), waiver = blau(z.waiver, 'Waiver-Ergebnis', 'Waiver-Ergebnisse');
-    const seite = {'#aufstellung': auf, '#news': news, '#trade-angebote': trade, '#waiver-verlauf': waiver, '#waiver-antraege': blau(z.antrag, 'Antrag läuft', 'Anträge laufen'), '#keeperday': kp, '#coach': kp, '#updates': neu};
+    const chat = blau(probe ? 2 : window.CHT?.neu() || 0, 'neue Nachricht im Chat', 'neue Nachrichten im Chat'), seite = {'#chat': chat, '#aufstellung': auf, '#news': news, '#trade-angebote': trade, '#waiver-verlauf': waiver, '#waiver-antraege': blau(z.antrag, 'Antrag läuft', 'Anträge laufen'), '#keeperday': kp, '#coach': kp, '#updates': neu};
     [...(document.querySelector('.unter')?.querySelectorAll('a') || []), ...document.querySelectorAll('.menue .mli a,.schnell a')].forEach(a => setze(a, (seite[a.hash] || '') + (v2 && a.id === 'saufst' ? news : '')));  // v2: Die News liegen bei der Aufstellung
-    const haupt = {'#chat': blau(probe ? 2 : window.CHT?.neu() || 0, 'neue Nachricht im Chat', 'neue Nachrichten im Chat'), '#teams': blau(z.neu + (v2 ? 0 : z.news), 'Neuigkeit in Liga', 'Neuigkeiten in Liga') + (v2 ? '' : kp), '#waiver': blau(z.trade + z.waiver, 'Neuigkeit im Markt', 'Neuigkeiten im Markt') + kp};
-    document.querySelectorAll('body>header>nav a').forEach(a => setze(a, haupt[a.hash] || '')); setze(document.getElementById('wer'), trade + kp);
+    const haupt = {'#teams': blau(z.neu + (v2 ? 0 : z.news), 'Neuigkeit in Liga', 'Neuigkeiten in Liga') + (v2 ? '' : kp), '#waiver': blau(z.trade + z.waiver, 'Neuigkeit im Markt', 'Neuigkeiten im Markt') + kp};
+    document.querySelectorAll('body>header>nav a').forEach(a => setze(a, haupt[a.hash] || '')); setze(document.getElementById('wer'), chat + trade + kp);
   }
   let r = 0; const bald = () => { if (!r) r = requestAnimationFrame(() => { r = 0; male(); }); };
   const kopf = document.querySelector('body>header'); new MutationObserver(bald).observe(kopf, {childList: true, subtree: true}); new MutationObserver(bald).observe(document.getElementById('inhalt'), {childList: true});
