@@ -52,6 +52,7 @@ const RETRO = {
 const THROWBACK = [{ab: 2026, bild: 'W7', teams: {BOLTS: ['', '#b01212'], STEEL: ['', '#e6d600'], CLAWS: ['', '#2f9aa0', '#4a4a4a'], ...Object.fromEntries(['HAWKS', 'PPE', 'LORDS', 'LION', 'GOTTLOB', 'VIPERS', 'CAPTAINS', 'MINERS', 'OWLS', 'EAGLES', 'HERBEARS', 'WARRIORS', 'CHEESIES'].map(t => [t, []]))}}];
 const satz = s => THROWBACK.findLast(x => Math.floor(s) >= x.ab);
 const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
+const wucht = t => GROESSE[datei(t)] || 1;  // Ausgleich, damit flache und runde Logos gleich gross wirken; fuer Logos, die nicht ueber logo() kommen
 // Saison mit Nachkommastelle (2027.07) = Throwback Week dieser Saison
 const wurf = (t, s) => { const b = s % 1 ? satz(s) : 0, x = b && b.teams[datei(t)]; return x && [b.bild, s, ...x]; };
 const gz = g => g.w === 7 && satz(g.s) ? g.s + .07 : g.s, tz7 = s => s === jetzt && satz(s) && window.THEMA?.jetzt() === 'throwback' ? s + .07 : s;
@@ -456,8 +457,8 @@ addEventListener('bnfl-markt', () => ladeLive());
 window.EINSTELLUNGEN?.({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => zeige(b)});
 window.MF = window.MATCH({S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
-const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
-const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN, infos: () => infos()});
+const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wucht, sp, posi, spielerBild, bowl});
+const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, wucht, bowl, roadTo, AN, infos: () => infos()});
 // Neues auf der Website: eigene Seite im Reiter Liga (news.js)
 const NEU = window.NEUES({esc});
 S.updates = () => NEU.html();

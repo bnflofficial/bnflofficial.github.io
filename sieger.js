@@ -2,7 +2,7 @@
 // Hauptbanner der Startseite: Week, Road to ..., Sieger und Anlaesse im Wechsel, dazu ein Pop-up beim ersten Besuch.
 // Die Infokarten baut app.js (infos), die Knoepfe darunter schalten um. Mehrere Karten einer Gruppe teilen sich einen Knopf.
 // Neue Titel erscheinen von selbst, sobald sie feststehen. Trades und Termine kommen aus anlass.js.
-window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN, infos}) => {
+window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, wucht, bowl, roadTo, AN, infos}) => {
   const TAKT = 9000, LANGE = 20000;
   let aktuell = 0, pause = false, uhr = 0, bewegt = 0;  // Der Wechsel laeuft immer von selbst, nur der Pause-Knopf haelt ihn an
 
@@ -17,7 +17,7 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, bowl, roadTo, AN, 
   // ---------- Szene: das Titel-Logo schlaegt in der Mitte ein, dann fluten Farbe, Teamlogos und Name herein
   const zuf = (a, b) => a + Math.random() * (b - a);
   const funken = n => Array.from({length: n}, () => { const w = zuf(0, Math.PI * 2), r = zuf(26, 62); return `<i style="--x:${(Math.cos(w) * r).toFixed(1)}cqw;--y:${(Math.sin(w) * r * .5).toFixed(1)}cqw;--w:${zuf(2, 5.5).toFixed(1)}px;--d:${zuf(1.6, 3.4).toFixed(2)}s;--v:${zuf(.75, 3.6).toFixed(2)}s"></i>`; }).join('');
-  const szene = x => { if (x.html) return x.html(); const bild = `img/teams3d/${datei(x.t)}.webp`, glanz = b => `<span class="sgx" style="--m:url(${esc(b)})"></span>`, seite = s => `<span class="sgv ${s}"><span><img src="${bild}" alt="">${glanz(bild)}</span></span>`;
+  const szene = x => { if (x.html) return x.html(); const bild = `img/teams3d/${datei(x.t)}.webp`, glanz = b => `<span class="sgx" style="--m:url(${esc(b)})"></span>`, seite = s => `<span class="sgv ${s}"><span style="scale:${wucht(x.t)}"><img src="${bild}" alt="">${glanz(bild)}</span></span>`;
     return `<span class="sgc" aria-hidden="true"></span><span class="sgl" aria-hidden="true"></span><span class="sga" aria-hidden="true"></span>${window.MOTIVE?.(x.t, x.art, jetzt) || ''}
     <span aria-hidden="true">${seite('li')}${seite('re')}</span>
     <span class="sgw" aria-hidden="true"></span><span class="sgw zwei" aria-hidden="true"></span><span class="sgo"><span><img src="${esc(x.bild)}" alt="">${glanz(x.bild)}</span></span><span class="sgk" aria-hidden="true">${funken(x.art === 'bowl' ? 60 : 34)}</span>

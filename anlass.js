@@ -1,7 +1,7 @@
 'use strict';
 // Anlaesse fuer Hauptbanner und Pop-up (sieger.js zeigt sie an): vollzogene Trades und Termine der Liga.
 // Trades kommen live von Sleeper und laufen 48 Stunden. Termine kommen aus den Tradefenstern (tools.js) und der Verwaltung.
-window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl}) => {
+window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wucht, sp, posi, spielerBild, bowl}) => {
   const C = window.Cloud, Z = X.zeit, TAG = 864e5, DAUER = 2 * TAG, VORLAUF = 7 * TAG, HOECHSTENS = 8, saison = Math.max(0, ...Object.keys(SL?.liga || {}).map(Number)), uhr = () => C?.uhr?.() ?? Date.now();
   const wt = ms => new Date(ms).toLocaleDateString('de-DE', {timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long'}), zeit = ms => `${new Date(ms).toLocaleTimeString('de-DE', {timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit'})} Uhr`;
   const teams = Object.keys(T).filter(t => T[t].aktiv).sort(), und = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l.at(-1)}`, gross = t => `img/teams3d/${datei(t)}.webp`;
@@ -32,7 +32,7 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, 
   };
   const karte = (y, i) => { const [n, p, v] = y.id ? sp(y.id) : [], name = y.id ? (n === y.id ? 'Neuer Spieler' : n) : y.geld ? `${y.geld} $ Budget` : `Runde ${y.r}`, klein = y.id ? `${posi(p)}${p === 'DEF' ? '' : esc(v || '')}` : y.geld ? 'für Waiver' : y.o && y.o !== y.von ? `${y.j}, von ${esc(y.o)}` : `Draft ${y.j}`;
     return `<span class="trk${y.id ? '' : ' pick'}" style="${farbe(y.zu)};--tv:${esc(bg(y.von) || bg(y.zu))};--f:${i}">${y.id ? spielerBild(y.id, p, y.zu).replace(' loading="lazy"', '') : `<span class="trp">${y.geld ? '$' : y.r}</span>`}<span class="trx"><b>${esc(name)}</b><small>${klein}</small></span></span>`; };
-  const seite = (t, i, inhalt) => `<span class="trs s${i}" style="${farbe(t)}" aria-hidden="true">${window.MOTIVE?.(t, '', jetzt) || ''}<span class="trl"><img src="${esc(gross(t))}" alt=""></span></span>${inhalt}`;
+  const seite = (t, i, inhalt) => `<span class="trs s${i}" style="${farbe(t)}" aria-hidden="true">${window.MOTIVE?.(t, '', jetzt) || ''}<span class="trl"><img src="${esc(gross(t))}" style="scale:${wucht(t)}" alt=""></span></span>${inhalt}`;
   const FUNKEN = Array.from({length: 26}, (_, i) => { const w = i * 2.4, r = 14 + i * 7 % 34; return `<i style="--x:${(Math.cos(w) * r).toFixed(1)}cqw;--y:${(Math.sin(w) * r * .6).toFixed(1)}cqw;--w:${2 + i % 4}px;--d:${1.4 + i % 5 * .3}s"></i>`; }).join('');
   // Mehr als 8 Teile je Team: 7 zeigen, den Rest zaehlen
   const karten = (l, i) => (l.length > 8 ? l.slice(0, 7) : l).map((y, k) => karte(y, i + k)).join('') + (l.length > 8 ? `<span class="trk pick trmehr" style="${farbe(l[0].zu)}"><span class="trx"><b>+ ${l.length - 7} weitere</b></span></span>` : '');

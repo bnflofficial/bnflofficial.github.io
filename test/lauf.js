@@ -21,7 +21,9 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     const src = quelle(t); if (!src) return null; if (pix[src]) return pix[src].c; const p = pix[src] = {c: null}; const b = new Image();
     b.onload = () => { const n = H + 2; let w = b.naturalWidth, h = b.naturalHeight, c = leer(w, h), x = c.getContext('2d'); if (!w) return; x.drawImage(b, 0, 0);
       while (Math.max(w, h) > n * 2) { const d = leer(w = Math.ceil(w / 2), h = Math.ceil(h / 2)); d.getContext('2d').drawImage(c, 0, 0, w, h); c = d; }
-      const f = n / Math.max(w, h), z = leer(n, n); x = z.getContext('2d', {willReadFrequently: true}); x.drawImage(c, (n - w * f) / 2, (n - h * f) / 2, w * f, h * f);
+      // Gleicher Groessenausgleich wie auf der Seite, aber nie ueber den Rand der Kachel hinaus
+      const wucht = /^(BNFL$|img\/|nfl:)/.test(t) ? 1 : +(/--k:([\d.]+)/.exec(logo(t, 90)) || [])[1] || 1; let l = w, r = 0, o = h, u = 0; if (wucht !== 1) { const q = c.getContext('2d').getImageData(0, 0, w, h).data; for (let i = 3; i < q.length; i += 4) if (q[i] > 110) { const X = (i >> 2) % w, Y = (i >> 2) / w | 0; l = Math.min(l, X); r = Math.max(r, X + 1); o = Math.min(o, Y); u = Math.max(u, Y + 1); } }
+      const rand = Math.max(r - l, u - o), f = n / Math.max(w, h) * (rand > 0 ? Math.min(wucht, Math.max(w, h) / rand) : 1), z = leer(n, n); x = z.getContext('2d', {willReadFrequently: true}); x.drawImage(c, (n - w * f) / 2, (n - h * f) / 2, w * f, h * f);
       const D = x.getImageData(0, 0, n, n), a = D.data; for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 110) { a[i + 3] = 0; continue; } const m = (a[i] + a[i + 1] + a[i + 2]) / 3; for (let k = 0; k < 3; k++) a[i + k] = Math.round(Math.max(0, Math.min(255, (m + (a[i + k] - m) * 1.45) * 1.18 + 10)) / 36) * 36; a[i + 3] = 255; }
       x.putImageData(D, 0, 0); p.c = z; bald(); };
     if (/^https:/.test(src)) { b.crossOrigin = 'anonymous'; b.onerror = () => setTimeout(() => { delete pix[src]; bald(); }, 6e4); }  // Logo der NFL gerade nicht da: solange steht das Kuerzel, nach einer Minute noch einmal
