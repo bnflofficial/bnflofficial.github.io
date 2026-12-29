@@ -449,3 +449,7 @@ html{overscroll-behavior-y:contain}
 .pl>li>.bf.bf{align-self:stretch;justify-self:center;position:relative;top:4px;width:78px;height:auto;min-height:0;margin:0 -8px}
 @media(max-width:759px){.pl>li>.bf.bf{width:60px;top:5px}.pl>li{grid-template-columns:32px 46px minmax(0,1fr) 42px 38px 46px}}
 @media(max-width:359px){.pl>li>.bf.bf{width:54px;top:9px;margin:0 -7px}.pl>li{grid-template-columns:29px 40px minmax(0,1fr) 28px 32px 42px}}
+
+/* Mein Team auf der Startseite: nur der Teamname, gross und ohne Logo */
+.mek.mek{grid-template-columns:max-content minmax(0,1fr)}.men.men{min-height:0;padding:0 14px 0 22px}.men.men b{font-size:36px;line-height:1;white-space:nowrap}
+@media(max-width:900px){.mek.mek{grid-template-columns:minmax(0,1fr)}.men.men{padding:12px 14px 9px}.men.men b{font-size:clamp(28px,8.6vw,38px)}}
