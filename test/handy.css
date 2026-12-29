@@ -374,3 +374,12 @@ dialog.sk::backdrop,.pkd::backdrop{opacity:var(--weg,1)}
 #cht{box-sizing:border-box;width:100%;min-height:46px;max-height:132px;padding:11px 14px;border:1px solid #ffffff33;border-radius:23px;resize:none;background:#070b1c80;color:#fff;font:inherit;font-size:16px;line-height:1.35}#cht::placeholder{color:#aab4d4}
 .cht-f button{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--knar,#ffffff40);background:var(--kna,#6d63ff);color:#fff;cursor:pointer}.cht-f button:disabled{opacity:.45;cursor:default}
 #leiste a[href="#chat"] svg path:last-child{stroke-width:2.8}
+/* Auftakt beim Oeffnen: BNFL-Logo springt ein, Licht laeuft darueber, dann fliegt es auf einen zu und gibt die Seite frei */
+#auftakt{position:fixed;z-index:2147483647;inset:0;display:grid;grid-template:100%/100%;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 46%,#1b2550,#0a1022 62%);transition:opacity .42s ease-in;cursor:pointer;touch-action:none}
+#auftakt>*{grid-area:1/1}#auftakt span{position:relative;display:block;width:min(46vw,34vh,270px);aspect-ratio:255/320;opacity:0;transition:transform .42s cubic-bezier(.6,0,.9,.4)}
+#auftakt img{display:block;width:100%;height:100%}#auftakt.los span,#auftakt.weg span{opacity:1}#auftakt.los span{animation:aufein .62s cubic-bezier(.2,1.35,.4,1) backwards}
+#auftakt b{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(img/liga/BNFL.webp) center/100% 100% no-repeat;mask:url(img/liga/BNFL.webp) center/100% 100% no-repeat}
+#auftakt b::after{content:"";position:absolute;inset:-20% 0;background:linear-gradient(100deg,transparent 25%,#ffffffc4 50%,transparent 75%);transform:translateX(-120%)}#auftakt.los b::after{animation:aufglanz .75s .6s ease-in-out both}
+#auftakt i{width:min(120vw,80vh);aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(circle,#4a3cff8c,#ff1f5630 42%,transparent 68%)}#auftakt.los i{animation:auflicht 1.5s .15s ease-out both}
+#auftakt.weg{opacity:0;pointer-events:none}#auftakt.weg span{transform:scale(2.6)}
+@keyframes aufein{from{opacity:0;transform:scale(.35)}}@keyframes aufglanz{to{transform:translateX(120%)}}@keyframes auflicht{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:.75;transform:scale(1.1)}}

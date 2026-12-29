@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-29', 'Startanimation mit BNFL-Logo', '#start'],
     ['2026-12-29', 'Liga-Chat für alle Coaches', '#chat'],
     ['2026-12-29', 'Champions-Banner über den Tabellen jeder Saison', '#saison-2025-tabelle'],
     ['2026-12-29', 'Matchups mit Spielerbildern', '#match'],
