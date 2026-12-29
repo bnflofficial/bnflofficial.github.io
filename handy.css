@@ -308,3 +308,8 @@ html:not(.tasten) :focus,html:not(.tasten) :focus-visible{outline:none!important
 :is(body>header nav a,.unter a,.tcn.tcn a,.menue .mli a,.menue .mja a,.menue .mab):is(:hover,:focus-visible,[aria-expanded=true]){background:#ffffff1f!important;color:#fff}
 :is(body>header nav a,.unter a,.tcn.tcn a,.menue .mli a,.menue .mja a)[aria-current],#leiste#leiste#leiste a[aria-current]{background:var(--kna)!important;border-color:var(--knar)!important;box-shadow:none!important;color:#fff}
 .wahl.wahl :is([aria-current],[aria-pressed=true]),.sgn.sgn [aria-current],.skj button[aria-pressed=true],.rspr button[aria-pressed=true],.knopf.voll{background:var(--kna);border-color:var(--knar);box-shadow:none;color:#fff}
+/* Versatz nach der Tastatur auf iPad und iPhone ausgleichen (leiste.js) */
+html.versetzt :is(body>header,#leiste,#laufband,.mitlauf,.schnee){translate:0 var(--vv,0px)}
+/* Teamkacheln auf dem Tablet: lange Namen mit Abstand zum Rand, Division-Logo oben nicht angeschnitten */
+@media(min-width:641px) and (max-width:1000px){.teams.teams:not(:has(>:nth-child(5)))>a{padding:0 6px 0 90px;font-size:12.5px;letter-spacing:0}.teams.teams:not(:has(>:nth-child(5)))>a .logo{left:-3px;width:78px;height:78px}}
+.lk.lk{padding-left:84px}.lk.lk .logo{top:3px;margin-top:0;width:66px;height:66px;left:8px;-webkit-mask:none;mask:none}
