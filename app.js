@@ -542,7 +542,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
     inhalt = `${teil === 'conf' && confs.length ? cs : teil === 'div' && divs.length ? ds : tabHTML(tab)}${legende(s)}<p class="leise">Farbbalken: ${divs.map(d => `<span class="balken ${d}" style="height:16px;margin-left:8px"></span>${d}`).join(' ')}</p>`;
   }
   const t = TITEL[s], ch = /^(tabelle|conf|div)$/.test(teil) ? champion(s) : '';
-  return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p${ch ? ' hidden' : ''}>${t?.bb ? `${esc(nameIn(t.bb, s))} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(nameIn(t.rs, s))}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
+  return `<section class="band b"><div class="kopf" style="margin:0"><div><h1 id="saisontitel">Saison ${s}</h1><p${ch ? ' hidden' : ''}>${t?.bb ? `${esc(nameIn(t.bb, s))} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(nameIn(t.rs, s))}.` : `${rs.length} Spiele sind angesetzt.`}</p></div></div></section>
   ${ch}<section class="band">${inhalt}</section>
   ${teil === 'tabelle' ? bestmarken(s) : ''}${s >= jetzt && teil === 'tabelle' ? X.fenster(true, s) : ''}`;
 };
@@ -831,7 +831,6 @@ function zeige(behalten) {
 addEventListener('hashchange', () => { MENUE.zu(); if (location.hash !== '#inhalt') zeige(); });
 document.addEventListener('change', e => {
   if (e.target.id === 'draftteam') { DV.team = e.target.value; draftNeu('#draftteam'); }
-  if (e.target.id === 'saisonwahl') location.hash = url('saison', e.target.value, e.target.dataset.teil);
   if (e.target.id === 'da' || e.target.id === 'db') location.hash = url('duell', document.getElementById('da').value, document.getElementById('db').value);
 });
 document.addEventListener('animationend', e => {

@@ -67,7 +67,7 @@ footer{padding-block:10px}footer[hidden]{display:none}
 /* Seitentitel stehen schon im aktiven Reiter: am Handy entfallen sie samt Einleitung */
 .unter+.band.b:not(:has(a,button,select,img,.kopf)){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
 .unter+.band.b.band:has(>.wahl){margin:8px 0 0;width:100%;padding:0;background:none;border:0;box-shadow:none;border-radius:0}.unter+.band.b:has(>.wahl)>:is(h1,p){display:none}.unter+.band.b>.wahl{margin:0!important;padding-inline:10px}
-.unter+.band.b:has(#saisonwahl){margin:8px auto 0;padding:0 2px}.unter+.band.b .kopf{flex-wrap:nowrap}.unter+.band.b .kopf p{font-size:12px;margin:0}.unter+.band.b .kopf h1{margin:0}.unter+.band.b .kopf label{font-size:0;flex:none}
+.unter+.band.b:has(#saisontitel){margin:8px auto 0;padding:0 2px}.unter+.band.b .kopf{flex-wrap:nowrap}.unter+.band.b .kopf p{font-size:12px;margin:0}.unter+.band.b .kopf h1{margin:0}.unter+.band.b .kopf label{font-size:0;flex:none}
 /* Kopffelder mit Teamlogo */
 .held.held{padding:10px!important;min-height:0!important}.held>div{gap:12px!important}.held>div>.logo,.held>div>img,.wkopf img.logo{width:72px!important;height:72px!important;margin:0!important}.held h1{font-size:20px!important;margin:0 0 2px!important}.held p{font-size:12.5px;line-height:1.35;margin:2px 0 0}
 .wteam{margin-top:6px;font-size:12px}.wteam select{padding:4px 28px 4px 10px;min-height:32px;font-size:14px}.wf{gap:6px!important}.wf select,.wf input{padding:6px 9px!important;min-height:36px}
@@ -185,7 +185,7 @@ dialog.sk{width:min(720px,94vw);max-width:none;height:min(780px,88dvh);max-heigh
 @media(min-width:760px){
 .unter+.band.b:not(:has(a,button,select,img,.kopf)),.unter+.tc>.band.b:first-child:not(:has(a,button,select)){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
 .unter+.band.b.band:has(>.wahl){margin-block:10px 0;padding:0;background:none;border:0;box-shadow:none;border-radius:0}.unter+.band.b:has(>.wahl)>:is(h1,p){display:none}.unter+.band.b>.wahl{margin:0}
-.unter+.band.b:has(#saisonwahl){margin-block:10px 0;padding:0 2px}.unter+.band.b .kopf{margin:0}.unter+.band.b .kopf :is(h1,p){margin:0}
+.unter+.band.b:has(#saisontitel){margin-block:10px 0;padding:0 2px}.unter+.band.b .kopf{margin:0}.unter+.band.b .kopf :is(h1,p){margin:0}
 .unter.unter{margin-top:18px}.meinb.meinb{margin-top:16px}.tcn.tcn{margin-block:8px 0}.unter.unter a,.tcn.tcn a,main .wahl :is(a,button),.sgn.sgn button{min-height:36px;padding-block:0;font-size:14px;line-height:1}
 .band.band{margin-block:12px;padding:16px;border-radius:18px}main h1{font-size:30px;margin-block:0 8px}main h2{font-size:22px;margin-top:0}.kopf{gap:6px 14px;margin-bottom:12px;align-items:center}main p{line-height:1.4}
 main select,main .knopf{min-height:38px;font-size:15px;padding-block:4px}footer{padding-block:12px}
