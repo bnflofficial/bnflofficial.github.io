@@ -84,15 +84,17 @@ window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl,
   const melde = (...l) => schlange.push(...l.map(d => ({d, z: Date.now()}))), dran = () => schlange.length && schlange[0].z + wahl.v * 1000 <= Date.now();
   setInterval(() => { if (!wahl.v || document.hidden) return; const s = alterStand(); if (s !== faellig) { faellig = s; baue(); } }, 1000);
   function kopfBlock(x, l) { const c = pixel('BNFL'), a = info ? `Saison ${jetzt}` : `Week ${woche()}`; if (c) x.drawImage(c, l + 2, -1); if (info) { text(x, 'BNFL', l + 34, 3, WEISS, 2); text(x, a, l + 34, 20, GOLD); return 34 + Math.max(breit('BNFL', 2), breit(a)) + 10; } text(x, 'BNFL', l + 34, 3, WEISS); text(x, a, l + 34, 12, GOLD); const lt = live().length ? wahl.v ? `Live +${wahl.v} s` : 'Live' : ''; if (lt) text(x, lt, l + 34, 20, ROT); return 34 + Math.max(breit(a), breit('BNFL'), breit(lt)) + 10; }
+  const FL = g => window.BL.finale(g) && window.BL.bild(g.s), FB = g => FL(g) ? 32 : 0, FR = () => tafeln.some(k => k[0] === matchBlock && FL(k[1])) ? info ? 34 : 60 : 0;  // Logo des Brezel Bowls beim Finale
   function matchBlock(x, l, g) {
-    const p = [pw(g.a), pw(g.b)], z = info ? ['', ''] : [pz(g.a), pz(g.b)], name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : laeuftBei(g) ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', m = Math.max(breit(art(g)), breit(zt) + 8, info ? 0 : 78) + 14, u = info ? null : [zusatz(g.a), zusatz(g.b)], ub = i => u ? Math.max(breit(`Proj ${u[i].pj}`), u[i].lz ? breit(u[i].lz) + 4 + breit(u[i].wer) : 0) + 10 : 0, a = 36 + wb(0) + 6 + ub(0), b = 36 + wb(1) + 6 + ub(1);
+    const p = [pw(g.a), pw(g.b)], z = info ? ['', ''] : [pz(g.a), pz(g.b)], name = [g.na || g.a, g.nb || g.b], wb = i => Math.max(breit(name[i]), breit(z[i], 2), 20), zt = info ? 'VS' : laeuftBei(g) ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', m = Math.max(breit(art(g)), breit(zt) + 8, info ? 0 : 78) + 14 + FB(g), u = info ? null : [zusatz(g.a), zusatz(g.b)], ub = i => u ? Math.max(breit(`Proj ${u[i].pj}`), u[i].lz ? breit(u[i].lz) + 4 + breit(u[i].wer) : 0) + 10 : 0, a = 36 + wb(0) + 6 + ub(0), b = 36 + wb(1) + 6 + ub(1);
     flaeche(x, l, a, g.a); flaeche(x, l + a + m, b, g.b, true); const A = pixel(g.a), B = pixel(g.b); if (A) x.drawImage(A, l + 1, -1); if (B) x.drawImage(B, l + a + m + b - H - 3, -1);
     const vorn = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, y = z[0] ? 2 : 11, re = l + a + m + b - 36;
     text(x, name[0], l + 36, y, WEISS); text(x, z[0], l + 36, 12, vorn(0), 2); text(x, name[1], re - breit(name[1]), y, WEISS); if (z[1]) text(x, z[1], re - breit(z[1], 2), 12, vorn(1), 2);
     if (u) u.forEach((v, i) => { const q = i ? l + a + m + 6 : l + 36 + wb(0) + 10, e = text(x, 'Proj', q, 4, GRAU); text(x, v.pj, e + 4, 4, (v.j ?? 0) >= (u[1 - i].j ?? 0) ? GOLD : WEISS); if (v.lz) text(x, v.wer, text(x, v.lz, q, 16, v.f) + 4, 16, WEISS); });
-    const c = l + a + m / 2, k = farbK(g), w = breit(zt), y1 = info ? 4 : 1, y2 = info ? 16 : 10; if (k) { x.fillStyle = misch(k, .3); x.fillRect(l + a, 0, m, info ? 14 : 9); x.fillStyle = misch(k, .6); x.fillRect(l, 0, 1, H); x.fillRect(l + a + m + b - 1, 0, 1, H); }
+    const c = l + a + (m + FB(g)) / 2, k = farbK(g), w = breit(zt), y1 = info ? 4 : 1, y2 = info ? 16 : 10; if (k) { x.fillStyle = misch(k, .3); x.fillRect(l + a, 0, m, info ? 14 : 9); x.fillStyle = misch(k, .6); x.fillRect(l, 0, 1, H); x.fillRect(l + a + m + b - 1, 0, 1, H); }
+    if (FB(g)) { const f = pixel(FL(g)); if (f) x.drawImage(f, l + a + 4, -1); }
     text(x, art(g), Math.round(c - breit(art(g)) / 2), y1, artF(g)); if (zt === 'LIVE') { x.fillStyle = ROT; x.fillRect(Math.round(c - w / 2) - 4, y2 - 1, w + 8, 9); text(x, zt, Math.round(c - w / 2), y2, WEISS); } else text(x, zt, Math.round(c - w / 2), y2, GRAU);
-    if (u) mitteVS(x, u[0].b, u[1].b, l + a + 7, 20, m - 14);
+    if (u) mitteVS(x, u[0].b, u[1].b, l + a + 7 + FB(g), 20, m - 14 - FB(g));
     return a + m + b;
   }
   const kurzN = n => n.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV)$/, '').split(' ').slice(1).join(' ') || n, wer = d => d.wer.map(kurzN).join(' + ');
@@ -246,7 +248,7 @@ window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl,
   const LU = 5, VSH = 9;  // Luecke zwischen den Matches und Hoehe der Zeile mit dem VS
   function wandMasse() {
     const d = devicePixelRatio || 1, B = Math.round(innerWidth * d), T = Math.round(innerHeight * d), s = getComputedStyle(buehne), [io, ir, iu, il] = ['Top', 'Right', 'Bottom', 'Left'].map(k => (parseFloat(s['padding' + k]) || 0) * d), n = Math.max(1, tafeln.length);
-    const tb = Math.max(104, ...tafeln.filter(k => k[0] === matchBlock).flatMap(([, g]) => info ? [g.na || g.a, g.nb || g.b].map(t => 40 + breit(t)) : [g.a, g.b].map((t, i) => 40 + Math.max(breit(i ? g.nb || t : g.na || t), wandBreit(t, 2))))), th = info || !tafeln.some(k => k[0] === matchBlock) ? 67 : 104, tick = tickLang ? H + 2 : 0; let best = null;
+    const tb = FR() + Math.max(104, ...tafeln.filter(k => k[0] === matchBlock).flatMap(([, g]) => info ? [g.na || g.a, g.nb || g.b].map(t => 40 + breit(t)) : [g.a, g.b].map((t, i) => 40 + Math.max(breit(i ? g.nb || t : g.na || t), wandBreit(t, 2))))), th = info || !tafeln.some(k => k[0] === matchBlock) ? 67 : 104, tick = tickLang ? H + 2 : 0; let best = null;
     for (let c = 1; c <= 6; c++) for (let r = 1; r <= 8; r++) { const p = Math.min((B - il - ir) / (c * tb + LU * (c - 1)), (T - io - iu) / (r * th + LU * (r - 1) + tick)), note = p * Math.min(1, c * r / n) ** .6 - (c * r > n ? .001 * (c * r - n) : 0); if ((c * r === 1 || p >= 2.3 * d) && (!best || note > best.note)) best = {c, r, p, note}; }
     const p = Math.max(2, Math.floor(best.p)), b = Math.ceil(B / p), h = Math.ceil(T / p), l = Math.ceil(il / p), o = Math.ceil(io / p);
     const r = Math.min(best.r, n); wp = {c: Math.min(best.c, Math.ceil(n / r)), r, b, h, l, o, w: Math.floor((B - ir) / p) - l, t: Math.floor((T - iu) / p) - o - tick}; P = p; fein = 1; spalten = b;
@@ -257,8 +259,8 @@ window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl,
   // Alle Matches der Wand sehen gleich aus: Name und Punkte nebeneinander nur, wenn das bei jedem Team passt
   let art1 = {n: 1, z: 0, status: false};
   function wandArt(b, h) {
-    const l = tafeln.filter(k => k[0] === matchBlock).map(k => k[1]), t = l.flatMap(g => [[g.na || g.a, info ? '' : pz(g.a)], [g.nb || g.b, info ? '' : pz(g.b)]]), geht = (n, z) => t.every(([a, p]) => breit(a, n) + (p ? breit(p, z) + 8 : 0) <= b - 38), u = Math.floor((h - 11 - (info ? 0 : VSH)) / 2);
-    if (!info) { const p = [[2, 3], [1, 3], [2, 2]].find(([n, z]) => 7 * n + 7 * z + 14 <= u && t.every(([a]) => breit(a, n) <= b - 38) && l.every(g => [g.a, g.b].every(t => wandBreit(t, z) <= b - 38))) || [1, 2]; art1 = {n: p[0], z: p[1], status: l.every(g => breit(art(g)) + breit('Zwischenstand') + 12 <= b)}; return; }
+    const l = tafeln.filter(k => k[0] === matchBlock).map(k => k[1]), t = l.flatMap(g => [[g.na || g.a, info ? '' : pz(g.a)], [g.nb || g.b, info ? '' : pz(g.b)]]), geht = (n, z) => t.every(([a, p]) => breit(a, n) + (p ? breit(p, z) + 8 : 0) <= b - 38 - FR()), u = Math.floor((h - 11 - (info ? 0 : VSH)) / 2);
+    if (!info) { const p = [[2, 3], [1, 3], [2, 2]].find(([n, z]) => 7 * n + 7 * z + 14 <= u && t.every(([a]) => breit(a, n) <= b - 38 - FR()) && l.every(g => [g.a, g.b].every(t => wandBreit(t, z) <= b - 38 - FR()))) || [1, 2]; art1 = {n: p[0], z: p[1], status: l.every(g => breit(art(g)) + breit('Zwischenstand') + 12 <= b)}; return; }
     const [n, z] = [[2, 3], [1, 3], [2, 2], [1, 2]].find(([n, z]) => (z < 3 || u >= 30) && geht(n, z)) || [1, 0]; art1 = {n, z, status: l.every(g => breit(art(g)) + breit('Zwischenstand') + 12 <= b)};
   }
   function wandZeile(x, t, name, z, f, l, o, b, h) {  // eine Teamzeile: Logo, Name, Punkte
@@ -272,11 +274,13 @@ window.LAUFBAND = ({typFarbe, O, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bowl,
     else { text(x, name, i, m + 2, WEISS); text(x, z, i, m + 12, f, 2); }
   }
   function wandMatch(x, g, l, o, b, h) {
+    const bx = l + b - 34 - (info || !FL(g) ? 0 : Math.max(breit('Proj'), ...[g.a, g.b].map(t => breit(zusatz(t).pj))) + 3);  // Platz fuer das Logo des Brezel Bowls
     const p = [pw(g.a), pw(g.b)], z = info ? ['', ''] : [pz(g.a), pz(g.b)], lv = !info && laeuftBei(g), zt = info ? '' : lv ? 'LIVE' : plan?.length && plan.every(y => y.st === 'post') ? 'Vorläufig' : 'Zwischenstand', f = i => (p[i] ?? 0) >= (p[1 - i] ?? 0) ? GOLD : WEISS, vs = info ? 0 : VSH, u = Math.floor((h - 11 - vs) / 2), k = farbK(g);
     const rand = lv ? breit(zt) + 12 : 4, a = breit(art(g)) + rand <= b ? art(g) : art(g).split(' ').pop(); x.fillStyle = k ? misch(k, .3) : '#17182a'; x.fillRect(l, o, b, 11); text(x, a, l + 3, o + 2, artF(g));
     if (lv) { x.fillStyle = ROT; x.fillRect(l + b - breit(zt) - 8, o, breit(zt) + 8, 11); text(x, zt, l + b - breit(zt) - 4, o + 2, WEISS); } else if (art1.status) text(x, zt, l + b - breit(zt) - 3, o + 2, GRAU);
-    wandZeile(x, g.a, g.na || g.a, z[0], f(0), l, o + 11, b, u); wandZeile(x, g.b, g.nb || g.b, z[1], f(1), l, o + 11 + u + vs, b, h - 11 - u - vs); if (vs) { x.fillStyle = '#0d0e1a'; x.fillRect(l, o + 11 + u, b, vs); mitteVS(x, zusatz(g.a).b, zusatz(g.b).b, l + 4, o + 12 + u, b - 8); }
+    wandZeile(x, g.a, g.na || g.a, z[0], f(0), l, o + 11, b, u); wandZeile(x, g.b, g.nb || g.b, z[1], f(1), l, o + 11 + u + vs, b, h - 11 - u - vs); if (vs) { x.fillStyle = '#0d0e1a'; x.fillRect(l, o + 11 + u, b, vs); mitteVS(x, zusatz(g.a).b, zusatz(g.b).b, l + 4, o + 12 + u, (FL(g) ? bx - l - 4 : b) - 8); }
     x.fillStyle = k ? misch(k, .5) : '#2a2d48'; x.fillRect(l, o + 11, 1, h - 11); x.fillRect(l + b - 1, o + 11, 1, h - 11); x.fillRect(l, o + h - 1, b, 1);
+    const bb = FL(g) && pixel(FL(g)); if (bb) x.drawImage(bb, bx, o + 11 + Math.round((h - 11 - 30) / 2));
   }
   const umbruch = (t, b) => t.split(' ').reduce((l, w) => { const z = l.length ? `${l[l.length - 1]} ${w}` : w; if (l.length && breit(z) > b) l.push(w); else l.splice(-1, 1, z); return l; }, []);
   function wandInfo(x, zeilen, bildT, farbe, l, o, b, h) {  // Termin, Titel, NFL-Spiel oder Touchdown: Logo oben, Zeilen darunter

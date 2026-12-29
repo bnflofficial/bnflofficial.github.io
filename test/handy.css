@@ -292,3 +292,13 @@ body>header>#home+#suche{margin-left:0}
 #qalt[hidden]{display:none}
 /* Auswahlrahmen nur bei Bedienung mit der Tastatur (Klasse tasten aus leiste.js), nie beim Tippen oder Klicken */
 html:not(.tasten) :focus,html:not(.tasten) :focus-visible{outline:none!important}
+/* Finale: Logo des Brezel Bowls an jedem Match (BL in app.js) */
+.bfin{object-fit:contain;max-width:none;min-height:0;pointer-events:none;filter:drop-shadow(0 0 1px #ffffff80) drop-shadow(0 2px 6px #000c)}
+.inm:has(.bfin){position:relative}.inm>small .bfin{position:absolute;z-index:2;left:50%;top:calc(50% - 14px);translate:-50% -50%;width:84px;height:80px}
+.mwk a>.bfin,.nwm>.bfin{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;width:44px;height:42px}
+.mwk a:has(>.bfin),.nwm:has(>.bfin){position:relative}.nwm>.bfin{width:84px;height:80px}
+.st-ls:has(a:only-child){display:none}
+.wod nav b{display:flex;align-items:center;gap:7px}.wod nav b .bfin{position:static;width:36px;height:32px;margin:-6px 0;opacity:1}
+.mbn>small.mitbowl{width:auto;padding:0;background:none;border:0;text-shadow:0 1px 4px #000,0 0 3px #000}.mbn>small.mitbowl .bfin{display:block;width:62px;height:58px;margin:0 auto 1px}
+.meinb .mm>small:has(.bfin){display:flex;align-items:center;gap:7px}.meinb .mm .bfin{width:34px;height:30px;margin:-5px 0}
+@media(max-width:759px){.inm>small .bfin{top:calc(50% - 11px);width:70px;height:66px}.nwm>.bfin{width:66px;height:62px}.mbn>small.mitbowl .bfin{width:50px;height:46px}}

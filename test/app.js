@@ -134,7 +134,11 @@ function typen(g) {
   const po = g.typ === 'DO' ? 'DRAFTOFFS' : g.typ !== 'PO' ? '' : g.w === 17 ? 'BNFL' : g.w === 16 && DIV[g.s]?.[g.a]?.c || 'PLAYOFFS';
   return [...(po ? [po] : []), ...(g.tag || '').split(' ').filter(x => TAG[x])];
 }
-const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' && g.bb ? `<img class="bbl" src="img/bowls3d/${g.s}.webp" alt="Logo ${bowl(g.s)}" loading="lazy" onerror="this.onerror=null;this.className='';this.src='img/neon/BNFL.webp'">` : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.webp" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
+// Finale der Saison: ueberall, wo dieses Match steht, gehoert das Logo des Brezel Bowls dazu, auch schon vor dem Anpfiff. Kommt automatisch ueber Saison und Week 17
+// Neue Ansichten mit Matches holen es sich mit BL.logo(g); bei allen anderen Matches kommt nichts zurueck. Fehlt das Logo einer Saison noch, steht dort das der BNFL
+const BL = window.BL = {finale: g => !!g && (!!g.bb || g.typ === 'PO' && g.w === 17), bild: s => `img/bowls3d/${s}.webp`,
+  img: (s, k) => `<img class="${k}" src="${BL.bild(s)}" alt="Logo ${bowl(s)}" onerror="this.onerror=null;this.src='img/neon/BNFL.webp'">`, logo: (g, k = 'bfin') => BL.finale(g) ? BL.img(g.s, k) : ''};
+const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' ? BL.img(g.s, 'bbl') : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.webp" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
 const ton = g => (l => l.length ? `;--t1:${TON[l[0]][0]};--t2:${l[1] ? TON[l[1]][0] : TON[l[0]][1] || TON[l[0]][0]}` : '')(typen(g));
 // Team of the Week aus daten.js: 10 Spieler je Woche seit 2021, Schlüssel "Saison|Woche"
 const TW = {}; D.totw.forEach(([pos, t, n, p, w, s, lila]) => (TW[s + '|' + w] ??= []).push({pos, t, n, p, w, s, lila}));
@@ -451,7 +455,7 @@ const infos = () => {
   const paar = (g, gross) => {
     const seite = (t, p, o) => `<span class="mwt${!g.offen && p < o ? ' v' : ''}" style="${farbe(t, gz(g))}">${logo(t, 110, gz(g))}<i>${esc(nameIn(t, gz(g)))}</i>${g.offen ? liveB(g, t) : `<b>${pkt(p, g.s)}</b>`}</span>`;
     const c = DIV[g.s]?.[g.a]?.c, was = g.typ === 'PO' ? g.w === 16 && c ? `${c} Championship` : runde(g.s, g.w, g.typ) : pickText(g) || (g.tag || '').split(' ').filter(x => TAG[x]).map(x => TAG[x]).join(', ');
-    return `<a class="inm${gross ? ' gross' : ''}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${seite(g.a, g.pa, g.pb)}${seite(g.b, g.pb, g.pa)}<small>${esc(was)}${g.offen ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : '<span class="chip live">Endstand</span>'}</small></a>`; };
+    return `<a class="inm${gross ? ' gross' : ''}" href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}">${seite(g.a, g.pa, g.pb)}${seite(g.b, g.pb, g.pa)}<small>${BL.logo(g)}${esc(was)}${g.offen ? `<span class="chip live" data-livechip="${g.w}" hidden></span>` : '<span class="chip live">Endstand</span>'}</small></a>`; };
   const feld = (l, vorn) => `<div class="ing${l.length - vorn.length > 4 && vorn.length ? ' drei' : ''}">${vorn.map(g => paar(g, true)).join('')}${l.filter(g => !vorn.includes(g)).map(g => paar(g)).join('')}</div>`;
   const wichtig = l => { const po = l.filter(g => g.typ === 'PO'); return (po.length ? po : l.filter(g => g.tag)).slice(0, 2); };
   const l = [...G, ...O].filter(g => g.s === jetzt && g.w === woche), w = woche, po = l.some(g => g.typ === 'PO');
@@ -701,7 +705,7 @@ const MENUE = (() => {
   // Direkt im Balken: alle Matches der Week mit Punkten, das eigene zuerst. Ein Klick zeigt beide Aufstellungen
   const wochenfeld = () => { const ich = window.Cloud?.wer?.team, l = [...O, ...G].filter(g => g.s === jetzt && g.w === woche), mein = g => g.a === ich || g.b === ich; l.sort((a, b) => mein(b) - mein(a));
     const seite = (g, t, p, o) => `<span class="mwt${!g.offen && p < o ? ' v' : ''}" style="${farbe(t, gz(g))}">${logo(t, 90, gz(g))}<i>${esc(T[t]?.aktiv ? t : nameIn(t, g.s))}</i>${g.offen ? liveB(g, t) : `<b>${pkt(p, g.s)}</b>`}</span>`;
-    return `<p class="mwh">Week ${woche}<small>Tippe auf ein Match für beide Aufstellungen</small></p><div class="mwk">${l.map(g => `<a href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}" ${mein(g) ? 'class="mein"' : ''}>${seite(g, g.a, g.pa, g.pb)}${seite(g, g.b, g.pb, g.pa)}</a>`).join('')}</div><div class="mli">${jahrPunkte(jetzt).slice(1).map(([, h, n]) => `<a href="${h}">${n}</a>`).join('')}</div><div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => `<a href="${url('saison', s, 'tabelle')}">${s}</a>`).join('')}</div>`; };
+    return `<p class="mwh">Week ${woche}<small>Tippe auf ein Match für beide Aufstellungen</small></p><div class="mwk">${l.map(g => `<a href="${url('duell', g.a, g.b)}" data-m="${mkey(g)}" ${mein(g) ? 'class="mein"' : ''}>${seite(g, g.a, g.pa, g.pb)}${seite(g, g.b, g.pb, g.pa)}${BL.logo(g)}</a>`).join('')}</div><div class="mli">${jahrPunkte(jetzt).slice(1).map(([, h, n]) => `<a href="${h}">${n}</a>`).join('')}</div><div class="mja" role="group" aria-label="Alle Saisons">${saisons.map(s => `<a href="${url('saison', s, 'tabelle')}">${s}</a>`).join('')}</div>`; };
   // Am Teamlogo: alles zum eigenen Team, darunter getrennt die Einstellungen und das Abmelden
   const werfeld = () => {
     const w = Cloud.wer, t = w.team, hier = location.hash, li = (h, n) => `<a href="${h}" ${h === hier ? 'aria-current="page"' : ''}>${n}</a>`;

@@ -6,7 +6,7 @@ window.MEIN = ({X, TC, G, O, jetzt, woche, esc, url, logo, farbe, nameIn, liveB,
   const feld = (h, klein, gross, stufe = '', extra = '') => `<a href="${h}" class="${stufe}" ${extra}><small>${klein}</small><b>${gross}</b></a>`;
   function match(t) {
     const g = [...O, ...G].find(g => g.s === jetzt && g.w === woche && (g.a === t || g.b === t)); if (!g) return ''; const o = g.a === t ? g.b : g.a;
-    return feld('#match', `Week ${woche} gegen`, `${esc(nameIn(o, jetzt))}<i class="mev">${liveB(g, t)}<span>:</span>${liveB(g, o)}</i>`, 'mm');
+    return feld('#match', `${window.BL.logo(g)}Week ${woche} gegen`, `${esc(nameIn(o, jetzt))}<i class="mev">${liveB(g, t)}<span>:</span>${liveB(g, o)}</i>`, 'mm');
   }
   function aufstellung(t) {
     const k = window.AUFCHECK?.kurz(t); if (!k) return feld('#aufstellung', 'Aufstellung', '…'); if (k.aus) return '';
