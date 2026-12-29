@@ -453,3 +453,10 @@ html{overscroll-behavior-y:contain}
 
 /* Solange die Bildschirmtastatur offen ist, treten Menueleiste und LED-Anzeige zurueck (leiste.js) */
 .tastatur :is(#leiste,#laufband:not(.oben)){visibility:hidden!important;pointer-events:none}
+
+/* LED-Anzeige ganz oben ueber dem Kopf (ledspitze) oder ganz unten unter dem Menue (ledboden) */
+html.ledspitze{--st:0px;--ledrand:env(safe-area-inset-top,0px)}html.ledboden{--sa:0px;--ledrand:max(0px,env(safe-area-inset-bottom,0px) - 12px)}
+.ledspitze #laufband{inset:0 0 auto;box-sizing:border-box;padding:var(--ledrand) 0 0;border-width:0 0 2px;border-radius:0}
+.ledspitze body>header{top:var(--band,0px);margin-top:var(--band,0px)}.ledspitze main{padding-top:2px}.ledspitze .lichter{translate:none}
+.ledboden #laufband:not(.oben){bottom:0;box-sizing:border-box;padding:0 0 var(--ledrand);border-width:2px 0 0;box-shadow:none}.ledboden #laufband .lbt{align-self:center}
+html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18px 0 0;border-top-color:#ffffff3d}

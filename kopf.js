@@ -7,7 +7,7 @@
   const text = h => [...h.childNodes].map(n => n.nodeType === 1 && !n.offsetHeight ? '' : n.textContent.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ');
   function male() {
     plan = 0;
-    const kr = kopf.getBoundingClientRect(), led = document.querySelector('#laufband.oben:not([hidden])')?.getBoundingClientRect(), oben = (led || kr).bottom + (kopf.querySelector('.lichter')?.offsetHeight ? 13 : 0), lr = {l: kr.left, r: kr.right};
+    const kr = kopf.getBoundingClientRect(), led = document.querySelector('#laufband.oben:not([hidden],.spitze)')?.getBoundingClientRect(), oben = (led || kr).bottom + (kopf.querySelector('.lichter')?.offsetHeight ? 13 : 0), lr = {l: kr.left, r: kr.right};
     const zellen = []; tasten = []; let hoch = 0; const start = oben;
     const zelle = (el, x, z, inhalt, art, stil, fest) => { const l = Math.max(x.left, z.left), r = Math.min(x.right, z.right); if (r - l < 4) return; const k = el.querySelector('button') || (el.matches('button') ? el : null); if (k) tasten.push(k);
       zellen.push({fest, h: `<span class="${art}" ${k ? `data-k="${tasten.length - 1}"` : ''} style="left:${Math.round(l - lr.l)}px;width:${Math.round(r - l)}px;${stil}"><i style="left:${Math.round(x.left - l)}px;width:${Math.round(x.width)}px">${inhalt}</i></span>`}); };
