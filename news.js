@@ -3,6 +3,8 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-29', 'Liga-Chat für alle Coaches', '#chat'],
+    ['2026-12-29', 'Champions-Banner über den Tabellen jeder Saison', '#saison-2025-tabelle'],
     ['2026-12-29', 'Matchups mit Spielerbildern', '#match'],
     ['2026-12-29', 'Saison wechseln: Jahr unten links lang drücken oder dort noch einmal antippen', '#match'],
     ['2026-12-29', 'Spieler der Woche: die Besten aller BNFL-Teams mit Player of the Week', '#start'],

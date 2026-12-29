@@ -483,6 +483,14 @@ S.draft = s => {
   s = +s; const js = X.vorschau ? [X.vorschau, ...draftJahre] : draftJahre; if (!js.includes(s)) s = draftJahre[0];
   return `<section class="band b"><h1>Draft</h1><p>Alle Picks der Liga seit ${draftJahre[draftJahre.length - 1]}, Runde für Runde.</p><nav class="wahl" aria-label="Jahr" style="margin-top:18px">${js.map(x => `<a href="${url('draft', x)}" ${x === s ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav></section><section class="band dband">${s === X.vorschau ? X.draftVorschau(s) : draft(s)}</section>`;
 };
+// Banner ueber den Tabellen: der Champion der Saison mit Konfetti in Teamfarben. Steht der Sieger noch nicht fest, zeigt es das Finale
+function champion(s) {
+  const b = TITEL[s]?.bb, g = [...G, ...O].find(x => x.s === s && BL.finale(x)); if (!b && (!g || s > jetzt)) return '';
+  const o = g && (g.a === b ? g.b : g.a), z = gz({s, w: 17}), ziel = g ? url('match', s, g.w, b || g.a) : url('saison', s, 'playoffs'), F = ['#ffd977', '#fff', 'var(--tb)', 'var(--tf)'];
+  if (!b) return `<a class="chp offen" href="${ziel}" style="${farbe(g.a, z)};--tz:${esc(bg(g.b, z))}"><span class="chl">${logo(g.a, 300, z)}</span><span class="chl r">${logo(g.b, 300, z)}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Finale ${s}</small><b><span>${esc(nameIn(g.a, z))}</span><span>${esc(nameIn(g.b, z))}</span></b></span></a>`;
+  const konf = Array.from({length: 22}, (_, i) => `<i style="left:${(i * 37 + 5) % 98}%;--v:${(i * 53 % 34) / 10}s;--d:${3 + i * 29 % 20 / 10}s;--w:${(i % 2 ? 1 : -1) * (14 + i * 17 % 30)}px;background:${F[i % 4]}"></i>`).join('');
+  return `<a class="chp" href="${ziel}" style="${farbe(b, z)}" aria-label="${esc(nameIn(b, z))}, Champion ${s}"><span class="chl r">${logo(b, 300, z)}</span><span class="chk" aria-hidden="true">${konf}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
+}
 S.saison = (s, teil = 'tabelle', arg) => {
   s = +s || jetzt; if (!saisons.includes(s)) s = jetzt;
   const alle = [...G, ...O].filter(g => g.s === s), rs = alle.filter(g => g.typ === 'RS'), tab = tabS(s);
@@ -514,9 +522,9 @@ S.saison = (s, teil = 'tabelle', arg) => {
     const cs = `<div class="g2">${confs.map(c => block(c, `${c === 'AFC' ? 'Altenriet' : 'Brezel'} Football Conference`)).join('')}</div>`, ds = `<div class="g2">${[...confs.flatMap(inConf), ...rest].map(d => block(d, d)).join('')}</div>`;
     inhalt = `${teil === 'conf' && confs.length ? cs : teil === 'div' && divs.length ? ds : tabHTML(tab)}${legende(s)}<p class="leise">Farbbalken: ${divs.map(d => `<span class="balken ${d}" style="height:16px;margin-left:8px"></span>${d}`).join(' ')}</p>`;
   }
-  const t = TITEL[s];
-  return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p>${t?.bb ? `${esc(nameIn(t.bb, s))} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(nameIn(t.rs, s))}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
-  <section class="band">${inhalt}</section>
+  const t = TITEL[s], ch = /^(tabelle|conf|div)$/.test(teil) ? champion(s) : '';
+  return `<section class="band b"><div class="kopf" style="margin:0"><div><h1>Saison ${s}</h1><p${ch ? ' hidden' : ''}>${t?.bb ? `${esc(nameIn(t.bb, s))} gewinnen ${bowl(s)}.` : t?.rs && G.some(g => g.s === s) ? `Regular-Season-Champion: ${esc(nameIn(t.rs, s))}.` : `${rs.length} Spiele sind angesetzt.`}</p></div><label>Saison <select id="saisonwahl" data-teil="${esc(teil)}">${saisons.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></section>
+  ${ch}<section class="band">${inhalt}</section>
   ${teil === 'tabelle' ? bestmarken(s) : ''}${s >= jetzt && teil === 'tabelle' ? X.fenster(true, s) : ''}`;
 };
 
@@ -835,6 +843,7 @@ window.THEMA?.spiele([...G, ...O]); window.THEMA?.beiWechsel((neu, alt) => { if 
 window.WI = window.WISSEN({D, G, O, T, SL, LIVE, TITEL, jetzt, bowl, zahl, nameIn, sp, url});
 window.LB = window.LAUFBAND({WI, typFarbe: g => TON[typen(g)[0]]?.[0], O, G, DIV, LIVE, NF, jetzt, bg: t => bg(t, tz7(jetzt)), logo: (t, px) => logo(t, px, tz7(jetzt)), sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
 window.PR = window.PRESSE({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zahl, pkt, vorher, LIVE, TC, NF, zeige: b => zeige(b)});
+window.CHT = window.CHAT({S, esc, logo, farbe, nameIn, jetzt, zeige: b => zeige(b)});
 window.MP = window.MELDER({jetzt, O, G, X});
 window.NLG = window.NFLLIGA({SL, NFLF, jetzt, esc, url, logo, farbe, sp, spielerBild, PR, nflLogo: NF.nflLogo, zeige: b => zeige(b)});
 window.SU = window.SUCHE({SL, G, O, T, D, TITEL, RETRO, ANZEIGE, datei, jetzt, saisons, woche, url, esc, logo, farbe, sp, posi, bowl, X, TC, NF});

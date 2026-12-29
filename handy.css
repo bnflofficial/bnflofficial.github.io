@@ -339,3 +339,35 @@ html.versetzt :is(body>header,#leiste,#laufband,.mitlauf,.schnee){translate:0 va
 @media(max-width:374px){.st-b .st-m>.bf.pn~.st-n>b::after{display:none}}
 /* Handy: Stehen Punkte und Projektion nebeneinander, faellt beim Starter das Teamkuerzel weg (Trikot zeigt es), auf der Bank die Projektion */
 @media(max-width:759px){.st-b .st-m.start:has(>.st-w>[data-pkt]+small)>.st-n>small,.st-b .st-m.bank>.st-w>[data-pkt]+small,.st-b .st-m.ir>.st-w>[data-pkt]+small{display:none!important}.st-b .st-m>.st-w{grid-column:auto}}
+/* Fenster nach unten wegwischen: Griff oben, Hintergrund hellt mit auf */
+dialog.sk::backdrop,.pkd::backdrop{opacity:var(--weg,1)}
+@media(pointer:coarse){.skb::before{content:"";position:absolute;z-index:3;top:7px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:#ffffff80;pointer-events:none}.skp,.sko{overscroll-behavior:contain}}
+/* Champion der Saison ueber den Tabellen */
+.chp{position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;min-height:112px;margin:12px 8px;padding:8px 14px;box-sizing:border-box;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(100deg,color-mix(in srgb,var(--tb) 34%,#0b1022),color-mix(in srgb,var(--tb) 72%,#0b1022));box-shadow:inset 0 0 0 1.5px #ffd97780}
+.chp::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff3d 50%,transparent 60%) no-repeat;background-size:240% 100%;background-position:130% 0;animation:chglanz 5.5s 1s ease-in-out infinite}
+@keyframes chglanz{0%{background-position:130% 0}38%,100%{background-position:-40% 0}}
+.chl{position:absolute;z-index:-2;top:50%;left:-26px;width:190px;height:190px;margin-top:-88px;opacity:.5;-webkit-mask:linear-gradient(90deg,#000 45%,transparent);mask:linear-gradient(90deg,#000 45%,transparent)}.chl.r{left:auto;right:-26px;-webkit-mask-image:linear-gradient(270deg,#000 45%,transparent);mask-image:linear-gradient(270deg,#000 45%,transparent)}.chl .logo{width:100%;height:100%;object-fit:contain}
+.chp:not(.offen) .chl{opacity:.8;animation:chlogo .9s cubic-bezier(.2,.9,.3,1) backwards}@keyframes chlogo{from{opacity:0;transform:translateX(70px) scale(1.25)}}
+.chb{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 3px 8px #000a);animation:chein .8s cubic-bezier(.2,1.4,.4,1) backwards,chschweb 4s .8s ease-in-out infinite}
+@keyframes chein{from{opacity:0;transform:scale(.3) rotate(-20deg)}}@keyframes chschweb{50%{transform:translateY(-4px) scale(1.03)}}
+.cht0{display:grid;gap:3px;min-width:0;text-shadow:0 1px 5px #000c;animation:chtext .6s .25s ease-out backwards}@keyframes chtext{from{opacity:0;transform:translateX(-18px)}}
+.cht0 small{font-size:14px;line-height:1.1;color:#ffd977}.cht0 b{font-size:clamp(25px,7.4vw,44px);line-height:1}.cht0 em{font-style:normal;font-size:13.5px;line-height:1.25}.cht0 em span{display:block;font-size:12.5px;color:#e3e9f8}
+.chk{position:absolute;z-index:-1;inset:0;overflow:hidden}.chk i{position:absolute;top:-14px;width:6px;height:11px;border-radius:1.5px;opacity:0;animation:chfall var(--d) var(--v) linear 4}
+@keyframes chfall{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translate(var(--w),190px) rotate(560deg) rotateX(420deg)}}
+.chp.offen{grid-template-columns:1fr;justify-items:center;gap:0;min-height:124px;text-align:center;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 62%,#0b1022),#0b1022 50%,color-mix(in srgb,var(--tz) 62%,#0b1022))}.offen .chb{width:72px;height:72px}.offen .cht0{width:100%}.offen .cht0 b{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:clamp(19px,5.4vw,32px)}
+@media(min-width:760px){.chp{margin:12px max(8px,calc(50% - 620px));min-height:150px;padding:10px 26px;gap:26px}.chb{width:128px;height:128px}.chl{width:290px;height:290px;margin-top:-135px}.cht0 small{font-size:18px}.cht0 em{font-size:17px}.cht0 em span{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.chp *,.chp::after{animation:none!important}}
+/* Liga-Chat */
+.cht{position:fixed;z-index:2;left:max(8px,50vw - 460px);right:max(8px,50vw - 460px);bottom:calc(var(--tabs) + 6px);display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--d2,#111a38) 93%,transparent);border:1px solid #ffffff26}
+.mitband:not(.bandoben) .cht{bottom:calc(var(--band,0px) + var(--tabs) + 6px)}.tippt #leiste,.tippt #laufband,.tippt .lichter{display:none!important}
+#chl{margin:0;padding:10px 10px 12px;list-style:none;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;outline-offset:-3px}#chl>:first-child{margin-top:auto}
+.cht-t{align-self:center;margin:12px 0 6px;padding:3px 12px;border-radius:12px;background:#ffffff17;font-size:12.5px;line-height:1.4;color:#d5def4}.cht-i{align-self:center;margin:auto 0;padding:14px;text-align:center;font-size:15px;color:#d5def4}
+.cht-m{display:grid;grid-template-columns:38px minmax(0,1fr);gap:7px;align-items:end;margin-top:10px;max-width:86%;align-self:flex-start}.cht-m.folgt{margin-top:3px}.cht-l .logo{display:block;width:38px;height:38px;object-fit:contain}
+.cht-b{justify-self:start;position:relative;min-width:0;padding:7px 11px 6px;border-radius:14px 14px 14px 4px;background:color-mix(in srgb,var(--tb) 26%,#26314f);box-shadow:inset 3px 0 0 var(--tb)}.cht-b[data-chm]{cursor:pointer}
+.cht-b b{display:block;margin-bottom:2px;font-size:13px;line-height:1.2;color:#ffd977}.cht-b p{margin:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.cht-b a{color:#a9c8ff}.cht-b small{display:block;margin-top:2px;font-size:11.5px;line-height:1.1;text-align:right;color:#c9d3ee}
+.cht-m.ich{grid-template-columns:minmax(0,1fr);align-self:flex-end}.ich .cht-b{justify-self:end;border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--tb) 46%,#2a3557);box-shadow:none}
+.cht-b button{display:block;width:100%;min-height:38px;margin-top:6px;padding:0 14px;border:1px solid #ff9aa8;border-radius:10px;background:#d81f4138;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+.cht-f{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:end;gap:7px;margin:0;padding:8px;border-top:1px solid #ffffff1f;background:#ffffff0a}.cht-f #chf,.cht-f small{grid-column:1/-1;margin:0;font-size:13px;line-height:1.3;color:#ffb3bf}.cht-f small{color:#c9d3ee}.cht-f #chf:empty,.cht-f small:empty{display:none}
+#cht{box-sizing:border-box;width:100%;min-height:46px;max-height:132px;padding:11px 14px;border:1px solid #ffffff33;border-radius:23px;resize:none;background:#070b1c80;color:#fff;font:inherit;font-size:16px;line-height:1.35}#cht::placeholder{color:#aab4d4}
+.cht-f button{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--knar,#ffffff40);background:var(--kna,#6d63ff);color:#fff;cursor:pointer}.cht-f button:disabled{opacity:.45;cursor:default}
+#leiste a[href="#chat"] svg path:last-child{stroke-width:2.8}

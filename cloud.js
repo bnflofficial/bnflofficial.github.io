@@ -47,6 +47,7 @@ window.Cloud = (() => {
     sitzung = {...sitzung, marke: r.id_token, erneuern: r.refresh_token, bis: Date.now() + r.expires_in * 1000}; merke('bnfl-sitzung', sitzung); return sitzung.marke;
   };
   const kopf = async () => { const m = await marke(); return m ? {Authorization: `Bearer ${m}`} : {}; };
+  C.marke = marke; C.uid = () => sitzung?.uid;
   const wert = v => v == null ? {nullValue: null} : v instanceof Date ? {timestampValue: v.toISOString()} : {stringValue: String(v)};
   const aus = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, 'timestampValue' in v ? Date.parse(v.timestampValue) : v.stringValue ?? null])), name = d => decodeURIComponent(d.name.split('/').pop());
   const dok = async (pfad, mit) => { try { return aus(await hole(`${FS}/${pfad}?key=${schluessel}`, {headers: mit ? await kopf() : {}, cache: 'no-store'})); } catch (e) { if (e.art === 404) return null; throw e; } };
