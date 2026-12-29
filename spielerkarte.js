@@ -16,16 +16,16 @@ window.SPIELERKARTE = H => {
 
   // Spalten im Game Log: Name, Wert, ab hier gelb, ab hier gruen, Nachkommastellen, 1 = weniger ist besser
   const f = k => s => s[k] || 0, je = (a, b) => s => s[b] ? (s[a] || 0) / s[b] : 0;
-  const FANGEN = ['Fangen', [['TAR', f('rec_tgt'), 5, 8], ['REC', f('rec'), 4, 6], ['YDS', f('rec_yd'), 45, 75], ['TD', f('rec_td'), 1, 1], ['Y/T', je('rec_yd', 'rec_tgt'), 6, 9, 1], ['Y/C', je('rec_yd', 'rec'), 9, 13, 1]]];
-  const LAUFEN = ['Laufen', [['ATT', f('rush_att'), 10, 16], ['YDS', f('rush_yd'), 45, 75], ['TD', f('rush_td'), 1, 1], ['Y/A', je('rush_yd', 'rush_att'), 3.8, 4.8, 1]]];
-  const PASSEN = ['Passen', [['CMP', f('pass_cmp'), 18, 24], ['ATT', f('pass_att'), 28, 36], ['YDS', f('pass_yd'), 200, 270], ['TD', f('pass_td'), 1, 2], ['INT', f('pass_int'), 1, 0, 0, 1]]];
+  const FANGEN = ['Receiving', [['TAR', f('rec_tgt'), 5, 8], ['REC', f('rec'), 4, 6], ['YDS', f('rec_yd'), 45, 75], ['TD', f('rec_td'), 1, 1], ['Y/T', je('rec_yd', 'rec_tgt'), 6, 9, 1], ['Y/C', je('rec_yd', 'rec'), 9, 13, 1]]];
+  const LAUFEN = ['Rushing', [['ATT', f('rush_att'), 10, 16], ['YDS', f('rush_yd'), 45, 75], ['TD', f('rush_td'), 1, 1], ['Y/A', je('rush_yd', 'rush_att'), 3.8, 4.8, 1]]];
+  const PASSEN = ['Passing', [['CMP', f('pass_cmp'), 18, 24], ['ATT', f('pass_att'), 28, 36], ['YDS', f('pass_yd'), 200, 270], ['TD', f('pass_td'), 1, 2], ['INT', f('pass_int'), 1, 0, 0, 1]]];
   const SPALTEN = {QB: [PASSEN, LAUFEN], RB: [LAUFEN, FANGEN], WR: [FANGEN, LAUFEN], TE: [FANGEN],
-    K: [['Kicken', [['FG', f('fgm'), 1, 2], ['FGA', f('fga'), 1, 2], ['40+', s => (s.fgm_40_49 || 0) + (s.fgm_50p || (s.fgm_50_59 || 0) + (s.fgm_60p || 0)), 1, 2], ['LNG', f('fgm_lng'), 40, 50], ['XP', f('xpm'), 2, 3]]]],
+    K: [['Kicking', [['FG', f('fgm'), 1, 2], ['FGA', f('fga'), 1, 2], ['40+', s => (s.fgm_40_49 || 0) + (s.fgm_50p || (s.fgm_50_59 || 0) + (s.fgm_60p || 0)), 1, 2], ['LNG', f('fgm_lng'), 40, 50], ['XP', f('xpm'), 2, 3]]]],
     DEF: [['Defense', [['PA', f('pts_allow'), 23, 16, 0, 1], ['YA', f('yds_allow'), 350, 290, 0, 1], ['SACK', f('sack'), 2, 4], ['INT', f('int'), 1, 2], ['FR', f('fum_rec'), 1, 2], ['TD', s => (s.def_td || 0) + (s.def_st_td || 0), 1, 1]]]],
     DL: [['Defense', [['TKL', f('idp_tkl'), 3, 5], ['SACK', f('idp_sack'), .5, 1, 1], ['TFL', f('idp_tkl_loss'), 1, 2], ['QBH', f('idp_qb_hit'), 1, 2], ['FF', f('idp_ff'), 1, 1]]]]};
   const ton = (v, g, h, um) => um ? v <= h ? 'sg2' : v <= g ? 'sg1' : 'sg0' : v >= h ? 'sg2' : v >= g ? 'sg1' : 'sg0';
   function tabelle(x, j, t, l) { const [st, pr] = l;
-    const saison = H.M().statS, runs = Object.values(st).filter(y => y?.stats?.gp), gr = (SPALTEN[x.p] || []).filter(([n]) => !(n === 'Laufen' && x.p === 'WR') || runs.some(y => y.stats.rush_att)), snap = x.p !== 'DEF' && x.p !== 'K', rang = x.p !== 'DL' && x.p !== 'DEF';
+    const saison = H.M().statS, runs = Object.values(st).filter(y => y?.stats?.gp), gr = (SPALTEN[x.p] || []).filter(([n]) => !(n === 'Rushing' && x.p === 'WR') || runs.some(y => y.stats.rush_att)), snap = x.p !== 'DEF' && x.p !== 'K', rang = x.p !== 'DL' && x.p !== 'DEF';
     const kopf = [['Fantasy', 1 + snap + rang], ...gr.map(([n, l]) => [n, l.length])], namen = ['PKT', ...(snap ? ['SNP%'] : []), ...(rang ? ['RANG'] : [])], n = namen.length + gr.reduce((q, g) => q + g[1].length, 0), c = (v, k = '', a = '') => `<td class="${k}"${a}>${v}</td>`;
     const zeilen = Array.from({length: 18}, (_, i) => i + 1).map(w => {
       const y = st[w]?.stats?.gp ? st[w] : null, s = y?.stats, geg = gegner(x, w, l), kl = w === 18 ? ' class="aus"' : '';
@@ -53,7 +53,7 @@ window.SPIELERKARTE = H => {
   return i => {
     const M = H.M(), x = M.P[i], t = H.besitzer(i), d = document.createElement('dialog'), def = x.p === 'DEF', teile = x.n.split(' '), nach = def ? teile.pop() : teile.slice(1).join(' ') || teile[0], vorn = def ? teile.join(' ') : teile.length > 1 ? teile[0] : '', nfl = def ? '' : SL.spieler[x.v]?.[0]?.split(' ').pop() || '', s0 = M.statS;
     d.className = 'sk'; d.setAttribute('aria-label', x.n); let jahr = s0;
-    const kach = [['Punkte', zahl(x.pts, 1)], ['Schnitt', x.gp ? zahl(x.pts / x.gp, 1) : '–'], ['Punkte-Rang', x.gp ? `${x.p} ${x.r}` : '–'], ['Ranking', H.wz(x.W), 'gold'], ['Platz', x.kr < 9999 ? x.kr : '–', 'gold'], ...(H.diff(i) !== null ? [['Vorwoche', H.pfeil(i) || '±0']] : []), ...(x.g1 ? [[`Schnitt ${M.stand.s - 1}`, zahl(x.p1 / x.g1, 1)]] : []), ...(x.g2 ? [[`Schnitt ${M.stand.s - 2}`, zahl(x.p2 / x.g2, 1)]] : []), ...(H.skill(x) && x.a ? [['Zukunft', `${zahl(H.zukunft(x.p, x.a) * 100, 0)} %`]] : [])];
+    const kach = [['Punkte', zahl(x.pts, 1)], ['Schnitt', x.gp ? zahl(x.pts / x.gp, 1) : '–'], ['Punkte-Rang', x.gp ? `${x.p} ${x.r}` : '–'], ['Ranking', H.wz(x.W), 'gold'], ['Platz', x.kr < 9999 ? x.kr : '–', 'gold'], ...(H.diff(i) !== null ? [['Zur Vorwoche', H.pfeil(i) || '±0', 'gold']] : []), ...(x.g1 ? [[`Schnitt ${M.stand.s - 1}`, zahl(x.p1 / x.g1, 1)]] : []), ...(x.g2 ? [[`Schnitt ${M.stand.s - 2}`, zahl(x.p2 / x.g2, 1)]] : []), ...(H.skill(x) && x.a ? [['Zukunft', `${zahl(H.zukunft(x.p, x.a) * 100, 0)} %`]] : [])];
     const stats = Object.entries(H.NAMEN).filter(([k]) => x.s[k]).map(([k, n]) => `<div><dt>${n}</dt><dd>${zahl(x.s[k], x.s[k] % 1 ? 1 : 0)}</dd></div>`).join(''), tabs = TABS.filter(([k]) => !(def && k === 'news'));
     d.innerHTML = `<div class="pfe skb" style="${H.rand(t)}"><div class="skk">${H.gzl(t)}${A.spielerBild(i, x.p, t, true)}
       <div class="skr"><p class="ski">${t ? `<a data-tczu="1" href="${url('team', t)}">${esc(t)}</a>` : '<span>Freier Spieler</span>'}${M.rks[i] ? '<i>RKS möglich</i>' : ''}${H.verl(x)}</p><h2><small>${esc(vorn)}</small>${esc(nach)}</h2><dl data-person>${x.a ? `<div><dt>Alter</dt><dd>${Math.floor(x.a)}</dd></div>` : ''}</dl></div>

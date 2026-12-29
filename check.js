@@ -4,7 +4,7 @@
 window.CHECK = ({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige}) => {
   const PLATZ = FAN.PLATZ, ENDE = 17, NF = window.NF, liga = SL?.liga?.[jetzt], lager = {}, V = {};  // V: Woche -> {z, p: {Spieler: Status}}
   // Status von Sleeper: [Text, Stufe]. Stufe 2 = spielt nicht, 1 = unsicher
-  const VERL = {Out: ['Fällt aus', 2], IR: ['Verletztenliste', 2], PUP: ['Verletztenliste', 2], DNR: ['Fällt aus', 2], COV: ['Fällt aus', 2], NA: ['Nicht verfügbar', 2], Sus: ['Gesperrt', 2], Doubtful: ['Einsatz sehr fraglich', 2], Questionable: ['Einsatz fraglich', 1]};
+  const VERL = {Out: ['Fällt aus', 2], IR: ['Injured Reserve', 2], PUP: ['Injured Reserve', 2], DNR: ['Fällt aus', 2], COV: ['Fällt aus', 2], NA: ['Nicht verfügbar', 2], Sus: ['Gesperrt', 2], Doubtful: ['Einsatz sehr fraglich', 2], Questionable: ['Einsatz fraglich', 1]};
   const hole = u => fetch(u).then(r => { if (!r.ok) throw r.status; return r.json(); }), nr = t => Object.entries(SL?.roster?.[jetzt] || {}).find(x => x[1] === t)?.[0], ich = () => window.Cloud?.wer?.rolle === 'coach' ? Cloud.wer.team : '';
   const hier = () => /^#aufstellung(-|$)/.test(location.hash), neu = () => { if (hier()) zeige(true); else window.MEINS?.neu(); }; let probe = false;
   // Aufstellung gilt eine Minute, Verletzungen zehn Minuten. Schlaegt ein Abruf fehl, bleibt der alte Stand stehen

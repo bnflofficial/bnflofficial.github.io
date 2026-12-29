@@ -3,6 +3,8 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-29', 'Typische Football-Begriffe wie Catch und Rush bleiben Englisch', '#news'],
+    ['2026-12-29', 'Ranking der Spieler mit Veränderung zur Vorwoche', '#waiver'],
     ['2026-12-29', 'Seite nach unten ziehen, um neu zu laden', '#start'],
     ['2026-12-29', 'Player of the Week als eigenes Banner', '#start'],
     ['2026-12-29', 'Gewonnene Trophäen in den Teamkacheln', '#teams'],

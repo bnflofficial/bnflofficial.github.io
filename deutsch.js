@@ -12,34 +12,34 @@ window.DEUTSCH = (() => {
   const SPIEL = new RegExp(`^,? ?(?:in|during) (?:${T}(?: (night|afternoon|evening))?'s|the [A-Z0-9][\\w. ]*?'s?|[A-Z][\\w. ]*?'s?) (\\d+)-(\\d+) (overtime )?(win|victory|loss|defeat|tie|draw) (?:over|to|against|versus|vs\\.?|with|at) (the )?([A-Z0-9][\\w. ]*?)(?: on ${T}(?: (night|afternoon|evening))?)?\\.`);
   function spiel(s) {
     const m = SPIEL.exec(s); if (!m) return null; const verl = /loss|defeat/.test(m[6]), tag = m[1] || m[9], nacht = (m[2] || m[10]) === 'night', gegner = m[8].trim();
-    return {rest: s.slice(m[0].length).trim(), text: `${tag ? `${TAG[tag]}${nacht ? 'abend' : ''}: ` : ''}${verl ? `${m[4]}:${m[3]}` : `${m[3]}:${m[4]}`}${/tie|draw/.test(m[6]) ? '-Unentschieden' : verl ? '-Niederlage' : '-Sieg'}${m[5] ? ' nach Verlängerung' : ''} gegen ${m[7] ? 'die ' : ''}${gegner}.`};
+    return {rest: s.slice(m[0].length).trim(), text: `${tag ? `${TAG[tag]}${nacht ? 'abend' : ''}: ` : ''}${verl ? `${m[4]}:${m[3]}` : `${m[3]}:${m[4]}`}${/tie|draw/.test(m[6]) ? '-Unentschieden' : verl ? '-Niederlage' : '-Sieg'}${m[5] ? ' nach Overtime' : ''} gegen ${m[7] ? 'die ' : ''}${gegner}.`};
   }
   const FANG = '(?:caught|gathered in|secured|brought in|hauled in|reeled in|corralled|catching|securing|bringing in|hauling in)', R = s => new RegExp('^(?:' + s.replace(/#/g, `(${Z})`) + ')', 'i'), yds = n => `${zahl(n)} Yard${zahl(n) === 1 ? '' : 's'}`;
   // Bausteine eines Spielberichts: [Muster, Uebersetzung]
   const BAU = [
-    [R('(?:rushed|rushing|added|adding|gained|had|logged|with) (?:# (?:carries|carry|rushes|rush|rushing attempts?)) for # (?:rushing )?yards?'), m => `${mz(zahl(m[1]), 'Lauf', 'Läufe')} für ${yds(m[2])}`],
-    [R('(?:churned out|added|adding) # (?:rushing |scoreless )?yards? on (?:(his (?:only|lone|sole))|(?:his )?#) (?:carries|carry|rushing attempts?|rush(?:es)?)'), m => `${mz(m[2] ? 1 : zahl(m[3]), 'Lauf', 'Läufe')} für ${yds(m[1])}`],
-    [R('(?:(?:did not|didn\'t) catch any of (?:his )?#|failed to catch (either) of (?:his )?(?:two )?) ?targets'), m => `kein Fang bei ${m[2] ? 2 : zahl(m[1])} Targets`],
+    [R('(?:rushed|rushing|added|adding|gained|had|logged|with) (?:# (?:carries|carry|rushes|rush|rushing attempts?)) for # (?:rushing )?yards?'), m => `${mz(zahl(m[1]), 'Rush', 'Rushes')} für ${yds(m[2])}`],
+    [R('(?:churned out|added|adding) # (?:rushing |scoreless )?yards? on (?:(his (?:only|lone|sole))|(?:his )?#) (?:carries|carry|rushing attempts?|rush(?:es)?)'), m => `${mz(m[2] ? 1 : zahl(m[3]), 'Rush', 'Rushes')} für ${yds(m[1])}`],
+    [R('(?:(?:did not|didn\'t) catch any of (?:his )?#|failed to catch (either) of (?:his )?(?:two )?) ?targets'), m => `kein Catch bei ${m[2] ? 2 : zahl(m[1])} Targets`],
     [R('(?:did not|didn\'t) (?:garner|earn) (?:any targets|a target)'), () => 'keine Targets'],
     [R('went (\\d+)-for-(\\d+) on field[- ]goal (?:attempts|tries)'), m => `${m[1]} von ${m[2]} Field Goals`],
-    [R('(?:completed|completing|connected on) # of (?:his )?# (?:passes|pass attempts|passing attempts|attempts)(?: for # yards?)?'), m => `${zahl(m[1])} von ${zahl(m[2])} Pässen angebracht${m[3] ? ` für ${yds(m[3])}` : ''}`],
-    [R('(?:rushed|rushing|carried the ball|carrying the ball|ran) (?:(once|twice)|# times) for # yards?'), m => { const n = m[1] ? {once: 1, twice: 2}[m[1].toLowerCase()] : zahl(m[2]); return `${mz(n, 'Lauf', 'Läufe')} für ${yds(m[3])}`; }],
-    [R('(?:rushed|rushing|ran|gained|had|gaining) (?:for )?# (?:rushing )?yards? on (?:his )?# (?:carries|carry|rushing attempts|attempts|rushes)'), m => `${mz(zahl(m[2]), 'Lauf', 'Läufe')} für ${yds(m[1])}`],
-    [R(`${FANG} (?:(both|all #)(?: of)?(?: his)?(?: #)? targets|(his (?:only|lone|sole) target)|# of (?:his )?# targets) for (?:# yards?|an? (\\d+)-yard touchdown)`), m => { const n = m[4] ? 1 : m[1] ? /both/i.test(m[1]) ? 2 : zahl(m[2]) : zahl(m[5]), v = m[4] || m[1] ? n : zahl(m[6]); return `${n} von ${mz(v, 'Target', 'Targets')} gefangen für ${m[8] ? `${m[8]} Yards und 1 Touchdown` : yds(m[7])}`; }],
-    [R(`${FANG} # pass(?:es)? for # yards?`), m => `${mz(zahl(m[1]), 'Fang', 'Fänge')} für ${yds(m[2])}`],
-    [R('failed to (?:catch|haul in|bring in|secure) (?:(either)|(his (?:only|lone|sole) target)|(?:any|all)(?: of his #)?)(?: of his targets| of his two targets| targets?)?'), m => `kein Fang${m[1] ? ' bei 2 Targets' : m[2] ? ' bei 1 Target' : m[3] ? ` bei ${zahl(m[3])} Targets` : ''}`],
-    [R('(?:did not|didn\'t) (?:log|draw|see|receive|record|have|get) (?:any targets or touches|a target or (?:a )?touch)'), () => 'keine Targets und keine Ballkontakte'],
+    [R('(?:completed|completing|connected on) # of (?:his )?# (?:passes|pass attempts|passing attempts|attempts)(?: for # yards?)?'), m => `${mz(zahl(m[1]), 'Completion', 'Completions')} bei ${mz(zahl(m[2]), 'Pass', 'Pässen')}${m[3] ? ` für ${yds(m[3])}` : ''}`],
+    [R('(?:rushed|rushing|carried the ball|carrying the ball|ran) (?:(once|twice)|# times) for # yards?'), m => { const n = m[1] ? {once: 1, twice: 2}[m[1].toLowerCase()] : zahl(m[2]); return `${mz(n, 'Rush', 'Rushes')} für ${yds(m[3])}`; }],
+    [R('(?:rushed|rushing|ran|gained|had|gaining) (?:for )?# (?:rushing )?yards? on (?:his )?# (?:carries|carry|rushing attempts|attempts|rushes)'), m => `${mz(zahl(m[2]), 'Rush', 'Rushes')} für ${yds(m[1])}`],
+    [R(`${FANG} (?:(both|all #)(?: of)?(?: his)?(?: #)? targets|(his (?:only|lone|sole) target)|# of (?:his )?# targets) for (?:# yards?|an? (\\d+)-yard touchdown)`), m => { const n = m[4] ? 1 : m[1] ? /both/i.test(m[1]) ? 2 : zahl(m[2]) : zahl(m[5]), v = m[4] || m[1] ? n : zahl(m[6]); return `${mz(n, 'Catch', 'Catches')} bei ${mz(v, 'Target', 'Targets')} für ${m[8] ? `${m[8]} Yards und 1 Touchdown` : yds(m[7])}`; }],
+    [R(`${FANG} # pass(?:es)? for # yards?`), m => `${mz(zahl(m[1]), 'Catch', 'Catches')} für ${yds(m[2])}`],
+    [R('failed to (?:catch|haul in|bring in|secure) (?:(either)|(his (?:only|lone|sole) target)|(?:any|all)(?: of his #)?)(?: of his targets| of his two targets| targets?)?'), m => `kein Catch${m[1] ? ' bei 2 Targets' : m[2] ? ' bei 1 Target' : m[3] ? ` bei ${zahl(m[3])} Targets` : ''}`],
+    [R('(?:did not|didn\'t) (?:log|draw|see|receive|record|have|get) (?:any targets or touches|a target or (?:a )?touch)'), () => 'keine Targets und keine Touches'],
     [R('(?:did not|didn\'t) (?:log|draw|see|receive|record|have) (?:any targets|a target)'), () => 'keine Targets'],
     [R('was not targeted|wasn\'t targeted'), () => 'keine Targets'],
     [R('(?:made|converted|hit|making|converting|connected on|nailed) (?:(both|all #)(?: of)?(?: his)?|(his (?:only|lone|sole))|# of (?:his )?#) field[- ]goals?(?: attempts?| tries| try)?'), m => { const n = m[3] ? 1 : m[1] ? /both/i.test(m[1]) ? 2 : zahl(m[2]) : zahl(m[4]); return `${n} von ${mz(m[3] || m[1] ? n : zahl(m[5]), 'Field Goal', 'Field Goals')}`; }],
     [R('missed (?:his (?:only|lone|sole)|#) field[- ]goal(?:s| attempts?| tries| try)?'), m => mz(m[1] ? zahl(m[1]) : 1, 'Field Goal verschossen', 'Field Goals verschossen')],
-    [R('(?:went (\\d+)-for-(\\d+) on|(?:made |converted )?(?:(both|all #)(?: of)?(?: his)?|(his (?:only|lone|sole))|# of (?:his )?#|#)) (?:PATs?|extra[- ]points?(?: attempts?| tries| try)?)(?: attempts?| tries)?'), m => { const [n, v] = m[1] ? [+m[1], +m[2]] : m[3] ? [/both/i.test(m[3]) ? 2 : zahl(m[4])] : m[5] ? [1] : m[6] ? [zahl(m[6]), zahl(m[7])] : [zahl(m[8])]; return `${n} von ${mz(v ?? n, 'Extrapunkt', 'Extrapunkten')}`; }],
+    [R('(?:went (\\d+)-for-(\\d+) on|(?:made |converted )?(?:(both|all #)(?: of)?(?: his)?|(his (?:only|lone|sole))|# of (?:his )?#|#)) (?:PATs?|extra[- ]points?(?: attempts?| tries| try)?)(?: attempts?| tries)?'), m => { const [n, v] = m[1] ? [+m[1], +m[2]] : m[3] ? [/both/i.test(m[3]) ? 2 : zahl(m[4])] : m[5] ? [1] : m[6] ? [zahl(m[6]), zahl(m[7])] : [zahl(m[8])]; return `${n} von ${mz(v ?? n, 'Extra Point', 'Extra Points')}`; }],
     [R('(?:lost|losing) (?:his |her )?# fumbles?'), m => `${mz(zahl(m[1]), 'Fumble', 'Fumbles')} verloren`], [R('# (?:lost fumbles?|fumbles? lost)'), m => `${mz(zahl(m[1]), 'Fumble', 'Fumbles')} verloren`],
     [R('(?:returned|returning) # (punts?|kickoffs?|kicks?) for # yards?'), m => `${mz(zahl(m[1]), /punt/.test(m[2]) ? 'Punt-Return' : 'Kick-Return', /punt/.test(m[2]) ? 'Punt-Returns' : 'Kick-Returns')} für ${yds(m[3])}`],
     [R('(?:recorded|tallied|logged|posted|registered|finished with|totaled) # (?:total )?tackles?(?: \\(# solo\\))?'), m => `${mz(zahl(m[1]), 'Tackle', 'Tackles')}${m[2] ? ` (${zahl(m[2])} solo)` : ''}`],
-    [R('(?:including |scored )?# (passing |rushing |receiving )?(?:touchdowns?|scores?)(?: passes)?'), m => mz(zahl(m[1]), 'Touchdown', 'Touchdowns') + ({passing: ' geworfen', rushing: ' erlaufen', receiving: ' gefangen'}[(m[2] || '').trim()] || '')],
+    [R('(?:including |scored )?# (passing |rushing |receiving )?(?:touchdowns?|scores?)(?: passes)?'), m => { const a = {passing: 'Passing ', rushing: 'Rushing ', receiving: 'Receiving '}[(m[2] || '').trim().toLowerCase()] || ''; return mz(zahl(m[1]), `${a}Touchdown`, `${a}Touchdowns`); }],
     [R('no touchdowns? (?:or|and no) interceptions?'), () => 'keine Touchdowns, keine Interceptions'], [R('(?:threw )?# interceptions?'), m => mz(zahl(m[1]), 'Interception', 'Interceptions')],
-    [R('# sacks?'), m => mz(zahl(m[1]), 'Sack', 'Sacks')], [R('# (?:pass(?:es)? defensed|pass breakups?|passes defended)'), m => mz(zahl(m[1]), 'Pass verteidigt', 'Pässe verteidigt')]];
+    [R('# sacks?'), m => mz(zahl(m[1]), 'Sack', 'Sacks')], [R('# (?:pass(?:es)? defensed|pass breakups?|passes defended)'), m => mz(zahl(m[1]), 'Pass Defended', 'Passes Defended')]];
   BAU.unshift(BAU.splice(BAU.findIndex(b => b[0].source.includes('no touchdowns?')), 1)[0]);
   const BINDE = /^(?:,? (?:and|while|but|with|as well as|plus|to go with)(?: also)?(?: his)? |, | )/i;
   function bausteine(s) {  // -> {l, rest}: so viele Bausteine wie moeglich vom Anfang an
@@ -66,7 +66,7 @@ window.DEUTSCH = (() => {
     let m = new RegExp(`^(?:was|is|remained) (?:listed as )?an? (limited|full) participant (?:in|at) ${T}'s (?:practice|walkthrough|session)`).exec(s) || new RegExp(`^(practiced (?:in full|fully)|(?:did not|didn't) (?:practice|participate in practice)|was absent from practice|was limited (?:in|at) practice)(?: on)? ${T}`).exec(s);
     m ||= new RegExp(`^(did not participate|didn't participate|was absent|was a non-participant|was limited)(?: in| from| at) ${T}'s practice`).exec(s);
     if (m) { const e = ende(s.slice(m[0].length)); return e && `${wer} hat am ${TAG[m[2]]} ${/limited/.test(m[1]) ? 'eingeschränkt' : /full/.test(m[1]) ? 'voll' : 'nicht'} trainiert${e}`; }
-    m = /^(?:has been|was|is being) placed on (?:the )?injured reserve/.exec(s); if (m) { const e = ende(s.slice(m[0].length)); return e && `${wer} steht jetzt auf der Verletztenliste${e}`; }
+    m = /^(?:has been|was|is being) placed on (?:the )?injured reserve/.exec(s); if (m) { const e = ende(s.slice(m[0].length)); return e && `${wer} steht jetzt auf der Injured-Reserve-Liste${e}`; }
     for (const [r, f] of LAGE) {
       m = r.exec(s); if (!m) continue; let rest = s.slice(m[0].length); const z = WANN.exec(rest); if (!z) return null; rest = rest.slice(z[0].length); const woche = / after missing practice all week/.exec(rest); if (woche?.index === 0) rest = rest.slice(woche[0].length); const e = ende(rest); if (!e) return null;
       const t = `${z[1] ? `am ${TAG[z[1]]}${z[2] === 'night' ? 'abend' : ''}` : `in Week ${z[3]}`}${z[6] ? `${z[4] === 'in' ? ' in ' : ' gegen '}${z[5] ? 'die ' : ''}${z[6]}` : ''}`; return `${wer} ${f(m).replace('{}', t)}${woche?.index === 0 ? ', hat die ganze Woche nicht trainiert' : ''}${e}`;
@@ -82,10 +82,15 @@ window.DEUTSCH = (() => {
     const j = await fetch(`https://api.mymemory.translated.net/get?langpair=en%7Cde&q=${encodeURIComponent(q)}`, {referrerPolicy: 'no-referrer', credentials: 'omit'}).then(r => { if (r.status === 429) return {quotaFinished: true}; if (!r.ok) throw r.status; return r.json(); });
     if (j.quotaFinished || +j.responseStatus === 429 || /MYMEMORY WARNING/i.test(j.responseData?.translatedText || '')) { merke(PAUSE, Date.now() + 2 * 36e5); return null; }
     const t = roh((j.matches || []).find(m => /^MT/.test(m['created-by'] || ''))?.translation || (j.responseData?.match >= .85 && j.responseData.translatedText) || '').trim(); if (!t || +j.responseStatus !== 200) return null;
-    da.set(en, t); while (da.size > 400) da.delete(da.keys().next().value); merke(MERK, [...da]); return t;
+    da.set(en, t); while (da.size > 400) da.delete(da.keys().next().value); merke(MERK, [...da]); return begriffe(t, en);
   }
   const naechste = () => { while (laufen < 3 && wartet.length) { const [en, ok] = wartet.shift(); laufen++; dienst(en).catch(() => null).then(t => { laufen--; offen.delete(en); ok(t); naechste(); }); } };
-  const sofort = en => { if (da.has(en)) return da.get(en); const t = regel(en); if (t) da.set(en, t); return t; };
+  // Typische Football-Begriffe bleiben auch im Deutschen Englisch: Catch, Rush, Target ... Der Dienst uebersetzt sie mit, hier kommen sie zurueck
+  const FB = [[/\bF[aä]nge?n?\b/g, (w) => /ä/.test(w) ? 'Catches' : 'Catch'], [/\bLaufversuche?n?\b/g, w => /versuch$/.test(w) ? 'Rush' : 'Rushes'], [/\bL[aä]ufen? für\b/g, 'Rushes für'], [/\b(\d+|einen|einem|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn) (Lauf|Läufen?)\b/g, (w, n, l) => `${n} ${l === 'Lauf' ? 'Rush' : 'Rushes'}`], [/\bLauf-?[Yy]ards\b/g, 'Rushing Yards'], [/\b(?:Fang|Empfangs)-?[Yy]ards\b/g, 'Receiving Yards'], [/\bPass-?[Yy]ards\b/g, 'Passing Yards'], [/\bLauf-?[Tt]ouchdown(s?)\b/g, 'Rushing Touchdown$1'], [/\b(?:Fang|Empfangs)-?[Tt]ouchdown(s?)\b/g, 'Receiving Touchdown$1'], [/\bPass-?[Tt]ouchdown(s?)\b/g, 'Passing Touchdown$1'],
+    [/\bVerletztenliste\b/g, 'Injured Reserve'], [/\bExtrapunkt(?:e|en)?\b/g, w => w === 'Extrapunkt' ? 'Extra Point' : 'Extra Points'], [/\bFeldtore?n?\b/g, w => w === 'Feldtor' ? 'Field Goal' : 'Field Goals'], [/\b(?:in der|nach) Verlängerung\b/g, w => /^in/.test(w) ? 'in Overtime' : 'nach Overtime'], [/\bBallverluste?n?\b/g, w => w === 'Ballverlust' ? 'Turnover' : 'Turnovers'], [/\bBallkontakte?n?\b/g, w => w === 'Ballkontakt' ? 'Touch' : 'Touches'], [/\bPassversuche?n?\b/g, w => w === 'Passversuch' ? 'Pass Attempt' : 'Pass Attempts'], [/\bWoche (?=\d)/g, 'Week ']];
+  const ZIEL = [[/\b(\S+) von (\S+) (?:Pässen|Zielen|Anspielen|Pass Attempts)/g, '$1 von $2 Targets'], [/\b(\S+ )?angespielten (?:Pässen|Bällen)/g, '$1Targets'], [/\bPass Attempts\b/g, 'Targets'], [/\bPass Attempt\b/g, 'Target'], [/\bkeinen Target\b/g, 'kein Target']];
+  const begriffe = (t, en) => { if (!t) return t; for (const [a, b] of FB) t = t.replace(a, b); if (/\btarget/i.test(en) && !/\bpass(?:es|ing)\b/i.test(en)) for (const [a, b] of ZIEL) t = t.replace(a, b); return t; };
+  const fertig = new Map(), sofort = en => { if (fertig.has(en)) return fertig.get(en); const t = regel(en) || (da.has(en) ? begriffe(da.get(en), en) : null); if (t) fertig.set(en, t); return t; };
   const text = en => { if (sprache === 'en') return Promise.resolve(en); const t = sofort(en); if (t) return Promise.resolve(t); if (!offen.has(en)) offen.set(en, new Promise(ok => { wartet.push([en, ok]); naechste(); })); return offen.get(en).then(t => t || en); };
 
   // ---------- Anzeige: erst wenn eine Meldung zu sehen ist, wird sie uebersetzt. Das spart Anfragen
@@ -101,5 +106,5 @@ window.DEUTSCH = (() => {
     document.querySelectorAll('.rep').forEach(x => { const en = x.dataset.rep, t = sprache === 'de' ? sofort(en) : en; if (t) setze(x, t, sprache === 'de' ? 'de' : 'en'); else x.classList.add('wart'); }); suche();
   });
   const hinweis = () => sprache === 'de' ? 'Automatisch übersetzt. Im Zweifel gilt das Original auf Englisch.' : 'Originaltext auf Englisch.';
-  return {zeig, text, knopf, hinweis, regel, get sprache() { return sprache; }};
+  return {zeig, text, knopf, hinweis, regel, begriffe, get sprache() { return sprache; }};
 })();

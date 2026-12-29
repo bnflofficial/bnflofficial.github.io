@@ -435,3 +435,9 @@ html{overscroll-behavior-y:contain}
 #zieh.los::before{background:conic-gradient(#ffd977 .28turn,#ffffff2e 0);animation:dreht .8s linear infinite}
 @media(prefers-reduced-motion:reduce){#zieh img{transform:none;animation:none!important}#zieh.los::before{animation-duration:2s}}
 @media print{#zieh{display:none}}
+
+/* Ranking: Veraenderung zur Vorwoche */
+.tcpf.tcpf{color:#b9c6e8}.tcpf.tcpf.gut{color:#7eeab5}.tcpf.tcpf.schlecht{color:#ff9fae}.tcpf>span[aria-hidden]{margin-right:3px;font-size:.78em;vertical-align:.08em}
+.plw.rk small .tcpf{display:block;font-size:12.5px;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums}
+.rkw+.tcpf{display:inline;margin-left:5px;font-size:.86em}
+@media(max-width:759px){.plw.rk small .tcpf{font-size:11.5px}.rkw+.tcpf{margin-left:4px}}
