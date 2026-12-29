@@ -219,7 +219,7 @@ window.TRADE = A => {
   const spieler = window.SPIELERKARTE({A, M: () => M, besitzer, naechst, gzl, rand, verl, wz, pfeil, diff, skill, zukunft, klemme, NAMEN});
 
   // ---------- Seite und Bedienung
-  const AN = window.ANGEBOTE({...A, TEAMS, V, wz, wert, geladen: () => !!M, sp: i => SL.spieler[i] || [M?.P[i]?.n || i, M?.P[i]?.p || '', M?.P[i]?.v || ''], stufe: (a, b, ga, gb) => { const d = bilanz(ga, gb).d; return stufeVon(Math.abs(d), d > 0 ? a : b); }});
+  const AN = !window.ANGEBOTE ? {knopf: () => '', start: () => '', vergiss() {}, seite: () => ''} : window.ANGEBOTE({...A, TEAMS, V, wz, wert, geladen: () => !!M, sp: i => SL.spieler[i] || [M?.P[i]?.n || i, M?.P[i]?.p || '', M?.P[i]?.v || ''], stufe: (a, b, ga, gb) => { const d = bilanz(ga, gb).d; return stufeVon(Math.abs(d), d > 0 ? a : b); }});
   S.trade = (ansicht = '') => {
     const an = ansicht === 'angebote' ? ansicht : '', h = `<h1 class="nur">${{'': 'Trade', angebote: 'Trade-Angebote'}[an]}</h1>`;
     if (!SL?.liga) return h + '<section class="band"><p>Die Daten von Sleeper fehlen gerade.</p></section>'; lade();

@@ -1430,7 +1430,7 @@ span[data-psp]{cursor:pointer}span[data-psp]:hover>b,.kader span[data-psp]:hover
 @media(max-width:640px){.unter:has(a:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.unter:has(a:nth-child(5):last-child) a{grid-column:span 2}.unter:has(a:nth-child(5):last-child) a:nth-child(n+4){grid-column:span 3}}
 
 /* ---------- Ein Knopf-Look fuer alles: Hauptmenue, Reiter, Aufklappmenue und Knoepfe sehen aus wie "Aufstellung" im Kopfbalken */
-:root{--kn:linear-gradient(#ffffff2e,#ffffff12);--knr:#ffffff45;--knl:inset 0 1px 0 #ffffff38}
+:root{--kn:linear-gradient(#ffffff0f,#ffffff0f);--knr:#ffffff1f;--knl:none;--kna:color-mix(in srgb,var(--ak,#6d63ff) 34%,#ffffff12);--knar:color-mix(in srgb,var(--ak,#a49dff) 60%,#ffffff40)}
 .wahl a,.wahl button,.knopf{background-color:transparent;background-image:var(--kn);border-color:var(--knr);box-shadow:var(--knl);color:#fff;font-weight:700;justify-content:center;text-align:center}
 .wahl a:hover,.wahl button:hover,.knopf:hover{background-color:#ffffff1c}
 .wahl [aria-current],.wahl [aria-pressed=true],.knopf.voll{background-color:var(--ak,#6d63ff);background-image:none;border-color:var(--ak,#a49dff)}

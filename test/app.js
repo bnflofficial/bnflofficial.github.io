@@ -374,7 +374,7 @@ function zeigeLive() {
 }
 // Sleeper gibt den Matchup-Stand nur jede Minute neu heraus, die Spielerstatistiken alle paar Sekunden. Laeuft etwas, rechnen wir die Punkte der Starter
 // deshalb selbst mit den Punkteregeln der Liga aus. Sind die Statistiken aelter als zweieinhalb Minuten, gilt wieder der Matchup-Stand
-let regelnSL = window.PUNKTESYSTEM, statLauf = false;
+let regelnSL = FAN.nur ? null : window.PUNKTESYSTEM, statLauf = false;
 function livePunkte() {
   const neu = LIVE.stat && LIVE.stat.w === LIVE.w && Date.now() - LIVE.stat.z < 15e4; LIVE.pp = {};
   LIVE.p = Object.fromEntries(Object.entries(LIVE.m || {}).map(([t, x]) => {
@@ -435,7 +435,7 @@ FAN.namen(SL.roster[jetzt]);
 MARKT.start(SL, () => tabS(jetzt).map(r => r.t), () => X.phase?.().p);
 window.WAIVER({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, zeige: b => zeige(b)});
 addEventListener('bnfl-markt', () => ladeLive());
-window.EINSTELLUNGEN({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => zeige(b)});
+window.EINSTELLUNGEN?.({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => zeige(b)});
 window.MF = window.MATCH({S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, posi, spielerBild, bowl});
@@ -681,7 +681,7 @@ const wind = (() => {
 const GRUPPEN = {
   aufstellung: [['aufstellung', 'Aufstellung'], ['news', 'News']],
   teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates']],
-  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['trade', 'TRADE'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']]};
+  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['trade', 'TRADE'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || !/^(waiver-antraege|trade-angebote)$/.test(x[0]))};
 // Reiter der Saison: zuerst die laufende Week, dann die Tabellen (BNFL, Conferences, Divisionen), danach alles andere aus dem Jahr
 const jahrPunkte = s => { const tab = tabS(s), hat = k => tab.some(r => r[k]); return [...(s === jetzt ? [['week', '#match', `Week ${woche}`]] : []), ['tabelle', url('saison', s, 'tabelle'), 'BNFL'], ...(hat('c') ? [['conf', url('saison', s, 'conf'), 'Conference']] : []), ...(hat('d') ? [['div', url('saison', s, 'div'), 'Division']] : []), ...[['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length ? [['draft', 'Draft']] : [])].map(([k, n]) => [k, url('saison', s, k), n])]; };
 const jahrReiter = (s, an) => { const l = jahrPunkte(s); if (!l.some(x => x[0] === an)) an = 'tabelle'; return `<nav class="unter" aria-label="Saison ${s}">${l.map(([k, h, n]) => `<a href="${h}" ${k === an ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
@@ -709,8 +709,8 @@ const MENUE = (() => {
   // Am Teamlogo: alles zum eigenen Team, darunter getrennt die Einstellungen und das Abmelden
   const werfeld = () => {
     const w = Cloud.wer, t = w.team, hier = location.hash, li = (h, n) => `<a href="${h}" ${h === hier ? 'aria-current="page"' : ''}>${n}</a>`;
-    return `<div class="mwer"${t ? ` style="${farbe(t)}"` : ''}>${t ? logo(t, 90) : ''}<div><b>${esc(t || 'Commissioner')}</b><small>${!t ? 'Verwaltet die Liga' : t === FAN.HAUPT ? 'Haupt-Commissioner' : FAN.commish() ? 'Coach und Commissioner' : 'Coach'}</small></div></div>
-      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${li(url('trade', 'angebote'), 'Angebote')}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${li('#einstellungen', 'Einstellungen')}</div>`}
+    return `<div class="mwer"${t ? ` style="${farbe(t)}"` : ''}>${t ? logo(t, 90) : ''}<div><b>${esc(t || 'Commissioner')}</b><small>${!t ? 'Verwaltet die Liga' : FAN.nur ? 'Coach' : t === FAN.HAUPT ? 'Haupt-Commissioner' : FAN.commish() ? 'Coach und Commissioner' : 'Coach'}</small></div></div>
+      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${FAN.nur ? li('#trade', 'Trade') : li(url('trade', 'angebote'), 'Angebote')}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${FAN.nur ? li('#news', 'News') : li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${FAN.nur ? li('#verwaltung', 'Verwaltung') : li('#einstellungen', 'Einstellungen')}</div>`}
       <button type="button" class="mab" data-ab="1">Abmelden</button>`; };
   const inhalt = k => {
     if (k === 'woche') return wochenfeld(); if (k === 'wer') return werfeld();
@@ -748,6 +748,7 @@ if (matchMedia('(pointer: coarse)').matches) HTMLSelectElement.prototype.focus =
 function zeige(behalten) {
   // Fruehere Seiten: Kader stehen bei den Teams, der Wert aus dem Ranking steht in der Spieleruebersicht
   { const a = /^#trade-(kader|analyse|ranking)(?:-(.+))?$/.exec(location.hash); if (a) history.replaceState(history.state, '', a[1] !== 'kader' || /^(alle|frei)$/.test(a[2]) ? '#waiver' : a[2] ? '#team-' + a[2] : '#teams'); }
+  if (FAN.nur && /^#(trade-angebote|waiver-antraege|einstellungen)/.test(location.hash)) history.replaceState(history.state, '', /^#t/.test(location.hash) ? '#trade' : /^#w/.test(location.hash) ? '#waiver' : '#start');
   if (location.hash === '#waiver-kader') history.replaceState(history.state, '', '#waiver');
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
   const seite = k === 'team' ? 'teams' : k === 'trade' && p[1] === 'angebote' ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${p[1] === 'antraege' ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));

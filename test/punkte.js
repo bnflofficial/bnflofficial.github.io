@@ -9,7 +9,7 @@ window.PUNKTE = ({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz})
   const EINS = [[/Geblockte Kicks/, 'Geblockter Kick'], [/Safeties/, 'Safety'], [/-Pässe/, '-Pass'], [/-Läufe/, '-Lauf'], [/Catches/, 'Catch'], [/Extrapunkte/, 'Extrapunkt'], [/(Touchdown|Interception|Fumble|Goal|Sack|Tackle|Return|Stopp)s/, '$1']], einzahl = n => EINS.reduce((a, [x, y]) => a.replace(x, y), n);
   const regeln = {}, lager = {}, rund = n => Math.round(n * 100) / 100, kommt = (n, st = 2) => zahl(n, n % 1 ? st : 0), plus = n => `${n < 0 ? '−' : '+'}${zahl(Math.abs(n))}`;
   const hole = u => fetch(u, {cache: 'no-store'}).then(r => { if (!r.ok) throw r.status; return r.json(); });
-  const regel = (s, w) => s === jetzt ? Promise.resolve(w && w < FAN.ab() ? FAN.PSTD : window.PUNKTESYSTEM) : regeln[s] ??= hole(`https://api.sleeper.app/v1/league/${SL.liga[s]}`).then(l => l.scoring_settings).catch(e => { delete regeln[s]; throw e; });
+  const regel = (s, w) => s === jetzt && !FAN.nur ? Promise.resolve(w && w < FAN.ab() ? FAN.PSTD : window.PUNKTESYSTEM) : regeln[s] ??= hole(`https://api.sleeper.app/v1/league/${SL.liga[s]}`).then(l => l.scoring_settings).catch(e => { delete regeln[s]; throw e; });
   // Laufende Woche: dieselbe Quelle wie die Live-Punkte. Sonst alle Wochen des Spielers auf einmal, sie bleiben im Speicher
   async function statistik(id, s, w) {
     if (s === jetzt && w === LIVE.w) { const q = sp(id)[1], l = await hole(`https://api.sleeper.com/stats/nfl/${s}/${w}?season_type=regular&position[]=${encodeURIComponent(/^(DE|DT)$/.test(q) ? 'DL' : q)}`); return l.find(y => y.player_id === id) || (await alle(id, s))[w]; }
