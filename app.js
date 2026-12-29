@@ -308,14 +308,20 @@ const POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'];
 const posi = p => `<span class="pos p${esc(p)}">${esc(p || '–')}</span>`;
 const spName = id => { const [n, p, v] = sp(id); return `${posi(p)}<span class="sn">${esc(n)}${v && p !== 'DEF' ? `<small>${esc(v)}</small>` : ''}</span>`; };
 const datum = ms => new Date(ms).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'});
+// Player of the Week: bester QB, RB, WR oder TE eines Siegers. Ein Spieler eines Verlierers bekommt ihn nur, wenn er mehr als 25 % darueber liegt.
+// K, DEF und DL zaehlen nicht, Teams ohne Spiel in dieser Woche auch nicht. l ist nach Punkten sortiert
+function potwVon(l, s, w) {
+  const sp2 = G.filter(g => g.s === +s && g.w === +w), sieg = new Set(sp2.filter(g => g.pa !== g.pb).map(g => g.pa > g.pb ? g.a : g.b)), da = l.filter(y => /^(QB|RB|WR|TE)$/.test(y.pos) && sp2.some(g => g.a === y.t || g.b === y.t));
+  const top = da[0], b = da.find(y => sieg.has(y.t)); return !b || top.p > b.p * 1.25 ? top : b;
+}
 function stars(s, w) {
   const x = SL?.w[s]?.[w]; if (!x) return '';
-  // Nur Teams, die laut Spielplan in dieser Woche ein Spiel hatten (nicht: Freilos oder ausgeschieden)
-  const dabei = new Set(G.filter(g => g.s === +s && g.w === +w).flatMap(g => [g.a, g.b]));
-  const l = Object.entries(x).filter(([t]) => dabei.has(t)).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: sp(id)[1]}))).sort((a, b) => b.p - a.p);
-  return `<div class="stars">${POS.map(p => l.find(y => y.pos === p)).filter(Boolean).sort((a, b) => b.p - a.p).map(y => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}">${posi(y.pos)}<b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong><small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small>${kopfBild(y.id, y.pos, y.t)}</a>`).join('')}</div>`;
+  // Die besten Starter aller BNFL-Teams, aufgestellt wie das Team of the Week
+  const art = p => /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p === 'FB' ? 'RB' : p, l = Object.entries(x).filter(([t]) => T[t]).flatMap(([t, [, , st]]) => st.map(([id, p]) => ({t, id, p, pos: art(sp(id)[1])}))).sort((a, b) => b.p - a.p);
+  const elf = []; for (const platz of ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FX', 'K', 'DEF', 'DL']) { const y = l.find(y => !elf.some(z => z.y === y) && (platz === 'FX' ? /^(RB|WR|TE)$/.test(y.pos) : y.pos === platz)); if (y) elf.push({y, platz}); }
+  const best = potwVon(l, s, w);
+  return `<div class="stars zehn">${elf.map(({y, platz}) => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}"${y === best ? ' class="potw"' : ''}>${posi(platz)}<b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong>${y === best ? schild({lila: 1}) : ''}<small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small>${kopfBild(y.id, y.pos, y.t)}</a>`).join('')}</div>`;
 }
-const letzteStars = () => Math.max(0, ...Object.keys(SL?.w[jetzt] || {}).map(Number));
 // Wert aus dem Ranking, dezent neben Position und NFL-Team
 const rkw = id => { const w = TC.M?.P[id]?.W; return w ? `<i class="rkw" title="Wert im Ranking">${zahl(w, w < 9.95 ? 1 : 0)}</i>` : ''; };
 function kader(t) {
@@ -466,7 +472,7 @@ const infos = () => {
   // Wie alles im Banner: nur, was hoechstens zwei Wochen alt ist
   if (letzte && AN.frisch(letzte)) {
     if (TW[jetzt + '|' + letzte]) karte('totw', 'Team of the Week', `Team of the Week ${letzte}`, '', null, totw(jetzt, letzte));
-    else if (letzteStars()) karte('totw', 'Spieler der Woche', `Spieler der Week ${letzteStars()}`, '', null, stars(jetzt, letzteStars()));
+    else if (SL?.w[jetzt]?.[letzte]) karte('totw', 'Spieler der Woche', `Spieler der Week ${letzte}`, '', null, stars(jetzt, letzte));
   }
   aus.push({info: true, key: 'info|trades', gruppe: 'Trades', aria: 'Tradefenster', html: X.fenster('kurz')});
   return aus;

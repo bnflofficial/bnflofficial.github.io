@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-29', 'Spieler der Woche: die Besten aller BNFL-Teams mit Player of the Week', '#start'],
     ['2026-12-29', 'Neuer Reiter Markt: alle Spieler, Waiver-Reihenfolge, Trade und Draft', '#waiver'],
     ['2026-12-29', 'Mein Team auf der Startseite: Match, Aufstellung und Waiver-Platz', '#start'],
     ['2026-12-29', 'News direkt neben der Aufstellung, auf Deutsch oder Englisch', '#news'],

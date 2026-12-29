@@ -316,3 +316,5 @@ html.versetzt :is(body>header,#leiste,#laufband,.mitlauf,.schnee){translate:0 va
 /* Teamkacheln auf dem Tablet: lange Namen mit Abstand zum Rand, Division-Logo oben nicht angeschnitten */
 @media(min-width:641px) and (max-width:1000px){.teams.teams:not(:has(>:nth-child(5)))>a{padding:0 6px 0 90px;font-size:12.5px;letter-spacing:0}.teams.teams:not(:has(>:nth-child(5)))>a .logo{left:-3px;width:78px;height:78px}}
 .lk.lk{padding-left:84px}.lk.lk .logo{top:3px;margin-top:0;width:66px;height:66px;left:8px;-webkit-mask:none;mask:none}
+/* Player of the Week auch im Banner am Handy am Abzeichen zu erkennen */
+@media(max-width:640px){.inf .stars a.potw .pws{display:flex;position:absolute;left:42px;top:5px}.inf .stars a.potw .pw{display:block;height:20px;margin:0}}

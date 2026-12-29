@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-29', 'Spieler der Woche: die Besten aller BNFL-Teams mit Player of the Week', '#start'],
     ['2026-12-29', 'Finale: Logo des Brezel Bowls überall beim Match', '#match'],
     ['2026-12-29', 'Endergebnisse kommen jetzt aus den Aufstellungen in dieser App', '#match'],
     ['2026-12-29', 'Ausfallsicher: Punkte und Aufstellungen laufen weiter, wenn eine Datenquelle ausfällt', '#match'],
