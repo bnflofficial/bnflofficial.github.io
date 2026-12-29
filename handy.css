@@ -425,3 +425,13 @@ dialog.sk::backdrop,.pkd::backdrop{opacity:var(--weg,1)}
 @media(min-width:760px){.pdk{left:34px;top:26px}.pdk img{height:84px}.pdk small{font-size:20px}.pdn{left:34px;top:128px}.pdn i{font-size:26px}.pdn small{font-size:18px}.pdp{left:34px;bottom:26px}.pdp small{font-size:18px}.pdw>.bf{right:2cqw;width:min(62cqw,128cqh,640px)}.pdl{right:-6cqw;width:min(66cqw,170cqh)}.pdn>b{font-size:clamp(40px,6.4cqw,76px)}.pdp b{font-size:clamp(56px,8cqw,96px)}}
 @media(prefers-reduced-motion:reduce){.pdw *{animation:none!important}}
 .pdw.pdw.pdw.pdw>span>b::after{display:none!important}
+
+/* Zum Neuladen herunterziehen: Logo im Ring, kommt unter dem Kopf hervor. Das eigene Neuladen des Browsers bleibt dafuer aus */
+html{overscroll-behavior-y:contain}
+#zieh{--p:0;position:fixed;z-index:4;left:50%;width:46px;height:46px;translate:-50% 0;opacity:0;pointer-events:none;border-radius:50%;display:grid;place-items:center;background:var(--d2,#141c3e);box-shadow:0 6px 18px #000a}
+#zieh::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd977 calc(var(--p)*1turn),#ffffff2e 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+#zieh img{height:28px;width:auto;transform:scale(calc(.6 + var(--p)*.4)) rotate(calc((var(--p) - 1)*90deg))}
+#zieh.voll:not(.los) img{animation:ziehda .28s ease-out}@keyframes ziehda{50%{transform:scale(1.28)}}
+#zieh.los::before{background:conic-gradient(#ffd977 .28turn,#ffffff2e 0);animation:dreht .8s linear infinite}
+@media(prefers-reduced-motion:reduce){#zieh img{transform:none;animation:none!important}#zieh.los::before{animation-duration:2s}}
+@media print{#zieh{display:none}}
