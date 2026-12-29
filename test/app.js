@@ -333,7 +333,7 @@ function stars(s, w) {
   return `<div class="stars zehn">${elf.map(({y, platz}) => `<a href="${url('team', y.t)}" style="${farbe(y.t, s)}"${y === best ? ' class="potw"' : ''}>${posi(platz)}<b${pktKlick(y.id, s, w, y.t)}>${zahl(y.p)}</b><strong>${esc(sp(y.id)[0])}</strong>${y === best ? schild({lila: 1}) : ''}<small>${logo(y.t, 22, s)}${esc(nameIn(y.t, s))}</small>${kopfBild(y.id, y.pos, y.t)}</a>`).join('')}</div>`;
 }
 // Wert aus dem Ranking, dezent neben Position und NFL-Team
-const rkw = id => { const w = TC.M?.P[id]?.W; return w ? `<i class="rkw" title="Wert im Ranking">${zahl(w, w < 9.95 ? 1 : 0)}</i>` : ''; };
+const rkw = id => { const w = TC.M?.P[id]?.W; return w ? `<i class="rkw" title="Wert im Ranking">${zahl(w, w < 9.95 ? 1 : 0)}</i>${TC.pfeil(id)}` : ''; };
 function kader(t) {
   if (SL?.kader[t] && !TC.M) TC.lade().then(() => { if (TC.M && location.hash === url('team', t)) zeige(true); }, () => {});
   const k = SL?.kader[t]; if (!k) return ''; const heute = window.ST?.team(t);

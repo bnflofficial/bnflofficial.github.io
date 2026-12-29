@@ -59,9 +59,9 @@ window.TRADE = A => {
     const alle = Object.entries(d.P).map(([id, p]) => Object.assign(p, {id})), je = Object.fromEntries(POS.map(p => [p, alle.filter(x => x.p === p)])), W = window.WERTE?.sp ? window.WERTE : null;
     for (const p of POS) je[p].sort((a, b) => b.pts - a.pts).forEach((x, i) => x.r = i + 1);
     // Grundlage ist der Wochenstand aus werte.js. Fehlt er, zaehlen die Livedaten ohne Vorjahre
-    const b = bewerte(alle, x => W ? W.sp[x.id] : [x.pts, x.gp, x.vor, x.wp, x.inj, x.mr, x.md, x.tr, x.a, 0, 0, 0, 0, live(x.s)]), v = W?.alt?.sp && Object.values(W.alt.sp).some(z => z[13]) && bewerte(alle, x => W.alt.sp[x.id]), va = v && Object.fromEntries(v.alle.map(x => [x.id, x]));
+    const b = bewerte(alle, x => W ? W.sp[x.id] : [x.pts, x.gp, x.vor, x.wp, x.inj, x.mr, x.md, x.tr, x.a, 0, 0, 0, 0, live(x.s)]), v = W?.alt?.sp && W.alt.saison === W.saison && Object.values(W.alt.sp).some(z => z[13]) && bewerte(alle, x => W.alt.sp[x.id]), va = v && Object.fromEntries(v.alle.map(x => [x.id, x]));
     for (const y of b.alle) { const x = d.P[y.id]; for (const k of ['W', 'T', 'kr', 'p1', 'g1', 'p2', 'g2']) x[k] = y[k]; x.a = y.a || x.a;
-      if (v) x.alt = va[x.id].W; }
+      if (v && W.alt.sp[x.id]) x.alt = va[x.id].W; }
     d.rang = b.rang.map(e => Object.assign(e, {x: d.P[e.id]})); d.ersatz = b.ersatz; d.stand = W && {ab: W.ab, woche: W.woche, s: W.saison}; const l = b.alle, ph = X.phase?.().p.k; d.phase = ph; d.rks = {};
     // RKS zaehlt nur fuer das Team, das den Rookie seit vor Week 6 hat. Beim Tausch wandert er nur davor mit
     for (const x of X.rksListe?.() || []) if (x.ok && d.P[x.id]) d.rks[x.id] = x;
@@ -77,7 +77,7 @@ window.TRADE = A => {
   const istPick = i => i.startsWith('pick:'), PK = i => { const [, j, r, von] = i.split(':'); return {j: +j, r: +r, von}; };
   const wert = i => istPick(i) ? M.pick(PK(i).r) : M.P[i]?.W || 0;
   const tausch = i => istPick(i) ? M.pickT(PK(i).r) : M.P[i]?.T || 0;  // Summe vor der Skala, fuer den Vergleich im Trade
-  const diff = i => { const x = M.P[i]; return x?.alt === undefined ? null : x.W - x.alt; }, pfeil = i => { const d = diff(i); return d === null || Math.abs(d) < .5 ? '' : `<i class="tcpf ${d > 0 ? 'gut' : 'schlecht'}" title="Veränderung zur Vorwoche">${d > 0 ? '▲' : '▼'} ${zahl(Math.abs(d), Math.abs(d) < 9.95 ? 1 : 0)}</i>`; };
+  const diff = i => { const x = M.P[i]; return x?.alt === undefined ? null : x.W - x.alt; }, pfeil = i => { const d = diff(i); return d === null || Math.abs(d) < .05 ? '' : `<i class="tcpf ${d > 0 ? 'gut' : 'schlecht'}" title="Veränderung zur Vorwoche"><span class="nur">${d > 0 ? 'gestiegen um' : 'gefallen um'}</span><span aria-hidden="true">${d > 0 ? '▲' : '▼'}</span>${zahl(Math.abs(d), Math.abs(d) < 9.95 ? 1 : 0)}</i>`; };
   const wz = v => v >= 9.95 ? zahl(v, 0) : zahl(v, 1), pickName = i => { const p = PK(i); return `${p.r}. Runde ${p.j}`; };
   const picksVon = t => Array.from({length: RUNDEN}, (_, k) => k + 1).flatMap(r => { const g = M.picks.filter(x => x[0] === M.j && x[1] === r); return [...(g.some(x => x[2] === t && x[3] !== t) ? [] : [t]), ...g.filter(x => x[3] === t && x[2] !== t).map(x => x[2])].map(von => `pick:${M.j}:${r}:${von}`); });
   const kaderVon = t => (M.kader[t]?.l || []).filter(i => M.P[i]);
@@ -243,5 +243,5 @@ window.TRADE = A => {
   async function oeffne(i) { document.body.classList.add('holt'); try { await lade(); } finally { document.body.classList.remove('holt'); } if (M?.P[i]) spieler(i); else location.hash = '#waiver'; }
   // Aus der Spieleruebersicht: Trade um einen Spieler bauen, der schon vergeben ist
   async function um(i, von, ich) { try { await lade(); } catch {} AN.vergiss(); if (TEAMS.includes(ich)) V.a = ich; V.b = von; if (V.a === V.b) V.a = TEAMS.find(t => t !== von); V.ga = []; V.gb = [i]; location.hash = '#trade'; }
-  return {um, angebote: AN, get M() { return M; }, lade: () => Promise.resolve(lade()), oeffne, picksVon, auto, wert, trio, elf, urteil, nutzen, V};
+  return {um, angebote: AN, get M() { return M; }, lade: () => Promise.resolve(lade()), oeffne, diff: i => M ? diff(i) : null, pfeil: i => M ? pfeil(i) : '', picksVon, auto, wert, trio, elf, urteil, nutzen, V};
 };
