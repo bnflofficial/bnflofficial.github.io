@@ -15,7 +15,7 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     return l - g;
   }
   // ---------- Logos in Pixeloptik: klein rechnen, harte Kanten, wenige kraeftige Farbstufen
-  const pix = {}, quelle = t => t === 'BNFL' ? 'img/liga/BNFL.webp' : t.startsWith('img/') ? t : (logo(t, 90).match(/src="([^"]+)"/) || [])[1];
+  const pix = {}, quelle = t => t === 'BNFL' ? 'img/liga/BNFL.webp' : t.startsWith('img/') ? t : t.startsWith('nfl:') ? `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500-dark/${{WAS: 'wsh', JAC: 'jax', LA: 'lar'}[t.slice(4)] || t.slice(4).toLowerCase()}.png&w=120&h=120&transparent=true` : (logo(t, 90).match(/src="([^"]+)"/) || [])[1];
   const leer = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; return c; };
   function pixel(t) {
     const src = quelle(t); if (!src) return null; if (pix[src]) return pix[src].c; const p = pix[src] = {c: null}; const b = new Image();
@@ -24,6 +24,7 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
       const f = n / Math.max(w, h), z = leer(n, n); x = z.getContext('2d', {willReadFrequently: true}); x.drawImage(c, (n - w * f) / 2, (n - h * f) / 2, w * f, h * f);
       const D = x.getImageData(0, 0, n, n), a = D.data; for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 110) { a[i + 3] = 0; continue; } const m = (a[i] + a[i + 1] + a[i + 2]) / 3; for (let k = 0; k < 3; k++) a[i + k] = Math.round(Math.max(0, Math.min(255, (m + (a[i + k] - m) * 1.45) * 1.18 + 10)) / 36) * 36; a[i + 3] = 255; }
       x.putImageData(D, 0, 0); p.c = z; bald(); };
+    if (/^https:/.test(src)) { b.crossOrigin = 'anonymous'; b.onerror = () => setTimeout(() => { delete pix[src]; bald(); }, 6e4); }  // Logo der NFL gerade nicht da: solange steht das Kuerzel, nach einer Minute noch einmal
     b.src = src; return null;
   }
   // Teamfarbe als gedimmte Flaeche hinter Logo und Name
@@ -109,11 +110,15 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     text(x, d.t, q + 36, 2, WEISS); text(x, pk, q + 36, 12, GRUEN, 2); text(x, wer(d), q + a, 4, GOLD); text(x, d.was, q + a, 16, WEISS); return 30 + a + i;
   }
   // ---------- Meldungen (presse.js): OUT, fraglich und News. Neue Ausfaelle von Startern unterbrechen das Band kurz
+  // NFL-Spiel: links und rechts die Teamlogos, dazwischen Tag und Anstoss. Laedt ein Logo nicht, steht dort das Kuerzel
+  const nflLogo = (x, k, l, y) => { const c = pixel('nfl:' + k); if (c) x.drawImage(c, l, y); else text(x, k, l + Math.round((30 - breit(k)) / 2), y + 12, WEISS); };
+  const nflMitte = g => { const t = [tagK(+g.d), g.fest ? zeitK(+g.d) : '']; return {t, m: Math.max(...t.map(z => breit(z))) + 8}; }, nflBreit = g => nflMitte(g).m + 62;
+  function nflPaar(x, l, g) { const {t, m} = nflMitte(g), q = l + 31 + m / 2; nflLogo(x, g.a.k, l + 1, -1); nflLogo(x, g.h.k, l + 31 + m, -1); mittig(x, t[0], q, t[1] ? 5 : 11, GOLD); if (t[1]) mittig(x, t[1], q, 16, WEISS); }
   const MF = {aus: ROT, frag: '#b86a00', news: '#1d4a8f', mein: '#0b7a3b', nfl: '#0f3f8c'}; let status = [], news = [], meldZeit = 0, meldLauf = false;
   const ruhigGrund = (x, t, l, o, b, h) => { const v = x.createLinearGradient(l, 0, l + Math.min(b, 170), 0); v.addColorStop(0, misch(bg(t), .5)); v.addColorStop(.3, misch(bg(t), .2)); v.addColorStop(1, misch(bg(t), .09)); x.fillStyle = v; x.fillRect(l, o, b, h); };  // hinter viel Text dunkler
   function meldBlock(x, l, d) {
-    const kg = d.kopf.length < 2 ? 2 : 1, k = breit(d.kopf, kg) + 10, e = d.q ? breit(d.q) + 10 : 0, n = breit(d.name), r = d.nfl ? 6 : 36, b = r + Math.max(n + 7 + breit(d.t) + e, breit(d.text)) + 8; x.fillStyle = MF[d.art]; x.fillRect(l, 0, k, H); text(x, d.kopf, l + 5, kg > 1 ? 7 : 11, WEISS, kg); ruhigGrund(x, d.t, l + k, 0, b, H); const c = !d.nfl && pixel(d.t), i = l + k + r; if (c) x.drawImage(c, l + k + 1, -1);
-    text(x, d.name, i, 4, GOLD); text(x, d.t, i + n + 7, 4, WEISS); if (d.q) text(x, d.q, i + n + 7 + breit(d.t) + 10, 4, GRAU); text(x, d.text, i, 16, WEISS); return k + b;
+    const kg = d.kopf.length < 2 ? 2 : 1, k = breit(d.kopf, kg) + 10, e = d.q && !d.nfl ? breit(d.q) + 10 : 0, n = breit(d.name), nk = d.nfl && d.q, r = d.nfl && !nk ? 6 : 36, b = r + Math.max(n + 7 + breit(d.t) + e, breit(d.text)) + 8; x.fillStyle = MF[d.art]; x.fillRect(l, 0, k, H); text(x, d.kopf, l + 5, kg > 1 ? 7 : 11, WEISS, kg); ruhigGrund(x, d.t, l + k, 0, b, H); const c = !d.nfl && pixel(d.t), i = l + k + r; if (c) x.drawImage(c, l + k + 1, -1); if (nk) nflLogo(x, d.q, l + k + 3, -1);
+    text(x, d.name, i, 4, GOLD); text(x, d.t, i + n + 7, 4, WEISS); if (d.q && !d.nfl) text(x, d.q, i + n + 7 + breit(d.t) + 10, 4, GRAU); text(x, d.text, i, 16, WEISS); return k + b;
   }
   // Nur BNFL-Teams, die noch ein Match vor sich haben oder gerade spielen. Week 14: Teams mit Bye sind auch noch dabei. null: keine Einschraenkung (Off-Season)
   const nochTeams = () => {
@@ -150,11 +155,11 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
   const C = window.Cloud, uhr = () => C?.uhr?.() ?? Date.now(), dt = (ms, o) => new Date(ms).toLocaleString('de-DE', {timeZone: 'Europe/Berlin', ...o}), tagK = ms => `${dt(ms, {weekday: 'short'}).replace('.', '')} ${dt(ms, {day: 'numeric', month: 'numeric'})}`, zeitK = ms => dt(ms, {hour: '2-digit', minute: '2-digit'});
   const rest = ms => { const s = Math.max(0, Math.floor((ms - uhr()) / 1000)), t = Math.floor(s / 86400), z = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':'); return (t ? `${t} ${t === 1 ? 'Tag' : 'Tage'} ` : '') + z; };
   function uhrBlock(x, l, e) {
-    const r = rest(e.ms), c = pixel(e.bild || 'BNFL'), a = 36 + Math.max(breit(e.titel), breit(r, 2)) + 10, i = Math.max(breit(e.o), breit(e.u)) + 8, v = x.createLinearGradient(l, 0, l + a + i, 0); v.addColorStop(0, '#2c2380'); v.addColorStop(1, '#0d0b28'); x.fillStyle = v; x.fillRect(l, 0, a + i, H);
-    if (c) x.drawImage(c, l + 2, -1); text(x, e.titel, l + 36, 2, GOLD); text(x, r, l + 36, 12, WEISS, 2); text(x, e.o, l + a, 4, WEISS); text(x, e.u, l + a, 16, GRAU); return a + i;
+    const r = rest(e.ms), c = pixel(e.bild || 'BNFL'), a = 36 + Math.max(breit(e.titel), breit(r, 2)) + 10, i = e.nfl ? nflBreit(e.nfl) + 4 : Math.max(breit(e.o), breit(e.u)) + 8, v = x.createLinearGradient(l, 0, l + a + i, 0); v.addColorStop(0, '#2c2380'); v.addColorStop(1, '#0d0b28'); x.fillStyle = v; x.fillRect(l, 0, a + i, H);
+    if (c) x.drawImage(c, l + 2, -1); text(x, e.titel, l + 36, 2, GOLD); text(x, r, l + 36, 12, WEISS, 2); if (e.nfl) { nflPaar(x, l + a, e.nfl); return a + i; } text(x, e.o, l + a, 4, WEISS); text(x, e.u, l + a, 16, GRAU); return a + i;
   }
   function titelBlock(x, l, e) { const b = 36 + Math.max(breit(e.titel), breit(e.t, 2)) + 8, c = pixel(e.t); flaeche(x, l, b, e.t); if (c) x.drawImage(c, l + 1, -1); text(x, e.titel, l + 36, 2, GOLD); text(x, e.t, l + 36, 12, WEISS, 2); return b; }
-  function nflBlock(x, l, g) { const p = `${g.a.k} - ${g.h.k}`, z = `${tagK(+g.d)} ${g.fest ? zeitK(+g.d) : ''}`, b = 34 + Math.max(breit(p, 2), breit(z)) + 6; x.fillStyle = '#12305e'; x.fillRect(l, 0, b, H); x.fillStyle = '#1d4a8f'; x.fillRect(l, 0, 28, H); text(x, 'NFL', l + 6, 10, WEISS); text(x, z, l + 34, 2, GOLD); text(x, p, l + 34, 12, WEISS, 2); return b; }
+  function nflBlock(x, l, g) { const b = 32 + nflBreit(g) + 3; x.fillStyle = '#12305e'; x.fillRect(l, 0, b, H); x.fillStyle = '#1d4a8f'; x.fillRect(l, 0, 28, H); text(x, 'NFL', l + 6, 10, WEISS); nflPaar(x, l + 32, g); return b; }
   function termine() {  // alle kuenftigen Termine der Liga, der naechste zuerst
     const Z = X.zeit, u = uhr(), l = [], dazu = (ms, titel, unten, href, bild) => { if (ms && ms > u) l.push({ms, titel, o: tagK(ms), u: unten || `${zeitK(ms)} Uhr`, href, bild}); }; if (!Z) return l;
     const {j, p, l: ph} = Z.phase(u), z = TITEL[jetzt] || {}, saison = O.some(g => g.s === jetzt), f = Object.fromEntries(ph.map(y => [y.k, y]));
@@ -165,7 +170,7 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
   }
   function infos() {  // Reihenfolge: Weiter geht es, Matches, naechste Spiele. Danach wechseln sich Titel, Termine und Wissenswertes ab
     const u = Date.now(), vor = l => (l || []).filter(g => g.st === 'pre' && +g.d > u).sort((a, b) => a.d - b.d), offen = vor(plan), kommt = offen.length ? offen : vor(plan2), w = offen.length ? woche() : woche() + 1, l = [];
-    const n = offen.find(g => Object.keys(LIVE.st || {}).some(t => dabei(g, t))) || kommt[0]; if (n) l.push([uhrBlock, {ms: +n.d, titel: `Weiter mit Week ${w}`, o: `${n.a.k} - ${n.h.k}`, u: `${tagK(+n.d)} ${n.fest ? zeitK(+n.d) : ''}`, href: '#nfl'}]);
+    const n = offen.find(g => Object.keys(LIVE.st || {}).some(t => dabei(g, t))) || kommt[0]; if (n) l.push([uhrBlock, {ms: +n.d, titel: `Weiter mit Week ${w}`, nfl: n, o: `${n.a.k} - ${n.h.k}`, u: `${tagK(+n.d)} ${n.fest ? zeitK(+n.d) : ''}`, href: '#nfl'}]);
     const m = offen.length && !inWeek() ? spiele() : [], wichtig = m.filter(g => g.typ === 'PO' || g.tag); (wichtig.length ? wichtig : m).forEach(g => l.push([matchBlock, g, g])); kommt.filter(g => g !== n).slice(0, 4).forEach(g => l.push([nflBlock, {...g, href: '#nfl'}]));
     const imBanner = SG.alle().map(y => y.name || ''), t = termine().filter(e => !imBanner.some(n => n && (n.includes(e.titel) || e.titel.includes(n)))).map(e => [uhrBlock, e]), alt = TITEL[jetzt - 1]?.bb, s = (TITEL[jetzt]?.bb || !alt ? [] : [{t: alt, titel: `Titelverteidiger ${bowl(jetzt - 1)}`}]).map(e => [titelBlock, {t: e.t, titel: e.titel, href: url('team', e.t)}]);
     const f = (WI?.runde(durchlauf) || []).map(e => [wissenBlock, e]); l.fest = l.length; for (let i = 0; i < Math.max(t.length, s.length, f.length); i++) for (const y of [f, s, t]) if (y[i]) l.push(y[i]); return l;
@@ -302,9 +307,16 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     farbe(x, l, o, b, h); zeilen = zeilen.flatMap(z => umbruch(z[0], b - 6).map(t => [t, z[1], z[2]])); const c = bildT && pixel(bildT), g = zeilen.map(([t, , max]) => passend(t, b - 6, max || 1)), hoch = g.reduce((s, v) => s + 7 * v + 3, 0) - 3, mitLogo = !!bildT && hoch + 32 <= h; let y = o + Math.max(1, Math.round((h - hoch - (mitLogo ? 32 : 0)) / 2));
     if (mitLogo) { if (c) x.drawImage(c, Math.round(l + b / 2 - 15), y); y += 32; } zeilen.forEach(([t, f], i) => { mittig(x, t, l + b / 2, y, f, g[i]); y += 7 * g[i] + 3; });
   }
+  // LED-Wand: NFL-Spiel mit beiden Logos in einer Reihe, darueber und darunter Text. Ist die Tafel zu klein, bleibt es beim Text
+  function wandNfl(x, oben, g, unten, farbe, l, o, b, h) {
+    const masse = [oben, unten].map(z => z.map(([t, f, max]) => [t, f, passend(t, b - 6, max || 1)])), hoch = 32 + masse.flat().reduce((s, z) => s + 7 * z[2] + 3, 0); if (hoch > h || b < 72 || masse.flat().some(z => breit(z[0], z[2]) > b)) return false;
+    farbe(x, l, o, b, h); let y = o + Math.round((h - hoch) / 2); const zeile = ([t, f, k]) => { mittig(x, t, l + b / 2, y, f, k); y += 7 * k + 3; }, m = Math.round(l + b / 2), a = Math.min(14, Math.floor((b - 64) / 2)); masse[0].forEach(zeile); nflLogo(x, g.a.k, m - a - 30, y - 1); nflLogo(x, g.h.k, m + a, y - 1); if (a > 5) mittig(x, '-', l + b / 2, y + 11, WEISS); y += 32; masse[1].forEach(zeile); return true;
+  }
   const verlauf = (a, z) => (x, l, o, b, h) => { const v = x.createLinearGradient(l, o, l, o + h); v.addColorStop(0, a); v.addColorStop(1, z); x.fillStyle = v; x.fillRect(l, o, b, h); }, teamGrund = t => verlauf(misch(bg(t), .62), misch(bg(t), .14));
   function wandTafel(x, [f, d], ...r) {
     if (f === matchBlock) return wandMatch(x, d, ...r);
+    const nz = g => `${tagK(+g.d)} ${g.fest ? zeitK(+g.d) : ''}`.trim();
+    if (f === uhrBlock && d.nfl && wandNfl(x, [[d.titel, GOLD], [rest(d.ms), WEISS, 2]], d.nfl, [[nz(d.nfl), GRAU]], verlauf('#2c2380', '#0d0b28'), ...r) || f === nflBlock && wandNfl(x, [], d, [[nz(d), GOLD]], verlauf('#1d4a8f', '#0b1c38'), ...r)) return;
     if (f === uhrBlock) return wandInfo(x, [[d.titel, GOLD], [rest(d.ms), WEISS, 2], [`${d.o}, ${d.u}`.trim(), GRAU]], d.bild || 'BNFL', verlauf('#2c2380', '#0d0b28'), ...r);
     if (f === wissenBlock) return wandInfo(x, [[d.titel, GOLD], [d.wert, WEISS, 2], [d.n, WEISS], [d.text, GRAU]], d.t, teamGrund(d.t), ...r);
     if (f === titelBlock) return wandInfo(x, [[d.titel, GOLD], [d.t, WEISS, 2]], d.t, teamGrund(d.t), ...r);

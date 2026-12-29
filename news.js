@@ -3,7 +3,9 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
-    ['2026-12-29', 'Liga-Chat für alle Coaches', '#chat'],
+    ['2026-12-29', 'Teamlogos statt Kürzel bei NFL-Spielen in der LED-Anzeige', '#nfl'],
+    ['2026-12-29', 'Startanimation mit 3D-Logo und allen Teamlogos', '#start'],
+    ['2026-12-29', 'Chat mit der Liga und einzelnen Coaches, oben rechts unter deinem Teamlogo', '#chat'],
     ['2026-12-29', 'Champions-Banner über den Tabellen jeder Saison', '#saison-2025-tabelle'],
     ['2026-12-29', 'Matchups mit Spielerbildern', '#match'],
     ['2026-12-29', 'Saison wechseln: Jahr unten links lang drücken oder dort noch einmal antippen', '#match'],
