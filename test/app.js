@@ -700,6 +700,30 @@ const woche = window.WOCHE = wocheUm(Date.now());
 setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]') && wocheUm(Date.now()) !== woche) location.reload(); }, 60000);
 { const a = document.getElementById('swoche'); if (a) { a.href = '#match';  // fuehrt direkt zum Match des eingeloggten Coaches
    a.textContent = jetzt; a.setAttribute("aria-label", `Saison ${jetzt}`); } }
+// Saison wechseln: Der Saison-Knopf im Hauptmenue zeigt das gerade angesehene Jahr. Langes Druecken (am PC auch Rechtsklick) oeffnet die Auswahl von ueberall,
+// auf den Saisonseiten genuegt ein Tipp. Die Unterseite bleibt beim Wechsel erhalten, wenn es sie in der anderen Saison gibt
+let ORT = ['start'];
+const SAISON = (() => {
+  const da = () => ORT[0] === 'saison' || ORT[0] === 'match', jahr = () => da() && saisons.includes(+ORT[1]) ? +ORT[1] : jetzt; let haelt = false;
+  const ziel = s => ORT[0] === 'saison' ? url('saison', s, jahrPunkte(s).some(x => x[0] === ORT[2]) ? ORT[2] : 'tabelle') : s === jetzt ? '#match' : url('saison', s, ORT[0] === 'match' ? 'spiele' : 'tabelle');
+  const feld = s => { const t = TITEL[s], b = t?.bb; return `<a href="${ziel(s)}" ${da() && s === jahr() ? 'aria-current="page"' : ''} ${b ? `style="${farbe(b, s)}"` : ''}>${s <= jetzt ? `<img src="img/bowls3d/${s}.webp" alt="" onerror="this.remove()">` : ''}<b>${s}</b><span>${b ? esc(nameIn(b, s)) : s === jetzt ? 'Läuft gerade' : 'Geplant'}</span><small>${bowl(s)}</small></a>`; };
+  function auf() {
+    if (document.querySelector('dialog[open]')) return; const d = document.createElement('dialog'), vorher = document.activeElement; d.className = 'pkd wod sad'; d.setAttribute('aria-label', 'Saison wählen');
+    d.innerHTML = `<div class="woh"><h2>Saison wählen</h2><p>Mit dem Sieger im Brezel Bowl</p><button type="button" data-wozu aria-label="Schließen">×</button></div><nav aria-label="Alle Saisons">${saisons.map(feld).join('')}</nav>`;
+    const zu = () => d.close(); d.addEventListener('click', e => { if (haelt) return e.preventDefault(); if (e.target === d || e.target.closest('[data-wozu],a')) zu(); }); addEventListener('hashchange', zu, {once: true});
+    d.addEventListener('close', () => { removeEventListener('hashchange', zu); d.remove(); vorher?.focus?.({preventScroll: true}); });
+    document.body.append(d); d.showModal(); const c = d.querySelector('[aria-current]') || d.querySelector('nav a'); c.focus({preventScroll: true}); c.scrollIntoView({block: 'nearest'});
+  }
+  // Langes Druecken: Der Klick, der beim Loslassen folgt, wird verschluckt
+  let uhr = 0, von = null; const knopf = e => e.target.closest?.('#leiste a[href="#match"]'), weg = () => { clearTimeout(uhr); uhr = 0; };
+  document.addEventListener('pointerdown', e => { weg(); if (!knopf(e) || e.button) return; von = [e.clientX, e.clientY]; uhr = setTimeout(() => { uhr = 0; haelt = true; navigator.vibrate?.(12); auf(); }, 420); });
+  document.addEventListener('pointermove', e => { if (uhr && Math.hypot(e.clientX - von[0], e.clientY - von[1]) > 12) weg(); }, {passive: true});
+  for (const a of ['pointerup', 'pointercancel', 'touchend']) document.addEventListener(a, () => { weg(); if (haelt) setTimeout(() => { haelt = false; }, 350); });
+  document.addEventListener('contextmenu', e => { if (!knopf(e)) return; e.preventDefault(); if (!haelt) { weg(); auf(); } });
+  document.addEventListener('click', e => { if (haelt) { e.preventDefault(); e.stopPropagation(); return; } if (knopf(e) && da() && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); auf(); } }, true);
+  const knopfText = () => { const a = document.getElementById('swoche'), s = jahr(); if (a && a.textContent !== String(s)) { a.textContent = s; a.setAttribute('aria-label', `Saison ${s}`); } };
+  return {auf, knopfText};
+})();
 // Bereich "Mein Team" auf der Startseite: steht in meins.js
 window.MEINS = window.MEIN({X, TC, G, O, jetzt, woche, esc, url, logo, farbe, nameIn, liveB, mkey, zeigeLive});
 const MENUE = (() => {
@@ -764,6 +788,7 @@ function zeige(behalten) {
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   { const an = {swoche: k === 'match' || k === 'saison', saufst: k === 'aufstellung' || k === 'news', wer: ['einstellungen', 'verwaltung', 'coach', 'anmelden'].includes(k)};  // Seiten, die zum Teamsymbol gehoeren, markieren das Symbol statt LIGA
     for (const id in an) { const a = document.getElementById(id); an[id] ? a?.setAttribute('aria-current', 'page') : a?.removeAttribute('aria-current'); } }
+  ORT = [k, ...p.slice(1)]; SAISON.knopfText();
   document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`.toUpperCase();
   const gleich = (k === 'saison' || k === 'draft' || k === 'nfl' || k === 'match') && letzteSeite === k || k === 'duell' && letzteSeite === k;
   // Jede Tabelle bekommt ihren eigenen Wischbereich, damit nie die ganze Seite breiter wird als das Handy

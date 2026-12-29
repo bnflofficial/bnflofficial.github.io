@@ -318,3 +318,9 @@ html.versetzt :is(body>header,#leiste,#laufband,.mitlauf,.schnee){translate:0 va
 .lk.lk{padding-left:84px}.lk.lk .logo{top:3px;margin-top:0;width:66px;height:66px;left:8px;-webkit-mask:none;mask:none}
 /* Player of the Week auch im Banner am Handy am Abzeichen zu erkennen */
 @media(max-width:640px){.inf .stars a.potw .pws{display:flex;position:absolute;left:42px;top:5px}.inf .stars a.potw .pw{display:block;height:20px;margin:0}}
+/* Saison-Knopf im Hauptmenue: kleiner Pfeil zeigt, dass sich hier eine Auswahl oeffnet */
+#leiste a[href="#match"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#leiste a[href="#match"] span{display:inline-flex;align-items:center;gap:5px}
+#leiste a[href="#match"] span::after{content:"";width:.38em;height:.38em;margin-top:.22em;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(45deg);opacity:.75}
+.sad nav{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.sad nav b{font-size:24px}.sad nav small{font-size:12.5px;font-weight:400;color:#c9d3ee}.sad nav img{opacity:.95;right:-4px}
+@media(max-width:759px){.sad nav{grid-template-columns:repeat(2,minmax(0,1fr))}.sad nav b{font-size:21px}.sad nav img{width:70px;height:70px;right:-6px}.sad nav a{min-height:78px}}
