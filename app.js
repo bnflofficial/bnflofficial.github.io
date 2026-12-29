@@ -438,7 +438,9 @@ window.PK = window.PUNKTE({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, z
 window.ST = window.SPIELTAG({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, zeige: b => zeige(b)});
 FAN.namen(SL.roster[jetzt]);
 // Eigene Kader und Waiver-Markt: markt.js rechnet, waiver.js zeigt
-MARKT.start(SL, () => tabS(jetzt).map(r => r.t), () => X.phase?.().p);
+// Fuer den Waiver: Steht fest, was vor Week w passiert ist (ok), und wer hat ab Week w noch ein Match (da, null: alle)? In Week 14 sind auch die Teams mit Bye und die der Draftoffs dabei
+const lageW = w => { const k = [...G, ...O].filter(g => g.s === jetzt && g.w === w); if (w <= 14) return {ok: w < 2 || G.filter(g => g.s === jetzt && g.w === w - 1 && g.typ === 'RS').length >= 8, da: null}; const ok = k.length >= ({15: 8, 16: 6, 17: 1}[w] || 99); return {ok, da: ok ? new Set(k.flatMap(g => [g.a, g.b])) : null}; };
+MARKT.start(SL, () => tabS(jetzt).map(r => r.t), () => X.phase?.().p, lageW);
 window.WAIVER({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, zeige: b => zeige(b)});
 addEventListener('bnfl-markt', () => ladeLive());
 window.EINSTELLUNGEN?.({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => zeige(b)});
@@ -529,7 +531,7 @@ S.saison = (s, teil = 'tabelle', arg) => {
 };
 
 S.teams = () => {
-  const karte = t => { const r = stat(t.n, von(t.n)); return `<a href="${url('team', t.n)}" style="${farbe(t.n)}">${logo(t.n, 104)}<b>${esc(t.n)}<small>${bil(r.w, r.l, r.x)}</small></b></a>`; };
+  const karte = t => { const r = stat(t.n, von(t.n)), siege = titelVon(t.n).some(x => x[2] === 4) ? pokaleVon(t.n) : ''; return `<a href="${url('team', t.n)}" style="${farbe(t.n)}">${logo(t.n, 104)}<b>${esc(t.n)}<small>${bil(r.w, r.l, r.x)}</small></b>${siege}</a>`; };
   const divs = ['NORTH', 'SOUTH', 'WEST', 'EAST'], alt = D.teams.filter(t => !t.aktiv);
   return `<section class="band b"><h1>Teams</h1><p>${D.teams.filter(t => t.aktiv).length} aktive Franchises, ${alt.length} ehemalige. Die Bilanz zählt alle Spiele seit 2018.</p></section>
   ${divs.map((d, i) => `<section class="band ${i % 2 ? 'f' : ''}">${ligaKopf(d, d)}<div class="teams">${D.teams.filter(t => t.aktiv && DIV[jetzt][t.n]?.d === d).map(karte).join('')}</div></section>`).join('')}

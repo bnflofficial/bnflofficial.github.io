@@ -9,9 +9,10 @@
     '#waiver': i('<path d="M4 8.5h15M15.5 5l3.5 3.5L15.5 12M20 15.5H5M8.5 12 5 15.5 8.5 19"/>'),
     '#nfl': i('<path d="M3.5 20.5C2.5 11 11 2.5 20.5 3.5 21.5 13 13 21.5 3.5 20.5Z"/><path d="m9 15 6-6M10 11.5l2.5 2.5M12.5 9l2.5 2.5"/>'),
     '#teams': i('<path d="M7.5 3.5h9V9a4.5 4.5 0 0 1-9 0ZM7.5 5H4c0 3 1 5 3.8 5.3M16.5 5H20c0 3-1 5-3.8 5.3M12 13.5V17M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>')};
+  const FOLGE = ['#nfl', '#match', '#aufstellung', '#waiver', '#teams'], rang = a => (FOLGE.indexOf(a.hash) + 9) % 9;  // Reihenfolge der Symbole
   const bar = document.createElement('nav'); bar.id = 'leiste'; bar.setAttribute('aria-label', 'Hauptmenü'); document.body.append(bar); let stand = '', bald = 0;
   function male() {
-    bald = 0; const direkt = kopf.querySelector('.schnell a[aria-current]'), l = [...kopf.querySelectorAll('.schnell a'), ...kopf.querySelectorAll('nav a')].map(a => {
+    bald = 0; const direkt = kopf.querySelector('.schnell a[aria-current]'), l = [...kopf.querySelectorAll('.schnell a'), ...kopf.querySelectorAll('nav a')].sort((a, b) => rang(a) - rang(b)).map(a => {
       const zahlen = a.querySelector('.mps')?.outerHTML || '', k = a.cloneNode(true); k.querySelectorAll('.mps').forEach(e => e.remove());
       return `<a href="${a.getAttribute('href')}" class="${a.classList.contains('live') ? 'live' : ''}" ${a.hasAttribute('aria-current') && (!direkt || a === direkt) ? 'aria-current="page"' : ''} ${a.hash === '#match' ? 'aria-haspopup="dialog" title="Lang drücken: Saison wechseln"' : ''}>${BILD[a.hash] || ''}<span>${k.textContent.trim()}</span>${zahlen}</a>`; }).join('');
     if (l !== stand) { stand = l; bar.innerHTML = l; }

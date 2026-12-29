@@ -15,7 +15,7 @@ window.MEIN = ({X, TC, G, O, jetzt, woche, esc, url, logo, farbe, nameIn, liveB,
   }
   function waiver(t) {
     if (!MARKT.d || !MARKT.planDa() || !MARKT.offen()) return ''; const n = MARKT.antraege(t).length;
-    return feld('#waiver', 'Waiver', n ? `${n} ${n === 1 ? 'Antrag' : 'Anträge'}` : `Platz ${MARKT.reihe().indexOf(MARKT.nr(t)) + 1}`, n ? 'gut' : '');
+    return feld('#waiver', 'Waiver', n ? `${n} ${n === 1 ? 'Antrag' : 'Anträge'}` : MARKT.raus?.(t) ? 'Beendet' : `Platz ${MARKT.reihe().indexOf(MARKT.nr(t)) + 1}`, n ? 'gut' : '');
   }
   function trades(t) {
     if (!MARKT.d || !MARKT.planDa()) return ''; const n = MARKT.anMich(t), raus = MARKT.trades().filter(x => x.st === 'offen' && x.a === MARKT.nr(t)).length, f = MARKT.fenster();
