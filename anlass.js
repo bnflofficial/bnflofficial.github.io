@@ -61,10 +61,10 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, sp, 
   function termine() {
     if (!C || !Z) return []; const u = uhr(), {j, p, l} = Z.phase(u), t = C.termine[j] || {}, f = Object.fromEntries(l.map(x => [x.k, x])), aus = [];
     const bald = (k, bis, o, vor = VORLAUF) => { if (bis && u >= bis - vor && u < bis) aus.push({...o, k, bis, key: `${k}|${j}|${o.letzter && bis - u <= TAG ? 'letzter Tag' : 'bald'}`}); }, seit = (k, von, o) => { if (von && u >= von && u - von < DAUER) aus.push({...o, k, key: `${k}|${j}`}); };
-    const handel = {symbol: 'auf', titel: 'Trades sind offen', href: url('trade'), knopf: 'Zum Trade Evaluator'};
-    bald('deadline', f.rs.bis, {symbol: 'deadline', titel: 'Trade Deadline', text: `Trades sind noch bis ${wt(f.rs.bis - 1)}, ${zeit(f.rs.bis - 6e4)} möglich.`, href: url('trade'), knopf: 'Zum Trade Evaluator', letzter: true});
-    bald('pause', p.k === 'off' && !(t.keeperday && t.keeperday <= f.off.bis) ? f.off.bis : 0, {symbol: 'deadline', titel: 'Tradefenster schließt', text: `Trades sind noch bis ${wt(f.off.bis - 1)} möglich. Danach ist Pause bis zum Keeperday.`, href: url('trade'), knopf: 'Zum Trade Evaluator', letzter: true});
-    if (p.k === 'zu') bald('oeffnet', p.bis, {symbol: 'auf', titel: 'Trades öffnen bald', text: `Das Off-Season-Tradefenster öffnet am ${wt(p.bis)}.`, href: url('trade'), knopf: 'Zum Trade Evaluator'}, 3 * TAG);
+    const handel = {symbol: 'auf', titel: 'Trades sind offen', href: url('trade'), knopf: 'Zum Trade'};
+    bald('deadline', f.rs.bis, {symbol: 'deadline', titel: 'Trade Deadline', text: `Trades sind noch bis ${wt(f.rs.bis - 1)}, ${zeit(f.rs.bis - 6e4)} möglich.`, href: url('trade'), knopf: 'Zum Trade', letzter: true});
+    bald('pause', p.k === 'off' && !(t.keeperday && t.keeperday <= f.off.bis) ? f.off.bis : 0, {symbol: 'deadline', titel: 'Tradefenster schließt', text: `Trades sind noch bis ${wt(f.off.bis - 1)} möglich. Danach ist Pause bis zum Keeperday.`, href: url('trade'), knopf: 'Zum Trade', letzter: true});
+    if (p.k === 'zu') bald('oeffnet', p.bis, {symbol: 'auf', titel: 'Trades öffnen bald', text: `Das Off-Season-Tradefenster öffnet am ${wt(p.bis)}.`, href: url('trade'), knopf: 'Zum Trade'}, 3 * TAG);
     seit('offen-off', f.off.von, {...handel, text: `Das Off-Season-Tradefenster läuft bis ${wt(f.off.bis - 1)}.`});
     bald('keeperday', t.keeperday, {symbol: 'keeper', titel: 'Keeperday', text: `${wt(t.keeperday)}, ${zeit(t.keeperday)}. Bis dahin müssen alle Keeper abgegeben sein.`, href: '#keeperday', knopf: 'Zum Keeperday', letzter: true});
     seit('offen-vd', t.keeperday, {...handel, text: 'Der Keeperday ist vorbei. Bis zum Draft sind Trades wieder möglich.'});

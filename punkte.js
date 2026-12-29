@@ -9,7 +9,7 @@ window.PUNKTE = ({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz})
   const EINS = [[/Geblockte Kicks/, 'Geblockter Kick'], [/Safeties/, 'Safety'], [/-Pässe/, '-Pass'], [/-Läufe/, '-Lauf'], [/Catches/, 'Catch'], [/Extrapunkte/, 'Extrapunkt'], [/(Touchdown|Interception|Fumble|Goal|Sack|Tackle|Return|Stopp)s/, '$1']], einzahl = n => EINS.reduce((a, [x, y]) => a.replace(x, y), n);
   const regeln = {}, lager = {}, rund = n => Math.round(n * 100) / 100, kommt = (n, st = 2) => zahl(n, n % 1 ? st : 0), plus = n => `${n < 0 ? '−' : '+'}${zahl(Math.abs(n))}`;
   const hole = u => fetch(u, {cache: 'no-store'}).then(r => { if (!r.ok) throw r.status; return r.json(); });
-  const regel = s => regeln[s] ??= hole(`https://api.sleeper.app/v1/league/${SL.liga[s]}`).then(l => l.scoring_settings).catch(e => { delete regeln[s]; throw e; });
+  const regel = (s, w) => s === jetzt && !FAN.nur ? Promise.resolve(w && w < FAN.ab() ? FAN.PSTD : window.PUNKTESYSTEM) : regeln[s] ??= hole(`https://api.sleeper.app/v1/league/${SL.liga[s]}`).then(l => l.scoring_settings).catch(e => { delete regeln[s]; throw e; });
   // Laufende Woche: dieselbe Quelle wie die Live-Punkte. Sonst alle Wochen des Spielers auf einmal, sie bleiben im Speicher
   async function statistik(id, s, w) {
     if (s === jetzt && w === LIVE.w) { const q = sp(id)[1], l = await hole(`https://api.sleeper.com/stats/nfl/${s}/${w}?season_type=regular&position[]=${encodeURIComponent(/^(DE|DT)$/.test(q) ? 'DL' : q)}`); return l.find(y => y.player_id === id) || (await alle(id, s))[w]; }
@@ -20,7 +20,8 @@ window.PUNKTE = ({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz})
   function zerlege(st, R) {
     const l = []; for (const k in R) { const v = st?.[k], f = R[k]; if (!v || !f) continue;
       if (/^pts_allow_\d/.test(k)) l.push({k, n: 'Punkte zugelassen', v: st.pts_allow ?? 0, wie: 'Stufe der Defense', p: rund(v * f)});
-      else l.push({k, n: (n => v === 1 ? einzahl(n) : n)(NAME[k] || 'Sonstiges'), v, p: rund(v * f), wie: /_yd$/.test(k) ? `1 Punkt je ${kommt(1 / f)} Yards` : `je ${kommt(f).replace('-', '−')}`}); }
+      else if (/^yds_allow_\d/.test(k)) l.push({k, n: 'Yards zugelassen', v: st.yds_allow ?? 0, wie: 'Stufe der Defense', p: rund(v * f)});
+      else l.push({k, n: (n => v === 1 ? einzahl(n) : n)(NAME[k] || PUNKTENAMEN[k] || 'Sonstiges'), v, p: rund(v * f), wie: JEYARD(k) ? `1 Punkt je ${kommt(1 / f)} Yards` : `je ${kommt(f).replace('-', '−')}`}); }
     return l.sort((a, b) => b.p - a.p);
   }
   // Was keine Punkte bringt, aber das Bild vervollstaendigt
@@ -32,7 +33,7 @@ window.PUNKTE = ({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz})
     d.innerHTML = `<div class="pkf" style="${t ? farbe(t, gz({s, w})) : '--tb:#2c3f8a'}"><header>${spielerBild(id, q, t)}<div><h2>${esc(n)}</h2><p>${posi(/^(LB|DE|DT)$/.test(q) ? 'DL' : q)}<span data-geg>Week ${w}, ${s}</span></p></div><strong data-sum>–</strong></header><div data-pl aria-live="polite"><p class="pkh">Wird geladen …</p></div><button type="button" class="knopf voll" data-pkzu>Schließen</button></div>`;
     const male = async () => {
       try {
-        const [y, R] = await Promise.all([statistik(id, s, w), regel(rs || s)]); if (!d.isConnected) return; const st = y?.stats || {}, l = zerlege(st, R), nfl = window.NF?.inWoche && s === jetzt ? NF.inWoche(w, q === 'DEF' ? id : NF.team(id) || v) : null, laeuft = nfl?.st === 'in';
+        const [y, R] = await Promise.all([statistik(id, s, w), regel(rs || s, w)]); if (!d.isConnected) return; const st = y?.stats || {}, l = zerlege(st, R), nfl = window.NF?.inWoche && s === jetzt ? NF.inWoche(w, q === 'DEF' ? id : NF.team(id) || v) : null, laeuft = nfl?.st === 'in';
         let sum = rund(l.reduce((a, x) => a + x.p, 0)); const rest = soll == null || laeuft || s === jetzt && w === LIVE.w ? 0 : rund(soll - sum); if (rest) { l.push({n: 'Korrektur', wie: 'Abweichung zum gewerteten Stand', p: rest}); sum = rund(soll); }
         const hi = Math.max(1, ...l.map(x => Math.abs(x.p))), e = d.querySelector('[data-sum]'); e.textContent = zahl(sum); e.classList.toggle('lv', laeuft);
         d.querySelector('[data-geg]').textContent = `${y?.opponent ? `${y.team || v} gegen ${y.opponent}, ` : ''}Week ${w}, ${s}`;
@@ -46,5 +47,5 @@ window.PUNKTE = ({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz})
   }
   const auf = e => { const x = e.target.closest?.('[data-pkt]'); if (!x || e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); if (document.querySelector('.pkd')) return; const [id, s, w, t, rs] = x.dataset.pkt.split('|'), p = parseFloat(x.textContent.replace(/\./g, '').replace(',', '.').replace('−', '-')); zeig(id, +s, +w, t, +rs || 0, rs || isNaN(p) ? null : p); };
   document.addEventListener('click', auf, true); document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-pkt]')) auf(e); }, true);
-  return {zeig, zerlege, regel, statistik};
+  return {NAME, zeig, zerlege, regel, statistik};
 };

@@ -3,6 +3,12 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-29', 'Neuer Reiter Markt: alle Spieler, Waiver-Reihenfolge, Trade und Draft', '#waiver'],
+    ['2026-12-29', 'Mein Team auf der Startseite: Match, Aufstellung und Waiver-Platz', '#start'],
+    ['2026-12-29', 'News direkt neben der Aufstellung, auf Deutsch oder Englisch', '#news'],
+    ['2026-12-29', 'Wert aus dem Ranking bei jedem Spieler und in jedem Kader', '#waiver'],
+    ['2026-12-29', 'LED-Anzeige mit Rekorden, Spieler-News und NFL-News', '#start'],
+    ['2026-12-29', 'Finale: Logo des Brezel Bowls überall beim Match', '#match'],
     ['2026-12-28', 'Matchup: Tipp auf die Week öffnet alle Weeks der Saison', '#match'],
     ['2026-12-28', 'Home-Button in der oberen Leiste', '#start'],
     ['2026-12-28', 'Matchup luftiger, Farbrand nur noch bei Spielern, die noch spielen', '#match'],
@@ -27,7 +33,7 @@ window.NEUES = ({esc}) => {
     ['2026-12-27', 'NFL-Tabellen und Statistiken', '#nfl-tabellen'],
     ['2026-12-27', 'Suche für Spieler, Teams und Rekorde'],
     ['2026-12-27', 'Week und Aufstellung direkt im Hauptbalken'],
-    ['2026-12-27', 'Beste Keeper überarbeitet', '#trade-analyse'],
+    ['2026-12-27', 'Beste Keeper überarbeitet'],
     ['2026-12-27', 'Live-Punkte und Bank im NFL-Spielplan', '#nfl'],
     ['2026-12-27', 'Throwback-Logos in Week 7 und Logo-Timeline', '#saison-2026-spiele-7'],
     ['2026-12-27', 'Themes für Halloween, Thanksgiving und mehr'],

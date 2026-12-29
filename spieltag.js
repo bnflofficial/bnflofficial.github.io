@@ -2,7 +2,7 @@
 // Gemeinsame Bausteine fuer Match-Seite, Aufstellung und Teamseite: Projection, Verletzung, NFL-Gegner, Position auf dem Feld und IR-Plaetze.
 // Spielstand und Feld kommen von ESPN (nfl.js), Punkte aus LIVE (app.js), Projections und IR von Sleeper. Alles frischt sich alle fuenf Sekunden selbst auf
 window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, zeige}) => {
-  const PLATZ = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'K', 'DEF', 'DL'], REIHE = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'], IRP = 2, liga = SL?.liga?.[jetzt];
+  const PLATZ = FAN.PLATZ, REIHE = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'], IRP = FAN.E().ir, liga = SL?.liga?.[jetzt];
   const hole = u => fetch(u).then(r => { if (!r.ok) throw r.status; return r.json(); }), hier = () => /^#(match|aufstellung|team)(-|$)/.test(location.hash);
   let bald = 0; const neu = () => { clearTimeout(bald); bald = setTimeout(() => { if (hier() && !document.hidden) zeige(true); }, 120); };
   const art = id => { const p = sp(id)[1]; return /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p; }, reihe = id => (REIHE.indexOf(art(id)) + 9) % 9;
@@ -14,13 +14,11 @@ window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spi
     Promise.all([PK.regel(jetzt), hole(`https://api.sleeper.com/projections/nfl/${jetzt}/${w}?season_type=regular${['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL', 'LB', 'DB'].map(p => `&position[]=${p}`).join('')}`)]).then(([R, l]) => { for (const y of l) { x.p[y.player_id] = Math.round(PK.zerlege(y.stats, R).reduce((s, z) => s + z.p, 0) * 10) / 10; x.v[y.player_id] = y.player?.injury_status; } x.ok = true; neu(); }).catch(() => {}).then(() => { x.l = false; });
     return x;
   }
-  // Wer auf einem IR-Platz steht. Bis Sleeper antwortet, gilt der letzte Stand aus sleeper.js
-  const RO = {z: 0}; function ir(t) {
-    if (liga && !RO.l && Date.now() - RO.z > 6e5) { RO.l = true; RO.z = Date.now(); hole(`https://api.sleeper.app/v1/league/${liga}/rosters`).then(l => { RO.r = Object.fromEntries(l.map(y => [SL.roster[jetzt][y.roster_id], y.reserve || []])); neu(); }).catch(() => {}).then(() => { RO.l = false; }); }
-    return RO.r?.[t] || SL.kader?.[t]?.[2] || [];
-  }
+  const ir = t => MARKT.irVon(t);  // Wer auf einem IR-Platz steht
+  addEventListener('bnfl-markt', () => { for (const w in WO) { WO[w].z = 0; WO[w].neu = true; } neu(); });
+  addEventListener('bnfl-aufstellung', e => { const {t, w, st} = e.detail, x = WO[w]; if (x) { x.z = 0; if (x.t?.[t]) x.t[t].st = st; } neu(); });
   const WO = {}; function woche(w) {  // Aufstellungen aller Teams, jede Minute neu
-    const x = WO[w] ??= {z: 0}; if (liga && !x.l && Date.now() - x.z > 55e3) { x.l = true; x.z = Date.now(); hole(`https://api.sleeper.app/v1/league/${liga}/matchups/${w}`).then(m => { const erst = !x.t; x.t = Object.fromEntries(m.map(y => [SL.roster[jetzt][y.roster_id], {st: y.starters || [], alle: y.players || [], pp: y.players_points || {}}])); if (erst) neu(); }).catch(() => { x.fehler = true; }).then(() => { x.l = false; }); }
+    const x = WO[w] ??= {z: 0}; if (liga && !x.l && Date.now() - x.z > 55e3) { x.l = true; x.z = Date.now(); hole(`https://api.sleeper.app/v1/league/${liga}/matchups/${w}`).then(m => { const erst = !x.t; x.t = Object.fromEntries(m.map(y => [SL.roster[jetzt][y.roster_id], {st: y.starters || [], alle: y.players || [], pp: y.players_points || {}}])); if (erst || x.neu) { x.neu = false; neu(); } }).catch(() => { x.fehler = true; }).then(() => { x.l = false; }); }
     return x;
   }
 
@@ -50,21 +48,22 @@ window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spi
   const kreuz = '<span class="st-ir" title="Injured Reserve"><i></i>IR</span>';
 
   // ---------- Liste eines Teams wie in Sleeper: Starter, Bank, IR
-  function zeile(id, t, w, klasse, abz, pp) {
+  function zeile(id, t, w, klasse, abz, pp, platz) {
+    if (platz !== undefined && FAN.darf(t)) abz = FAN.knopf(abz, platz, id, t, w);  // eigenes Team: Schild wird zum Tauschknopf
     if (!id || id === '0') return `<li class="st-z leer">${abz}<span class="st-n"><b>${klasse === 'ir' ? 'IR-Platz frei' : 'Nicht besetzt'}</b></span></li>`;
     const [, p, v] = sp(id); return `<li class="st-z ${klasse}" style="${farbe(t)}">${abz}${spielerBild(id, p, t)}<span class="st-n"><b${profil(id)}>${name(id)}${verl(id, w)}</b><small>${klasse === 'start' ? '' : klasse === 'ir' ? posi(art(id)) : ''}${esc(p === 'DEF' ? 'Defense' : `${p} ${v || 'ohne Team'}`)}</small></span><span class="st-l" data-stl="${esc(id)}|${w}">${lage(id, w)}</span>${wert(id, t, w, pp[id])}</li>`;
   }
-  function liste(t, w, st, alle, pp = {}) {
+  function liste(t, w, st, alle, pp = {}, tz = false) {
     prog(w); const res = ir(t).filter(id => alle.includes(id)), bank = alle.filter(id => !st.includes(id) && !res.includes(id)).sort((a, b) => reihe(a) - reihe(b) || punkte(b, t, w, pp[b]) - punkte(a, t, w, pp[a])), j = hoch(st, t, w, pp), ges = l => l.reduce((s, id) => s + (id === '0' ? 0 : punkte(id, t, w, pp[id])), 0);
     const kopf = (n, l, dazu = '') => `<h3><span>${n}</span>${dazu}${l ? `<b>${zahl(l)}</b>` : ''}</h3>`;
-    return `<div class="st-t"><div>${kopf('Starter', ges(st), j != null ? `<small>Proj <span data-stj="${esc(t)}|${w}">${zahl(j, 1)}</span></small>` : '')}<ul>${st.map((id, i) => zeile(id, t, w, 'start', posi(PLATZ[i] || art(id)), pp)).join('')}</ul></div>
-      <div>${kopf('Bank', ges(bank))}<ul>${bank.map(id => zeile(id, t, w, 'bank', posi(art(id)), pp)).join('')}</ul>${kopf(`${kreuz} Injured Reserve`, 0)}<ul>${Array.from({length: Math.max(IRP, res.length)}, (_, i) => zeile(res[i], t, w, 'ir', kreuz, pp)).join('')}</ul></div></div>`;
+    return `<div class="st-t"><div>${kopf('Starter', ges(st), j != null ? `<small>Proj <span data-stj="${esc(t)}|${w}">${zahl(j, 1)}</span></small>` : '')}<ul>${st.map((id, i) => zeile(id, t, w, 'start', posi(PLATZ[i] || art(id)), pp, tz ? i : undefined)).join('')}</ul></div>
+      <div>${kopf('Bank', ges(bank))}<ul>${bank.map(id => zeile(id, t, w, 'bank', posi(art(id)), pp, tz ? id : undefined)).join('')}</ul>${kopf(`${kreuz} Injured Reserve`, 0)}<ul>${Array.from({length: Math.max(IRP, res.length)}, (_, i) => zeile(res[i], t, w, 'ir', kreuz, pp)).join('')}</ul></div></div>`;
   }
   // Fertiger Abschnitt fuer ein beliebiges Team. Ohne laufende Saison null, dann zeigt die Teamseite den Kader wie bisher
-  function team(t) {
-    const w = NF.stand?.jahr === jetzt ? NF.stand.w : 0; if (!NF.stand) { NF.bereit().then(neu, () => {}); return liga ? '<p class="leise">Die Aufstellung wird geladen …</p>' : null; }
+  function team(t, wo = 0, tz = false) {
+    const w = NF.stand?.jahr === jetzt ? wo || NF.stand.w : 0; if (!NF.stand) { NF.bereit().then(neu, () => {}); return liga ? '<p class="leise">Die Aufstellung wird geladen …</p>' : null; }
     if (!w || w > 17 || !liga) return null; if (!NF.geladen(w)) NF.lade(w).then(neu, () => {}); const x = woche(w), y = x.t?.[t]; if (!y) return x.t || x.fehler ? null : '<p class="leise">Die Aufstellung wird geladen …</p>';
-    return liste(t, w, y.st, y.alle, y.pp);
+    return liste(t, w, y.st, y.alle, y.pp, tz);
   }
 
   // Nur die Werte austauschen, die sich geaendert haben, die Seite selbst bleibt stehen

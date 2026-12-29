@@ -37,7 +37,7 @@ window.NFLPLAN = ({pktKlick, profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, l
 
   // ---------- Seite
   const kader = SL?.kader || {}, TEAMS = Object.keys(kader).sort(), wo = {};
-  for (const t of TEAMS) kader[t].forEach((l, i) => l.forEach(id => { if (id && id !== '0') wo[id] = {t, art: i}; }));
+  const ordneZu = () => { for (const id in wo) delete wo[id]; for (const t of TEAMS) kader[t].forEach((l, i) => l.forEach(id => { if (id && id !== '0') wo[id] = {t, art: i}; })); }; ordneZu(); addEventListener('bnfl-markt', ordneZu);
   const POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'], rang = id => (POS.indexOf(sp(id)[1]) + 8) % 8 + (wo[id].art || 0) * 10;
   // Offizielle Teamlogos direkt von ESPN, Fassung fuer dunklen Grund
   const nflLogo = (k, n = '') => `<img class="nfo" alt="${esc(n)}" loading="lazy" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500-dark/${{WAS: 'wsh'}[k] || k.toLowerCase()}.png&amp;w=300&amp;h=300&amp;transparent=true">`, nf = k => NFLF[k] || ['#26345f', '#8fa0d0'];

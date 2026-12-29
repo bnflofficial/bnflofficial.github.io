@@ -30,7 +30,7 @@ window.THEMA = (() => {
   }
   function pruefe() {
     const k = fest === 'aus' ? '' : fest || fuer(Date.now()); if (k === an) return;
-    const alt = an; an = k; wurzel.classList.remove('xmas', ...Object.keys(FARBE).map(x => 't-' + x), 'thema'); if (k) wurzel.classList.add(...(k === 'xmas' ? ['xmas'] : ['thema', 't-' + k])); if (meta) meta.content = FARBE[k] || normal; deko(k); if (alt !== null) horcher(k, alt);
+    const alt = an; an = k; wurzel.classList.remove('xmas', ...Object.keys(FARBE).map(x => 't-' + x), 'thema'); if (k) wurzel.classList.add(...(k === 'xmas' ? ['xmas'] : ['thema', 't-' + k])); if (meta) meta.content = wurzel.classList.contains('bau') ? normal : FARBE[k] || normal; deko(k); if (alt !== null) horcher(k, alt);
   }
   pruefe(); setInterval(pruefe, 30000); document.addEventListener('visibilitychange', () => document.hidden || pruefe());
   return {jetzt: () => an, fuer, plan: j => plan(j).map(([k, a, b]) => [k, new Date(a).toISOString().slice(0, 16), new Date(b).toISOString().slice(0, 16)]), setze: k => { fest = k; pruefe(); }, beiWechsel: f => { horcher = f; },
