@@ -13,7 +13,7 @@
   function male() {
     bald = 0; const direkt = kopf.querySelector('.schnell a[aria-current]'), l = [...kopf.querySelectorAll('.schnell a'), ...kopf.querySelectorAll('nav a')].map(a => {
       const zahlen = a.querySelector('.mps')?.outerHTML || '', k = a.cloneNode(true); k.querySelectorAll('.mps').forEach(e => e.remove());
-      return `<a href="${a.getAttribute('href')}" class="${a.classList.contains('live') ? 'live' : ''}" ${a.hasAttribute('aria-current') && (!direkt || a === direkt) ? 'aria-current="page"' : ''}>${BILD[a.hash] || ''}<span>${k.textContent.trim()}</span>${zahlen}</a>`; }).join('');
+      return `<a href="${a.getAttribute('href')}" class="${a.classList.contains('live') ? 'live' : ''}" ${a.hasAttribute('aria-current') && (!direkt || a === direkt) ? 'aria-current="page"' : ''} ${a.hash === '#match' ? 'aria-haspopup="dialog" title="Lang drücken: Saison wechseln"' : ''}>${BILD[a.hash] || ''}<span>${k.textContent.trim()}</span>${zahlen}</a>`; }).join('');
     if (l !== stand) { stand = l; bar.innerHTML = l; }
   }
   new MutationObserver(() => { bald ||= requestAnimationFrame(male); }).observe(kopf, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-current', 'class', 'href']}); male();
