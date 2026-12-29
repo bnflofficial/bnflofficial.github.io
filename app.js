@@ -833,7 +833,7 @@ document.getElementById('stand').textContent = `Datenstand ${new Date(D.stand).t
 window.THEMA?.spiele([...G, ...O]); window.THEMA?.beiWechsel((neu, alt) => { if (neu === 'throwback' || alt === 'throwback') { zeige(true); dispatchEvent(new Event('bnfl-logos')); } });
 // LED-Laufband mit Spielstaenden und Touchdowns: steht in lauf.js
 window.WI = window.WISSEN({D, G, O, T, SL, LIVE, TITEL, jetzt, bowl, zahl, nameIn, sp, url});
-window.LB = window.LAUFBAND({WI, typFarbe: g => TON[typen(g)[0]]?.[0], O, DIV, LIVE, NF, jetzt, bg: t => bg(t, tz7(jetzt)), logo: (t, px) => logo(t, px, tz7(jetzt)), sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
+window.LB = window.LAUFBAND({WI, typFarbe: g => TON[typen(g)[0]]?.[0], O, G, DIV, LIVE, NF, jetzt, bg: t => bg(t, tz7(jetzt)), logo: (t, px) => logo(t, px, tz7(jetzt)), sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
 window.PR = window.PRESSE({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zahl, pkt, vorher, LIVE, TC, NF, zeige: b => zeige(b)});
 window.MP = window.MELDER({jetzt, O, G, X});
 window.NLG = window.NFLLIGA({SL, NFLF, jetzt, esc, url, logo, farbe, sp, spielerBild, PR, nflLogo: NF.nflLogo, zeige: b => zeige(b)});

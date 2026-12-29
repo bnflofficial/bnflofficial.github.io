@@ -7,11 +7,11 @@ window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spi
   let bald = 0; const neu = () => { clearTimeout(bald); bald = setTimeout(() => { if (hier() && !document.hidden) zeige(true); }, 120); };
   const art = id => { const p = sp(id)[1]; return /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p; }, reihe = id => (REIHE.indexOf(art(id)) + 9) % 9;
 
-  // Projection mit den Punkteregeln der Liga und Verletzungen einer Woche, alle 15 Minuten neu
+  // Projection mit den Punkteregeln der Liga und Verletzungen einer Woche, alle 15 Minuten neu, bei laufenden Spielen alle 3
   const PR = {}, V = {Questionable: ['Q', 'q'], Doubtful: ['D', 'q'], Out: ['OUT', 'o'], IR: ['IR', 'o'], PUP: ['PUP', 'o'], Sus: ['SUS', 'o'], DNR: ['OUT', 'o'], COV: ['OUT', 'o'], NA: ['NA', 'o']};
   function prog(w) {
-    const x = PR[w] ??= {z: 0, p: {}, v: {}}; if (!liga || x.l || Date.now() - x.z < (x.ok ? 9e5 : 3e4)) return x; x.l = true; x.z = Date.now();
-    Promise.all([PK.regel(jetzt), hole(`https://api.sleeper.com/projections/nfl/${jetzt}/${w}?season_type=regular${['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL', 'LB', 'DB'].map(p => `&position[]=${p}`).join('')}`)]).then(([R, l]) => { for (const y of l) { x.p[y.player_id] = Math.round(PK.zerlege(y.stats, R).reduce((s, z) => s + z.p, 0) * 10) / 10; x.v[y.player_id] = y.player?.injury_status; } x.ok = true; neu(); }).catch(() => {}).then(() => { x.l = false; });
+    const x = PR[w] ??= {z: 0, p: {}, v: {}}; if (!liga || x.l || Date.now() - x.z < (x.ok ? NF.liste(w)?.some(g => g.st === 'in') ? 18e4 : 9e5 : 3e4)) return x; x.l = true; x.z = Date.now();
+    Promise.all([PK.regel(jetzt), hole(`https://api.sleeper.com/projections/nfl/${jetzt}/${w}?season_type=regular${['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL', 'LB', 'DB'].map(p => `&position[]=${p}`).join('')}`)]).then(([R, l]) => { for (const y of l) { x.p[y.player_id] = Math.round(PK.zerlege(y.stats, R).reduce((s, z) => s + z.p, 0) * 10) / 10; x.v[y.player_id] = y.player?.injury_status; } const erst = !x.ok; x.ok = true; if (erst || !NF.liste(w)?.some(g => g.st === 'in')) neu(); else frisch(); }).catch(() => {}).then(() => { x.l = false; });
     return x;
   }
   const ir = t => MARKT.irVon(t);  // Wer auf einem IR-Platz steht
@@ -43,7 +43,8 @@ window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spi
   function hoch(ids, t, w, pp = {}) {
     const x = prog(w); if (!x.ok) return null; let s = 0; for (const id of ids) { if (!id || id === '0') continue; const g = spiel(id, w), r = window.LB?.offenTeil ? LB.offenTeil(g) : g?.st === 'pre' ? 1 : 0, p = punkte(id, t, w, pp[id]); s += p + (x.p[id] || 0) * r - (art(id) === 'DEF' ? p * r : 0); } return Math.round(s * 10) / 10;
   }
-  const verl = (id, w) => { const v = V[PR[w]?.v[id]]; return v ? `<i class="st-v ${v[1]}">${v[0]}</i>` : ''; };
+  const verl = (id, w) => { const v = V[window.PR?.imSpiel?.[`${w}|${id}`]?.[0]] || V[PR[w]?.v[id]]; return v ? `<i class="st-v ${v[1]}">${v[0]}</i>` : ''; };
+  const verlL = (id, w) => `<span data-stv="${esc(id)}|${w}">${verl(id, w)}</span>`;  // erneuert sich, waehrend die Seite offen ist
   const name = id => { const [n, p] = sp(id), i = n.indexOf(' '); return p === 'DEF' || i < 1 ? esc(n) : `<i class="vl">${esc(n.slice(0, i))}</i><i class="vk">${esc(n[0])}.</i> ${esc(n.slice(i + 1))}`; };
   const kreuz = '<span class="st-ir" title="Injured Reserve"><i></i>IR</span>';
 
@@ -51,7 +52,7 @@ window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spi
   function zeile(id, t, w, klasse, abz, pp, platz) {
     if (platz !== undefined && FAN.darf(t)) abz = FAN.knopf(abz, platz, id, t, w);  // eigenes Team: Schild wird zum Tauschknopf
     if (!id || id === '0') return `<li class="st-z leer">${abz}<span class="st-n"><b>${klasse === 'ir' ? 'IR-Platz frei' : 'Nicht besetzt'}</b></span></li>`;
-    const [, p, v] = sp(id); return `<li class="st-z ${klasse}" style="${farbe(t)}">${abz}${spielerBild(id, p, t)}<span class="st-n"><b${profil(id)}>${name(id)}${verl(id, w)}</b><small>${klasse === 'start' ? '' : klasse === 'ir' ? posi(art(id)) : ''}${esc(p === 'DEF' ? 'Defense' : `${p} ${v || 'ohne Team'}`)}</small></span><span class="st-l" data-stl="${esc(id)}|${w}">${lage(id, w)}</span>${wert(id, t, w, pp[id])}</li>`;
+    const [, p, v] = sp(id); return `<li class="st-z ${klasse}" style="${farbe(t)}">${abz}${spielerBild(id, p, t)}<span class="st-n"><b${profil(id)}>${name(id)}${verlL(id, w)}</b><small>${klasse === 'start' ? '' : klasse === 'ir' ? posi(art(id)) : ''}${esc(p === 'DEF' ? 'Defense' : `${p} ${v || 'ohne Team'}`)}</small></span><span class="st-l" data-stl="${esc(id)}|${w}">${lage(id, w)}</span>${wert(id, t, w, pp[id])}</li>`;
   }
   function liste(t, w, st, alle, pp = {}, tz = false) {
     prog(w); const res = ir(t).filter(id => alle.includes(id)), bank = alle.filter(id => !st.includes(id) && !res.includes(id)).sort((a, b) => reihe(a) - reihe(b) || punkte(b, t, w, pp[b]) - punkte(a, t, w, pp[a])), j = hoch(st, t, w, pp), ges = l => l.reduce((s, id) => s + (id === '0' ? 0 : punkte(id, t, w, pp[id])), 0);
@@ -70,10 +71,11 @@ window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spi
   function frisch() {
     if (!hier() || document.hidden) return; const setze = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
     document.querySelectorAll('[data-stl]').forEach(e => { const [id, w] = e.dataset.stl.split('|'); setze(e, lage(id, +w)); });
+    document.querySelectorAll('[data-stv]').forEach(e => { const [id, w] = e.dataset.stv.split('|'); prog(+w); const h = verl(id, +w); if (e.innerHTML !== h) e.innerHTML = h; });
     document.querySelectorAll('[data-stp]').forEach(e => { const [id, t, w] = e.dataset.stp.split('|'); if (+w === LIVE.w) { setze(e, zahl(punkte(id, t, +w))); e.classList.toggle('lv', spiel(id, +w)?.st === 'in'); } });
     document.querySelectorAll('[data-stg]').forEach(e => { const [t, w] = e.dataset.stg.split('|'); if (+w === LIVE.w && LIVE.p?.[t] != null) setze(e, zahl(LIVE.p[t])); });
     document.querySelectorAll('[data-stj]').forEach(e => { const [t, w] = e.dataset.stj.split('|'); if (+w !== LIVE.w || !LIVE.st?.[t]) return; const j = hoch(LIVE.st[t], t, +w); if (j != null) setze(e, zahl(j, 1)); });
   }
   let stand = ''; setInterval(() => { if (!hier() || document.hidden || !NF.stand) return; const w = LIVE.w; if (!w) return; NF.lade(w).catch(() => {}); if (document.querySelector('.st-t')) woche(w); frisch(); const s = NF.liste(w).map(g => g.st).join(); if (stand && s !== stand) neu(); stand = s; }, 5000); addEventListener('bnfl-punkte', frisch);
-  return {liste, team, lage, wert, hoch, verl, name, ir, kreuz, art, reihe, prog, PLATZ, neu};
+  return {liste, team, lage, wert, hoch, verl, verlL, name, ir, kreuz, art, reihe, prog, PLATZ, neu};
 };
