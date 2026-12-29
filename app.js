@@ -105,10 +105,10 @@ function titelVon(t) {
 }
 
 // ---------- Bausteine
-// Bilanz vor dem Spiel: Regular Season derselben Saison bis zur Vorwoche. In Playoffs und Draftoff also die Endbilanz der Regular Season.
+// Bilanz vor dem Spiel: Regular Season derselben Saison bis zur Vorwoche. In Playoffs und Draftoff also die Endbilanz der Regular Season. Nur im Kopf eines Matches (alle) laufen Playoffs und Draftoffs mit.
 const BIL = {};
-function vorher(t, g) {
-  return BIL[`${t}|${g.s}|${g.w}`] ??= (r => bil(r.w, r.l, r.x))(stat(t, von(t).filter(x => x.s === g.s && x.typ === 'RS' && x.w < g.w)));
+function vorher(t, g, alle = false) {
+  return BIL[`${t}|${g.s}|${g.w}|${alle}`] ??= (r => bil(r.w, r.l, r.x))(stat(t, von(t).filter(x => x.s === g.s && (alle || x.typ === 'RS') && x.w < g.w)));
 }
 // Hohe Siege: 50er-Logo ab mehr als 50, 100er-Logo ab mehr als 100 Punkten Unterschied
 function hoch(g, t) {
