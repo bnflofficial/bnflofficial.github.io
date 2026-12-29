@@ -219,8 +219,9 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
   kasten.insertAdjacentHTML('beforeend', `<button type="button" class="lbz" data-led="klapp"><span>LED</span>${IK('<path d="m6 9 6 6 6-6"/>', 17)}</button>`);
   document.body.append(kasten); const lesen = kasten.firstChild, platz = kasten.querySelector('.lbt'), tafel = platz.firstChild, bild = tafel.getContext('2d', {alpha: false});
   // Einstellungen: Groesse und Position, gemerkt in diesem Browser
-  const GROESSE = {klein: ['Klein', .7], mittel: ['Mittel', 1], gross: ['Groß', 1.5], riesig: ['Sehr groß', 2.1]}, ORT = {unten: 'Unten', oben: 'Oben'}, SCHL = 'bnfl-led';
-  const wahl = {g: 'mittel', o: 'unten', ton: false, laut: 70, v: 0, zu: false}; try { const x = JSON.parse(localStorage.getItem(SCHL)); if (GROESSE[x?.g]) wahl.g = x.g; if (ORT[x?.o]) wahl.o = x.o; wahl.ton = x?.ton === true; wahl.zu = x?.zu === true; if (x?.laut >= 0 && x.laut <= 100) wahl.laut = +x.laut; if (x?.v > 0 && x.v <= MAXV) wahl.v = Math.round(x.v / 10) * 10; } catch {}
+  const GROESSE = {klein: ['Klein', .7], mittel: ['Mittel', 1], gross: ['Groß', 1.5], riesig: ['Sehr groß', 2.1]}, ORT = {oben: 'Oben', unten: 'Unten'}, SCHL = 'bnfl-led';
+  // Seit 30.12.2026 haengt das Band von Haus aus oben. n: Fassung der Einstellung; aeltere haben "unten" oft nur mitgespeichert
+  const wahl = {g: 'mittel', o: 'oben', n: 2, ton: false, laut: 70, v: 0, zu: false}; try { const x = JSON.parse(localStorage.getItem(SCHL)); if (GROESSE[x?.g]) wahl.g = x.g; if (x?.n === 2 && ORT[x.o]) wahl.o = x.o; wahl.ton = x?.ton === true; wahl.zu = x?.zu === true; if (x?.laut >= 0 && x.laut <= 100) wahl.laut = +x.laut; if (x?.v > 0 && x.v <= MAXV) wahl.v = Math.round(x.v / 10) * 10; } catch {}
   const merke = () => { try { localStorage.setItem(SCHL, JSON.stringify(wahl)); } catch {} }, ton = window.JUBEL?.({wahl, merke});
   const hauptbalken = document.querySelector('body > header'), wurzel = document.documentElement; let buehne = null;
   // Oben haengt das Band direkt unter dem Hauptbalken, gleich breit und mit gleicher Rundung. Bei Mittel ist es auch gleich hoch. Unten geht es ueber die ganze Seite
