@@ -48,19 +48,31 @@
 // Auswahlrahmen: erst nach der Tab-Taste zeigen, beim naechsten Tippen oder Klicken wieder weg
 addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('tasten'); }, true);
 for (const a of ['pointerdown', 'touchstart']) addEventListener(a, () => document.documentElement.classList.remove('tasten'), {capture: true, passive: true});
-// iPad und iPhone: Nach dem Schliessen der Tastatur bleibt der sichtbare Bereich manchmal verschoben, dann haengen Menue und Kopf mitten im Bild.
-// Erst wird er mit einem kleinen Ruck zurueckgesetzt. Bleibt der Versatz, ruecken die festen Leisten um genau diesen Wert nach.
+// iPad und iPhone: Nach dem Schliessen der Tastatur meldet das System den sichtbaren Bereich oft weiter verschoben, dann haengen Menue, LED-Anzeige und Kopf zu hoch.
+// Solange getippt wird, treten Menue und LED-Anzeige zurueck. Danach wird der Versatz mit einem kleinen Ruck zurueckgesetzt; bleibt er, ruecken die festen Leisten um genau diesen Wert nach.
 (() => {
-  const v = window.visualViewport, w = document.documentElement; if (!v) return; let z = [], war = false;
+  const v = window.visualViewport, w = document.documentElement; if (!v) return; let z = [], war = false, offen = false, voll = 0, breit = 0;
   const feld = e => !!e?.matches?.('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,[contenteditable=true]');
-  const tastatur = () => feld(document.activeElement) || v.height * v.scale < innerHeight - 80;
-  const setz = () => { const o = !tastatur() && Math.abs(v.scale - 1) < .02 ? Math.round(v.offsetTop) : 0; w.classList.toggle('versetzt', o > 1); if (o > 1) w.style.setProperty('--vv', o + 'px'); else w.style.removeProperty('--vv'); };
-  const ruck = () => { if (tastatur()) return; const x = scrollX, y = scrollY; scrollTo({left: x, top: y > 0 ? y - 1 : 1, behavior: 'instant'}); setTimeout(() => { if (Math.abs(scrollY - y) <= 2) scrollTo({left: x, top: y, behavior: 'instant'}); setz(); }, 30); };
-  const heile = () => { z.forEach(clearTimeout); z = [80, 350, 900].map(t => setTimeout(ruck, t)); };
+  const hoch = () => v.height * v.scale, versatz = () => Math.abs(v.scale - 1) < .02 ? Math.round(Math.max(v.offsetTop, v.pageTop - scrollY)) : 0;
+  // Volle Hoehe merken. Ohne markiertes Feld ist nie eine Tastatur offen, auch wenn das System noch eine zu kleine Hoehe meldet
+  const setz = () => {
+    const f = feld(document.activeElement); if (breit !== innerWidth || !f) { breit = innerWidth; voll = Math.max(innerHeight, hoch()); } else voll = Math.max(voll, innerHeight, hoch());
+    const auf = f && hoch() < voll - 120; w.classList.toggle('tastatur', auf); if (auf) war = true;
+    // Tastatur ueber ihre eigene Taste geschlossen: Das Feld bleibt sonst markiert und das System haelt den Versatz fest
+    if (offen && !auf) { offen = false; if (f) document.activeElement.blur(); heile(); } offen = auf;
+    const o = auf ? 0 : versatz(); w.classList.toggle('versetzt', o > 1); if (o > 1) w.style.setProperty('--vv', o + 'px'); else w.style.removeProperty('--vv');
+  };
+  const ruck = () => {
+    setz(); if (offen || versatz() <= 1 && hoch() >= innerHeight - 1) return; const x = scrollX, y = scrollY, b = document.body.style, m = b.minHeight; b.minHeight = innerHeight + 4 + 'px';
+    scrollTo({left: x, top: y > 0 ? y - 1 : 1, behavior: 'instant'}); setTimeout(() => { if (Math.abs(scrollY - y) <= 2) scrollTo({left: x, top: y, behavior: 'instant'}); b.minHeight = m; setz(); }, 30);
+  };
+  const heile = () => { z.forEach(clearTimeout); z = [60, 350, 900, 1800].map(t => setTimeout(ruck, t)); };
   document.addEventListener('focusin', e => { if (feld(e.target)) { war = true; setz(); } });
   document.addEventListener('focusout', e => { if (feld(e.target)) heile(); });
-  document.addEventListener('close', () => { war = false; heile(); }, true);
-  addEventListener('hashchange', () => { if (feld(document.activeElement)) document.activeElement.blur(); if (war || v.offsetTop > 1) { war = false; heile(); } });
+  document.addEventListener('close', () => { if (war || versatz() > 1) { war = false; heile(); } }, true);
+  addEventListener('hashchange', () => { if (feld(document.activeElement)) document.activeElement.blur(); if (war || versatz() > 1) { war = false; heile(); } });
   addEventListener('orientationchange', heile); addEventListener('pageshow', heile); document.addEventListener('visibilitychange', () => { if (!document.hidden) heile(); });
-  v.addEventListener('resize', setz); v.addEventListener('scroll', setz);
+  v.addEventListener('resize', setz); v.addEventListener('scroll', setz); addEventListener('resize', setz); addEventListener('scroll', setz, {passive: true});
+  // Nicht jede Verschiebung wird gemeldet, deshalb auf Touch-Geraeten zusaetzlich regelmaessig nachsehen
+  if (matchMedia('(any-pointer:coarse)').matches) setInterval(() => { if (!document.hidden) setz(); }, 500); setz();
 })();

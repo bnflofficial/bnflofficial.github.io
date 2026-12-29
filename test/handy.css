@@ -453,3 +453,6 @@ html{overscroll-behavior-y:contain}
 /* Mein Team auf der Startseite: nur der Teamname, gross und ohne Logo */
 .mek.mek{grid-template-columns:max-content minmax(0,1fr)}.men.men{min-height:0;padding:0 14px 0 22px}.men.men b{font-size:36px;line-height:1;white-space:nowrap}
 @media(max-width:900px){.mek.mek{grid-template-columns:minmax(0,1fr)}.men.men{padding:12px 14px 9px}.men.men b{font-size:clamp(28px,8.6vw,38px)}}
+
+/* Solange die Bildschirmtastatur offen ist, treten Menueleiste und LED-Anzeige zurueck (leiste.js) */
+.tastatur :is(#leiste,#laufband:not(.oben)){visibility:hidden!important;pointer-events:none}
