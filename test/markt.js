@@ -5,11 +5,12 @@
 //  - Mit dem Anstoss kommt ein freier Spieler bis zur naechsten Hauptauswertung auf den Waiver
 //  - Entlassene Spieler liegen die eingestellten Tage auf dem Waiver und werden bei der naechsten Auswertung danach vergeben (taeglich 9 Uhr)
 //  - Reihenfolge: jede Week neu nach der umgekehrten BNFL-Tabelle. Das vorderste Team mit Antrag ist dran, seine Antraege gelten der Reihe nach. Wer jemanden bekommt, rutscht ans Ende
+//  - In den Playoffs gilt die Tabelle nach Week 13. Teams ohne weiteres Match fallen aus der Reihenfolge und koennen niemanden mehr holen
 // Ausgewertet wird, sobald jemand die Seite offen hat oder oeffnet, faellige Termine werden in der richtigen Reihenfolge nachgeholt.
 window.MARKT = (() => {
   const NZ = window.NETZ, NU = () => Date.now() + (NZ?.versatz || 0);
   const SL = window.SLEEPER, jetzt = Math.max(...Object.keys(SL.liga).map(Number)), liga = SL.liga[jetzt], KEY = 'bnfl-v2-markt', ENDE = 17, STUNDE = 9, TAG = 864e5, holeEcht = window.fetch.bind(window);
-  let TEAM = SL.roster[jetzt], APP = null, rang = null, phase = null, D = null, fehler = '', lief = false; const NR = () => Object.keys(TEAM), nr = t => NR().find(n => TEAM[n] === t);
+  let TEAM = SL.roster[jetzt], APP = null, rang = null, phase = null, lage = null, D = null, fehler = '', lief = false; const NR = () => Object.keys(TEAM), nr = t => NR().find(n => TEAM[n] === t);
   const lies = () => { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x?.v !== 1) return null; x.trades ??= []; if (!x.picks && D?.picks) x.picks = D.picks; return x; } catch { return null; } };
   const sichere = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); localStorage.removeItem('bnfl-markt'); } catch { D = lies(); throw Error('Speichern hat nicht geklappt. Der Speicher dieses Browsers ist gesperrt oder voll.'); } };
   const name = id => SL.spieler[id]?.[0] || D?.name?.[id]?.[0] || id, E = () => FAN.E(), teamVon = id => NR().find(n => D.kader[n].includes(id) || D.ir[n].includes(id)), zeig = n => TEAM[n];
@@ -59,6 +60,11 @@ window.MARKT = (() => {
   const offen = () => !!window.NF?.stand && NF.stand.jahr === jetzt && NF.stand.w <= ENDE && !(NF.stand.w === ENDE && NF.geladen(ENDE) && NF.liste(ENDE).every(g => g.st === 'post'));
   // Starter, deren Spiel begonnen hat, bleiben bis zum Ende der Week im Kader
   const fest = (n, id, z = NU()) => { const w = NF.stand?.w, g = w && NF.inWoche(w, NF.team(id)); return !!g && +g.d <= z && FAN.starter(TEAM[n], w).includes(id); };
+  // Week, fuer die ein Zeitpunkt zaehlt: Nach dem letzten Anstoss ist es schon die naechste
+  const wocheVon = z => { const w = NF.stand.w; return [w - 1, w].find(v => v > 0 && NF.liste(v).some(g => !/POSTPONED|CANCEL/.test(g.art) && +g.d > z)) ?? w + 1; };
+  const raus_ = (n, z = NU()) => { if (E().waiver.art !== 'tabelle' || !lage || !planDa()) return false; const {da} = lage(wocheVon(z)); return !!da && ![...da].some(t => nr(t) === n); };
+  // Auswertung erst, wenn die Ergebnisse der Week davor eingetragen sind, sonst zaehlte die alte Tabelle. Nach einem Tag geht es trotzdem weiter
+  const warte = (z, jz) => { if (E().waiver.art !== 'tabelle' || !lage || jz - z > TAG) return false; const w = wocheVon(z); return w <= ENDE && (w > 14 || istHaupt(z)) && !lage(w).ok; };
   const max = () => FAN.PLATZ.length + E().bank, irDa = () => !!window.ST?.prog(NF.stand.w)?.ok, irOk = id => { const v = window.ST?.prog(NF.stand.w); return !v?.ok || /^(IR|PUP)$/.test(v.v[id] || ''); }, irFalsch = n => D.ir[n].filter(id => !irOk(id));
 
   // ---------- Aendern. Jede Aktion liest zuerst den gespeicherten Stand, damit zwei offene Fenster sich nicht ueberschreiben
@@ -69,6 +75,8 @@ window.MARKT = (() => {
     NZ.pruefe(); if (!NZ.s.markt) gibWeiter(); if (!NZ.s.markt && NZ.ruhig('markt')) throw Error('Die Kader werden gerade angelegt. Versuche es in ein paar Sekunden noch einmal.'); let r, h; NZ.halte = []; try { r = f(); } finally { h = NZ.halte; NZ.halte = null; } sichere(); NZ.op('markt', wieder(() => { f(); }), {gut: () => h.forEach(g => g())}); melde(); return r; }
   function pruefeZug(t, rein, raus) {
     const n = nr(t); if (!n || !darf(t)) throw Error('Das darf nur der Coach des Teams oder ein Commissioner.'); if (!offen()) throw Error('Der Markt ist bis zur nächsten Saison geschlossen.');
+    if (rein && raus_(n)) throw Error(`${t} hat in dieser Saison kein Match mehr und kann keine Spieler holen.`);
+    if (rein && D.lauf && naechster(D.lauf + 1) <= NU()) throw Error('Die Waiver-Anträge werden gerade ausgewertet. Versuche es in ein paar Minuten noch einmal.');
     if (rein) { const b = teamVon(rein); if (b) throw Error(`${name(rein)} steht schon bei ${zeig(b)} unter Vertrag.`); const f = irFalsch(n).filter(id => id !== raus); if (f.length) throw Error(`${f.map(name).join(', ')} steht auf einem IR-Platz, ist aber nicht mehr auf der Verletztenliste. Aktiviere den Spieler zuerst.`); }
     if (raus && laufend(raus)) throw Error(`${name(raus)} steckt in einem zugesagten Trade und kann nicht entlassen werden.`);
     if (raus) { if (!D.kader[n].includes(raus) && !D.ir[n].includes(raus)) throw Error(`${name(raus)} ist nicht mehr im Kader.`); if (fest(n, raus)) throw Error(`${name(raus)} ist Starter und hat schon gespielt. Bis zum Ende der Week bleibt er im Kader.`); }
@@ -151,13 +159,13 @@ window.MARKT = (() => {
 
   // ---------- Auswertung
   function versuche(a, z) {  // Grund, warum ein Antrag scheitert, sonst ''
-    const b = teamVon(a.rein), {n, raus} = a; if (b) return b === n ? 'Schon in deinem Kader' : `Ging an ${zeig(b)}`; if (raus && !D.kader[n].includes(raus) && !D.ir[n].includes(raus)) return `${name(raus)} ist nicht mehr im Kader`;
+    const b = teamVon(a.rein), {n, raus} = a; if (raus_(n, z)) return 'Kein Match mehr in dieser Saison'; if (b) return b === n ? 'Schon in deinem Kader' : `Ging an ${zeig(b)}`; if (raus && !D.kader[n].includes(raus) && !D.ir[n].includes(raus)) return `${name(raus)} ist nicht mehr im Kader`;
     if (raus && laufend(raus)) return `${name(raus)} steckt in einem zugesagten Trade`; if (raus && fest(n, raus, z)) return `${name(raus)} hat schon gespielt`; if (D.kader[n].length + 1 - (D.kader[n].includes(raus) ? 1 : 0) > max()) return 'Kader voll'; if (a.gebot > api.budget(zeig(n))) return 'Budget reicht nicht'; return '';
   }
   // Umgekehrte Tabelle mit den Tie-Breakern der BNFL, das schlechteste Team zuerst
   const kommend = () => { const l = rang ? rang().map(nr).filter(Boolean).reverse() : []; return l.length === D.reihe.length ? l : D.reihe; };
   // Reihenfolge, die fuer neue Antraege zaehlt: Hat seit der Hauptauswertung schon ein NFL-Spiel begonnen, ist es die der naechsten
-  const reihe = () => { const jz = NU(), lh = letzterHaupt(jz); return E().waiver.art === 'tabelle' && planDa() && [NF.stand.w - 1, NF.stand.w].flatMap(w => NF.liste(w)).some(g => +g.d > lh && +g.d <= jz) ? kommend() : D.reihe; };
+  const reihe = () => volleReihe().filter(n => !raus_(n)), volleReihe = () => { const jz = NU(), lh = letzterHaupt(jz); return E().waiver.art === 'tabelle' && planDa() && [NF.stand.w - 1, NF.stand.w].flatMap(w => NF.liste(w)).some(g => +g.d > lh && +g.d <= jz) ? kommend() : D.reihe; };
   function auswertung(z, alle = false) {
     const W = E().waiver; if (W.art === 'tabelle' && (alle || istHaupt(z))) D.reihe = kommend();
     let l = D.antraege.filter(a => alle || !faellig(a.rein, z)); if (!l.length) return; const weg = new Set(l.map(a => a.id)); D.antraege = D.antraege.filter(a => !weg.has(a.id));
@@ -168,7 +176,7 @@ window.MARKT = (() => {
   // Wochenwechsel festhalten und faellige Auswertungen nachholen
   function schritt() {
       const w = NF.stand.w, jz = NU(); let neu = false; if (w > D.w) { for (let i = D.w; i < w && i <= ENDE; i++) D.wk[i] ??= Object.fromEntries(NR().map(n => [n, [...D.kader[n], ...D.ir[n]]])); D.w = w; neu = true; }
-      let r = naechster(D.lauf + 1), vor = D.tx.length + D.antraege.length; for (let i = 0; r <= jz && i < 400; i++, r = +dazu(new Date(r), 1)) { auswertung(r); D.lauf = r; neu = true; }
+      let r = naechster(D.lauf + 1), vor = D.tx.length + D.antraege.length; for (let i = 0; r <= jz && i < 400 && !warte(r, jz); i++, r = +dazu(new Date(r), 1)) { auswertung(r); D.lauf = r; neu = true; }
       if (wickle()) neu = true;
       for (const id in D.weg) if (D.weg[id] < jz - TAG) { delete D.weg[id]; neu = true; }
       return neu;
@@ -198,8 +206,8 @@ window.MARKT = (() => {
   const lauf = async () => { try { await bereit(); await NF.bereit(); await Promise.all([NF.lade(NF.stand.w), NF.stand.w > 1 && NF.lade(NF.stand.w - 1)]); irDa(); takt(); abschluss(); } catch {} };
   addEventListener('storage', e => { if (e.key === KEY) { D = lies(); if (D) melde(); } });
   D = lies(); verteile();
-  return {...api, ...tradeHilfe, reihe, lauf, takt, bereit, faellig, offen, haupt, letzterHaupt, planDa, name, fest: (t, id) => fest(nr(t), id), max, irOk, irDa, darf, teamVon: id => D && zeig(teamVon(id)), get d() { return D; }, get fehler() { return fehler; }, nr, zeig,
+  return {...api, ...tradeHilfe, reihe, lauf, takt, bereit, faellig, offen, haupt, letzterHaupt, planDa, name, raus: t => !!t && raus_(nr(t)), fest: (t, id) => fest(nr(t), id), max, irOk, irDa, darf, teamVon: id => D && zeig(teamVon(id)), get d() { return D; }, get fehler() { return fehler; }, nr, zeig,
     // Kader einer Week: laufende und kommende aus dem Markt, beendete so, wie sie zum Wochenwechsel standen
     alle: (n, w) => !D ? null : w < D.w ? D.wk[w]?.[n] || null : [...D.kader[n], ...D.ir[n]], aktiv: (n, w) => !D ? null : w < D.w ? D.wk[w]?.[n] || null : D.kader[n], irVon: t => D?.ir[nr(t)] || [],
-    antraege: t => D ? D.antraege.filter(a => a.n === nr(t)) : [], start: (app, r, p) => { TEAM = app.roster[jetzt]; APP = app; rang = r; phase = p; verteile(); lauf(); setInterval(lauf, 60000); }, _test: {auswertung, setze: x => { D = x; }}};
+    antraege: t => D ? D.antraege.filter(a => a.n === nr(t)) : [], start: (app, r, p, l) => { TEAM = app.roster[jetzt]; APP = app; rang = r; phase = p; lage = l; verteile(); lauf(); setInterval(lauf, 60000); }, _test: {auswertung, wocheVon, warte, lage: l => { const a = lage; if (l) lage = l; return a; }, setze: x => { D = x; }}};
 })();
