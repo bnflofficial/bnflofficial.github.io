@@ -498,3 +498,5 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 #laufband .lbt{-webkit-mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000);mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000)}
 .pdw .pdl{max-width:none}
 .mah.mah>.logo.logo.logo.logo{top:50%;margin-top:calc(var(--gz)/-2)!important}
+/* Rekorde, die sich mehrere Teams teilen: Logo mittig und ganz im Kaestchen */
+.mehr.mehr.mehr a>.logo.logo.logo{left:4px!important;right:4px!important;width:calc(100% - 8px)!important;max-width:none;margin-left:0!important;margin-right:0!important;object-fit:contain;transform-origin:50% 50%}
