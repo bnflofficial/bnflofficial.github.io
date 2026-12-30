@@ -14,8 +14,8 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
   // Ist die laufende Week fast durch, zaehlt die Projection der naechsten
   const projW = () => { const w = NF.stand.w, l = NF.liste(w); return w < 17 && l.length && l.filter(g => g.st === 'post').length > l.length / 2 ? w + 1 : w; };
   function lade() {
-    if (K.l_ || !NF.stand || Date.now() - K.z < 9e5 && K.w === projW()) return; const w = projW(); K.l_ = true;
-    Promise.all([hole(`${api}/stats/nfl/${jetzt}?season_type=regular${Q}`), hole(`${api}/projections/nfl/${jetzt}/${w}?season_type=regular${Q}`), NF.lade(w).catch(() => {})]).then(([st, pr]) => {
+    if (K.l_ || !NF.stand || Date.now() - K.z < 9e5 && K.w === projW()) return K.pr; const w = projW(); K.l_ = true;
+    return K.pr = Promise.all([hole(`${api}/stats/nfl/${jetzt}?season_type=regular${Q}`), hole(`${api}/projections/nfl/${jetzt}/${w}?season_type=regular${Q}`), NF.lade(w).catch(() => {})]).then(([st, pr]) => {
       const m = {}; for (const [l, k] of [[st, 's'], [pr, 'p']]) for (const y of l) { const p = y.player; if (!p) continue; const pos = [...(p.fantasy_positions || []), p.position].find(q => POS.includes(q)); if (!pos) continue; const x = m[y.player_id] ??= {id: y.player_id, pos, pkt: 0, gp: 0, pr: 0};
         if (k === 's') { x.pkt = FAN.rechne(y.stats || {}); x.gp = y.stats?.gp || 0; } else { x.pr = Math.round(FAN.rechne(y.stats || {}) * 10) / 10; x.v = p.injury_status || ''; }
         SL.spieler[x.id] ??= [`${p.first_name || ''} ${p.last_name || ''}`.trim(), pos === 'DEF' ? 'DEF' : p.position, p.team || (k === 's' ? '' : y.team) || '']; }
@@ -96,7 +96,7 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
       <p class="wdf" role="alert"></p><div class="wahl"><button type="button" class="knopf voll" data-wja ${platz ? '' : 'disabled'}>${f ? 'Antrag stellen' : 'Holen'}</button><button type="button" class="knopf" data-wzu>Abbrechen</button></div>`;
     d.addEventListener('close', () => { d.remove(); vor?.focus?.({preventScroll: true}); }); d.addEventListener('click', e => {
       if (e.target === d || e.target.closest('[data-wzu]')) return d.close(); const o = e.target.closest('[data-wo]'); if (o) { raus = o.dataset.wo; d.querySelectorAll('[data-wo]').forEach(b => b.setAttribute('aria-pressed', b === o)); d.querySelector('[data-wja]').disabled = false; return; }
-      if (e.target.closest('[data-wja]')) try { const z = MARKT.hole(t, id, raus || '', +d.querySelector('.wgeb input')?.value || 0); melde(z ? `Antrag für ${sp(id)[0]} gestellt. Ausgewertet wird ${wann(z)} Uhr.` : `${sp(id)[0]} ist jetzt im Kader${raus ? `, ${sp(raus)[0]} wurde entlassen` : ''}.`); d.close(); zeige(true); document.querySelector('.wm')?.scrollIntoView({block: 'nearest'}); } catch (x) { d.querySelector('.wdf').textContent = x.message; }
+      if (e.target.closest('[data-wja]')) try { const z = MARKT.hole(t, id, raus || '', +d.querySelector('.wgeb input')?.value || 0); melde(z ? `Antrag für ${sp(id)[0]} gestellt. Ausgewertet wird ${wann(z)} Uhr.` : `${sp(id)[0]} ist jetzt im Kader${raus ? `, ${sp(raus)[0]} wurde entlassen` : ''}.`); d.close(); zurSeite(z ? '#waiver-antraege' : '#waiver'); document.querySelector('.wm')?.scrollIntoView({block: 'nearest'}); } catch (x) { d.querySelector('.wdf').textContent = x.message; }
     }); document.body.append(d); d.showModal(); addEventListener('hashchange', () => d.close(), {once: true});
   }
   function frage(text, ja, f) {  // Sicherheitsfrage vor dem Entlassen
@@ -110,9 +110,30 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
     d.innerHTML = `<div class="wdk">${bild(id)}${wer(id)}${zahlen(id)}</div><p>${fest ? 'Hat als Starter schon gespielt und bleibt bis zum Ende der Week im Kader.' : `Kader ${D.kader[n].length} von ${MARKT.max()}, IR ${D.ir[n].length} von ${irMax}.`}</p><div class="wahl">${fest ? '' : `<button type="button" class="knopf voll" data-we="${esc(id)}">Entlassen</button>`}${irKnopf}<button type="button" class="knopf" data-wzu>Abbrechen</button></div>`;
     d.addEventListener('close', () => { d.remove(); vor?.focus?.({preventScroll: true}); }); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-wzu],[data-we],[data-wi]')) d.close(); }); document.body.append(d); d.showModal(); addEventListener('hashchange', () => d.close(), {once: true});
   }
-  const tu = (f, t) => { try { f(); if (t) melde(t); } catch (e) { melde(e.message, true); } zeige(true); };
+  // Nach einem Vorgang aus dem Spielerprofil zeigt die Seite des Markts das Ergebnis
+  const zurSeite = h => { if (hier()) zeige(true); else location.hash = h; };
+  const tu = (f, t) => { try { f(); if (t) melde(t); } catch (e) { melde(e.message, true); } zurSeite('#waiver'); };
+  // ---------- Leiste im Spielerprofil: Trade starten, Waiver-Antrag stellen, Free Agent holen oder den eigenen Spieler verwalten
+  window.WM = {
+    bereit: () => Promise.all([MARKT.d && MARKT.planDa() ? 0 : MARKT.lauf(), TC.M ? 0 : TC.lade()]).then(() => { lade(); }),
+    leiste(id) {
+      const D = MARKT.d; if (!D) return '<small>Der Markt wird geladen …</small>'; const mich = ich(), t = fuer(), b = MARKT.teamVon(id), k = (a, s, n, voll = '') => `<button type="button" class="knopf${voll}" data-ska="${a}">${SYM[s]}<span>${n}</span></button>`, aus = (s, n) => `<button type="button" class="knopf" disabled>${SYM[s]}<span>${n}</span></button>`;
+      if (b) { const eigen = b === mich, tr = MARKT.bindung?.(id) ? aus('weg', 'Für Bedingung reserviert') : TC.drin(id, b) ? aus('mein', 'Schon im Trade') : k('trade', 'weg', TC.imEntwurf(b) ? 'In den Trade' : eigen ? 'Zum Trade anbieten' : 'Trade starten', ' voll');
+        return tr + (b === t && !FAN.nur ? k('mein', 'mein', 'Verwalten') : ''); }
+      if (!MARKT.planDa()) return '<small>Der Markt wird geladen …</small>'; const f = MARKT.faellig(id), s = f ? 'waiver' : 'sofort', wann_ = f ? `Waiver bis ${wann(f)}` : 'Free Agent, sofort zu haben';
+      if (!MARKT.offen()) return aus(s, 'Markt geschlossen'); if (t && MARKT.raus?.(t)) return aus(s, 'Kein Match mehr') + `<small>${wann_}</small>`;
+      if (FAN.nur) return `<a class="knopf voll" href="https://sleeper.com/leagues/${encodeURIComponent(SL.liga[jetzt])}/players" target="_blank" rel="noopener">${SYM[s]}<span>${f ? 'Waiver in Sleeper' : 'In Sleeper holen'}</span></a><small>${wann_}</small>`;
+      if (!t) return `<a class="knopf voll" href="#anmelden" data-ska="login">${SYM[s]}<span>${f ? 'Anmelden für Waiver' : 'Anmelden und holen'}</span></a><small>${wann_}</small>`;
+      if (MARKT.antraege(t).some(a => a.rein === id)) return `<a class="knopf" href="#waiver-antraege" data-ska="antrag">${SYM.waiver}<span>Antrag läuft</span></a><small>${wann_}</small>`;
+      return k('hole', s, f ? 'Waiver-Antrag stellen' : 'Als Free Agent holen', ' voll') + `<small>${wann_}</small>`;
+    },
+    async tu(a, id) {
+      if (a === 'trade') { const b = MARKT.teamVon(id); if (b) return TC.um(id, b, ich()); return; } if (FAN.nur) return;
+      if (a === 'hole' || a === 'mein') { document.body.classList.add('holt'); try { await Promise.race([lade(), new Promise(r => setTimeout(r, 4000))]); } finally { document.body.classList.remove('holt'); } const t = fuer(), b = MARKT.teamVon(id); if (a === 'mein' ? b === t : !b && t) (a === 'mein' ? eigener : fenster)(id); }
+    }
+  };
   document.addEventListener('click', e => {
-    if (!hier()) return; const q = s => e.target.closest?.(`[data-${s}]`), t = fuer(); let b;
+    if (!hier() && !e.target.closest?.('dialog.wd')) return; const q = s => e.target.closest?.(`[data-${s}]`), t = fuer(); let b;
     if (b = q('wq2')) return eigener(b.dataset.wq2); if (b = q('wh')) return fenster(b.dataset.wh); if (b = q('wc')) { const [k, v] = b.dataset.wc.split('|'); V[k] = v; V.mehr = 40; return zeige(true); } if (b = q('wu')) { const [id, von] = b.dataset.wu.split('|'); return TC.um(id, von, t); } if (b = q('wm')) { V.mehr += 40; const li = document.querySelector('[data-wli]'); li.innerHTML = liste(); return; }
     if (b = q('we')) { const id = b.dataset.we, x = FAN.E().waiver.tage; return frage(`${sp(id)[0]} entlassen?${x ? ` Der Spieler liegt dann ${x} ${x === 1 ? 'Tag' : 'Tage'} auf dem Waiver.` : ''}`, 'Entlassen', () => tu(() => MARKT.entlasse(t, id), `${sp(id)[0]} wurde entlassen.`)); }
     if (b = q('wi')) { const [id, an] = b.dataset.wi.split('|'); return tu(() => MARKT.ir(t, id, an === '1'), an === '1' ? `${sp(id)[0]} steht jetzt auf IR.` : `${sp(id)[0]} ist wieder im Kader.`); }

@@ -64,15 +64,19 @@ window.SPIELERKARTE = H => {
       <div class="skp" data-skp="stats" hidden>${stats ? `<dl class="sks">${stats}</dl>` : '<p class="leise">Keine Einsätze in dieser Saison.</p>'}</div>
       ${def ? '' : '<div class="skp" data-skp="news" hidden><section class="pn0" data-news aria-live="polite"></section></div>'}
       <div class="skp" data-skp="weg" hidden>${verlauf(i)}</div>
+      <div class="ska" data-aktion role="group" aria-label="Trade und Waiver"></div>
       <button type="button" class="skx" data-tczu="1" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`;
     const q = s => d.querySelector(s);
+    // Leiste unten: Trade, Waiver oder Free Agent, je nachdem wem der Spieler gerade gehoert
+    const aktion = () => { const e = q('[data-aktion]'); if (!e || !window.WM) return; const h = WM.leiste(i); if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } }; aktion(); window.WM?.bereit().then(aktion, () => {}); addEventListener('bnfl-markt', aktion);
     const zeigLog = () => { const z = q('[data-log]'), j = jahr; z.innerHTML = '<p class="leise">Wird geladen …</p>'; log(i, j).then(l => { if (j === jahr) z.innerHTML = Object.values(l[0]).some(y => y?.stats?.gp) || j === s0 ? tabelle(x, j, t, l) : `<p class="leise">Keine Einsätze in der Saison ${j}.</p>`; }, () => { if (j === jahr) z.innerHTML = '<p class="leise">Die einzelnen Wochen sind gerade nicht erreichbar.</p>'; }); };
     d.addEventListener('click', e => {
       if (e.target === d || e.target.closest('[data-tczu]')) return d.close();
+      const w = e.target.closest('[data-ska]'); if (w) { d.close(); return w.matches('a') ? undefined : WM.tu(w.dataset.ska, i); }
       const b = e.target.closest('[data-skt]'); if (b) { d.querySelectorAll('[data-skt]').forEach(y => y.setAttribute('aria-selected', y === b)); d.querySelectorAll('[data-skp]').forEach(y => { y.hidden = y.dataset.skp !== b.dataset.skt; }); if (b.dataset.skt === 'news' && !b.dataset.da) { b.dataset.da = 1; window.PR?.fenster(q('[data-news]'), i); } return; }
       const j = e.target.closest('[data-skj]'); if (j) { jahr = +j.dataset.skj; d.querySelectorAll('[data-skj]').forEach(y => y.setAttribute('aria-pressed', y === j)); zeigLog(); }
     });
-    d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); zeigLog();
+    d.addEventListener('close', () => { removeEventListener('bnfl-markt', aktion); d.remove(); }); document.body.append(d); d.showModal(); zeigLog();
     log(i, s0).then(([st]) => {
       const l = Array.from({length: 17}, (_, k) => k + 1).map(w => ({w, p: st[w]?.stats?.gp ? punkte(st[w].stats) : null})), hi = Math.max(10, ...l.map(y => y.p || 0));
       q('[data-form]').innerHTML = `<ol>${l.map(y => `<li${y.p === null ? ' class="leer"' : A.pktKlick(i, s0, y.w, t, A.jetzt)}><b>${y.p === null ? '' : zahl(y.p, 0)}</b><i style="height:calc((100% - 34px)*${y.p === null ? 0 : H.klemme(y.p / hi, .03, 1).toFixed(3)})"></i><small>${y.w}</small></li>`).join('')}</ol>`;

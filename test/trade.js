@@ -261,6 +261,10 @@ window.TRADE = A => {
   // Spielerfenster von ueberall oeffnen (Suche, News). Die Werte werden dafuer bei Bedarf erst geladen
   async function oeffne(i) { document.body.classList.add('holt'); try { await lade(); } finally { document.body.classList.remove('holt'); } if (M?.P[i]) spieler(i); else location.hash = '#waiver'; }
   // Aus der Spieleruebersicht: Trade um einen Spieler bauen, der schon vergeben ist
-  async function um(i, von, ich) { try { await lade(); } catch {} AN.vergiss(); if (TEAMS.includes(ich)) V.a = ich; V.b = von; if (V.a === V.b) V.a = TEAMS.find(t => t !== von); V.w = [von]; V.bed = []; V.g = {[von]: [i]}; location.hash = '#trade'; }
-  return {um, angebote: AN, get M() { return M; }, lade: () => Promise.resolve(lade()), oeffne, diff: i => M ? diff(i) : null, pfeil: i => M ? pfeil(i) : '', picksVon, auto, wert, trio, elf, urteil, nutzen, V};
+  // Laeuft auf der Trade-Seite schon ein Entwurf mit dem Team, kommt der Spieler dazu. Ein eigener Spieler steht links auf der eigenen Seite
+  const imEntwurf = von => /^#trade$/.test(location.hash) && [V.a, ...V.w].includes(von) && [V.a, ...V.w].some(t => V.g[t]?.length), drin = (i, von) => imEntwurf(von) && !!V.g[von]?.includes(i);
+  async function um(i, von, ich) { try { await lade(); } catch {} if (imEntwurf(von)) { if (!drin(i, von)) { V.g[von] = [...(V.g[von] || []), i]; V.zu[i] = von === V.a ? V.b : V.a; } if (von !== V.a) V.b = von; return zeige(true); }
+    AN.vergiss(); V.picks = false; if (von === ich) { V.a = ich; if (!TEAMS.includes(V.b) || V.b === ich) V.b = TEAMS.find(t => t !== ich); V.w = [V.b]; V.bed = []; V.g = {[ich]: [i]}; if (location.hash === '#trade') zeige(true); else location.hash = '#trade'; return; }
+    if (TEAMS.includes(ich)) V.a = ich; V.b = von; if (V.a === V.b) V.a = TEAMS.find(t => t !== von); V.w = [von]; V.bed = []; V.g = {[von]: [i]}; if (location.hash === '#trade') zeige(true); else location.hash = '#trade'; }
+  return {um, imEntwurf, drin, angebote: AN, get M() { return M; }, lade: () => Promise.resolve(lade()), oeffne, diff: i => M ? diff(i) : null, pfeil: i => M ? pfeil(i) : '', picksVon, auto, wert, trio, elf, urteil, nutzen, V};
 };

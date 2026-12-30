@@ -22,7 +22,7 @@
   let misst = false; const zuletzt = {};
   async function messe() {
     if (misst || !window.BED || !window.NF) return; misst = true; let neu = false; try {
-      for (const {x, b} of offeneBed()) { const k = `${x.id}|${b.id}`; if (b.ok != null || MESS[k] || Date.now() - (zuletzt[k] || 0) < 9e5) continue; zuletzt[k] = Date.now(); const r = await BED.miss(b); if (!r) continue; MESS[k] = {ok: r.ok !== !!b.nicht, wert: r.wert}; neu = true;
+      for (const {x, b} of offeneBed()) { const k = `${x.id}|${b.id}`; if (b.ok != null || MESS[k] || Date.now() - (zuletzt[k] || 0) < 24e4) continue; zuletzt[k] = Date.now(); const r = await BED.miss(b); if (!r) continue; MESS[k] = {ok: r.ok !== !!b.nicht, wert: r.wert}; neu = true;
         if (admin()) await aendere(l => { const y = l.find(z => z.id === x.id)?.bed.find(z => z.id === b.id); if (y && y.st === 'offen' && y.ok == null) Object.assign(y, MESS[k], {z: Date.now()}); }).catch(() => {}); }
     } catch (e) { console.warn('Bedingungen:', e); } finally { misst = false; } if (neu) melde();
   }

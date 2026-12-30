@@ -524,3 +524,7 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 .nw.nwg{grid-template-columns:repeat(2,minmax(0,1fr))}.nwg .rkopf{min-height:40px}.nwk.nfrei{--tr:#33406b;--ts:#8f9abb}.nwb.nfl{align-self:center;cursor:default;text-align:center}.nwb.nfl img{width:74%;height:auto;object-fit:contain;vertical-align:middle}.nwk p .nwo{margin-left:auto;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none}.pna.Draft{background:#1f7f8c}
 @media(max-width:1000px){.nw.nwg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.nwk p .nwo{font-size:11px}}
+/* Spielerprofil: Leiste fuer Trade, Waiver und Free Agent */
+.ska{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;box-sizing:border-box;min-height:66px;padding:10px 14px calc(10px + var(--sa,0px));border-top:1px solid #ffffff24;background:var(--d2,#111936)}
+.ska .knopf{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 16px;font-size:14px}.ska svg{flex:none;width:18px;height:18px}.ska small{font-size:12.5px;line-height:1.25;color:#c9d6f2}.ska .knopf[disabled]{opacity:.65}.skp,.sko{padding-bottom:calc(82px + var(--sa,0px))}
+@media(max-width:759px){.ska{min-height:84px;padding:10px 78px calc(10px + var(--sa,0px)) 10px;gap:4px 7px}.ska .knopf{padding:0 12px;font-size:12.5px;gap:6px}.ska small{font-size:11px}.skp.skp:not(.skl),.sko{padding-bottom:calc(98px + var(--sa,0px))}}
