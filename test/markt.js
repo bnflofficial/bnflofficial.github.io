@@ -205,7 +205,7 @@ window.MARKT = (() => {
   // Bedingungen, die sich messen lassen, entscheidet die Seite selbst, sobald alles gespielt ist
   let misst = false; const gemessen = {}; async function pruefeBed() {
     if (misst || !D || !window.BED || NZ && (!NZ.kann() || !NZ.s.markt)) return; misst = true; try {
-      for (const {x, b} of offeneBed()) { const k = `${x.id}|${b.id}`; if (x.st !== 'fertig' || b.erf || Date.now() - (gemessen[k] || 0) < 9e5) continue; gemessen[k] = Date.now(); const r = await BED.miss(b); if (!r) continue;
+      for (const {x, b} of offeneBed()) { const k = `${x.id}|${b.id}`; if (x.st !== 'fertig' || b.erf || Date.now() - (gemessen[k] || 0) < 24e4) continue; gemessen[k] = Date.now(); const r = await BED.miss(b); if (!r) continue;
         const f = () => { const y = D.trades.find(z => z.id === x.id), c = y?.bed?.find(z => z.id === b.id); if (!c || c.st !== 'offen' || c.erf) return false; entscheideBed(y, c, r.ok !== !!c.nicht, r.wert); }; if (NZ) NZ.op('markt', wieder(f), {still: true}); else { D = lies() || D; if (f() !== false) { sichere(); melde(); } } }
     } catch (e) { console.warn('Bedingungen:', e); } finally { misst = false; }
   }
