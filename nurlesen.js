@@ -47,6 +47,6 @@ window.MARKT = (() => {
   const fenster = () => { const ph = phase?.(); return !ph ? {offen: false, text: 'Das Tradefenster wird geladen'} : {offen: ph.offen, text: ph.offen ? `${ph.name} ist offen` : 'Trades sind geschlossen', bis: ph.bis}; };
   const lauf = async () => { try { await NF.bereit(); await Promise.all([bereit(), NF.lade(NF.stand.w), NF.stand.w > 1 && NF.lade(NF.stand.w - 1)]); } catch {} };
   const teamVon = id => D && zeig(NR().find(n => D.kader[n].includes(id) || D.ir[n].includes(id)));
-  return {bereit, lauf, planDa, faellig, offen, haupt, letzterHaupt, fenster, istPick, pname, nr, zeig, teamVon, reihe: () => D.reihe, irVon: t => D?.ir[nr(t)] || [], trades: () => [], anMich: () => 0, antraege: () => [], get d() { return D; }, get fehler() { return fehler; },
+  return {bereit, lauf, planDa, faellig, offen, haupt, letzterHaupt, fenster, istPick, pname, nr, zeig, teamVon, reihe: () => D.reihe, volle: () => D.reihe, irVon: t => D?.ir[nr(t)] || [], trades: () => [], anMich: () => 0, antraege: () => [], get d() { return D; }, get fehler() { return fehler; },
     start: (app, r, p) => { TEAM = app.roster[jetzt]; APP = app; phase = p; D = baue(); lauf(); setInterval(() => { if (!document.hidden) lauf(); }, 6e4); }};
 })();
