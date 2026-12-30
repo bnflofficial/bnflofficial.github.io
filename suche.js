@@ -37,7 +37,7 @@ window.SUCHE = ({SL, G, O, T, D, TITEL, RETRO, ANZEIGE, datei, jetzt, saisons, w
     const teams = [...new Set(ws.flatMap(x => x.length < 3 ? [] : index.filter(y => y.a === 1 && y.w.includes(' ' + x)).slice(0, 1).map(y => y.n)))];
     if (w && G.concat(O).some(g => g.s === s && g.w === w)) d(`Week ${w}, Saison ${s}`, 'Alle Spiele', url('saison', s, 'spiele', w), KAL); if (w && s === jetzt && w < 19) d(`NFL Week ${w}`, 'NFL-Spielplan', url('nfl', w), KAL);
     if (teams.length > 1) d(`${teams[0]} gegen ${teams[1]}`, 'Direktes Duell', url('duell', teams[0], teams[1]), logo(teams[0], 60), farbe(teams[0]));
-    else if (teams.length && ws.length === 1 && T[teams[0]].aktiv && SL?.kader?.[teams[0]]) d(`${teams[0]}: Kader`, 'Teamseite', url('team', teams[0]), logo(teams[0], 60), farbe(teams[0]));
+    else if (teams.length && ws.length === 1 && T[teams[0]].aktiv && SL?.kader?.[teams[0]]) d(`${teams[0]}: Kader`, 'Kaderseite', url('kader', teams[0]), logo(teams[0], 60), farbe(teams[0]));
     const je = ART.map(() => []); direkt.forEach(x => je[0].push(x)); l.forEach(({x}) => { if (je[x.a].length < MAX[x.a]) je[x.a].push(x); });
     const best = Object.fromEntries(ART.map((_, a) => [a, l.find(y => y.x.a === a)?.p || 0])); return je.map((t, a) => [a, t]).filter(y => y[1].length).sort((a, b) => (b[0] ? best[b[0]] : 99) - (a[0] ? best[a[0]] : 99) || a[0] - b[0]);
   }

@@ -468,3 +468,9 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 @media(max-width:640px){.inf .stars .px{gap:5px}.inf .stars .px .nt{font-size:12px}.inf .stars a.potw .px{gap:29px}}
 .mvp small .nt{font-size:inherit;color:inherit}.nwk h3 .nt{font-size:14px}
 .nt+.mtw{margin:0 5px}
+
+/* NFL-Team des Spielers in seiner Teamfarbe, der Gegner bleibt neutral */
+.nt.nt.nt.nt{color:var(--nl,#b9c4e2);font-weight:800;text-shadow:0 1px 2px #000c,0 0 3px #0009}
+.dz span .nt.nt.nt{color:#ffffffd9;font-weight:700;text-shadow:none}
+.pl .wn small,.wl .wn small,.st-l .st-sl:not(.aus){color:#ccd0d8}.skf .nt,.nk .nt,.nfl small .nt{font-size:inherit}
+.bank .nt.nt.nt{padding:0 4px;border-radius:4px;background:#0b1230cc;text-shadow:none}

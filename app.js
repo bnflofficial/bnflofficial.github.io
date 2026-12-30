@@ -311,7 +311,9 @@ const posi = p => `<span class="pos p${esc(p)}">${esc(p || '–')}</span>`;
 const NT = window.NFLTEAMS || {}, ntAb = (v, w) => v.split(',').reduce((r, x) => { const [, a, t] = /^(\d*)(\D+)$/.exec(x); return +a <= w ? t : r; }, '');
 const nflVon = (id, s = jetzt, w) => { const [n, p, v] = sp(id); if (p === 'DEF') return ''; if (Array.isArray(id)) return NT.d?.[s]?.[n] || ''; const a = NT.p?.[s]?.[id]; return a && (+s !== jetzt || w <= NT.bis[1]) ? ntAb(a, w ?? 99) : v || ''; };
 const nflTw = x => x.pos === 'DEF' ? '' : (id => id && NT.p?.[x.s] ? nflVon(id, x.s, x.w) : '')(twId(x, x.s, x.w)) || NT.t?.[`${x.s}|${x.w}|${x.pos}|${x.n}`] || '';
-const nt = k => k ? ` <i class="nt" title="${esc(window.NFLNAME?.[k] || 'NFL-Team')}">${esc(k)}</i>` : ''; window.NFLTW = nflTw; window.NK = (id, s, w) => nt(nflVon(id, s, w));
+// Teamfarben der NFL, so weit aufgehellt, dass sie als Schrift auf den Kacheln lesbar sind
+const NFLTON = Object.fromEntries('ARI ff8c9f|ATL ff8080|BAL b39bff|BUF 74a9ff|CAR 45bdff|CHI ff9350|CIN ff9152|CLE ff8d52|DAL 8fb9ff|DEN ff9455|DET 5cc4ff|GB ffcb45|HOU ff8a94|IND 8fb8ff|JAX 3fd6cf|KC ff7e86|LAC ffd24a|LAR ffb54a|LV cfd6dc|MIA 3fdcdc|MIN c39bff|NE 8cb0ff|NO e6cf9f|NYG 8fabff|NYJ 5fdb9a|PHI 5fd1bc|PIT ffcf3d|SEA 93e657|SF ff8a7a|TB ff8374|TEN 8accff|WAS ffc552'.split('|').map(z => z.split(' ')));
+const nt = k => k ? ` <i class="nt"${NFLTON[k] ? ` style="--nl:#${NFLTON[k]}"` : ''} title="${esc(window.NFLNAME?.[k] || 'NFL-Team')}">${esc(k)}</i>` : ''; window.NFLT = nt; window.NFLTW = nflTw; window.NK = (id, s, w) => nt(nflVon(id, s, w));
 const spName = (id, s, w) => { const [n, p] = sp(id), v = nflVon(id, s, w); return `${posi(p)}<span class="sn">${esc(n)}${v && p !== 'DEF' ? `<small>${esc(v)}</small>` : ''}</span>`; };
 const datum = ms => new Date(ms).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'});
 // Player of the Week: bester QB, RB, WR oder TE eines Siegers. Ein Spieler eines Verlierers bekommt ihn nur, wenn er mehr als 25 % darueber liegt.
@@ -340,15 +342,20 @@ function stars(s, w) {
 }
 // Wert aus dem Ranking, dezent neben Position und NFL-Team
 const rkw = id => { const w = TC.M?.P[id]?.W; return w ? `<i class="rkw" title="Wert im Ranking">${zahl(w, w < 9.95 ? 1 : 0)}</i>${TC.pfeil(id)}` : ''; };
+// Kaderwert: Summe der Ranking-Werte aller Spieler im Kader samt IR, dazu der Platz unter allen Teams
+function kaderwert(t) {
+  if (!TC.M) { TC.lade().then(() => { if (TC.M && [url('team', t), url('kader', t)].includes(location.hash)) zeige(true); }, () => {}); return ['Kaderwert', '–']; }
+  const l = Object.keys(SL.kader).filter(x => T[x]?.aktiv).map(x => [x, uniq(SL.kader[x].flat()).reduce((a, id) => a + (TC.M.P[id]?.W || 0), 0)]), w = l.find(x => x[0] === t)?.[1];
+  return w ? [`Kaderwert, Platz ${l.filter(x => x[1] > w).length + 1}`, zahl(w, 0)] : ['Kaderwert', '–'];
+}
 function kader(t) {
-  if (SL?.kader[t] && !TC.M) TC.lade().then(() => { if (TC.M && location.hash === url('team', t)) zeige(true); }, () => {});
   const k = SL?.kader[t]; if (!k) return ''; const heute = window.ST?.team(t);
-  if (heute) return `<section class="band"><div class="hkz"><h2>Kader ${NF.stand?.w ? `Week ${NF.stand.w}` : ''}</h2>${FAN.commish() ? `<a class="knopf" href="${url('aufstellung', t)}">Aufstellung</a>` : ''}</div>${heute.replace(/<\/small><\/span>(?=<span class="st-l" data-stl="([^"|]+)\|)/g, (m, id) => rkw(id) + m)}</section>`;
+  if (heute) return `<section class="band"><div class="hkz"><h2>${NF.stand?.w ? `Week ${NF.stand.w}` : 'Starter und Bank'}</h2>${FAN.commish() ? `<a class="knopf" href="${url('aufstellung', t)}">Aufstellung</a>` : ''}</div>${heute.replace(/<\/small><\/span>(?=<span class="st-l" data-stl="([^"|]+)\|)/g, (m, id) => rkw(id) + m)}</section>`;
   const s = Math.max(...Object.keys(SL.liga).map(Number)), sum = {};
   for (const w of Object.values(SL.w[s] || {})) for (const [id, p] of w[t]?.[2] || []) { const x = sum[id] ??= [0, 0]; x[0] += p; x[1]++; }
   const liste = (l, k2) => `<ul class="kader ${k2}" style="${farbe(t)}">${l.map(id => `<li><span${profil(id)}>${spName(id)}${rkw(id)}</span><b title="Punkte als Starter für ${esc(t)}, Saison ${s}">${sum[id] ? zahl(sum[id][0], 1) : '–'}</b></li>`).join('')}</ul>`;
   const bank = [...k[1]].sort((a, b) => POS.indexOf(sp(a)[1]) - POS.indexOf(sp(b)[1]) || (sum[b]?.[0] || 0) - (sum[a]?.[0] || 0));
-  return `<section class="band"><h2>Kader ${s}</h2><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0], 'start')}</div><div><h3>Bank</h3>${liste(bank, 'ersatz')}${k[2].length ? `<h3 style="margin-top:22px">Injured Reserve</h3>${liste(k[2], 'ersatz')}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
+  return `<section class="band"><h2>Saison ${s}</h2><div class="g2"><div><h3>Aufstellung</h3>${liste(k[0], 'start')}</div><div><h3>Bank</h3>${liste(bank, 'ersatz')}${k[2].length ? `<h3 style="margin-top:22px">Injured Reserve</h3>${liste(k[2], 'ersatz')}` : ''}</div></div><p class="leise">Punkte als Starter für ${esc(t)} in der Saison ${s}. Quelle: Sleeper.</p></section>`;
 }
 function transfers(s) {
   const l = SL?.transfers[s]; if (!l?.length) return '<p>Für diese Saison gibt es keine Transfers von Sleeper.</p>';
@@ -570,8 +577,7 @@ S.team = t => {
   const topS = Object.entries(spieler).sort((a, b) => b[1].length - a[1].length || Math.max(...b[1]) - Math.max(...a[1])).slice(0, 8);
   const mvp = D.mvp.flatMap(m => ['Coach of the Year', 'MVP QB', 'MVP RB', 'MVP WR', 'MVP TE', 'MVP Rookie', 'Brezel-Bowl-MVP'].flatMap((n, i) => (m[i + 1] || '').split(' / ').filter(x => K[x.match(/\((\w+)\)/)?.[1]] === t).map(x => [m[0], n, x.replace(/ \(\w+\)/, '')]))).reverse();
   const aktuell = [...l.filter(g => g.s === js[0]), ...von(t, O).filter(g => g.s === js[0])];
-  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p>${SL?.kader?.[t] ? `<p class="hkad"><a class="knopf" href="${url('news', t)}">News</a></p>` : ''}</div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)]])}${sammlung(tl)}</div></section>
-  ${kader(t)}
+  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>${esc(t)}</h1><p>${T[t].aktiv ? `${DIV[jetzt][t]?.c || ''} ${DIV[jetzt][t]?.d || ''}` : `Ehemaliges Team, zuletzt ${js[0]}`}${frueher.length ? `<br>Früher: ${esc(frueher.join(', '))}` : ''}</p>${SL?.kader?.[t] ? `<p class="hkad"><a class="knopf" href="${url('kader', t)}">Kader</a><a class="knopf" href="${url('news', t)}">News</a></p>` : ''}</div>${zahlen([['Bilanz gesamt', bil(r.w, r.l, r.x)], ['Siegquote', proz(r.q)], ['Playoff-Bilanz', bil(po.w, po.l)], ...(SL?.kader?.[t] ? [kaderwert(t)] : [])])}${sammlung(tl)}</div></section>
   ${logoTimeline(t)}
   ${trikots(t)}
   ${vitrine(t, tl)}
@@ -583,6 +589,13 @@ S.team = t => {
   <section class="band"><div class="g2"><div><h2>Bilanz gegen alle Gegner</h2><table><thead><tr><th class="l">Gegner</th><th>Bilanz</th><th>Quote</th><th>Diff.</th></tr></thead><tbody>${h2h.map(x => `<tr class="eins" style="${farbe(x.o)}"><td class="l"><a class="t" href="${url('duell', t, x.o)}">${logo(x.o)}<span class="tn">${esc(x.o)}</span></a></td><td><b>${bil(x.w, x.l, x.x)}</b></td><td>${proz(x.q)}</td><td class="${x.diff < 0 ? 'minus' : 'plus'}">${x.diff > 0 ? '+' : ''}${zahl(x.diff, 1)}</td></tr>`).join('')}</tbody></table></div>
    <div>${mvp.length ? `<h2>MVPs und Coach of the Year</h2><table><tbody>${mvp.map(x => `<tr><td class="l">${x[0]}</td><td class="l">${x[1]}</td><td><b>${esc(x[2])}</b></td></tr>`).join('')}</tbody></table>` : ''}
    ${topS.length ? `<h2 style="margin-top:${mvp.length ? 36 : 0}px">Team of the Week</h2><table><thead><tr><th class="l">Spieler</th><th>Nominierungen</th><th>Bestwert</th></tr></thead><tbody>${topS.map(([n, p]) => `<tr><td class="l">${esc(n)}</td><td><b>${p.length}</b></td><td>${zahl(Math.max(...p))}</td></tr>`).join('')}</tbody></table>` : ''}</div></div></section>`;
+};
+
+// Kader eines Teams, erreichbar ueber den Knopf auf der Teamseite
+S.kader = t => {
+  if (!T[t] || !SL?.kader?.[t]) return T[t] ? S.team(t) : S.teams();
+  return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>Kader ${esc(t)}</h1><p class="hkad"><a class="knopf" href="${url('team', t)}">Teamseite</a><a class="knopf" href="${url('news', t)}">News</a></p></div>${zahlen([kaderwert(t)])}</div></section>
+  ${kader(t)}`;
 };
 
 S.duell = (a, b) => {
@@ -811,13 +824,13 @@ const MENUE = (() => {
 if (matchMedia('(pointer: coarse)').matches) HTMLSelectElement.prototype.focus = () => {};
 function zeige(behalten) {
   // Fruehere Seiten: Kader stehen bei den Teams, der Wert aus dem Ranking steht in der Spieleruebersicht
-  { const a = /^#trade-(kader|analyse|ranking)(?:-(.+))?$/.exec(location.hash); if (a) history.replaceState(history.state, '', a[1] !== 'kader' || /^(alle|frei)$/.test(a[2]) ? '#waiver' : a[2] ? '#team-' + a[2] : '#teams'); }
+  { const a = /^#trade-(kader|analyse|ranking)(?:-(.+))?$/.exec(location.hash); if (a) history.replaceState(history.state, '', a[1] !== 'kader' || /^(alle|frei)$/.test(a[2]) ? '#waiver' : a[2] ? '#kader-' + a[2] : '#teams'); }
   if (FAN.nur && /^#(trade-angebote|waiver-antraege|einstellungen)/.test(location.hash)) history.replaceState(history.state, '', /^#t/.test(location.hash) ? '#trade' : /^#w/.test(location.hash) ? '#waiver' : '#start');
   if (location.hash === '#waiver-kader') history.replaceState(history.state, '', '#waiver');
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
-  const seite = k === 'team' ? 'teams' : k === 'trade' && p[1] === 'angebote' ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${p[1] === 'antraege' ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
+  const seite = k === 'team' || k === 'kader' ? 'teams' : k === 'trade' && p[1] === 'angebote' ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${p[1] === 'antraege' ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
   BILD.setze(main, (k === 'saison' ? jahrReiter(saisons.includes(+p[1]) ? +p[1] : jetzt, p[2]) : k === 'match' ? jahrReiter(saisons.includes(+p[1]) ? +p[1] : jetzt, !p[1] || +p[1] === jetzt && +p[2] === woche ? 'week' : 'spiele') : unterreiter(haupt, seite)) + S[k](...p.slice(1).map(x => x || undefined)));
-  const licht = k === 'team' && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
+  const licht = (k === 'team' || k === 'kader') && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   { const an = {swoche: k === 'match' || k === 'saison', saufst: k === 'aufstellung' || k === 'news', wer: ['chat', 'einstellungen', 'verwaltung', 'coach', 'anmelden'].includes(k)};  // Seiten, die zum Teamsymbol gehoeren, markieren das Symbol statt LIGA

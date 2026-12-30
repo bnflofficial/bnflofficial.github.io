@@ -168,7 +168,7 @@ window.TRADE = A => {
   const besitzer = i => TEAMS.find(t => M.kader[t]?.l.includes(i)) || '';
   // Anstoss des naechsten NFL-Spiels, sobald nfl.js den Spielplan geladen hat
   const naechst = x => window.NF?.naechstes(x.p === 'DEF' ? x.id : x.v);
-  const rand = t => t ? farbe(t) : '--tb:#46548a', gzl = t => `<span class="nl">${t ? logo(t, 220) : '<img class="logo" alt="" src="img/liga/BNFL.webp">'}</span>`, kurz = x => `<i class="nk">${esc(x.p === 'DEF' ? x.id : x.v || '–')}</i>`;
+  const rand = t => t ? farbe(t) : '--tb:#46548a', gzl = t => `<span class="nl">${t ? logo(t, 220) : '<img class="logo" alt="" src="img/liga/BNFL.webp">'}</span>`, kurz = x => `<i class="nk">${NFLT(x.p === 'DEF' ? x.id : x.v) || '–'}</i>`;
   // ---------- Ranking: jede Statistik wird ueber Stufen in Punkte uebersetzt und addiert
   // Stufen: die sechs Werte bringen 2, 4, 6, 8, 10 und 12 Punkte, dazwischen fliessend. Alles gilt fuer 16 Spiele
   const KAT = ['pass_cmp', 'pass_yd', 'pass_td', 'rush_att', 'rush_yd', 'rush_td', 'rec_tgt', 'rec', 'rec_yd', 'rec_td', 'fgm', 'fgm_40_49', 'f50', 'xpm', 'sack', 'int', 'fum_rec', 'dtd', 'pts_allow', 'yds_allow', 'idp_tkl', 'idp_sack', 'idp_tkl_loss', 'idp_qb_hit', 'idp_ff'];

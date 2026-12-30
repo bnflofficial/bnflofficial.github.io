@@ -3,7 +3,7 @@
 // Spielstand und Feld kommen von ESPN (nfl.js), Punkte aus LIVE (app.js), Projections und IR von Sleeper. Alles frischt sich alle fuenf Sekunden selbst auf
 window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, zeige}) => {
   const PLATZ = FAN.PLATZ, REIHE = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'], IRP = FAN.E().ir, liga = SL?.liga?.[jetzt];
-  const hole = u => fetch(u).then(r => { if (!r.ok) throw r.status; return r.json(); }), hier = () => /^#(match|aufstellung|team)(-|$)/.test(location.hash);
+  const hole = u => fetch(u).then(r => { if (!r.ok) throw r.status; return r.json(); }), hier = () => /^#(match|aufstellung|team|kader)(-|$)/.test(location.hash);
   let bald = 0; const neu = () => { clearTimeout(bald); bald = setTimeout(() => { if (hier() && !document.hidden) zeige(true); }, 120); };
   const art = id => { const p = sp(id)[1]; return /^(LB|DE|DT|DB|CB|S)$/.test(p) ? 'DL' : p; }, reihe = id => (REIHE.indexOf(art(id)) + 9) % 9;
 
