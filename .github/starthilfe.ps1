@@ -1,6 +1,6 @@
 # Schreibt starthilfe.json: die Daten fuer "Who should I start?" als eigene Kopie auf der Website.
 # Damit funktioniert die Seite auch, wenn Sleeper oder ESPN auf einem Geraet nicht erreichbar sind. Aufbau siehe starten.js (K).
-# Neu geschrieben wird hoechstens alle drei Stunden oder sobald die Week wechselt. Fehlt eine Quelle, bleibt deren letzter Stand.
+# Neu geschrieben wird hoechstens alle drei Stunden, sofort aber, wenn die Week wechselt. Fehlt eine Quelle, bleibt deren letzter Stand.
 param([string]$Ziel = (Split-Path $PSScriptRoot), [switch]$Sofort)
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::DefaultConnectionLimit = 8
