@@ -30,7 +30,7 @@ window.PUNKTE = ({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz})
   // soll: die angezeigte Punktzahl eines beendeten Spiels. Weicht die Statistik davon ab, steht der Rest als Korrektur da
   function zeig(id, s, w, t, rs, soll) {
     const [n, q, v] = sp(id), d = document.createElement('dialog'), vor = document.activeElement; d.className = 'pkd'; d.setAttribute('aria-label', `So kamen die Punkte von ${n} zustande`); let uhr = 0;
-    d.innerHTML = `<div class="pkf" style="${t ? farbe(t, gz({s, w})) : '--tb:#2c3f8a'}"><header>${spielerBild(id, q, t)}<div><h2>${esc(n)}</h2><p>${posi(/^(LB|DE|DT)$/.test(q) ? 'DL' : q)}<span data-geg>Week ${w}, ${s}</span></p></div><strong data-sum>–</strong></header><div data-pl aria-live="polite"><p class="pkh">Wird geladen …</p></div><button type="button" class="knopf voll" data-pkzu>Schließen</button></div>`;
+    d.innerHTML = `<div class="pkf" style="${t ? farbe(t, gz({s, w})) : '--tb:#2c3f8a'}"><header>${spielerBild(id, q, t)}<div><h2>${esc(n)}</h2><p>${posi(/^(LB|DE|DT)$/.test(q) ? 'DL' : q)}<span data-geg>${NK(id, s, w)} Week ${w}, ${s}</span></p></div><strong data-sum>–</strong></header><div data-pl aria-live="polite"><p class="pkh">Wird geladen …</p></div><button type="button" class="knopf voll" data-pkzu>Schließen</button></div>`;
     const male = async () => {
       try {
         const [y, R] = await Promise.all([statistik(id, s, w), regel(rs || s, w)]); if (!d.isConnected) return; const st = y?.stats || {}, l = zerlege(st, R), nfl = window.NF?.inWoche && s === jetzt ? NF.inWoche(w, q === 'DEF' ? id : NF.team(id) || v) : null, laeuft = nfl?.st === 'in';

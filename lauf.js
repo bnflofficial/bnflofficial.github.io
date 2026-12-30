@@ -105,7 +105,8 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     if (u) mitteVS(x, u[0].b, u[1].b, l + a + 7, 20, m - 14);
     return a + m + b;
   }
-  const kurzN = n => n.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV)$/, '').split(' ').slice(1).join(' ') || n, wer = d => d.wer.map(kurzN).join(' + ');
+  const kurzN = n => n.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV)$/, '').split(' ').slice(1).join(' ') || n, nflN = n => Object.values(window.SLEEPER?.spieler || {}).find(y => y[0] === n && y[1] !== 'DEF')?.[2], wer = d => d.wer.map(n => [kurzN(n), nflN(n)].filter(Boolean).join(' ')).join(' + ');
+  const nameN = d => { const [, p, v] = d.nfl || !d.id ? [] : sp(d.id); return v && p !== 'DEF' ? `${d.name} ${v}` : d.name; };  // Name samt NFL-Team
   function tdBlock(x, l, d) {
     const pk = '+' + zahl(d.p), a = 36 + Math.max(breit(d.t), breit(pk, 2)) + 10, i = Math.max(breit(wer(d)), breit(d.was)) + 8; let q = l;
     x.fillStyle = d.fg ? '#0b7a3b' : ROT; x.fillRect(q, 0, 30, H); text(x, d.fg ? 'FG' : 'TD', q + 4, 7, WEISS, 2); q += 30; flaeche(x, q, a + i, d.t); const c = pixel(d.t); if (c) x.drawImage(c, q + 1, -1);
@@ -119,8 +120,8 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
   const MF = {aus: ROT, frag: '#b86a00', news: '#1d4a8f', mein: '#0b7a3b', nfl: '#0f3f8c', trade: '#a8480e', draft: '#5b2a9d'}; let status = [], news = [], meldZeit = 0, meldLauf = false;
   const ruhigGrund = (x, t, l, o, b, h) => { const v = x.createLinearGradient(l, 0, l + Math.min(b, 170), 0); v.addColorStop(0, misch(bg(t), .5)); v.addColorStop(.3, misch(bg(t), .2)); v.addColorStop(1, misch(bg(t), .09)); x.fillStyle = v; x.fillRect(l, o, b, h); };  // hinter viel Text dunkler
   function meldBlock(x, l, d) {
-    const kg = d.kopf.length < 2 ? 2 : 1, k = breit(d.kopf, kg) + 10, e = d.q && !d.nfl ? breit(d.q) + 10 : 0, n = breit(d.name), nk = d.nfl && d.q, r = d.nfl && !nk ? 6 : 36, b = r + Math.max(n + 7 + breit(d.t) + e, breit(d.text)) + 8; x.fillStyle = MF[d.art]; x.fillRect(l, 0, k, H); text(x, d.kopf, l + 5, kg > 1 ? 7 : 11, WEISS, kg); ruhigGrund(x, d.t, l + k, 0, b, H); const c = !d.nfl && pixel(d.t), i = l + k + r; if (c) x.drawImage(c, l + k + 1, -1); if (nk) nflLogo(x, d.q, l + k + 3, -1);
-    text(x, d.name, i, 4, GOLD); text(x, d.t, i + n + 7, 4, WEISS); if (d.q && !d.nfl) text(x, d.q, i + n + 7 + breit(d.t) + 10, 4, GRAU); text(x, d.text, i, 16, WEISS); return k + b;
+    const kg = d.kopf.length < 2 ? 2 : 1, k = breit(d.kopf, kg) + 10, e = d.q && !d.nfl ? breit(d.q) + 10 : 0, n = breit(nameN(d)), nk = d.nfl && d.q, r = d.nfl && !nk ? 6 : 36, b = r + Math.max(n + 7 + breit(d.t) + e, breit(d.text)) + 8; x.fillStyle = MF[d.art]; x.fillRect(l, 0, k, H); text(x, d.kopf, l + 5, kg > 1 ? 7 : 11, WEISS, kg); ruhigGrund(x, d.t, l + k, 0, b, H); const c = !d.nfl && pixel(d.t), i = l + k + r; if (c) x.drawImage(c, l + k + 1, -1); if (nk) nflLogo(x, d.q, l + k + 3, -1);
+    text(x, nameN(d), i, 4, GOLD); text(x, d.t, i + n + 7, 4, WEISS); if (d.q && !d.nfl) text(x, d.q, i + n + 7 + breit(d.t) + 10, 4, GRAU); text(x, d.text, i, 16, WEISS); return k + b;
   }
   // Nur BNFL-Teams, die noch ein Match vor sich haben oder gerade spielen. Week 14: Teams mit Bye sind auch noch dabei. null: keine Einschraenkung (Off-Season)
   const nochTeams = () => {
@@ -378,7 +379,7 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     if (fg && s.t < FLUG) { const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'); fgGrund(x, s.d.t, b, h, .45); maleFlug(x, s.d, s.t, l, o, w, t, true); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster(); s.stand = -1; return; }
     const i = s.d.meld ? 2 : fg ? s.t < FGTEXT ? 1 : 2 : s.t < 2.6 ? ruhig.matches ? 0 : Math.floor(s.t * 4) % 2 : 2; if (i === s.stand && !neuMalen) return; s.stand = i; neuMalen = false;
     const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'), d = s.d, c = pixel(d.t), a = i === 1 ? 1 : .4; verlauf(misch(bg(d.t), a), misch(bg(d.t), a * .5))(x, 0, 0, b, h);
-    const zeilen = i < 2 ? [[fg ? 'FIELD GOAL' : 'TOUCHDOWN', i && !fg ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : d.meld ? [[d.kopf, MF[d.art], 8], [d.name, WEISS, 5], [d.t, GOLD, 4], ...umbruch(d.text, (w - 8) / 2).map(v => [v, GRAU, 2])] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], [wer(d), WEISS, 4], [d.was, GRAU, 3]], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
+    const zeilen = i < 2 ? [[fg ? 'FIELD GOAL' : 'TOUCHDOWN', i && !fg ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : d.meld ? [[d.kopf, MF[d.art], 8], [nameN(d), WEISS, 5], [d.t, GOLD, 4], ...umbruch(d.text, (w - 8) / 2).map(v => [v, GRAU, 2])] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], [wer(d), WEISS, 4], [d.was, GRAU, 3]], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
     const hoch = g.reduce((q, v) => q + hz(v), 0), f = Math.max(1, Math.floor((t - hoch - 6) / 30)), mit = Math.min(f, Math.floor(w / 40)); let y = o + Math.max(2, Math.round((t - hoch - 30 * mit) / 2)); x.imageSmoothingEnabled = false; if (c) x.drawImage(c, Math.round(l + w / 2 - 15 * mit), y, 30 * mit, 30 * mit); y += 30 * mit + 6;
     zeilen.forEach(([v, q], n) => { if (i < 2) mittig(x, v, l + w / 2 + g[n], y + g[n], '#000000', g[n]); mittig(x, v, l + w / 2, y, q, g[n]); y += hz(g[n]); }); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster();
   }

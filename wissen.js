@@ -18,8 +18,9 @@ window.WISSEN = ({D, G, O, T, SL, LIVE, TITEL, jetzt, bowl, zahl, nameIn, sp, ur
     for (const [e, titel] of [['s', 'Längste aktuelle Siegesserie'], ['n', 'Längste aktuelle Niederlagenserie']]) { const x = max(Object.values(je).filter(y => y.e === e), y => y.n); if (x?.n > 2) aus.push({kopf: `${jetzt}`, art: 'saison', t: x.t, n: nameIn(x.t, jetzt), titel, wert: `${x.n}`, text: `${x.e === 's' ? 'Siege' : 'Niederlagen'} in Folge`, href: url('team', x.t)}); }
     return aus;
   }
+  const mitNfl = (id, text) => sp(id)[1] === 'DEF' || !sp(id)[2] ? text : `${sp(id)[2]}, ${text}`;
   function spieler() {  // Starter der laufenden Saison: Bestwert der Week, beste Einzelleistung, meiste Punkte je Position
-    const aus = [], dazu = (kopf, titel, id, t, p, text, href) => T[t] && aus.push({kopf, art: 'spieler', t, n: name(id), titel, wert: zahl(p), text, href});
+    const aus = [], dazu = (kopf, titel, id, t, p, text, href) => T[t] && aus.push({kopf, art: 'spieler', t, n: name(id), titel, wert: zahl(p), text: mitNfl(id, text), href});
     const woche = max(Object.entries(LIVE.st || {}).flatMap(([t, ids]) => ids.map(id => ({t, id, p: punkte(t, id)}))), x => x.p); if (woche?.p > 0) dazu('Spieler', `Bester Starter in Week ${LIVE.w}`, woche.id, woche.t, woche.p, woche.t, url('team', woche.t));
     const alle = starter(); if (!alle.length) return aus;
     const top = max(alle, x => x.p); dazu('Spieler', 'Beste Leistung der Saison', top.id, top.t, top.p, `${top.t}, Week ${top.w}`, url('team', top.t));
@@ -28,13 +29,13 @@ window.WISSEN = ({D, G, O, T, SL, LIVE, TITEL, jetzt, bowl, zahl, nameIn, sp, ur
     return aus;
   }
   function eigene() {  // nur fuer eingeloggte Coaches: die eigenen Starter
-    const t = mein(); if (!T[t]) return []; const aus = [], dazu = (titel, id, p, text) => aus.push({kopf: 'Dein Team', art: 'mein', t, n: name(id), titel, wert: zahl(p), text, href: url('aufstellung')});
-    const w = (LIVE.st?.[t] || []).map(id => ({id, p: punkte(t, id)})).filter(x => x.p > 0).sort((a, b) => b.p - a.p); w.slice(0, 3).forEach((x, i) => dazu(`Dein ${["bester", "zweitbester", "drittbester"][i]} Starter in Week ${LIVE.w}`, x.id, x.p, sp(x.id)[1]));
+    const t = mein(); if (!T[t]) return []; const aus = [], dazu = (titel, id, p, text) => aus.push({kopf: 'Dein Team', art: 'mein', t, n: name(id), titel, wert: zahl(p), text: mitNfl(id, text), href: url('aufstellung')});
+    const w = (LIVE.st?.[t] || []).map(id => ({id, p: punkte(t, id)})).filter(x => x.p > 0).sort((a, b) => b.p - a.p); w.slice(0, 3).forEach((x, i) => dazu(`Dein ${["bester", "zweitbester", "drittbester"][i]} Starter in Week ${LIVE.w}`, x.id, x.p, sp(x.id)[1] === 'DEF' ? 'Defense' : sp(x.id)[1]));
     const l = starter().filter(x => x.t === t); if (l.length) { const h = max(l, x => x.p); dazu('Deine beste Einzelleistung der Saison', h.id, h.p, `Week ${h.w}`); const je = {}; l.forEach(x => { je[x.id] = (je[x.id] || 0) + x.p; }); Object.entries(je).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([id, p], i) => dazu(`Dein ${["bester", "zweitbester", "drittbester"][i]} Punktesammler`, id, p, `Saison ${jetzt}`)); }
     const g = G.filter(y => y.s === jetzt && (y.a === t || y.b === t)); if (g.length) { const p = y => y.a === t ? y.pa : y.pb, h = max(g, p); aus.push({kopf: 'Dein Team', art: 'mein', t, n: nameIn(t, jetzt), titel: 'Dein höchster Score der Saison', wert: zahl(p(h)), text: `gegen ${nameIn(h.a === t ? h.b : h.a, jetzt)}, Week ${h.w}`, href: url('match', h.s, h.w, h.a)}); }
     return aus;
   }
-  const ewig = () => [...D.totw].filter(x => T[x[1]]).sort((a, b) => b[3] - a[3]).slice(0, 12).map(([, t, n, p, w, s], i) => ({kopf: `Top ${i + 1}`, art: 'rekord', t, n: `${n}`, titel: 'Beste Einzelleistungen seit 2021', wert: zahl(p), text: `${nameIn(t, s)}, ${wo(s, w)}`, href: '#ruhmeshalle'}));
+  const ewig = () => [...D.totw].filter(x => T[x[1]]).sort((a, b) => b[3] - a[3]).slice(0, 12).map(([pos, t, n, p, w, s], i) => ({kopf: `Top ${i + 1}`, art: 'rekord', t, n: `${n}`, titel: 'Beste Einzelleistungen seit 2021', wert: zahl(p), text: `${(k => k ? k + ', ' : '')(window.NFLTW?.({pos, t, n, p, w, s}))}${nameIn(t, s)}, ${wo(s, w)}`, href: '#ruhmeshalle'}));
   const duelle = () => offen().map(m => {  // direkter Vergleich der Matches dieser Week
     const l = G.filter(g => (g.a === m.a && g.b === m.b) || (g.a === m.b && g.b === m.a)); if (!l.length) return null; const z = {[m.a]: 0, [m.b]: 0}; l.forEach(g => { if (g.pa !== g.pb) z[sieg(g)[0]]++; }); const [a, b] = z[m.a] >= z[m.b] ? [m.a, m.b] : [m.b, m.a];
     return {kopf: 'Duell', art: 'duell', t: a, n: nameIn(a, jetzt), titel: 'Direkter Vergleich', wert: `${z[a]}:${z[b]}`, text: `gegen ${nameIn(b, jetzt)}`, href: url('duell', m.a, m.b)};

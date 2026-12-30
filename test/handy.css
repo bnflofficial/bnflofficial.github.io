@@ -463,3 +463,11 @@ html.ledspitze{--st:0px;--ledrand:env(safe-area-inset-top,0px)}html.ledboden{--s
 .ledspitze body>header{top:var(--band,0px);margin-top:var(--band,0px)}.ledspitze main{padding-top:2px}.ledspitze .lichter{translate:none}
 .ledboden #laufband:not(.oben){bottom:0;box-sizing:border-box;padding:0 0 var(--ledrand);border-width:2px 0 0;box-shadow:none}.ledboden #laufband .lbt{align-self:center}
 html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18px 0 0;border-top-color:#ffffff3d}
+
+/* NFL-Team hinter dem Spielernamen */
+.nt{font-style:normal;font-weight:700;font-size:.78em;letter-spacing:.02em;color:#b9c4e2;white-space:nowrap}
+.tw li .nt,.twj li .nt{flex:none;font-size:11px}.dz span .nt{padding:0;background:none;font-size:11px;line-height:inherit;color:#ffffffd9}.st-n small .nt,.mn small .nt,.pdn small .nt,.pkf p .nt{font-size:inherit;font-weight:inherit;color:inherit}.pkf p .nt{margin-right:7px}.wn .nt{font-size:inherit}
+.px{display:flex;align-items:center;gap:7px;min-width:0}.px .nt{font-size:13px;text-shadow:0 0 3px #000}
+@media(max-width:640px){.inf .stars .px{gap:5px}.inf .stars .px .nt{font-size:12px}.inf .stars a.potw .px{gap:29px}}
+.mvp small .nt{font-size:inherit;color:inherit}.nwk h3 .nt{font-size:14px}
+.nt+.mtw{margin:0 5px}
