@@ -464,6 +464,7 @@ FAN.namen(SL.roster[jetzt]);
 // Fuer den Waiver: Steht fest, was vor Week w passiert ist (ok), und wer hat ab Week w noch ein Match (da, null: alle)? In Week 14 sind auch die Teams mit Bye und die der Draftoffs dabei
 const lageW = w => { const k = [...G, ...O].filter(g => g.s === jetzt && g.w === w); if (w <= 14) return {ok: w < 2 || G.filter(g => g.s === jetzt && g.w === w - 1 && g.typ === 'RS').length >= 8, da: null}; const ok = k.length >= ({15: 8, 16: 6, 17: 1}[w] || 99); return {ok, da: ok ? new Set(k.flatMap(g => [g.a, g.b])) : null}; };
 MARKT.start(SL, () => tabS(jetzt).map(r => r.t), () => X.phase?.().p, lageW);
+window.BED?.start({lageW, tabelle: () => tabS(jetzt), playoffs: () => [...G, ...O].filter(g => g.s === jetzt && g.typ === 'PO')});
 window.WAIVER({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, team, tabS, zeige: b => zeige(b)});
 addEventListener('bnfl-markt', () => ladeLive());
 window.EINSTELLUNGEN?.({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => zeige(b)});
@@ -595,7 +596,7 @@ S.team = t => {
 S.kader = t => {
   if (!T[t] || !SL?.kader?.[t]) return T[t] ? S.team(t) : S.teams();
   return `<section class="band held" style="${farbe(t)}"><div>${logo(t, 220)}<div><h1>Kader ${esc(t)}</h1><p class="hkad"><a class="knopf" href="${url('team', t)}">Teamseite</a><a class="knopf" href="${url('news', t)}">News</a></p></div>${zahlen([kaderwert(t)])}</div></section>
-  ${kader(t)}`;
+  ${kader(t)}${TC.angebote.bedTeam?.(t) || ''}`;
 };
 
 S.duell = (a, b) => {
