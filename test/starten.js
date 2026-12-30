@@ -4,49 +4,80 @@
 // Gewichte und Prozentangabe (KF) sind an den Weeks 6 und 9 bis 16 der Saison 2026 geeicht: Bei RB, WR und TE stimmten 65 von 100 Vergleichen, bei Kickern nur rund 50
 window.STARTEN = ({S, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, zeige}) => {
   const POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL'], FLEX = ['RB', 'WR', 'TE'], GEW = {P: .5, E: .25, F: .25}, KF = {QB: .07, RB: .14, WR: .14, TE: .14, K: .03, DEF: .1, DL: .15}, ENDE = 17, MAX = 4;
-  const api = 'https://api.sleeper.com', Q = POS.map(p => `&position[]=${p}`).join(''), hole = (u, o) => fetch(u, o).then(r => { if (!r.ok) throw r.status; return r.json(); });
+  const api = 'https://api.sleeper.com', Q = POS.map(p => `&position[]=${p}`).join('');
   const hier = () => /^#starten(-|$)/.test(location.hash), ich = () => window.Cloud?.wer?.team || '', klemme = (x, a, b) => Math.max(a, Math.min(b, x));
   const V = {pos: 'FLEX', stat: 'alle', q: '', mehr: 30}, D = {z: 0, w: 0, l: [], P: {}};
   const projW = () => { const w = NF.stand.w, l = NF.liste(w); return w < ENDE && l.length && l.filter(g => g.st === 'post').length > l.length / 2 ? w + 1 : w; };
   const kz = k => ({WSH: 'WAS', JAC: 'JAX', LA: 'LAR'})[k] || k, glatt = s => String(s).toLowerCase().normalize('NFD').replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, '').replace(/[^a-z]/g, '');
 
-  // ---------- Quellen
-  // Rang der ESPN-Experten je Position. Die Antwort ist gross, gemerkt wird nur das Noetige fuer zwei Stunden
-  const EP = {1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'DEF'}, MERK = 'bnfl-experten';
+  // ---------- Quellen. Damit die Seite nie leer bleibt, gibt es vier Stufen:
+  //  1. die Kopie auf diesem Geraet, sofort da   2. starthilfe.json auf unserer eigenen Website, von GitHub alle paar Stunden erneuert (.github/starthilfe.ps1)
+  //  3. live von Sleeper und ESPN, jeder Abruf bis zu dreimal und bei Sleeper ueber zwei Adressen   4. fehlt live ein Teil, bleibt dieser Teil vom letzten Stand
+  // Alle Stufen liefern denselben Aufbau K: {j, w, z, xz, hz, hw, sp: {id: [Name, Position, NFL-Team, Projection, Status, Punkte, Spiele, [[Week, Punkte], ...]]}, erl: {Team: [Spiele, QB, RB, WR, TE, K, DEF]}, ex: {Position|Name: [Schnitt, bester, schlechtester, Anzahl, Startanteil]}, qu: {Team: Punkte}, sl: [[Gast, Heim, Anstoss], ...]}
+  const FACH = 'bnfl-start', KOPIE = '../starthilfe.json', ALT = 36e5, ERL = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF'], EP = {1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'DEF'}, schlaf = ms => new Promise(r => setTimeout(r, ms)), still = p => Promise.resolve(p).catch(() => null), r2 = x => Math.round(x * 100) / 100;
+  const einmal = (u, o, ms = 15e3) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(u, {...o, signal: c.signal}).then(r => { if (!r.ok) throw r.status; return r.json(); }).finally(() => clearTimeout(t)); };
+  async function sicher(u, o) { let f; for (let i = 0; i < 3; i++) { if (i) await schlaf(i * 1200); try { return await einmal(i % 2 ? u.replace('//api.sleeper.com/', '//api.sleeper.app/') : u, o); } catch (e) { f = e; } } throw f; }
+  // Rang der ESPN-Experten je Position. Die Antwort ist gross, behalten wird nur das Noetige
   async function experten(w) {
-    try { const x = JSON.parse(localStorage.getItem(MERK)); if (x?.j === jetzt && x.w === w && Date.now() - x.z < 72e5) return x.l; } catch {}
     const f = {players: {filterSlotIds: {value: [0, 2, 4, 6, 16, 17]}, limit: 420, offset: 0, sortPercOwned: {sortPriority: 1, sortAsc: false}, filterRanksForScoringPeriodIds: {value: [w]}, filterRanksForRankTypes: {value: ['PPR']}, filterStatsForTopScoringPeriodIds: {value: 1, additionalValue: [`11${jetzt}${w}`]}}};
-    const j = await hole(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${jetzt}/segments/0/leaguedefaults/3?scoringPeriodId=${w}&view=kona_player_info`, {headers: {'x-fantasy-filter': JSON.stringify(f)}}), l = {};
+    const j = await sicher(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${jetzt}/segments/0/leaguedefaults/3?scoringPeriodId=${w}&view=kona_player_info`, {headers: {'x-fantasy-filter': JSON.stringify(f)}}), l = {};
     for (const {player: p} of j.players || []) { const pos = EP[p.defaultPositionId]; if (!pos) continue; const r = (p.rankings?.[w] || []).filter(x => x.rankSourceId && x.rank).map(x => x.rank); l[`${pos}|${glatt(pos === 'DEF' ? p.fullName.replace(' D/ST', '') : p.fullName)}`] = [r.length ? Math.round(r.reduce((a, b) => a + b) / r.length * 10) / 10 : 0, r.length ? Math.min(...r) : 0, r.length ? Math.max(...r) : 0, r.length, Math.round(p.ownership?.percentStarted || 0)]; }
-    if (Object.values(l).some(x => x[3])) try { localStorage.setItem(MERK, JSON.stringify({j: jetzt, w, z: Date.now(), l})); } catch {} return l;
+    return l;
   }
-  // Wettquoten: So viele Punkte trauen die Buchmacher jedem NFL-Team zu
+  // Wettquoten (so viele Punkte trauen die Buchmacher jedem NFL-Team zu) und Anstosszeiten
   async function quoten(w) {
-    const j = await hole(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${jetzt}&seasontype=2&week=${w}`), o = {};
-    for (const e of j.events || []) { const c = e.competitions[0], q = c.odds?.find(Boolean), g = +q?.overUnder; if (!g) continue; const m = /^([A-Z]+) (-?[\d.]+)$/.exec(q.details || ''), vor = m ? Math.abs(m[2]) : 0; for (const t of c.competitors) { const k = kz(t.team.abbreviation); o[k] = m && kz(m[1]) === k ? (g + vor) / 2 : (g - vor) / 2; } }
-    return o;
+    const j = await sicher(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${jetzt}&seasontype=2&week=${w}`), o = {}, sl = [];
+    for (const e of j.events || []) { const c = e.competitions[0], wo = h => kz(c.competitors.find(t => t.homeAway === h).team.abbreviation); sl.push([wo('away'), wo('home'), +new Date(e.date)]); const q = c.odds?.find(Boolean), g = +q?.overUnder; if (!g) continue; const m = /^([A-Z]+) (-?[\d.]+)$/.exec(q.details || ''), vor = m ? Math.abs(m[2]) : 0; for (const t of c.competitors) { const k = kz(t.team.abbreviation); o[k] = m && kz(m[1]) === k ? (g + vor) / 2 : (g - vor) / 2; } }
+    return {o, sl};
   }
   const posVon = p => [...(p.fantasy_positions || []), p.position].find(q => POS.includes(q));
-  function lade() {
-    if (!NF.stand) { NF.bereit().then(() => { if (hier()) zeige(true); }, () => { D.fehler = true; }); return; }
-    if (NF.stand.jahr !== jetzt || NF.stand.w > ENDE || D.p) return; const w = projW(); if (D.w === w && Date.now() - D.z < 9e5) return;
-    const wochen = [1, 2, 3, 4, 5].map(i => w - i).filter(x => x > 0), still = p => p.catch(() => null);
-    D.p = Promise.all([hole(`${api}/projections/nfl/${jetzt}/${w}?season_type=regular${Q}`), hole(`${api}/stats/nfl/${jetzt}?season_type=regular${Q}`), Promise.all(wochen.map(v => still(hole(`${api}/stats/nfl/${jetzt}/${v}?season_type=regular${Q}`)))), still(experten(w)), still(quoten(w)), still(NF.lade(w)), still(MARKT.d && MARKT.planDa() ? Promise.resolve() : MARKT.lauf())]).then(([pr, st, wo, ex, qu]) => { rechne(w, pr, st, wochen, wo, ex, qu); D.fehler = false; D.w = w; D.z = Date.now(); }, () => { D.fehler = !D.l.length; D.w = w; D.z = Date.now() - 87e4; }).then(() => { D.p = null; if (hier()) zeige(true); });
+  // Live geholt. Ohne Projection gibt es keinen neuen Stand, alles andere darf fehlen und kommt dann aus dem letzten (alt)
+  async function live(w, alt) {
+    const a = alt?.w === w ? alt : null, pr = await sicher(`${api}/projections/nfl/${jetzt}/${w}?season_type=regular${Q}`), st = await still(sicher(`${api}/stats/nfl/${jetzt}?season_type=regular${Q}`));
+    const wochen = [1, 2, 3, 4, 5].map(i => w - i).filter(x => x > 0), frisch = a && Date.now() - a.hz < 432e5, hol = wochen.filter(v => !frisch || !a.hw.includes(v)), xneu = !a?.xz || Date.now() - a.xz > 72e5;
+    const [wo, ex, qu] = await Promise.all([Promise.all(hol.map(v => still(sicher(`${api}/stats/nfl/${jetzt}/${v}?season_type=regular${Q}`)))), xneu ? still(experten(w)) : null, still(quoten(w))]), da = hol.filter((v, i) => wo[i]?.length), exDa = ex && Object.values(ex).some(x => x[3]);
+    const K = {j: jetzt, w, z: Date.now(), xz: exDa ? Date.now() : a?.xz || 0, hz: frisch && a.hw.length ? a.hz : Date.now(), hw: [...new Set([...da, ...(a?.hw || [])])], sp: {}, erl: {}, ex: exDa ? ex : a?.ex || ex || {}, qu: {...a?.qu, ...qu?.o}, sl: qu?.sl.length ? qu.sl : a?.sl || []};
+    const neu = (y, pos) => K.sp[y.player_id] ??= [`${y.player.first_name || ''} ${y.player.last_name || ''}`.trim(), pos, kz(pos === 'DEF' ? y.player_id : y.player.team || ''), 0, '', 0, 0, []];
+    for (const y of pr) { const pos = y.player && posVon(y.player); if (!pos) continue; const x = neu(y, pos); x[3] = r2(FAN.rechne(y.stats || {})); x[4] = y.player.injury_status || ''; }
+    if (st) { for (const y of st) { const pos = y.player && posVon(y.player); if (!pos || !y.stats?.gp) continue; if (pos === 'DEF') K.erl[kz(y.player_id)] = [y.stats.gp, ...ERL.map(p => r2(y.stats[`fan_pts_allow_${p.toLowerCase()}`] || 0))]; const x = neu(y, pos); x[5] = r2(FAN.rechne(y.stats)); x[6] = y.stats.gp; } }
+    else if (alt) { K.erl = alt.erl; for (const i in alt.sp) if (K.sp[i]) { K.sp[i][5] = alt.sp[i][5]; K.sp[i][6] = alt.sp[i][6]; } }
+    for (const i in K.sp) if (!(K.sp[i][3] > 0 || K.sp[i][6]) || !K.sp[i][2]) delete K.sp[i];
+    hol.forEach((v, n) => { for (const y of wo[n] || []) if (y.stats?.gp) K.sp[y.player_id]?.[7].push([v, r2(FAN.rechne(y.stats))]); }); if (a) for (const i in a.sp) for (const h of a.sp[i][7]) if (!da.includes(h[0])) K.sp[i]?.[7].push(h);
+    return K;
   }
+  // Ein Stand wird nur uebernommen, wenn er vollstaendig ist, zur Saison passt und neuer ist als der gezeigte
+  function nimm(K, merken) {
+    if (!K || K.j !== jetzt || !(K.w >= 1) || Object.keys(K.sp || {}).length < 200 || D.K && (K.w < D.K.w || K.w === D.K.w && K.z <= D.K.z)) return false;
+    try { rechne(K); } catch (e) { console.error('Start-Hilfe', e); return false; } D.K = K; D.w = K.w; D.z = K.z; if (merken) try { localStorage.setItem(FACH, JSON.stringify(K)); } catch {} return true;
+  }
+  const neu = () => { if (!hier()) return; if (document.activeElement?.matches?.('[data-wsq]')) { const e = document.querySelector('[data-wsi]'); if (e) e.innerHTML = liste(); } else zeige(true); };
+  function lade() {
+    if (!D.da) { D.da = true; try { nimm(JSON.parse(localStorage.getItem(FACH))); localStorage.removeItem('bnfl-experten'); } catch {} if (!MARKT.d || !MARKT.planDa()) still(MARKT.lauf()).then(neu); }
+    if (D.p || Date.now() < (D.naechst || 0)) return; const jung = w => D.K && D.K.w === w && Date.now() - D.K.z < (D.ex ? ALT : 12e5);  // ohne Experten frueher noch einmal versuchen
+    D.p = (async () => {
+      if (!D.K || Date.now() - D.K.z > ALT) { const u = `${KOPIE}?t=${Math.floor(Date.now() / 3e5)}`; if (nimm(await still(einmal(u).catch(() => schlaf(800).then(() => einmal(u)))), true)) neu(); }
+      if (!NF.stand) await still(Promise.race([NF.bereit(), schlaf(12e3)])); if (NF.stand) { if (NF.stand.jahr !== jetzt || NF.stand.w > ENDE) return; await still(Promise.race([NF.lade(NF.stand.w), schlaf(12e3)])); }
+      const w = NF.stand ? projW() : D.K?.w; if (!w) throw Error('Week unbekannt'); if (jung(w)) { nochmal(); return; } if (nimm(await live(w, D.K), true)) neu();
+    })().catch(e => { console.warn('Start-Hilfe: live nicht erreichbar, der letzte Stand bleibt', e); }).then(() => { const leer = !D.l.length; D.p = null; D.naechst = Date.now() + (leer ? 5e3 : 3e5); if (leer !== !!D.fehler) { D.fehler = leer; neu(); } if (leer) setTimeout(() => { if (hier()) lade(); }, 6e3); });
+  }
+  // Fuer andere Seiten (Players im Markt): der letzte Stand, wenn Sleeper dort nicht antwortet
+  const ersatz = async () => { if (!D.K) { try { nimm(JSON.parse(localStorage.getItem(FACH))); } catch {} nimm(await still(sicher(`${KOPIE}?t=${Math.floor(Date.now() / 3e5)}`)), true); } return D.K || null; };
+  const nochmal = () => { if (D.K && NF.geladen(D.K.w) && !D.plan) { D.plan = true; rechne(D.K); neu(); } };  // Spielplan kam nach den Daten
+  addEventListener('online', () => { D.naechst = 0; if (hier()) lade(); });
 
   // ---------- Rechnung
-  function rechne(w, pr, st, wochen, wo, ex, qu) {
-    const m = {}, erl = {}, neu = (y, p, pos) => m[y.player_id] ??= {id: y.player_id, pos, n: `${p.first_name || ''} ${p.last_name || ''}`.trim(), k: kz(pos === 'DEF' ? y.player_id : p.team || ''), P: 0, pkt: 0, gp: 0, h: []};
-    for (const y of pr) { const p = y.player, pos = p && posVon(p); if (!pos) continue; const x = neu(y, p, pos); x.P = FAN.rechne(y.stats || {}); x.v = p.injury_status || ''; SP(x, p); }
-    for (const y of st) { const p = y.player, pos = p && posVon(p); if (!pos) continue; if (pos === 'DEF' && y.stats?.gp) erl[kz(y.player_id)] = y.stats; const x = m[y.player_id] || y.stats?.gp && neu(y, p, pos); if (x) { x.pkt = FAN.rechne(y.stats || {}); x.gp = y.stats?.gp || 0; SP(x, p); } }
-    wo.forEach((l, i) => { for (const y of l || []) if (y.stats?.gp && m[y.player_id]) m[y.player_id].h.push([wochen[i], FAN.rechne(y.stats)]); });
+  function rechne(K) {
+    const w = K.w, plan = NF.geladen(w); D.plan = plan;
+    // Ohne Spielplan von ESPN zaehlen die Anstosszeiten aus der Kopie
+    const spiel = k => { if (plan) return NF.inWoche(w, k) || null; const s = K.sl.find(x => x[0] === k || x[1] === k), v = s && Date.now() - s[2]; return s ? {a: {k: s[0]}, h: {k: s[1]}, d: new Date(s[2]), fest: true, st: v < 0 ? 'pre' : v < 135e5 ? 'in' : 'post'} : null; };
+    const l = Object.entries(K.sp).map(([id, [n, pos, k, P, v, pkt, gp, h]]) => ({id, n, pos, k, P, v, pkt, gp, h: [...h]})); for (const x of l) window.SLEEPER.spieler[x.id] ??= [x.n, x.pos, x.k];
     // Was jede Defense der Position zulaesst: Verhaeltnis zum Schnitt der NFL und Platz (1 = laesst am meisten zu)
-    const MU = {}; for (const p of ['QB', ...FLEX, 'K', 'DEF']) { const l = Object.entries(erl).map(([k, s]) => [k, (s[`fan_pts_allow_${p.toLowerCase()}`] || 0) / s.gp]).sort((a, b) => b[1] - a[1]), av = l.reduce((a, b) => a + b[1], 0) / (l.length || 1); MU[p] = Object.fromEntries(l.map(([k, v], i) => [k, {v, f: av ? v / av : 1, r: i + 1, n: l.length}])); }
-    D.ex = !!ex && Object.values(ex).some(x => x[3]); const l = Object.values(m).filter(x => (x.P || x.pkt) && x.k);
+    const MU = {}; ERL.forEach((p, i) => { const e = Object.entries(K.erl).map(([k, s]) => [k, s[i + 1] / s[0]]).sort((a, b) => b[1] - a[1]), av = e.reduce((a, b) => a + b[1], 0) / (e.length || 1); MU[p] = Object.fromEntries(e.map(([k, v], n) => [k, {v, f: av ? v / av : 1, r: n + 1, n: e.length}])); });
+    const ex = K.ex || {}, qu = K.qu || {}; D.ex = Object.values(ex).some(x => x[3]);
     const kurve = {}; for (const p of POS) kurve[p] = l.filter(x => x.pos === p && x.P > 0).map(x => x.P).sort((a, b) => b - a);
     for (const x of l) {
-      const g = x.k && NF.inWoche(w, x.k), geg = g && (g.h.k === x.k ? g.a.k : g.h.k), e = ex?.[`${x.pos}|${glatt(x.pos === 'DEF' ? x.n.split(' ').pop() : x.n)}`];
-      x.g = g || null; x.geg = geg ? `${g.h.k === x.k ? 'vs' : '@'} ${geg}` : ''; x.frei = !g && NF.geladen(w); x.mu = MU[x.pos]?.[geg] || null; x.q = qu?.[x.k] || 0; x.e = e?.[3] ? {r: e[0], a: e[1], b: e[2], n: e[3]} : null; x.start = e ? e[4] : null;
+      const g = spiel(x.k), geg = g && (g.h.k === x.k ? g.a.k : g.h.k), e = ex[`${x.pos}|${glatt(x.pos === 'DEF' ? x.n.split(' ').pop() : x.n)}`];
+      x.g = g; x.geg = geg ? `${g.h.k === x.k ? 'vs' : '@'} ${geg}` : ''; x.frei = !g && (plan || K.sl.length > 0); x.mu = MU[x.pos]?.[geg] || null; x.q = qu[x.k] || 0; x.e = e?.[3] ? {r: e[0], a: e[1], b: e[2], n: e[3]} : null; x.start = e ? e[4] : null;
       x.S = x.gp ? x.pkt / x.gp : null; x.h.sort((a, b) => b[0] - a[0]); const h = x.h.slice(0, 4); x.L = h.length ? h.reduce((a, b) => a + b[1], 0) / h.length : null;
       // Expertenrang als Punkte: so viel, wie die Projection dem Spieler auf diesem Rang der Position gibt
       const c = kurve[x.pos], r = x.e && c.length ? Math.min(c.length - 1, x.e.r - 1) : null, E = r === null ? x.P : c[Math.floor(r)] + ((c[Math.ceil(r)] ?? c[Math.floor(r)]) - c[Math.floor(r)]) * (r % 1), F = x.S === null ? null : (x.L === null ? x.S : .4 * x.L + .6 * x.S) * (1 + .5 * (klemme(x.mu?.f ?? 1, .6, 1.4) - 1));
@@ -55,7 +86,6 @@ window.STARTEN = ({S, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl
     }
     for (const p of POS) l.filter(x => x.pos === p).sort((a, b) => b.X - a.X).forEach((x, i) => { x.r = i + 1; }); D.l = l.sort((a, b) => b.X - a.X); D.P = Object.fromEntries(l.map(x => [x.id, x]));
   }
-  const SP = (x, p) => { window.SLEEPER.spieler[x.id] ??= [x.n, x.pos === 'DEF' ? 'DEF' : p.position, x.k]; };
   // Anteil, mit dem jeder der Verglichenen der Beste ist: bei zwei Spielern genau die gemessene Trefferquote
   function anteile(l) { const k = Math.min(...l.map(x => KF[x.pos])), da = l.filter(x => !x.aus), e = l.map(x => x.aus && da.length ? 0 : Math.exp(k * x.X)), s = e.reduce((a, b) => a + b, 0); return e.map(x => x / s); }
 
@@ -116,9 +146,9 @@ window.STARTEN = ({S, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl
   S.starten = () => {
     const kopf = x => `<div class="wko"><h1>Who should I start?</h1>${x}</div>`, huelle = x => `<section class="band wsn">${x}</section>`; lade();
     if (NF.stand && (NF.stand.jahr !== jetzt || NF.stand.w > ENDE)) return huelle(kopf('<p>Die Saison ist vorbei. Zum Kickoff der nächsten Saison ist die Hilfe wieder da.</p>'));
-    if (!D.l.length) return huelle(kopf(`<p aria-live="polite">${D.fehler ? 'Die Daten sind gerade nicht erreichbar. Versuche es in einer Minute noch einmal.' : 'Projections, Experten und Matchups werden geladen …'}</p>`));
+    if (!D.l.length) return huelle(kopf(`<p aria-live="polite">${D.fehler ? 'Gerade keine Verbindung zum Internet. Es geht von allein weiter, sobald sie wieder da ist.' : 'Projections, Experten und Matchups werden geladen …'}</p>`));
     const l = ids().map(i => D.P[i]);
-    return huelle(`${kopf(`<p>Week ${D.w}. Wähle zwei bis vier Spieler, egal aus welchem Team.${D.ex ? '' : ' Die Ränge der Experten für diese Week fehlen noch, bis dahin zählt die Projection mehr.'}</p>`)}${l.length ? vergleich(l) : knapp() || vergleich(l)}${l.length ? '<p class="wahl wsq"><button type="button" class="knopf" data-wsl>Neuer Vergleich</button></p>' : ''}
+    return huelle(`${kopf(`<p>Week ${D.w}. Wähle zwei bis vier Spieler, egal aus welchem Team.${D.ex ? '' : ' Die Ränge der Experten für diese Week fehlen noch, bis dahin zählt die Projection mehr.'}${Date.now() - D.z > 108e5 ? ` Stand ${new Date(D.z).toLocaleString('de-DE', {weekday: 'short', hour: '2-digit', minute: '2-digit'})} Uhr.` : ''}</p>`)}${l.length ? vergleich(l) : knapp() || vergleich(l)}${l.length ? '<p class="wahl wsq"><button type="button" class="knopf" data-wsl>Neuer Vergleich</button></p>' : ''}
       <div class="wsuche"><input type="search" data-wsq placeholder="Alle Spieler suchen" aria-label="Spieler für den Vergleich suchen" value="${esc(V.q)}"></div>${reihe('pos', [['FLEX', 'Flex'], ...POS.map(p => [p, p])])}${reihe('stat', [['alle', 'Alle'], ['frei', 'Frei'], ...(ich() ? [['mein', 'Mein Team']] : [])])}<div data-wsi>${liste()}</div>
       <details class="wsh"><summary>So entsteht die Empfehlung</summary><p>Die Erwartung in BNFL-Punkten besteht zur Hälfte aus der Projection, zu einem Viertel aus dem Rang der ESPN-Experten und zu einem Viertel aus der Form (letzte vier Spiele und Saisonschnitt), angepasst an das Matchup. Quoten und Startanteil dienen nur zur Info.</p><p>Nachgerechnet an neun Weeks der Saison 2026: Bei RB, WR und TE lag die Erwartung in 65 von 100 Vergleichen richtig, bei Kickern nur in der Hälfte. Die Prozente zeigen, wie oft ein solcher Vorsprung gehalten hat. Eine Stütze, keine Garantie.</p></details>`);
   };
@@ -142,5 +172,5 @@ window.STARTEN = ({S, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl
   });
   addEventListener('bnfl-markt', () => { if (hier() && D.l.length && !document.activeElement?.matches?.('[data-wsq]')) zeige(true); });
   setInterval(() => { if (hier() && !document.hidden) lade(); }, 6e4);
-  return {D, anteile, lade};
+  return {D, anteile, lade, ersatz};
 };

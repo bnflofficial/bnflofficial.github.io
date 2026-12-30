@@ -20,7 +20,7 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
         if (k === 's') { x.pkt = FAN.rechne(y.stats || {}); x.gp = y.stats?.gp || 0; } else { x.pr = Math.round(FAN.rechne(y.stats || {}) * 10) / 10; x.v = p.injury_status || ''; }
         SL.spieler[x.id] ??= [`${p.first_name || ''} ${p.last_name || ''}`.trim(), pos === 'DEF' ? 'DEF' : p.position, p.team || (k === 's' ? '' : y.team) || '']; }
       K.l = Object.values(m).filter(x => (x.pkt || x.pr) && (sp(x.id)[2] || x.pos === 'DEF' || MARKT.teamVon(x.id))); K.p = Object.fromEntries(K.l.map(x => [x.id, x])); K.w = w; K.z = Date.now(); K.fehler = false;
-    }).catch(() => { K.fehler = true; K.w = w; K.z = Date.now() - 87e4; }).then(() => { K.l_ = false; if (hier()) zeige(true); });
+    }).catch(async () => { K.fehler = true; K.w = w; const e = K.l.length ? null : await window.WS?.ersatz().catch(() => null); if (e) { K.l = Object.entries(e.sp).map(([id, [, pos, , pr, v, pkt, gp]]) => ({id, pos, pkt, gp, v, pr: Math.round(pr * 10) / 10})); K.p = Object.fromEntries(K.l.map(x => [x.id, x])); K.w = e.w; } K.z = Date.now() - 87e4; }).then(() => { K.l_ = false; if (hier()) zeige(true); });
   }
   const PR = id => K.p[id]?.pr ?? 0, schnitt = x => x?.gp ? x.pkt / x.gp : 0, VK = {Questionable: ['Q', 'q'], Doubtful: ['D', 'q'], Out: ['OUT', 'o'], IR: ['IR', 'o'], PUP: ['PUP', 'o'], Sus: ['SUS', 'o'], DNR: ['OUT', 'o'], NA: ['NA', 'o'], COV: ['OUT', 'o']}, verl = id => { const v = VK[K.p[id]?.v]; return v ? `<i class="st-v ${v[1]}">${v[0]}</i>` : ''; };
   const gegen = id => { const k = NF.team(id), g = k && NF.inWoche(K.w || NF.stand.w, k); return g ? `${g.h.k === k ? 'vs' : '@'} ${g.h.k === k ? g.a.k : g.h.k}` : k && NF.geladen(K.w) ? 'Spielfrei' : ''; };
