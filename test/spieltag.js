@@ -52,7 +52,7 @@ window.SPIELTAG = ({pktKlick, profil, SL, LIVE, jetzt, esc, farbe, sp, posi, spi
   function zeile(id, t, w, klasse, abz, pp, platz) {
     if (platz !== undefined && FAN.darf(t)) abz = FAN.knopf(abz, platz, id, t, w);  // eigenes Team: Schild wird zum Tauschknopf
     if (!id || id === '0') return `<li class="st-z leer">${abz}<span class="st-n"><b>${klasse === 'ir' ? 'IR-Platz frei' : 'Nicht besetzt'}</b></span></li>`;
-    const [, p, v] = sp(id); return `<li class="st-z ${klasse}" style="${farbe(t)}">${abz}${spielerBild(id, p, t)}<span class="st-n"><b${profil(id)}>${name(id)}${verlL(id, w)}</b><small>${klasse === 'start' ? '' : klasse === 'ir' ? posi(art(id)) : ''}${esc(p === 'DEF' ? 'Defense' : `${p} ${v || 'ohne Team'}`)}</small></span><span class="st-l" data-stl="${esc(id)}|${w}">${lage(id, w)}</span>${wert(id, t, w, pp[id])}</li>`;
+    const [, p, v] = sp(id); return `<li class="st-z ${klasse}" style="${farbe(t)}">${abz}${spielerBild(id, p, t)}<span class="st-n"><b${profil(id)}>${name(id)}${verlL(id, w)}</b><small>${klasse === 'start' ? '' : klasse === 'ir' ? posi(art(id)) : ''}${p === 'DEF' ? 'Defense' : esc(p) + (NFLT(v) || ' ohne Team')}</small></span><span class="st-l" data-stl="${esc(id)}|${w}">${lage(id, w)}</span>${wert(id, t, w, pp[id])}</li>`;
   }
   function liste(t, w, st, alle, pp = {}, tz = false) {
     prog(w); const res = ir(t).filter(id => alle.includes(id)), bank = alle.filter(id => !st.includes(id) && !res.includes(id)).sort((a, b) => reihe(a) - reihe(b) || punkte(b, t, w, pp[b]) - punkte(a, t, w, pp[a])), j = hoch(st, t, w, pp), ges = l => l.reduce((s, id) => s + (id === '0' ? 0 : punkte(id, t, w, pp[id])), 0);

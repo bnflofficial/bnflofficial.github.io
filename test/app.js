@@ -311,7 +311,9 @@ const posi = p => `<span class="pos p${esc(p)}">${esc(p || '–')}</span>`;
 const NT = window.NFLTEAMS || {}, ntAb = (v, w) => v.split(',').reduce((r, x) => { const [, a, t] = /^(\d*)(\D+)$/.exec(x); return +a <= w ? t : r; }, '');
 const nflVon = (id, s = jetzt, w) => { const [n, p, v] = sp(id); if (p === 'DEF') return ''; if (Array.isArray(id)) return NT.d?.[s]?.[n] || ''; const a = NT.p?.[s]?.[id]; return a && (+s !== jetzt || w <= NT.bis[1]) ? ntAb(a, w ?? 99) : v || ''; };
 const nflTw = x => x.pos === 'DEF' ? '' : (id => id && NT.p?.[x.s] ? nflVon(id, x.s, x.w) : '')(twId(x, x.s, x.w)) || NT.t?.[`${x.s}|${x.w}|${x.pos}|${x.n}`] || '';
-const nt = k => k ? ` <i class="nt" title="${esc(window.NFLNAME?.[k] || 'NFL-Team')}">${esc(k)}</i>` : ''; window.NFLTW = nflTw; window.NK = (id, s, w) => nt(nflVon(id, s, w));
+// Teamfarben der NFL, so weit aufgehellt, dass sie als Schrift auf den Kacheln lesbar sind
+const NFLTON = Object.fromEntries('ARI ff8c9f|ATL ff8080|BAL b39bff|BUF 74a9ff|CAR 45bdff|CHI ff9350|CIN ff9152|CLE ff8d52|DAL 8fb9ff|DEN ff9455|DET 5cc4ff|GB ffcb45|HOU ff8a94|IND 8fb8ff|JAX 3fd6cf|KC ff7e86|LAC ffd24a|LAR ffb54a|LV cfd6dc|MIA 3fdcdc|MIN c39bff|NE 8cb0ff|NO e6cf9f|NYG 8fabff|NYJ 5fdb9a|PHI 5fd1bc|PIT ffcf3d|SEA 93e657|SF ff8a7a|TB ff8374|TEN 8accff|WAS ffc552'.split('|').map(z => z.split(' ')));
+const nt = k => k ? ` <i class="nt"${NFLTON[k] ? ` style="--nl:#${NFLTON[k]}"` : ''} title="${esc(window.NFLNAME?.[k] || 'NFL-Team')}">${esc(k)}</i>` : ''; window.NFLT = nt; window.NFLTW = nflTw; window.NK = (id, s, w) => nt(nflVon(id, s, w));
 const spName = (id, s, w) => { const [n, p] = sp(id), v = nflVon(id, s, w); return `${posi(p)}<span class="sn">${esc(n)}${v && p !== 'DEF' ? `<small>${esc(v)}</small>` : ''}</span>`; };
 const datum = ms => new Date(ms).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'});
 // Player of the Week: bester QB, RB, WR oder TE eines Siegers. Ein Spieler eines Verlierers bekommt ihn nur, wenn er mehr als 25 % darueber liegt.
