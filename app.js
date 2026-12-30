@@ -437,13 +437,15 @@ const S = {};
 const NFLF = Object.fromEntries(`ARI 97233F FFB612 FFFFFF|ATL A71930 101010 FFFFFF|BAL 241773 9E7C0C FFFFFF|BUF 00338D C60C30 FFFFFF|CAR 0085CA 101820 FFFFFF|CHI 0B162A C83803 FFFFFF|CIN FB4F14 101010 101010|CLE 311D00 FF3C00 FFFFFF|DAL 003594 869397 FFFFFF|DEN FB4F14 002244 FFFFFF|DET 0076B6 B0B7BC FFFFFF|GB 203731 FFB612 FFFFFF|HOU 03202F A71930 FFFFFF|IND 002C5F FFFFFF FFFFFF|JAX 006778 D7A22A FFFFFF|KC E31837 FFB81C FFFFFF|LAC 0080C6 FFC20E FFFFFF|LAR 003594 FFA300 FFFFFF|LV 101010 A5ACAF FFFFFF|MIA 008E97 FC4C02 FFFFFF|MIN 4F2683 FFC62F FFFFFF|NE 002244 C60C30 FFFFFF|NO 101820 D3BC8D D3BC8D|NYG 0B2265 A71930 FFFFFF|NYJ 125740 FFFFFF FFFFFF|PHI 004C54 A5ACAF FFFFFF|PIT 101820 FFB612 FFB612|SEA 002244 69BE28 FFFFFF|SF AA0000 B3995D FFFFFF|TB D50A0A 34302B FFFFFF|TEN 4B92DB C8102E FFFFFF|WAS 5A1414 FFB612 FFB612`.split('|').map(z => { const [k, ...f] = z.split(' '); return [k, f.map(x => '#' + x)]; }));
 // Spielerfoto unveraendert aus Sleeper, Defenses zeigen den 2D-Helm ihres NFL-Teams (id ist dort das Teamkuerzel), so gross wie der Kopf auf den Fotos
 const HELM = 'https://cdn.jsdelivr.net/gh/josephjefe/NFL-Helmets@a508f151d9605375d4f0bfdd06e10aa163e4c3c6/Helmet%20Images/';
+// Helme, die seit 2024 neu sind, im selben Stil selbst gezeichnet
+const HELMNEU = new Set(["CLE", "DEN", "DET", "HOU", "NYJ", "TEN", "WAS"]), helm = k => { k = {LAR: "LA", JAC: "JAX", WSH: "WAS"}[k] || k; return HELMNEU.has(k) ? `img/helme/${k}.png` : `${HELM}${esc(k)}_right.png`; };
 // Name samt Zeile darunter oeffnet das Spielerprofil, genau wie das Foto (Klick und Tastatur in presse.js)
 // Klick auf die Punktzahl zeigt, wie sie zustande kam (punkte.js). Regeln und Statistiken gibt es ab 2025
 const pktKlick = (id, s, w, t = '', rs = '') => id && id !== '0' && SL?.liga?.[rs || s] ? ` data-pkt="${esc([id, s, w, t || '', rs].join('|'))}" role="button" tabindex="0" title="So kamen die Punkte zustande"` : '';
 const twId = (x, s, w) => SL?.w?.[s]?.[w]?.[x.t]?.[2]?.find(([id, p]) => Math.abs(p - x.p) < .051 && sp(id)[0].toLowerCase().includes(x.n.toLowerCase().split(' ').pop()))?.[0];
 const profil = id => id && id !== '0' ? ` data-psp="${esc(id)}" role="button" tabindex="0" title="Spielerprofil öffnen"` : '';
 function spielerBild(id, p, t, gross) {
-  const def = p === 'DEF', bild = def ? `${HELM}${esc({LAR: 'LA', JAC: 'JAX', WSH: 'WAS'}[id] || id)}_right.png` : `https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg`;
+  const def = p === 'DEF', bild = def ? helm(id) : `https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg`;
   const da = BILD.da(bild);  // schon geladen: sofort zeigen, ohne Einblenden
   return `<span class="bf${def ? ' def' : ''}${da ? ' bko' : ''}${window.PR?.neu(id) ? ' pn' : ''}" data-pid="${esc(id)}"><img class="${def ? 'bh' : 'bk'}"${da ? '' : ' loading="lazy"'} alt="" src="${bild}" onload="this.closest('.bf').classList.add('bko')" onerror="this.closest('.bf').classList.add('bko');this.remove()"></span>`;
 }
