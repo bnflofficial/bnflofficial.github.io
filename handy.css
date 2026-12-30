@@ -516,3 +516,8 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 @media(max-width:759px){.tvv{gap:5px}.tvn1 b{font-size:12.5px}.tvn1 small{font-size:9.5px}.tvw1.tvw1{width:24px;height:24px;font-size:15px;margin-right:-4px}.tvan.tvan{height:22px;font-size:10.5px}.tvh .tvan select{height:22px;line-height:22px;font-size:11px!important}.bdz{font-size:12.5px;padding:7px 10px}.bdz small{font-size:11px}.bdt b{font-size:13px}.bdt small{font-size:10.5px}.bdp summary h2{font-size:13.5px}.tvm{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px}.tvm li{height:28px;font-size:10.5px;padding:0 7px}.tvm strong{font-size:13px}.tvz small .tvq2{font-size:9px;padding:0 3px}}
 .bdnt select{width:100%;min-width:0;box-sizing:border-box}
 .tvb .leise{flex-basis:100%;margin:0 0 2px;font-size:12.5px;line-height:1.4;text-align:center;max-width:none}
+/* News: Auswahl eigene oder generelle News */
+.nwahl.nwahl{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;width:min(1240px,100% - 20px);margin:8px auto 0!important}.nwahl.nwahl a{justify-content:center;text-align:center;margin:0}
+.nw.nwg{grid-template-columns:repeat(2,minmax(0,1fr))}.nwg .rkopf{min-height:40px}.nwk.nfrei{--tr:#33406b;--ts:#8f9abb}.nwb.nfl{align-self:center;cursor:default;text-align:center}.nwb.nfl img{width:74%;height:auto;object-fit:contain;vertical-align:middle}.nwk p .nwo{margin-left:auto;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none}.pna.Draft{background:#1f7f8c}
+@media(max-width:1000px){.nw.nwg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.nwk p .nwo{font-size:11px}}
