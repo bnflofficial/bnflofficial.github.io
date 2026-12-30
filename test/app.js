@@ -464,7 +464,7 @@ FAN.namen(SL.roster[jetzt]);
 // Fuer den Waiver: Steht fest, was vor Week w passiert ist (ok), und wer hat ab Week w noch ein Match (da, null: alle)? In Week 14 sind auch die Teams mit Bye und die der Draftoffs dabei
 const lageW = w => { const k = [...G, ...O].filter(g => g.s === jetzt && g.w === w); if (w <= 14) return {ok: w < 2 || G.filter(g => g.s === jetzt && g.w === w - 1 && g.typ === 'RS').length >= 8, da: null}; const ok = k.length >= ({15: 8, 16: 6, 17: 1}[w] || 99); return {ok, da: ok ? new Set(k.flatMap(g => [g.a, g.b])) : null}; };
 MARKT.start(SL, () => tabS(jetzt).map(r => r.t), () => X.phase?.().p, lageW);
-window.WAIVER({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, zeige: b => zeige(b)});
+window.WAIVER({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, team, tabS, zeige: b => zeige(b)});
 addEventListener('bnfl-markt', () => ladeLive());
 window.EINSTELLUNGEN?.({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => zeige(b)});
 window.MF = window.MATCH({nflTw, S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
@@ -733,7 +733,7 @@ const wind = (() => {
 const GRUPPEN = {
   aufstellung: [['aufstellung', 'Aufstellung'], ['news', 'News']],
   teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates']],
-  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['trade', 'TRADE'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || !/^(waiver-antraege|trade-angebote)$/.test(x[0]))};
+  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-reihenfolge', 'Reihenfolge'], ['trade', 'TRADE'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || !/^(waiver-antraege|waiver-reihenfolge|trade-angebote)$/.test(x[0]))};
 // Reiter der Saison: zuerst die laufende Week, dann die Tabellen (BNFL, Conferences, Divisionen), danach alles andere aus dem Jahr
 const jahrPunkte = s => { const tab = tabS(s), hat = k => tab.some(r => r[k]); return [...(s === jetzt ? [['week', '#match', `Week ${woche}`]] : []), ['tabelle', url('saison', s, 'tabelle'), 'BNFL'], ...(hat('c') ? [['conf', url('saison', s, 'conf'), 'Conference']] : []), ...(hat('d') ? [['div', url('saison', s, 'div'), 'Division']] : []), ...[['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length ? [['draft', 'Draft']] : [])].map(([k, n]) => [k, url('saison', s, k), n])]; };
 const jahrReiter = (s, an) => { const l = jahrPunkte(s); if (!l.some(x => x[0] === an)) an = 'tabelle'; return `<nav class="unter" aria-label="Saison ${s}">${l.map(([k, h, n]) => `<a href="${h}" ${k === an ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
@@ -828,7 +828,7 @@ function zeige(behalten) {
   if (FAN.nur && /^#(trade-angebote|waiver-antraege|einstellungen)/.test(location.hash)) history.replaceState(history.state, '', /^#t/.test(location.hash) ? '#trade' : /^#w/.test(location.hash) ? '#waiver' : '#start');
   if (location.hash === '#waiver-kader') history.replaceState(history.state, '', '#waiver');
   const p = location.hash.replace(/^#\/?/, '').split(/[-\/]/).map(x => LANG[x] || x), k = Object.hasOwn(S, p[0]) ? p[0] : 'start';
-  const seite = k === 'team' || k === 'kader' ? 'teams' : k === 'trade' && p[1] === 'angebote' ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${p[1] === 'antraege' ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
+  const seite = k === 'team' || k === 'kader' ? 'teams' : k === 'trade' && p[1] === 'angebote' ? `trade-${p[1]}` : k === 'waiver' && p[1] ? `waiver-${p[1] === 'antraege' || p[1] === 'reihenfolge' && !FAN.nur ? p[1] : 'verlauf'}` : k, haupt = Object.keys(GRUPPEN).find(g => GRUPPEN[g].some(x => x[0] === seite));
   BILD.setze(main, (k === 'saison' ? jahrReiter(saisons.includes(+p[1]) ? +p[1] : jetzt, p[2]) : k === 'match' ? jahrReiter(saisons.includes(+p[1]) ? +p[1] : jetzt, !p[1] || +p[1] === jetzt && +p[2] === woche ? 'week' : 'spiele') : unterreiter(haupt, seite)) + S[k](...p.slice(1).map(x => x || undefined)));
   const licht = (k === 'team' || k === 'kader') && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));

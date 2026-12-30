@@ -206,7 +206,7 @@ window.MARKT = (() => {
   const lauf = async () => { try { await bereit(); await NF.bereit(); await Promise.all([NF.lade(NF.stand.w), NF.stand.w > 1 && NF.lade(NF.stand.w - 1)]); irDa(); takt(); abschluss(); } catch {} };
   addEventListener('storage', e => { if (e.key === KEY) { D = lies(); if (D) melde(); } });
   D = lies(); verteile();
-  return {...api, ...tradeHilfe, reihe, lauf, takt, bereit, faellig, offen, haupt, letzterHaupt, planDa, name, raus: t => !!t && raus_(nr(t)), fest: (t, id) => fest(nr(t), id), max, irOk, irDa, darf, teamVon: id => D && zeig(teamVon(id)), get d() { return D; }, get fehler() { return fehler; }, nr, zeig,
+  return {...api, ...tradeHilfe, reihe, volle: volleReihe, lauf, takt, bereit, faellig, offen, haupt, letzterHaupt, planDa, name, raus: t => !!t && raus_(nr(t)), fest: (t, id) => fest(nr(t), id), max, irOk, irDa, darf, teamVon: id => D && zeig(teamVon(id)), get d() { return D; }, get fehler() { return fehler; }, nr, zeig,
     // Kader einer Week: laufende und kommende aus dem Markt, beendete so, wie sie zum Wochenwechsel standen
     alle: (n, w) => !D ? null : w < D.w ? D.wk[w]?.[n] || null : [...D.kader[n], ...D.ir[n]], aktiv: (n, w) => !D ? null : w < D.w ? D.wk[w]?.[n] || null : D.kader[n], irVon: t => D?.ir[nr(t)] || [],
     antraege: t => D ? D.antraege.filter(a => a.n === nr(t)) : [], start: (app, r, p, l) => { TEAM = app.roster[jetzt]; APP = app; rang = r; phase = p; lage = l; verteile(); lauf(); setInterval(lauf, 60000); }, _test: {auswertung, wocheVon, warte, lage: l => { const a = lage; if (l) lage = l; return a; }, setze: x => { D = x; }}};

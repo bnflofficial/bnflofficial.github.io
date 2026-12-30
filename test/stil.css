@@ -1486,3 +1486,5 @@ body>header nav{gap:6px!important}body>header nav a{min-height:40px;padding:0 16
 .sgs.ledk.updt{width:auto;max-width:1240px;height:70vh;min-height:0;margin:20px max(14px,calc((100% - 1240px)/2)) 28px}
 .ing.ing .inm:only-child{grid-column:1/-1}
 @media(min-width:641px) and (max-width:1000px){.inm.gross .mwt{padding-left:122px}.inm.gross .mwt .logo{width:118px;height:118px;margin-top:-59px;--os:118px}.inm.gross .mwt i{font-size:16px}.inm.gross .mwt b{font-size:24px}}
+/* Waiver-Reihenfolge */
+.wrt tr.waus{opacity:.5}.wrt tr.wich td:first-child{box-shadow:inset 3px 0 #ffd98a}.wko a{color:inherit}
