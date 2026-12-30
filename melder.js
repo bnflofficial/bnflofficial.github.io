@@ -17,7 +17,7 @@ window.MELDER = ({jetzt, O, G, X}) => {
   function markt(t) {
     const M = window.MARKT; if (!M?.d) return {trade: 0, waiver: 0, antrag: 0}; const n = M.nr(t);
     if (hier('#trade-angebote')) merke('trade|' + t, Date.now()); if (hier('#waiver-verlauf')) merke('waiver|' + t, Date.now());
-    return {antrag: M.antraege(t).length, trade: M.anMich(t) + M.trades().filter(x => x.a === n && x.zu > seit('trade|' + t) && /^(fertig|abgelehnt|ungueltig|veto)$/.test(x.st)).length, waiver: M.d.tx.filter(x => x.art === 'waiver' && x.n === n && x.z > seit('waiver|' + t)).length};
+    return {antrag: M.antraege(t).length, trade: M.anMich(t) + M.trades().filter(x => (x.a === n || x.par?.includes(n)) && (x.zu > seit('trade|' + t) && /^(fertig|abgelehnt|ungueltig|veto)$/.test(x.st) || x.bed?.some(b => b.z > seit('trade|' + t)))).length, waiver: M.d.tx.filter(x => x.art === 'waiver' && x.n === n && x.z > seit('waiver|' + t)).length};
   }
   function neues() {
     const l = window.NEUES?.liste || []; if (!l.length) return 0; if (hier('#updates')) merke('neues', l[0][1]); const i = l.findIndex(x => x[1] === da.neues); return i >= 0 ? i : l.filter(x => x[0] === l[0][0]).length;

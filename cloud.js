@@ -25,6 +25,7 @@ window.Cloud = (() => {
     C.abmelden = () => { C.wer = null; merke('bnfl-probe-wer', null); };
     C.setzeTermine = async (s, t) => { sichere(d => d.termine[s] = t); await C.lade(); };
     C.setzeRegeln = async r => { sichere(d => d.regeln = r); await C.lade(); };
+    C.holeInhalt = async k => db().inhalt?.[k] ?? null; C.setzeInhalt = async (k, x) => sichere(d => (d.inhalt ??= {})[k] = x);
     const vorbei = s => { const k = db().termine[s]?.keeperday; return k && C.uhr() >= k; };
     C.setzeKeeper = async (s, wahl, t = C.wer?.team) => { if (!db().termine[s]?.keeperday) throw Error('Der Keeperday hat noch keinen Termin.'); if (vorbei(s)) throw Error('Die Abgabe ist geschlossen.'); sichere(d => { (d.keeper[s] ??= {})[t] = {json: packe(wahl), uid: d.zugang[t]?.nr || 0}; (d.abgaben[s] ??= {})[t] = C.uhr(); }); await C.lade(); };
     C.meineKeeper = async s => { const d = db(), x = d.keeper[s]?.[C.wer?.team]; return x && x.uid === d.zugang[C.wer.team]?.nr ? oeffne(x.json) : null; };
@@ -76,6 +77,7 @@ window.Cloud = (() => {
   C.abmelden = () => { sitzung = null; C.wer = null; merke('bnfl-sitzung', null); };
   C.setzeTermine = async (s, t) => { await schreibe(`termine/${s}`, {keeperday: t.keeperday && new Date(t.keeperday), draft: t.draft && new Date(t.draft)}); C.termine[s] = t; };
   C.setzeRegeln = async r => { await schreibe('inhalt/regeln', {json: r ? JSON.stringify(r) : ''}); C.regeln = r; };
+  C.holeInhalt = async k => { const r = await dok(`inhalt/${k}`); return r?.json ? JSON.parse(r.json) : null; }; C.setzeInhalt = async (k, x) => schreibe(`inhalt/${k}`, {json: JSON.stringify(x)});
   C.setzeKeeper = async (s, wahl) => { const t = encodeURIComponent(C.wer.team); await schreibe(`saison/${s}/keeper/${t}`, {json: packe(wahl), uid: sitzung.uid}); await schreibe(`saison/${s}/abgabe/${t}`, {zeit: new Date()}); (C.abgaben[s] ??= {})[C.wer.team] = Date.now(); };
   C.meineKeeper = async s => { try { const x = await dok(`saison/${s}/keeper/${encodeURIComponent(C.wer.team)}`, true); return x?.json ? oeffne(x.json) : null; } catch (e) { if (e.art === 403) return null; throw e; } };  // 403: Auswahl gehoert zu einem frueheren Zugang
   C.alleKeeper = async s => { try { return C.keeper[s] = Object.fromEntries((await liste(`saison/${s}/keeper`)).map(([t, x]) => [t, oeffne(x.json)])); } catch { return null; } };

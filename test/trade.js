@@ -110,7 +110,7 @@ window.TRADE = A => {
   // Der Trade, wie er gerade gebaut ist: alle Teams und alle Bewegungen, fehlende Picks schon ergaenzt
   function baue() {
     const par = [V.a, ...V.w], roh = par.flatMap(t => (V.g[t] || []).map(i => [i, t, ziel(i, t)])); let zg;
-    if (MEHR && MARKT.d?.picks) zg = MARKT.fuelle(par, roh, V.bed).map(([i, v, z]) => [MARKT.zuTeam(i), v, z]); else { const x = auto(V.a, V.b, V.ga, V.gb); zg = [...roh, ...x.a.map(i => [i, V.a, V.b]), ...x.b.map(i => [i, V.b, V.a])]; }
+    if (MEHR && MARKT.d) zg = MARKT.fuelle(par, roh, V.bed).map(([i, v, z]) => [MARKT.zuTeam(i), v, z]); else { const x = auto(V.a, V.b, V.ga, V.gb); zg = [...roh, ...x.a.map(i => [i, V.a, V.b]), ...x.b.map(i => [i, V.b, V.a])]; }
     const weg = t => zg.filter(x => x[1] === t).map(x => x[0]), rein = t => zg.filter(x => x[2] === t).map(x => x[0]); return {par, zg, weg, rein, auto: t => zg.slice(roh.length).filter(x => x[1] === t), voll: par.every(t => weg(t).length && rein(t).length), da: roh.length};
   }
   const bild = (id, p) => `<span class="sf">${A.spielerBild(id, p, besitzer(id))}</span>`;
@@ -236,7 +236,7 @@ window.TRADE = A => {
   // ---------- Seite und Bedienung
   const AN = !window.ANGEBOTE ? {knopf: () => '', start: () => '', vergiss() {}, seite: () => '', links: () => ''} : window.ANGEBOTE({...A, TEAMS, V, baue, wz, wert, geladen: () => !!M, sp: i => SL.spieler[i] || [M?.P[i]?.n || i, M?.P[i]?.p || '', M?.P[i]?.v || ''], stufe: l => { const d = l.map(([t, weg, rein]) => [bilanz(weg, rein).d, t]), vorn = d.reduce((x, y) => y[0] > x[0] ? y : x); return stufeVon(Math.max(...d.map(x => Math.abs(x[0]))), vorn[1]); }});
   S.trade = (ansicht = '') => {
-    const an = ansicht === 'angebote' ? ansicht : '', h = `<h1 class="nur">${{'': 'Trade', angebote: 'Trade-Angebote'}[an]}</h1>`;
+    const an = ansicht === 'angebote' ? ansicht : '', h = `<h1 class="nur">${{'': 'Trade', angebote: FAN.nur ? 'Bedingungen' : 'Trade-Angebote'}[an]}</h1>`;
     if (!SL?.liga) return h + '<section class="band"><p>Die Daten von Sleeper fehlen gerade.</p></section>'; lade();
     if (!M) return h + `<section class="band" aria-live="polite"><p>${fehler ? `${fehler} <button type="button" class="knopf" data-tc="neu">Noch einmal versuchen</button>` : 'Kader und Stats werden geladen …'}</p></section>`;
     return `<div class="tc">${h}${an === 'angebote' ? AN.seite() : evaluator()}${quelle()}</div>`;
