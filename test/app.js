@@ -464,7 +464,7 @@ const X = window.TOOLS({spielerBild, S, T, D, G, O, SL, DIV, esc, uniq, url, log
 // Trade-Center mit Evaluator und Angeboten: steht in trade.js
 const TC = window.TC = window.TRADE({profil, pktKlick, jetzt, spielerBild, draftVon, S, SL, X, esc, url, logo, farbe, posi, zahl, zeige: b => zeige(b)});
 // NFL-Spielplan und Anstosszeiten der Spieler: steht in nfl.js
-window.NF = window.NFLPLAN({pktKlick, profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
+window.NF = window.NFLPLAN({matches: [...G, ...O].filter(g => g.s === jetzt), pktKlick, profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
 window.AUFCHECK = window.CHECK({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
 const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.webp" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
@@ -792,7 +792,7 @@ const MENUE = (() => {
   const kopf = document.querySelector('body > header'), leiste = kopf.querySelector('nav'), feld = document.createElement('div');
   let offen = null, uhr = 0, finger = false; const wer = document.getElementById('wer'); feld.className = 'menue'; feld.id = 'menue'; feld.hidden = true; kopf.append(feld);
   const punkte = {
-    nfl: () => { const s = NF.stand, ich = window.Cloud?.wer?.team; return [['#nfl', 'Diese Woche'], ...(s && s.w < 22 ? [[url('nfl', s.w + 1), 'Nächste Woche']] : []), ...(s && s.w <= 17 && SL?.kader?.[ich] ? [[url('nfl', s.w, ich), 'Meine Spieler']] : []), [url('nfl', 19), 'Playoffs'], [url('nfl', 'tabellen'), 'Tabellen'], [url('nfl', 'stats'), 'Statistiken']]; }
+    nfl: () => { const s = NF.stand, ich = window.Cloud?.wer?.team; return [['#nfl', 'Diese Woche'], ...(s && s.w < 22 ? [[url('nfl', s.w + 1), 'Nächste Woche']] : []), ...(s && s.w <= 17 && SL?.kader?.[ich] && NF.mitMatch(s.w).has(ich) ? [[url('nfl', s.w, ich), 'Meine Spieler']] : []), [url('nfl', 19), 'Playoffs'], [url('nfl', 'tabellen'), 'Tabellen'], [url('nfl', 'stats'), 'Statistiken']]; }
   };
   // Direkt im Balken: alle Matches der Week mit Punkten, das eigene zuerst. Ein Klick zeigt beide Aufstellungen
   const wochenfeld = () => { const ich = window.Cloud?.wer?.team, l = [...O, ...G].filter(g => g.s === jetzt && g.w === woche), mein = g => g.a === ich || g.b === ich; l.sort((a, b) => mein(b) - mein(a));
