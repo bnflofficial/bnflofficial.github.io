@@ -138,8 +138,8 @@ window.TOOLS = A => {
     ${vorbei ? k ? `<section class="band"><h2>Alle Keeper ${s}</h2><div class="kalle">${aktive.map(t => zeigTeam(t, k[t], s)).join('')}</div></section>` : '' : `<section class="band"><h2>${n} von ${aktive.length} Teams haben abgegeben</h2><div class="kst">${aktive.map(t => `<div class="${da[t] ? 'ja' : ''}" style="${farbe(t)}">${logo(t, 104)}<b>${esc(t)}</b><small>${da[t] ? 'Abgegeben' : 'Noch offen'}</small></div>`).join('')}</div><p class="leise">Welche Spieler gewählt wurden, zeigt die Website erst ab dem Keeperday.</p></section>`}`;
   };
   // Show: Team fuer Team, die Karten drehen sich nacheinander um
-  function show(s) {
-    const k = C.keeper[s]; if (!k || document.getElementById('kshow')) return; const tab = D.order[Math.max(...Object.keys(D.order).filter(x => x < s))] || [], l = aktive.filter(t => k[t]).sort((a, b) => (tab.includes(b) ? tab.indexOf(b) : 99) - (tab.includes(a) ? tab.indexOf(a) : 99)); if (!l.length) return;
+  function show(s, muster) {
+    const k = muster || C.keeper[s]; if (!k || document.getElementById('kshow')) return; const tab = D.order[Math.max(...Object.keys(D.order).filter(x => x < s))] || [], l = aktive.filter(t => k[t]).sort((a, b) => (tab.includes(b) ? tab.indexOf(b) : 99) - (tab.includes(a) ? tab.indexOf(a) : 99)); if (!l.length) return;
     const d = document.createElement('dialog'); d.id = 'kshow'; d.setAttribute('aria-label', `Keeperday ${s}`); document.body.append(d); let i = -1, uhr, pause = false;
     const zu = () => { clearTimeout(uhr); d.close(); d.remove(); };
     const male = () => { clearTimeout(uhr); if (i >= l.length) return zu(); const t = l[i], w = i < 0 ? null : k[t], n = w ? w.k.length + !!w.r : 0;
@@ -238,6 +238,6 @@ window.TOOLS = A => {
   };
   // Termine und Regeln nachladen. Formulare bleiben dabei unberuehrt.
   X.start = () => { const a = document.getElementById('konto'); if (a) a.hidden = !C.bereit; C.lade().finally(() => { geladen = true; zeigeWer(); }).then(() => { if (!main().querySelector('form')) zeige(true); else if (C.wer && location.hash.startsWith('#anmelden')) zeige(true); else if (location.hash.match(/^#(verwaltung|coach)/)) zeige(true); }).catch(e => console.warn('Termine:', e)); };
-  X.phase = phase; X.zeit = {phase, nflDo, berlin, uhrHTML}; X.rksListe = rks;  // fuer das Trade-Center (trade.js)
+  X.phase = phase; X.show = show; X.zeit = {phase, nflDo, berlin, uhrHTML}; X.rksListe = rks;  // fuer das Trade-Center (trade.js)
   return X;
 };

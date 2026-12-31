@@ -36,10 +36,10 @@ Object.assign(LANG, ANZEIGE);  // alte Adressen wie #team-STEEL funktionieren we
 const url = (...p) => '#' + p.map(kurz).join('-');
 
 const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in daten.js: das Logo liegt nur in img/teams2d(-klein)
-// Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (sichtbare Flaeche, flache Logos etwas groesser)
-const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96,
-  'BOLTS-2020': 0.91, 'BOLTS-2023': 1.30, 'BOLTS-2024': 1.30, 'CAPTAINS-2023': 1.25, 'CAPTAINS-2024': 0.96, 'CHEESIES-2018': 1.05, 'CHEESIES-2023': 1.15, 'CLAWS-2024': 1.07, 'CLAWS-2025': 0.96, 'EAGLES-2022': 1.05, 'EAGLES-2023': 1.30, 'GOTTLOB-2018': 0.90, 'HAWKS-2018': 0.88, 'HAWKS-2023': 0.91, 'HERBEARS-2023': 1.02, 'LOB-2020': 1.12, 'LORDS-2023': 0.96, 'MINERS-2018': 0.88, 'MINERS-2023': 0.88, 'PPE-2022': 1.09, 'RAVENS-2019': 1.30, 'RAVENS-2023': 1.03, 'STEEL-2018': 0.98, 'STEEL-2023': 1.20, 'TAMPA-2020': 1.10, 'OWLS-2024': 1.18, 'VIPERS-2025': 1.15,
-  'STEEL-W7': 1.01, 'HAWKS-W7': 1.20, 'PPE-W7': 1.18, 'LORDS-W7': 1.08, 'LION-W7': 0.98, 'GOTTLOB-W7': 1.02, 'BOLTS-W7': 1.04, 'CLAWS-W7': 1.26, 'VIPERS-W7': 1.07, 'CAPTAINS-W7': 1.25, 'MINERS-W7': 0.88, 'OWLS-W7': 1.23, 'EAGLES-W7': 1.30, 'HERBEARS-W7': 1.14, 'WARRIORS-W7': 0.99, 'CHEESIES-W7': 1.30};
+// Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (gemessen aus Breite, Hoehe und gefuellter Flaeche: .81 / vierte Wurzel aus Breite * Hoehe * Flaeche)
+const GROESSE = {CHEESIES: 1.22, HAWKS: 0.89, STEEL: 0.94, VIPERS: 1.06, CAPTAINS: 1.1, HERBEARS: 1.04, LION: 0.97, WARRIORS: 0.94, GOTTLOB: 0.98, MINERS: 0.9, BOLTS: 0.95, CLAWS: 0.9, PPE: 0.99, LORDS: 0.92, EAGLES: 1, OWLS: 1.07, RAVENS: 0.88, SAUFEN: 1.02, KUCKUCKE: 1.06, LOB: 1.03, TAMPA: 0.95, BRONCOS: 1.15, TS: 0.96, GRIDDY: 1.04, BRAWLERS: 0.92, JETS: 1.11, CARDS: 0.91,
+  'BOLTS-2020': 0.9, 'BOLTS-2023': 1.15, 'BOLTS-2024': 1.05, 'CAPTAINS-2023': 1.04, 'CAPTAINS-2024': 0.94, 'CHEESIES-2018': 1.01, 'CHEESIES-2023': 1.1, 'CLAWS-2024': 0.95, 'CLAWS-2025': 0.89, 'EAGLES-2022': 1, 'EAGLES-2023': 1.15, 'GOTTLOB-2018': 0.88, 'HAWKS-2018': 0.86, 'HAWKS-2023': 0.91, 'HERBEARS-2023': 0.97, 'LOB-2020': 1.02, 'LORDS-2023': 0.92, 'MINERS-2018': 0.88, 'MINERS-2023': 0.88, 'PPE-2022': 0.97, 'RAVENS-2019': 1.15, 'RAVENS-2023': 0.96, 'STEEL-2018': 0.95, 'STEEL-2023': 1.12, 'TAMPA-2020': 0.98, 'OWLS-2024': 1.04, 'VIPERS-2025': 0.97,
+  'STEEL-W7': 0.91, 'HAWKS-W7': 1.1, 'PPE-W7': 1.03, 'LORDS-W7': 0.99, 'LION-W7': 0.91, 'GOTTLOB-W7': 0.98, 'BOLTS-W7': 0.89, 'CLAWS-W7': 0.95, 'VIPERS-W7': 0.93, 'CAPTAINS-W7': 1.03, 'MINERS-W7': 0.86, 'OWLS-W7': 1.09, 'EAGLES-W7': 1.15, 'HERBEARS-W7': 0.96, 'WARRIORS-W7': 0.9, 'CHEESIES-W7': 1.15};
 // Fruehere Logos je Team: [erste Saison, letzte Saison, damaliger Name, damalige Farbe, damalige Zweitfarbe]. Danach gilt das aktuelle Logo. Datei: TEAM-ersteSaison.png
 // Die Farbe steht nur bei einem kompletten Rebrand, sonst gilt auch fuer alte Saisons die aktuelle Teamfarbe
 const RETRO = {
@@ -52,6 +52,13 @@ const RETRO = {
 const THROWBACK = [{ab: 2026, bild: 'W7', teams: {BOLTS: ['', '#b01212'], STEEL: ['', '#e6d600'], CLAWS: ['', '#2f9aa0', '#4a4a4a'], ...Object.fromEntries(['HAWKS', 'PPE', 'LORDS', 'LION', 'GOTTLOB', 'VIPERS', 'CAPTAINS', 'MINERS', 'OWLS', 'EAGLES', 'HERBEARS', 'WARRIORS', 'CHEESIES'].map(t => [t, []]))}}];
 const satz = s => THROWBACK.findLast(x => Math.floor(s) >= x.ab);
 const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
+// Sichtbare Flaeche der Logos in img/teams3d in Prozent [links, oben, rechts, unten]. Damit stehen sie in den Bannern gleich gross am Horizont, bei neuen Logos neu messen
+const FORM = {CAPTAINS: [17, 0, 84, 100], CHEESIES: [8, 21, 93, 80], HAWKS: [4, 0, 97, 100], GOTTLOB: [6, 5, 94, 94], BOLTS: [3, 0, 98, 100], HERBEARS: [10, 3, 92, 98], LION: [2, 6, 99, 90], LORDS: [1, 0, 99, 100], MINERS: [2, 2, 96, 99], OWLS: [1, 16, 100, 85], PPE: [0, 5, 100, 95], CLAWS: [4, 0, 96, 100], STEEL: [1, 1, 98, 99], EAGLES: [2, 6, 100, 97], VIPERS: [0, 15, 100, 85], WARRIORS: [1, 7, 99, 96],
+  RAVENS: [0, 3, 100, 98], SAUFEN: [9, 0, 91, 100], KUCKUCKE: [0, 17, 100, 83], LOB: [0, 19, 100, 82], TAMPA: [0, 4, 100, 96], BRONCOS: [0, 22, 100, 79], TS: [0, 10, 100, 90], GRIDDY: [0, 18, 100, 83], BRAWLERS: [5, 0, 96, 100], JETS: [0, 20, 100, 80], 'BOLTS-2023': [24, 0, 77, 100], 'BOLTS-2024': [4, 0, 96, 100], 'CAPTAINS-2023': [8, 0, 92, 100], 'CAPTAINS-2024': [0, 5, 100, 95], 'CHEESIES-2018': [0, 14, 100, 86], 'CHEESIES-2023': [0, 20, 100, 81], 'CLAWS-2025': [4, 0, 96, 100], 'EAGLES-2022': [0, 13, 100, 87], 'EAGLES-2023': [0, 20, 100, 81], 'HAWKS-2023': [5, 0, 95, 100], 'HERBEARS-2023': [0, 10, 100, 90], 'LOB-2020': [0, 18, 100, 82], 'RAVENS-2019': [0, 27, 100, 74], 'RAVENS-2023': [4, 0, 96, 100], 'STEEL-2018': [0, 5, 100, 96], 'STEEL-2023': [0, 18, 100, 83], 'TAMPA-2020': [0, 10, 100, 90], 'OWLS-2024': [0, 8, 100, 92], 'VIPERS-2025': [5, 0, 95, 100]};
+const lgf = (n, k, src) => { const [l, o, r, u] = (FORM[n] || [0, 0, 100, 100]).map(x => x / 100), z = x => +x.toFixed(3); return `<span class="lgf ${k}" style="--fw:${z(r - l)};--fh:${z(u - o)};--fx:${z((l + r) / 2)};--fo:${o};--g:${GROESSE[n] || 1}" aria-hidden="true"><img src="${src}" alt=""></span>`; };
+const stand = (t, k = '') => lgf(datei(t), k, `img/teams3d/${datei(t)}.webp`);
+// Dasselbe fuer alte Saisons mit dem Logo von damals
+const chLogo = (t, k, s) => { const q = /src="([^"]+)"/.exec(logo(t, 300, s))?.[1] || ''; return lgf(/([^\/]+)\.\w+$/.exec(q)?.[1], k, q); };
 const wucht = t => GROESSE[datei(t)] || 1;  // Ausgleich, damit flache und runde Logos gleich gross wirken; fuer Logos, die nicht ueber logo() kommen
 // Saison mit Nachkommastelle (2027.07) = Throwback Week dieser Saison
 const wurf = (t, s) => { const b = s % 1 ? satz(s) : 0, x = b && b.teams[datei(t)]; return x && [b.bild, s, ...x]; };
@@ -137,7 +144,11 @@ function typen(g) {
 }
 // Finale der Saison: ueberall, wo dieses Match steht, gehoert das Logo des Brezel Bowls dazu, auch schon vor dem Anpfiff. Kommt automatisch ueber Saison und Week 17
 // Neue Ansichten mit Matches holen es sich mit BL.logo(g); bei allen anderen Matches kommt nichts zurueck. Fehlt das Logo einer Saison noch, steht dort das der BNFL
-const BL = window.BL = {finale: g => !!g && (!!g.bb || g.typ === 'PO' && g.w === 17), bild: s => `img/bowls3d/${s}.webp`,
+// Farben je Bowl-Logo [Flaeche, Licht]: Finale, Champion und Champion-Leiste leuchten darin. Neue Saison: die zwei praegenden Farben des Logos hier eintragen, bis dahin gelten die Farben der BNFL
+const BOWLF = {2018: ['#2e78b8', '#5fae4a'], 2019: ['#b7068d', '#f0c92f'], 2020: ['#c2560d', '#3fb07a'], 2021: ['#2f7d62', '#efe04a'], 2022: ['#5b5fb8', '#ff7f78'], 2023: ['#6d2a86', '#e0a45a'], 2024: ['#2a6fb0', '#4fd0c4'], 2025: ['#b8504a', '#e6cfa0'], 2026: ['#1463d8', '#ffc42e']};
+// Festlicher Auftritt (Bewegung in bewegung.css): n Goldblaettchen, die hinter den Logos herabschweben (nur fuer Sieger), mit licht dazu Lichtsaeulen und ein Aufleuchten am Horizont. Die Saeulen sind eine einzige Flaeche ohne Maske, sonst hakt es am Handy
+const feier = (n, licht) => `<span class="fei" aria-hidden="true">${licht ? '<b></b>' : ''}${Array.from({length: n}, (_, i) => `<i class="g${i % 4}" style="--x:${(i * 61.8 + 4) % 100 | 0}%;--g:${5 + i * 7 % 5}px;--t:${(6 + i * 13 % 5 * .8).toFixed(1)}s;--d:${(1.1 + i * 17 % 23 * .17).toFixed(2)}s;--w:${(i * 29 % 60) - 30}px"></i>`).join('')}</span>`;
+const BL = window.BL = {feier, farben: s => (([a, b]) => `--bf1:${a};--bf2:${b};`)(BOWLF[s] || ['#1c4fc4', '#e2314a']), finale: g => !!g && (!!g.bb || g.typ === 'PO' && g.w === 17), bild: s => `img/bowls3d/${s}.webp`,
   img: (s, k) => `<img class="${k}" src="${BL.bild(s)}" alt="Logo ${bowl(s)}" onerror="this.onerror=null;this.src='img/neon/BNFL.webp'">`, logo: (g, k = 'bfin') => BL.finale(g) ? BL.img(g.s, k) : ''};
 const mitte = g => (l => l.length ? `<span class="mitte n${l.length}">${l.map(x => x === 'BNFL' ? BL.img(g.s, 'bbl') : `<img src="img/${TAG[x] ? 'typ' : 'neon'}/${x}.webp" alt="" loading="lazy">`).join('')}</span>` : '')(typen(g));
 const ton = g => (l => l.length ? `;--t1:${TON[l[0]][0]};--t2:${l[1] ? TON[l[1]][0] : TON[l[0]][1] || TON[l[0]][0]}` : '')(typen(g));
@@ -473,11 +484,13 @@ window.EINSTELLUNGEN?.({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => z
 window.WS = window.STARTEN({S, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, zeige: b => zeige(b)});
 window.MF = window.MATCH({nflTw, S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
-const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wucht, sp, posi, spielerBild, bowl});
-const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, wucht, bowl, roadTo, AN, infos: () => infos()});
+const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, stand, sp, posi, spielerBild, bowl});
+const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, infos: () => infos()});
 // Neues auf der Website: eigene Seite im Reiter Liga (news.js)
 const NEU = window.NEUES({esc});
 S.updates = () => NEU.html();
+// Alle Animationen zum Abspielen (animationen.js, nur in Version 2 eingebunden)
+if (window.ANI) S.animationen = window.ANI({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl: t => logoTimeline(t), roadTo, infos: () => infos(), LB: () => LB});
 const bestmarken = s => {
   const sg = G.filter(g => g.s === s); if (!sg.length) return ''; const top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
   const sieger = g => esc(nameIn(g.pa > g.pb ? g.a : g.b, s)), verl = g => esc(nameIn(g.pa > g.pb ? g.b : g.a, s));
@@ -519,13 +532,12 @@ S.draft = s => {
   s = +s; const js = X.vorschau ? [X.vorschau, ...draftJahre] : draftJahre; if (!js.includes(s)) s = draftJahre[0];
   return `<section class="band b"><h1>Draft</h1><p>Alle Picks der Liga seit ${draftJahre[draftJahre.length - 1]}, Runde für Runde.</p><nav class="wahl" aria-label="Jahr" style="margin-top:18px">${js.map(x => `<a href="${url('draft', x)}" ${x === s ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav></section><section class="band dband">${s === X.vorschau ? X.draftVorschau(s) : draft(s)}</section>`;
 };
-// Banner ueber den Tabellen: der Champion der Saison mit Konfetti in Teamfarben. Steht der Sieger noch nicht fest, zeigt es das Finale
+// Banner ueber den Tabellen: der Champion der Saison. Steht der Sieger noch nicht fest, zeigt es das Finale
 function champion(s) {
   const b = TITEL[s]?.bb, g = [...G, ...O].find(x => x.s === s && BL.finale(x)); if (!b && (!g || s > jetzt)) return '';
-  const o = g && (g.a === b ? g.b : g.a), z = gz({s, w: 17}), ziel = g ? url('match', s, g.w, b || g.a) : url('saison', s, 'playoffs'), F = ['#ffd977', '#fff', 'var(--tb)', 'var(--tf)'];
-  if (!b) return `<a class="chp offen" href="${ziel}" style="${farbe(g.a, z)};--tz:${esc(bg(g.b, z))}"><span class="chl">${logo(g.a, 300, z)}</span><span class="chl r">${logo(g.b, 300, z)}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Finale ${s}</small><b><span>${esc(nameIn(g.a, z))}</span><span>${esc(nameIn(g.b, z))}</span></b></span></a>`;
-  const konf = Array.from({length: 22}, (_, i) => `<i style="left:${(i * 37 + 5) % 98}%;--v:${(i * 53 % 34) / 10}s;--d:${3 + i * 29 % 20 / 10}s;--w:${(i % 2 ? 1 : -1) * (14 + i * 17 % 30)}px;background:${F[i % 4]}"></i>`).join('');
-  return `<a class="chp" href="${ziel}" style="${farbe(b, z)}" aria-label="${esc(nameIn(b, z))}, Champion ${s}"><span class="chl r">${logo(b, 300, z)}</span><span class="chk" aria-hidden="true">${konf}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
+  const o = g && (g.a === b ? g.b : g.a), z = gz({s, w: 17}), ziel = g ? url('match', s, g.w, b || g.a) : url('saison', s, 'playoffs');
+  if (!b) return `<a class="chp offen" href="${ziel}" style="${farbe(g.a, z)};${BL.farben(s)}--tb:var(--bf1);--tz:var(--bf1)">${chLogo(g.a, 's0', z)}${chLogo(g.b, 's1', z)}${BL.img(s, 'chb')}<span class="cht0"><small>Finale ${s}</small><b><span>${esc(nameIn(g.a, z))}</span><span>${esc(nameIn(g.b, z))}</span></b></span></a>`;
+  return `<a class="chp" href="${ziel}" style="${farbe(b, z)};${BL.farben(s)}--tb:var(--bf1)" aria-label="${esc(nameIn(b, z))}, Champion ${s}">${feier(10)}${chLogo(b, 's1', z)}${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
 }
 S.saison = (s, teil = 'tabelle', arg) => {
   s = +s || jetzt; if (!saisons.includes(s)) s = jetzt;
@@ -723,7 +735,7 @@ const wind = (() => {
   function bild(jetzt) {
     lauf = 0; if (aus) return; const da = liste.filter(x => x.da && x.b.isConnected); if (!da.length) return;
     if (jetzt - zuletzt > 30 || still.matches) { zuletzt = jetzt;
-      try { da.forEach(x => { if (x.img.complete && x.img.naturalWidth && !(still.matches && x.fertig)) malen(x, still.matches ? 3 : jetzt / 1000); }); } catch (e) { aus = true; liste.forEach(x => x.b.classList.remove('stoff')); return; } }
+      try { da.forEach(x => { if (x.img.complete && x.img.naturalWidth && !(still.matches && x.fertig)) malen(x, still.matches ? 3 : jetzt / 1600); }); } catch (e) { aus = true; liste.forEach(x => x.b.classList.remove('stoff')); return; } }
     if (!still.matches || da.some(x => !x.fertig)) start();
   }
   const start = () => { if (!lauf && !aus) lauf = requestAnimationFrame(bild); };
@@ -736,7 +748,7 @@ const wind = (() => {
 // Dieselbe Liste steht im Aufklappmenue und als Reiter ueber der Seite: eine Ebene, jede Seite genau einmal. Adressen mit Bindestrich gehoeren zu trade.js
 const GRUPPEN = {
   aufstellung: [['aufstellung', 'Aufstellung'], ['starten', 'Start-Hilfe'], ['news', 'News']],
-  teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates']],
+  teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates'], ...(window.ANI ? [['animationen', 'Animationen']] : [])],
   waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-reihenfolge', 'Reihenfolge'], ['trade', 'TRADE'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || x[0] !== 'waiver-antraege').map(x => FAN.nur && x[0] === 'trade-angebote' ? [x[0], 'Bedingungen'] : x)};
 // Reiter der Saison: zuerst die laufende Week, dann die Tabellen (BNFL, Conferences, Divisionen), danach alles andere aus dem Jahr
 const jahrPunkte = s => { const tab = tabS(s), hat = k => tab.some(r => r[k]); return [...(s === jetzt ? [['week', '#match', `Week ${woche}`]] : []), ['tabelle', url('saison', s, 'tabelle'), 'BNFL'], ...(hat('c') ? [['conf', url('saison', s, 'conf'), 'Conference']] : []), ...(hat('d') ? [['div', url('saison', s, 'div'), 'Division']] : []), ...[['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length ? [['draft', 'Draft']] : [])].map(([k, n]) => [k, url('saison', s, k), n])]; };
@@ -851,7 +863,8 @@ function zeige(behalten) {
   letzteSeite = k; document.querySelector('body > footer').hidden = k !== 'start';  // Fussbereich nur auf der Startseite
   zeigeLive(); wind(); X.nachher(); window.SP?.nachher(); SG.start(); NEU.start();
 }
-addEventListener('hashchange', () => { MENUE.zu(); if (location.hash !== '#inhalt') zeige(); });
+// Seitenwechsel: der neue Inhalt gleitet kurz herein
+addEventListener('hashchange', () => { MENUE.zu(); if (location.hash === '#inhalt') return; const vor = letzteSeite; zeige(); if (vor === letzteSeite) return; main.classList.remove('wechselt'); void main.offsetWidth; main.classList.add('wechselt'); setTimeout(() => main.classList.remove('wechselt'), 480); });
 document.addEventListener('change', e => {
   if (e.target.id === 'draftteam') { DV.team = e.target.value; draftNeu('#draftteam'); }
   if (e.target.id === 'da' || e.target.id === 'db') location.hash = url('duell', document.getElementById('da').value, document.getElementById('db').value);
