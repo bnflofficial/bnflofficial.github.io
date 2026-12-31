@@ -384,7 +384,7 @@ dialog.sk::backdrop,.pkd::backdrop{opacity:var(--weg,1)}
 #leiste a[href="#match"] span::after{position:absolute;left:calc(100% + 5px);top:50%;margin-top:-.05em}
 /* Teams-Seite: gewonnene Brezel Bowls als Trophaeen unten rechts, ueberlappend und vom unteren Rand abgeschnitten */
 .teams.teams>a{position:relative;overflow:hidden}
-.teams.teams>a>.pokale{--ph:88px;position:absolute;z-index:0;right:6px;bottom:calc(var(--ph) * -.3);display:flex;pointer-events:none}
+.teams.teams>a>.pokale{--ph:88px;position:absolute;z-index:0;right:6px;bottom:calc(var(--ph) * -.3);display:flex;pointer-events:none}.pl>li>.pnr.drei{font-size:15px}
 .teams.teams>a>.pokale img{height:var(--ph);width:auto;margin:0;filter:drop-shadow(-3px 0 3px #000a)}
 .teams.teams>a>.pokale img+img{margin-left:calc(var(--ph) * -.23)}
 .teams.teams>a>b{position:relative;z-index:1}
@@ -516,14 +516,19 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 .wsf{display:flex;justify-content:center;gap:4px;margin-top:2px}.wsf i{font-style:normal;padding:1px 6px;border-radius:6px;background:#0b10207a}.wsf i b.wsf,.wsd .wsf b{font-size:12.5px;color:#d3ddf5}
 .wse h2{margin:0 0 6px;font-size:16px}.wse>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px}.wse button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:0;padding:8px 12px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff0d;color:#fff;font:inherit;text-align:left;cursor:pointer}.wse button:is(:hover,:focus-visible){background:#ffffff1a}.wse button b,.wse button i{display:block;font-style:normal;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wse button .r{text-align:right;font-variant-numeric:tabular-nums}.wse button :is(b,i):first-child{color:#ffd98a}.wse button :is(b,i)+:is(b,i){color:#c9d6f2}
 .wsq.wsq{margin:8px 0 0;justify-content:center}.wsuche{margin:14px 0 8px}.wsuche input{box-sizing:border-box;width:100%;min-height:42px;padding:8px 14px;border:1px solid #ffffff2e;border-radius:12px;background:#0b10207a;color:var(--ink);font:inherit;font-size:16px}
-.wsl .wn em{display:inline-block;min-width:20px;margin-right:5px;font-style:normal;color:#aebbdd;font-variant-numeric:tabular-nums}.wsh{margin-top:12px;font-size:13.5px;color:#c9d6f2}.wsh summary{cursor:pointer;padding:6px 0;color:#fff}.wsh p{margin:4px 0;max-width:none}
+.wsh{margin-top:12px;font-size:13.5px;color:#c9d6f2}.wsh summary{cursor:pointer;padding:6px 0;color:#fff}.wsh p{margin:4px 0;max-width:none}
 .skw.skw{display:inline-flex;margin:8px 0 0}
 @media(max-width:759px){.wsn{--g:4px}.wsk{min-height:148px;padding:6px 5px 8px;border-radius:11px}.wsk>.logo.logo{width:72px;height:72px;right:4px;top:4px}.wsk>.bf.bf{width:92px;height:68px}.wsk>b{font-size:14px}.wsk>small{font-size:11px}.wsk>strong{font-size:21px}.wsu{grid-template-columns:minmax(0,1fr);padding:9px 11px}.wsw b{font-size:19px}.wsu ul{font-size:12.5px}.ws h3{margin:7px 0 2px;font-size:10.5px}.wsd{padding:4px 3px 5px;border-radius:8px}.wsd b{font-size:17px}.wsd small{font-size:10.5px}.wsd.txt b{font-size:11.5px}.wsf{gap:2px}.wsf i{padding:1px 4px}.wsd .wsf b{font-size:11px}.wse button{padding:7px 10px}.wse button b,.wse button i{font-size:13.5px}
 .ws.eng .wsk>b{font-size:11.5px}.ws.eng .wsk>.bf.bf{width:74px;height:56px}.ws.eng .wsk>.logo.logo{width:50px;height:50px}.ws.eng .wsk>small{font-size:10px}.ws.eng .wsd b{font-size:14.5px}.ws.eng .wsd.txt b{font-size:10px}.ws.eng .wsd small{font-size:9.5px}.ws.eng .wsf i:nth-last-child(n+4){display:none}.ws.eng .wsz.wsz{width:28px;height:28px;left:3px;top:3px}}
 @media(max-width:759px){.wsl.wsl>li{grid-template-columns:32px 46px minmax(0,1fr) 36px 50px 52px}.wsl .plw small{font-size:9px;letter-spacing:-.02em}}
 @media(max-width:359px){.wsl.wsl>li{grid-template-columns:29px 40px minmax(0,1fr) 24px 44px 48px}.wsl .plw small{font-size:8.5px}}
-@media(max-width:759px){.wsl.wsl>li>.plt .logo.logo{width:44px;height:44px;margin-left:-20px;top:3px}.wsl .wn em{min-width:13px;margin-right:3px}.wsl.wsl .wn>b{font-size:12px}}
+@media(max-width:759px){.wsl.wsl>li>.plt .logo.logo{width:44px;height:44px;margin-left:-20px;top:3px}.wsl.wsl .wn>b{font-size:12px}}
 
 /* PC: Karten sind flach, deshalb Player of the Week kleiner, damit nichts uebereinander liegt */
 @media(min-width:760px){.pdk.pdk{top:18px}.pdk.pdk img{height:60px}.pdn.pdn{top:92px}.pdn.pdn>b{font-size:clamp(36px,5cqw,62px)}.pdp.pdp{bottom:18px}.pdp.pdp b{font-size:clamp(50px,6cqw,74px)}}
 @media(min-width:641px){.sg .trz:not(.viel,.eng){--hk:68px}.sgs .trz:not(.viel,.eng) .trk{height:68px}.sg .sgs .trc{gap:8px;bottom:8px}}
+
+/* Platzierung in den Ranglisten (Players, Who should I start?): oben links neben dem Spielerbild, dort ist das Foto leer. Kostet dem Namen keinen Platz */
+.pl>li>.pnr{position:absolute;z-index:2;left:60px;top:7px;font-style:normal;font-weight:700;font-size:17px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 4px #000c;pointer-events:none}
+@media(max-width:759px){.pl>li>.pnr{left:43px;top:5px;font-size:13px;letter-spacing:-.02em}.pl>li>.pnr.drei{top:4px;font-size:11px;letter-spacing:-.05em}}
+@media(max-width:359px){.pl>li>.pnr{left:39px;font-size:12px}}

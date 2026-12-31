@@ -255,7 +255,7 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
   }
   const grund = () => { bild.fillStyle = '#0b0b12'; bild.fillRect(0, 0, tafel.width, tafel.height); bild.imageSmoothingEnabled = false; }, raster = () => bild.drawImage(maske, 0, 0);
   function maleBand() { grund(); for (let q = -(Math.floor(weg) % lang); q < spalten; q += lang) { const a = Math.max(0, -q), n = Math.min(lang - a, spalten - Math.max(0, q)); if (n > 0) bild.drawImage(band, a, 0, n, H, (q + a) * P, 0, n * P, H * P); } raster(); }
-  // Touchdown: TOUCHDOWN oeffnet sich in der Teamfarbe (auftritt), dann gleiten Team, Punkte und Spieler durch
+  // Touchdown: erst blinkt TOUCHDOWN in der Teamfarbe (blinkWort, hoechstens zweimal je Sekunde), dann gleiten Team, Punkte und Spieler durch
   function starteTD(d) {
     const x0 = leer(1400, H).getContext('2d'), b = (d.meld ? meldBlock : tdBlock)(x0, 0, d); schau = {d, c: x0.canvas, b, t: 0, x: null, halt: 0, stand: -1}; if (!d.fg && !d.meld) ton?.jubel({...d, wer: d.wer.map(n => { const m = /^(\S+) \1 Defense$/.exec(n), g = m && plan?.find(g => g.a.k === m[1] || g.h.k === m[1]); return m ? `${g ? (g.a.k === m[1] ? g.a : g.h).n : m[1]} Defense` : n; })});
   }
@@ -274,23 +274,21 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     if (wand) { const r0 = Math.min(b, h) * .16, r = r0 + (3 * k - r0) * p; ball(x, m + Math.sin(p * Math.PI) * b * .07, u + r0 + (ziel - u - r0) * (1 - (1 - p) ** 1.7), Math.max(2, r), p * 13); }
     else ball(x, l + (m - l) * p, u - 3 - (u - 3 - ziel) * p - Math.sin(p * Math.PI) * 6, 6 - 2.5 * p, p * 13);
   }
-  // Auftritt eines grossen Wortes auf der Anzeige: Von der Mitte aus fuellt die Teamfarbe das Band, die Logos gleiten von aussen herein, danach zieht ein Lichtstreif durch die Schrift. Nichts blinkt
-  const weich = v => 1 - (1 - Math.min(1, Math.max(0, v))) ** 3;
-  function auftritt(x, t, wort, z, b, h, o = 0, hoch = h, g = 0) {
-    const p = ruhig.matches ? 1 : weich(z / .7), q = ruhig.matches ? 1 : weich((z - .25) / .8), halb = Math.ceil(p * b / 2), m = Math.floor(b / 2); verlauf(misch(bg(t), .95), misch(bg(t), .45))(x, m - halb, 0, halb * 2, h); x.fillStyle = WEISS; if (p < .97) { x.fillRect(m - halb, 0, 1, h); x.fillRect(m + halb - 1, 0, 1, h); }
-    g ||= breit(wort, 3) <= b - 4 ? 3 : 2; const w = breit(wort, g), l = Math.round((b - w) / 2), y = o + Math.round((hoch - 7 * g) / 2), lg = pixel(t); if (lg && h === H) for (const [a, r] of [[l - 40, -1], [l + w + 9, 1], [l - 84, -1], [l + w + 53, 1]]) x.drawImage(lg, Math.round(a + r * (1 - q) * 90), -1);
-    const c = leer(b, h), y2 = c.getContext('2d'), offen = Math.ceil(q * w / 2); text(y2, wort, l + 1, y + 1, '#000000', g); text(y2, wort, l, y, GOLD, g); if (offen) x.drawImage(c, m - offen - 1, 0, offen * 2 + 2, h, m - offen - 1, 0, offen * 2 + 2, h);
-    const s = Math.round(l - 14 + (z - 1) / .75 * (w + 28)); if (!ruhig.matches && s > l - 14 && s < l + w + 4) { const e = leer(b, h); text(e.getContext('2d'), wort, l, y, WEISS, g); const a = Math.max(0, s), n = Math.min(12, b - a); if (n > 0) x.drawImage(e, a, 0, n, h, a, 0, n, h); }
+  // Grosses Wort mit blinkendem Hintergrund: abwechselnd dunkle und volle Teamfarbe, dazu die Logos. Zweimal hell je Sekunde, schneller darf es nicht sein (Epilepsie)
+  const takt4 = z => ruhig.matches ? 0 : Math.floor(Math.max(0, z) * 4) % 2;
+  function blinkWort(x, t, wort, i) {
+    const g = breit(wort, 3) <= spalten - 4 ? 3 : 2, w = breit(wort, g), l = Math.round((spalten - w) / 2), y = Math.round((H - 7 * g) / 2), lg = pixel(t); x.fillStyle = misch(bg(t), i ? 1 : .35); x.fillRect(0, 0, spalten, H);
+    if (lg) for (const q of [l - 40, l + w + 9, l - 84, l + w + 53]) x.drawImage(lg, q, -1); text(x, wort, l + 1, y + 1, '#000000', g); text(x, wort, l, y, i ? WEISS : GOLD, g);
   }
   function maleBandFG(s) {
     const c = leer(spalten, H), x = c.getContext('2d'), d = s.d; if (s.t < FLUG) { fgGrund(x, d.t, spalten, H, .4); maleFlug(x, d, s.t, 0, 0, spalten, H, false); }
-    else auftritt(x, d.t, 'FIELD GOAL', s.t - FLUG, spalten, H);
+    else blinkWort(x, d.t, 'FIELD GOAL', takt4(s.t - FLUG));
     grund(); bild.drawImage(c, 0, 0, spalten, H, 0, 0, spalten * P, H * P); raster();
   }
   function maleTD(dt) {
     const s = schau; s.t += dt; const ruhe = ruhig.matches; if (s.d.fg && ruhe && s.t < FLUG) s.t = FLUG; if (s.d.fg && s.t < FGTEXT) return maleBandFG(s);
     if (!s.d.fg && !s.d.meld && s.t < 2.6) {
-      if (ruhe && s.stand === 0) return; s.stand = 0; const c = leer(spalten, H); auftritt(c.getContext('2d'), s.d.t, 'TOUCHDOWN', s.t, spalten, H); grund(); bild.drawImage(c, 0, 0, spalten, H, 0, 0, spalten * P, H * P); raster(); return;
+      const i = takt4(s.t); if (i === s.stand) return; s.stand = i; const c = leer(spalten, H); blinkWort(c.getContext('2d'), s.d.t, 'TOUCHDOWN', i); grund(); bild.drawImage(c, 0, 0, spalten, H, 0, 0, spalten * P, H * P); raster(); return;
     }
     const mitte = Math.max(4, Math.round((spalten - s.b) / 2)), passt = s.b <= spalten - 8; s.x ??= ruhe ? mitte : spalten;
     if (!ruhe && s.x > mitte) s.x = Math.max(mitte, s.x - Math.max(12, (s.x - mitte) * 4.5) * dt); else if (s.halt < (passt ? 5 : 2)) s.halt += dt; else if (ruhe) { schau = null; neuMalen = true; return; } else if (passt) { s.v = Math.min(900, (s.v || 20) + dt * 700); s.x -= dt * s.v; } else s.x -= dt * TEMPO * 1.8;
@@ -379,13 +377,12 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     if (neuMalen) baueZug(); if (ruhig.matches) { if ((sprung += dt) > 8) { sprung = 0; zugWeg = (Math.floor(zugWeg / zug.schritt) + 1) * zug.schritt; const b = tickBl.find(b => b > tickWeg % (tickLang || 1)); tickWeg = b || 0; } } else { zugWeg += dt * (zug.hoch ? 9 : 13); tickWeg += dt * 30; }
     if (zug.steht) zugWeg = 0; if (zugWeg >= zug.lang) { zugWeg %= zug.lang; weiter(); } if (tickLang) tickWeg %= tickLang; const a = Math.floor(zugWeg), b = Math.floor(tickWeg); if (a !== zugAlt || neuMalen) { zugAlt = a; maleZug(); } if (b !== tickAlt || neuMalen) { tickAlt = b; maleTicker(); } neuMalen = false;
   }
-  function maleWandTD(dt) {  // Touchdown ueber die ganze Wand: TOUCHDOWN oeffnet sich, dann stehen Team, Punkte und Spieler
+  function maleWandTD(dt) {  // Touchdown ueber die ganze Wand: erst blinkt TOUCHDOWN oder FIELD GOAL, dann stehen Team, Punkte und Spieler
     const s = schau; s.t += dt; const fg = s.d.fg; if (fg && ruhig.matches && s.t < FLUG) s.t = FLUG; if (s.t > (fg ? 9.8 : 8.6)) { schau = null; neuMalen = true; return; }
     if (fg && s.t < FLUG) { const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'); fgGrund(x, s.d.t, b, h, .45); maleFlug(x, s.d, s.t, l, o, w, t, true); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster(); s.stand = -1; return; }
-    if (!s.d.meld && !ruhig.matches && s.t < (fg ? FGTEXT : 2.6)) { const {b, h, o, w, t} = wp, z = leer(b, h), wort = fg ? 'FIELD GOAL' : 'TOUCHDOWN', c = pixel(s.d.t), k = Math.max(1, Math.floor(Math.min(t * .5 / 30, w * .6 / 30))), y = o + Math.round((t - 30 * k) * .28), g = passend(wort, w - 8, 9), zeit = fg ? s.t - FLUG : s.t; const x = z.getContext('2d'); auftritt(x, s.d.t, wort, zeit, b, h, y + 30 * k, Math.max(7 * g + 8, 24), g); x.imageSmoothingEnabled = false; if (c) { const q = weich((zeit - .2) / .9), n = Math.round(30 * k * q); if (n) x.drawImage(c, 0, 0, 30, Math.max(1, Math.round(30 * q)), Math.round(b / 2 - 15 * k), y + 30 * k - n, 30 * k, n); } grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster(); s.stand = -1; return; }
-    const i = s.d.meld ? 2 : fg ? s.t < FGTEXT ? 1 : 2 : s.t < 2.6 ? ruhig.matches ? 0 : Math.floor(s.t * 4) % 2 : 2; if (i === s.stand && !neuMalen) return; s.stand = i; neuMalen = false;
+    const i = s.d.meld ? 2 : s.t < (fg ? FGTEXT : 2.6) ? takt4(fg ? s.t - FLUG : s.t) : 2; if (i === s.stand && !neuMalen) return; s.stand = i; neuMalen = false;
     const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'), d = s.d, c = pixel(d.t), a = i === 1 ? 1 : .4; verlauf(misch(bg(d.t), a), misch(bg(d.t), a * .5))(x, 0, 0, b, h);
-    const zeilen = i < 2 ? [[fg ? 'FIELD GOAL' : 'TOUCHDOWN', i && !fg ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : d.meld ? [[d.kopf, MF[d.art], 8], [nameN(d), WEISS, 5], [d.t, GOLD, 4], ...umbruch(d.text, (w - 8) / 2).map(v => [v, GRAU, 2])] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], [wer(d), WEISS, 4], [d.was, GRAU, 3]], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
+    const zeilen = i < 2 ? [[fg ? 'FIELD GOAL' : 'TOUCHDOWN', i ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : d.meld ? [[d.kopf, MF[d.art], 8], [nameN(d), WEISS, 5], [d.t, GOLD, 4], ...umbruch(d.text, (w - 8) / 2).map(v => [v, GRAU, 2])] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], [wer(d), WEISS, 4], [d.was, GRAU, 3]], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
     const hoch = g.reduce((q, v) => q + hz(v), 0), f = Math.max(1, Math.floor((t - hoch - 6) / 30)), mit = Math.min(f, Math.floor(w / 40)); let y = o + Math.max(2, Math.round((t - hoch - 30 * mit) / 2)); x.imageSmoothingEnabled = false; if (c) x.drawImage(c, Math.round(l + w / 2 - 15 * mit), y, 30 * mit, 30 * mit); y += 30 * mit + 6;
     zeilen.forEach(([v, q], n) => { if (i < 2) mittig(x, v, l + w / 2 + g[n], y + g[n], '#000000', g[n]); mittig(x, v, l + w / 2, y, q, g[n]); y += hz(g[n]); }); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster();
   }

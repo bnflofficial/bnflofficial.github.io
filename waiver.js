@@ -29,10 +29,16 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
 
   // ---------- Bereiche
   const SEITEN = [['', 'Players'], ['antraege', 'My Waiver'], ['reihenfolge', 'Reihenfolge'], ['verlauf', 'Verlauf']].filter(s => !FAN.nur || s[0] !== 'antraege'), ALT = {vorgaenge: 'verlauf'};  // ALT: fruehere Adressen
+  // Wonach sortiert wird. platz() gibt dazu die Platzierung unter allen Spielern der gewaehlten Position, unabhaengig von Suche und Verfuegbarkeit; gleicher Wert, gleicher Platz
+  const MASS = {rk: x => -(window.TC?.M?.P[x.id]?.kr ?? 9999), pr: x => x.pr, sn: schnitt, pkt: x => x.pkt, auf: x => TC.diff(x.id) ?? -999, ab: x => -(TC.diff(x.id) ?? 999)}, zaehlt = v => V.sort === 'rk' ? v > -9999 : v > 0;
+  function platz() {
+    const s = MASS[V.sort], m = new Map(); K.l.filter(x => !V.pos || x.pos === V.pos).map(s).filter(zaehlt).sort((a, b) => b - a).forEach((v, i) => { if (!m.has(v)) m.set(v, i + 1); });
+    return x => { const p = m.get(s(x)); return p ? `<em class="pnr${p > 99 ? " drei" : ""}" title="Platz ${p}${V.pos ? ` unter den ${V.pos}` : ''}"><span class="nur">Platz </span>${p}</em>` : ''; };
+  }
   function treffer() {
     const q = V.q.trim().toLowerCase(), t = fuer(), n = V.stat === 'mein' && t && MARKT.nr(t);
     const l = (n ? [...MARKT.d.kader[n], ...MARKT.d.ir[n]].map(id => K.p[id] || {id, pos: art(id), pkt: 0, pr: 0, gp: 0}) : K.l).filter(x => (!V.pos || x.pos === V.pos) && (!q || sp(x.id)[0].toLowerCase().includes(q) || (sp(x.id)[2] || '').toLowerCase() === q)).map(x => ({...x, t: MARKT.teamVon(x.id), f: 0}));
-    for (const x of l) if (!x.t) x.f = MARKT.faellig(x.id); const s = {rk: x => rang(x.id), pr: x => x.pr, sn: schnitt, pkt: x => x.pkt, auf: x => TC.diff(x.id) ?? -999, ab: x => -(TC.diff(x.id) ?? 999)}[V.sort];
+    for (const x of l) if (!x.t) x.f = MARKT.faellig(x.id); const s = MASS[V.sort];
     return l.filter(x => V.stat === 'alle' || V.stat === 'mein' ? V.stat !== 'mein' || x.t && x.t === t : (V.stat === 'weg' ? x.t : V.stat === 'sofort' ? !x.t && !x.f : !x.t && x.f)).sort((a, b) => s(b) - s(a) || b.pkt - a.pkt);
   }
   // Symbol links: Plus holt sofort, die Uhr stellt einen Waiver-Antrag, die Pfeile bauen einen Trade mit dem Team, dem der Spieler gehoert
@@ -53,8 +59,8 @@ window.WAIVER = ({S, SL, esc, url, logo, farbe, posi, sp, spielerBild, profil, z
   const reihe = (k, l) => `<div class="wahl plf" role="group" aria-label="${k === 'pos' ? 'Position' : 'Verfügbarkeit'}">${l.map(([v, n, s]) => `<button type="button" data-wc="${k}|${v}" aria-pressed="${V[k] === v}">${s ? SYM[s] : ''}${n}</button>`).join('')}</div>`;
   function liste() {
     if (!K.z || K.l_ && !K.l.length) return '<p class="leise">Die Spieler werden geladen …</p>'; if (!K.l.length) return '<p class="leise">Die Spieler sind gerade nicht erreichbar. Versuche es in einer Minute noch einmal.</p>';
-    const l = treffer(), t = fuer(), meine = t ? MARKT.antraege(t) : []; if (!l.length) return '<p class="leise">Dazu gibt es keinen Spieler.</p>';
-    return `<ul class="pl">${l.slice(0, V.mehr).map(x => `<li class="${x.t ? 'ver' : x.f ? 'wai' : 'fr'}" ${x.t ? `style="${farbe(x.t)}"` : ''}>${zeichen(x, t, meine)}${bild(x.id, x.t)}<div class="wn"><b${profil(x.id)}>${esc(kurz(x))}${verl(x.id)}</b><small>${posi(x.pos)}${x.pos === 'DEF' ? '' : NFLT(sp(x.id)[2]) || 'ohne Team'} ${esc(gegen(x.id))}${!x.t && x.f ? `<i>bis ${wann(x.f).replace(/,.*/, '')}</i>` : ''}</small></div>${x.t && V.stat !== 'mein' ? `<a class="plt" href="${url('team', x.t)}" title="${esc(x.t)}" aria-label="Bei ${esc(x.t)}">${logo(x.t, 60)}</a>` : '<span></span>'}${werte(x)}</li>`).join('')}</ul>${l.length > V.mehr ? `<p class="wahl"><button type="button" class="knopf" data-wm="1">Mehr zeigen (${l.length - V.mehr})</button></p>` : ''}`;
+    const l = treffer(), pl = platz(), t = fuer(), meine = t ? MARKT.antraege(t) : []; if (!l.length) return '<p class="leise">Dazu gibt es keinen Spieler.</p>';
+    return `<ul class="pl">${l.slice(0, V.mehr).map(x => `<li class="${x.t ? 'ver' : x.f ? 'wai' : 'fr'}" ${x.t ? `style="${farbe(x.t)}"` : ''}>${zeichen(x, t, meine)}${pl(x)}${bild(x.id, x.t)}<div class="wn"><b${profil(x.id)}>${esc(kurz(x))}${verl(x.id)}</b><small>${posi(x.pos)}${x.pos === 'DEF' ? '' : NFLT(sp(x.id)[2]) || 'ohne Team'} ${esc(gegen(x.id))}${!x.t && x.f ? `<i>bis ${wann(x.f).replace(/,.*/, '')}</i>` : ''}</small></div>${x.t && V.stat !== 'mein' ? `<a class="plt" href="${url('team', x.t)}" title="${esc(x.t)}" aria-label="Bei ${esc(x.t)}">${logo(x.t, 60)}</a>` : '<span></span>'}${werte(x)}</li>`).join('')}</ul>${l.length > V.mehr ? `<p class="wahl"><button type="button" class="knopf" data-wm="1">Mehr zeigen (${l.length - V.mehr})</button></p>` : ''}`;
   }
   const wahl = (k, l) => `<select data-wv="${k}" aria-label="${{pos: 'Position', stat: 'Verfügbarkeit', sort: 'Sortierung'}[k]}">${l.map(([v, n]) => `<option value="${v}" ${V[k] === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   const INHALT = {

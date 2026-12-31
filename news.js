@@ -3,6 +3,8 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-31', 'NFL-Spielplan zeigt nur noch Spieler von Teams, die in der Week ein Match haben', '#nfl'],
+    ['2026-12-31', 'Rankings mit Platzierung: je nach Sortierung und Position', '#waiver'],
     ['2026-12-31', 'Champions mit Goldregen, Finale mit Lichtsäulen', '#start'],
     ['2026-12-31', 'Trades mit waagrechter Linie, Finale und Champions in den Farben des Bowl-Logos', '#start'],
     ['2026-12-31', 'Alle Animationen neu: Finale, Sieger, Trades, Startbild und LED-Anzeige', '#start'],
