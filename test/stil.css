@@ -78,7 +78,7 @@ tr.eins[style]>td:first-child{border-radius:12px 0 0 12px;background:linear-grad
 /* Teamzelle: Logo gezoomt und angeschnitten am Anfang des Balkens, das Logo laeuft unter dem Namen aus */
 tr:not(.eins)[style]>td:nth-child(2),tr.eins[style]>td:first-child{padding-block:0;padding-left:0}
 tr[style]>td>.t{position:relative;height:44px;padding-left:62px;overflow:hidden;border-radius:12px 0 0 12px;gap:0}
-tr[style]>td>.t .logo{scale:min(1,var(--k,1));position:absolute;left:-9px;top:50%;width:88px;height:88px;margin-top:-44px;filter:none;-webkit-mask:linear-gradient(90deg,#000 52%,#0000 92%);mask:linear-gradient(90deg,#000 52%,#0000 92%);--os:88px;--ol:-9px}
+tr[style]>td>.t .logo{scale:var(--k,1);position:absolute;left:-9px;top:50%;width:88px;height:88px;margin-top:-44px;filter:none;-webkit-mask:linear-gradient(90deg,#000 52%,#0000 92%);mask:linear-gradient(90deg,#000 52%,#0000 92%);--os:88px;--ol:-9px}
 tr[style]>td>.t .tn{position:relative;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 1px 4px #000d,0 0 9px #000a}
 tbody tr:hover{background:#ffffff0f}
 th button{all:unset;cursor:pointer;color:inherit;padding:6px 0}th button:focus-visible{outline:3px solid #f6cd6b}th[aria-sort] button{color:#fff;font-weight:700}
@@ -289,7 +289,7 @@ details{border-top:1px solid #ffffff1c}summary{cursor:pointer;padding:13px 4px;f
 .rek li>p{margin:0;max-width:none;padding:9px 14px 8px;font-size:13.5px;line-height:1.25;color:#e6ebf8;background:color-mix(in srgb,var(--d1,#0b1228) 33.33%,transparent);min-height:2.5em;display:flex;align-items:center;flex:1 0 auto}
 .rek li>div{display:flex;align-items:stretch;justify-content:space-between;height:66px;padding-right:14px;gap:8px}
 .rek li>small{padding:8px 14px 9px;font-size:12px;line-height:1.35;color:#c3cbe0;background:color-mix(in srgb,var(--d1,#0b1228) 20%,transparent);min-height:3.9em}
-.rek .t{position:relative;padding-left:92px;overflow:hidden;gap:0;flex:1;min-width:0}.rek .t .logo{scale:min(1,var(--k,1));position:absolute;left:-12px;top:50%;width:118px;height:118px;margin-top:-59px;object-fit:contain;filter:none;-webkit-mask:linear-gradient(90deg,#000 52%,#0000 92%);mask:linear-gradient(90deg,#000 52%,#0000 92%);--os:118px;--ol:-12px}
+.rek .t{position:relative;padding-left:92px;overflow:hidden;gap:0;flex:1;min-width:0}.rek .t .logo{scale:var(--k,1);position:absolute;left:-12px;top:50%;width:118px;height:118px;margin-top:-59px;object-fit:contain;filter:none;-webkit-mask:linear-gradient(90deg,#000 52%,#0000 92%);mask:linear-gradient(90deg,#000 52%,#0000 92%);--os:118px;--ol:-12px}
 .rek .tn{position:relative;font-weight:700;color:#fff;font-size:16px;text-shadow:0 0 3px #000,0 1px 4px #000d,0 0 9px #000a}
 .mehr{display:flex;flex-direction:column;justify-content:center;gap:3px;padding-left:12px;min-width:0}.mehr a{display:inline-block}.mehr a+a{margin-left:-7px}.mehr .logo{width:36px;height:36px}.mehr .tn{font-size:13px}
 .rz{display:flex;align-items:center;color:#ffd977;height:66px;overflow:hidden;line-height:1}.rz i{font-style:normal;font-size:104px;letter-spacing:-.04em;-webkit-mask:linear-gradient(#000 45%,#0009);mask:linear-gradient(#000 45%,#0009)}.rz small{font-size:19px;margin-left:5px;white-space:nowrap}
@@ -325,12 +325,12 @@ tr:not(.eins)[style]:has(>td:nth-child(2)>.t)>td:first-child{border-radius:12px 
 /* Balken: Teamfarbe laeuft aus, Logo gezoomt und angeschnitten */
 .tb{position:relative;display:flex;align-items:center;height:52px;padding:0 12px 0 82px;gap:0;overflow:hidden;border-radius:14px;min-width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tr) 58%,transparent),transparent),#ffffff0b}
 .tb:hover{background-color:#ffffff1f}a.tb:hover{text-decoration:none}
-.tb .logo,.lk .logo{scale:min(1,var(--k,1));position:absolute;left:-10px;top:50%;width:104px;height:104px;margin-top:-52px;object-fit:contain;filter:none;-webkit-mask:linear-gradient(90deg,#000 48%,#0000 90%);mask:linear-gradient(90deg,#000 48%,#0000 90%);--os:104px;--ol:-10px}
+.tb .logo,.lk .logo{scale:var(--k,1);position:absolute;left:-10px;top:50%;width:104px;height:104px;margin-top:-52px;object-fit:contain;filter:none;-webkit-mask:linear-gradient(90deg,#000 48%,#0000 90%);mask:linear-gradient(90deg,#000 48%,#0000 90%);--os:104px;--ol:-10px}
 .tb .tn,.lk span,.tk .tn{position:relative;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 1px 4px #000d,0 0 9px #000a}
 .tb .tn{line-height:1.15;min-width:0}.tb small{display:block;font-size:12px;font-weight:400;color:#d5dcef}
 /* Kachel: Logo mittig gezoomt, oben sichtbar, unten laeuft es unter dem Namen aus */
 .tk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;height:92px;padding:0 3px 15px;overflow:hidden;text-decoration:none;color:#fff;text-align:center;font-size:13.5px;line-height:1.12;min-width:0}
-.tk .logo{scale:min(1,var(--k,1));position:absolute;left:50%;top:-5px;width:122px;height:122px;margin-left:-61px;object-fit:contain;filter:none;transition:transform .25s;-webkit-mask:linear-gradient(#000 30%,#0006 47%,#0002 62%,#0000 74%);mask:linear-gradient(#000 30%,#0006 47%,#0002 62%,#0000 74%)}
+.tk .logo{scale:var(--k,1);position:absolute;left:50%;top:-5px;width:122px;height:122px;margin-left:-61px;object-fit:contain;filter:none;transition:transform .25s;-webkit-mask:linear-gradient(#000 30%,#0006 47%,#0002 62%,#0000 74%);mask:linear-gradient(#000 30%,#0006 47%,#0002 62%,#0000 74%)}
 .tk:hover .logo{transform:scale(1.06)}.tk .tn{max-width:100%;overflow-wrap:anywhere}.tk small{display:block;font-size:11px;font-weight:400;color:#d5dcef}.tk b{position:relative;font-size:16px;text-shadow:0 0 3px #000,0 1px 4px #000d}
 /* Ueberschriften der Ligen */
 .lk{position:relative;display:flex!important;align-items:center;height:62px;padding:0 14px 0 92px;overflow:hidden;border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--tr) 50%,transparent),transparent 85%),#ffffff0b}
@@ -360,19 +360,19 @@ main table:not([class]) tr.eins[style]>td:first-child{background-image:linear-gr
 @media(max-width:700px){.cotm>div{grid-template-columns:1fr}.cotm>div>b{text-align:left;margin-top:8px}}
 /* Spielerkarten der Woche: Logo gross in der Ecke */
 .stars a{position:relative;overflow:hidden;isolation:isolate;min-height:122px;grid-template-rows:auto auto 1fr}
-.stars small{font-size:13px}.stars small .logo{scale:min(1,var(--k,1));position:absolute;z-index:-1;right:-22px;bottom:-26px;width:118px;height:118px;filter:none;-webkit-mask:linear-gradient(90deg,#0000 16%,#0007 46%,#000 68%);mask:linear-gradient(90deg,#0000 16%,#0007 46%,#000 68%)}
+.stars small{font-size:13px}.stars small .logo{scale:var(--k,1);position:absolute;z-index:-1;right:-22px;bottom:-26px;width:118px;height:118px;filter:none;-webkit-mask:linear-gradient(90deg,#0000 16%,#0007 46%,#000 68%);mask:linear-gradient(90deg,#0000 16%,#0007 46%,#000 68%)}
 .stars strong,.stars small,.stars b{text-shadow:0 0 3px #000,0 1px 4px #000d}
 /* Transfers und Draft */
 .trade .tb{margin-bottom:8px;height:48px;padding-left:70px;background-image:linear-gradient(90deg,color-mix(in srgb,var(--tr) 40%,transparent),transparent)}.trade .tb .logo{left:-14px;width:96px;height:96px;margin-top:-48px;--os:96px;--ol:-14px}
 .wechsel{display:grid;gap:6px}.wechsel li{grid-template-columns:auto 190px 1fr auto;padding:0 12px 0 0;border:0;border-radius:14px;background:#ffffff0b;overflow:hidden}.wechsel li>span:first-child{min-width:58px;text-align:right}.wechsel .tb{align-self:stretch;height:auto;min-height:48px;border-radius:0;background-color:transparent}.wechsel li>div{padding-block:6px}
 .wechsel li>.tb{order:-1}
 .draft li{position:relative;overflow:hidden;min-height:48px;padding:5px 74px 5px 12px;isolation:isolate;background:linear-gradient(270deg,color-mix(in srgb,var(--tr) 55%,transparent),transparent 78%),#ffffff0b}
-.draft a{position:absolute;inset:0 0 0 auto;width:100px;margin:0;z-index:-1}.draft a .logo{scale:min(1,var(--k,1));position:absolute;right:-12px;top:50%;width:96px;height:96px;margin-top:-48px;filter:none;-webkit-mask:linear-gradient(270deg,#000 44%,#0000 88%);mask:linear-gradient(270deg,#000 44%,#0000 88%)}
+.draft a{position:absolute;inset:0 0 0 auto;width:100px;margin:0;z-index:-1}.draft a .logo{scale:var(--k,1);position:absolute;right:-12px;top:50%;width:96px;height:96px;margin-top:-48px;filter:none;-webkit-mask:linear-gradient(270deg,#000 44%,#0000 88%);mask:linear-gradient(270deg,#000 44%,#0000 88%)}
 .kader ul,ul.kader{display:grid;gap:5px}.kader li{border:0;border-radius:13px;padding:8px 12px;background:#ffffff0b}
 @media(max-width:640px){.wechsel li{grid-template-columns:minmax(0,1fr) auto;gap:0 10px}.wechsel .tb{min-height:44px}.wechsel li>div{padding:4px 12px 9px}}
 /* Rekorde, die sich mehrere Teams teilen: Logos nebeneinander angeschnitten */
 .mehr{position:relative;flex:1;padding:0 0 5px 12px;justify-content:flex-end;overflow:hidden}.mehr>span:first-child{position:absolute;inset:0;display:flex}.mehr a,.mehr a+a{position:relative;flex:1;max-width:84px;margin:0;overflow:hidden}
-.mehr .logo{scale:min(1,var(--k,1));position:absolute;left:50%;top:-6px;width:88px;height:88px;margin-left:-44px;filter:none;-webkit-mask:linear-gradient(#000 34%,#0005 60%,#0000 80%),linear-gradient(90deg,#0000 2%,#000 30%,#000 70%,#0000 98%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 34%,#0005 60%,#0000 80%),linear-gradient(90deg,#0000 2%,#000 30%,#000 70%,#0000 98%);mask-composite:intersect}
+.mehr .logo{scale:var(--k,1);position:absolute;left:50%;top:-6px;width:88px;height:88px;margin-left:-44px;filter:none;-webkit-mask:linear-gradient(#000 34%,#0005 60%,#0000 80%),linear-gradient(90deg,#0000 2%,#000 30%,#000 70%,#0000 98%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 34%,#0005 60%,#0000 80%),linear-gradient(90deg,#0000 2%,#000 30%,#000 70%,#0000 98%);mask-composite:intersect}
 .mehr .tn{pointer-events:none;line-height:1.1}
 .titel.mvp tbody tr>td{background-color:#ffffff0d}
 .draft{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.draft li small,.draft .sn small{white-space:nowrap}
@@ -428,7 +428,7 @@ main table:not([class]) tbody tr.eins[style]>td:nth-child(2){border-radius:0}
 .bs{position:relative;flex:none;display:grid;gap:2px;width:var(--sp);border-radius:14px;color:#fff;text-decoration:none;box-shadow:0 0 0 1px #ffffff26,0 8px 20px #0005}.bs:hover{text-decoration:none;box-shadow:0 0 0 1px #ffffff80,0 8px 20px #0005}
 .bz{position:relative;display:flex;align-items:center;gap:8px;height:44px;padding:0 10px 0 58px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--tb,#39425f) 62%,transparent),transparent),#1b2340}
 .bz:first-child{border-radius:14px 14px 0 0}.bz:last-child{border-radius:0 0 14px 14px}
-.bz .logo{scale:min(1,var(--k,1));position:absolute;left:-12px;top:50%;width:84px;height:84px;margin-top:-42px;object-fit:contain;filter:none;-webkit-mask:linear-gradient(90deg,#000 46%,#0000 88%);mask:linear-gradient(90deg,#000 46%,#0000 88%);--os:84px;--ol:-12px}
+.bz .logo{scale:var(--k,1);position:absolute;left:-12px;top:50%;width:84px;height:84px;margin-top:-42px;object-fit:contain;filter:none;-webkit-mask:linear-gradient(90deg,#000 46%,#0000 88%);mask:linear-gradient(90deg,#000 46%,#0000 88%);--os:84px;--ol:-12px}
 .bn{position:relative;flex:1;min-width:0;line-height:1.1;text-shadow:0 0 3px #000,0 1px 4px #000d}.bn b{display:block;font-size:14px;white-space:nowrap}.bn i{font-style:normal}.bn small{display:block;font-size:10px;color:#c3cbe0}.bn .pk{color:#7dffbd}
 .bp{position:relative;font-size:15px;text-shadow:0 0 3px #000,0 1px 4px #000}
 .bz.v .logo{opacity:.45}.bz.v .bn b,.bz.v .bp{color:#a9b2cc;font-weight:500}
@@ -754,7 +754,7 @@ button:disabled{opacity:.42;cursor:not-allowed!important}
 .bf>.bk{width:100%!important;aspect-ratio:350/254!important;left:0!important;top:0!important;transform:none!important}
 
 .sf .bf{width:100%}.sf{height:42px!important;background-image:none}.kk .sf{height:auto!important;aspect-ratio:350/254!important}
-.nk{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.03em;color:#cfd7ec}.nl{display:block}.nl .logo{position:static!important;width:100%!important;height:100%!important;margin:0!important;max-width:none;object-fit:contain;filter:none;scale:min(1,var(--k,1))!important;-webkit-mask:none!important;mask:none!important}
+.nk{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.03em;color:#cfd7ec}.nl{display:block}.nl .logo{position:static!important;width:100%!important;height:100%!important;margin:0!important;max-width:none;object-fit:contain;filter:none;scale:var(--k,1)!important;-webkit-mask:none!important;mask:none!important}
 .tktab .tksp .nl{opacity:.8;left:-34px;width:130px;height:130px;margin-top:-65px}.tktab .tksp .bf{position:absolute;left:44px;top:1px;width:84px}.tksp .bf>span{min-width:0}.tksp .bk{position:absolute}.tksp .bn{position:absolute}.tksp>.tkn{position:relative;flex:1 1 0;min-width:0}
 .tktab tbody td.kt{font-size:15px;text-align:left;background:linear-gradient(90deg,color-mix(in srgb,var(--tr) 14%,transparent),transparent),#ffffff0e}.tktab .kt a{color:#fff}.tktab.viel tbody td.kt{font-size:13px;width:104px}
 @media(min-width:761px){.tktab.viel .tksp .bf{left:22px;width:78px}.tktab.viel .tksp .nl{left:-46px}.tktab.viel .tksp{padding-left:108px}}

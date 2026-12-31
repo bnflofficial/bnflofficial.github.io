@@ -22,7 +22,7 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, 
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel
   let liste = [], fertig = false;
-  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t), kurz = x => x.gruppe || (x.art === 'trade' ? 'Trade' : x.t ? 'Sieger' : x.name),
+  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t) + (x.art === 'bowl' ? `;${window.BL.farben(jetzt)}` : ''), kurz = x => x.gruppe || (x.art === 'trade' ? 'Trade' : x.t ? 'Sieger' : x.name),
     karten = () => { const i = infos(), an = AN?.liste() || [], w = i.filter(x => x.key === 'info|week'); return [...w, ...an, {road: true, key: 'road', gruppe: 'Road to', aria: 'Road to'}, ...titel(), ...i.filter(x => !w.includes(x))]; }, ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
   const banner = vorbei => {
     liste = karten(); aktuell %= liste.length; const g = [...new Set(liste.map(kurz))];

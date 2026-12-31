@@ -202,7 +202,7 @@ main select,main .knopf{min-height:38px;font-size:15px;padding-block:4px}footer{
 .held.held{padding:12px 16px!important;min-height:0!important}.held>div{gap:16px!important}.held>div>.logo,.held>div>img,.wkopf img.logo{width:104px!important;height:104px!important;margin:0!important}.held h1{font-size:30px!important;margin:0 0 2px!important}.held p{margin:2px 0 0}
 .tkkopf.tkkopf{min-height:0!important;padding-block:14px}.tkkopf h2{font-size:32px!important}
 /* Teams: vier flache Kacheln nebeneinander ueber die ganze Breite */
-.teams:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.teams:not(:has(>:nth-child(5)))>a{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;box-sizing:border-box;height:92px;min-height:0;padding:0 10px 0 136px;text-align:left}.teams:not(:has(>:nth-child(5)))>a .logo{position:absolute;left:4px;top:8px;width:116px;height:116px;margin:0;object-fit:contain;--os:116px;--ol:0px}
+.teams:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.teams:not(:has(>:nth-child(5)))>a{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;box-sizing:border-box;height:92px;min-height:0;padding:0 10px 0 136px;text-align:left}.teams:not(:has(>:nth-child(5)))>a .logo{position:absolute;left:4px;top:11px;width:102px;height:102px;margin:0;object-fit:contain;--os:102px;--ol:0px}
 .st-b .mk.mk{height:200px}
 }
 @media(min-width:760px) and (max-width:1099px){.teams:not(:has(>:nth-child(5)))>a{height:74px;padding-left:92px;font-size:14px}.teams:not(:has(>:nth-child(5)))>a .logo{left:0;top:6px;width:80px;height:80px;--os:80px;--ol:0px}}
@@ -314,7 +314,7 @@ html:not(.tasten) :focus,html:not(.tasten) :focus-visible{outline:none!important
 /* Versatz nach der Tastatur auf iPad und iPhone ausgleichen (leiste.js) */
 html.versetzt :is(body>header,#leiste,#laufband,.mitlauf,.schnee){translate:0 var(--vv,0px)}
 /* Teamkacheln auf dem Tablet: lange Namen mit Abstand zum Rand, Division-Logo oben nicht angeschnitten */
-@media(min-width:641px) and (max-width:1000px){.teams.teams:not(:has(>:nth-child(5)))>a{padding:0 6px 0 90px;font-size:12.5px;letter-spacing:0}.teams.teams:not(:has(>:nth-child(5)))>a .logo{left:-3px;width:78px;height:78px;--os:78px;--ol:-3px}}
+@media(min-width:641px) and (max-width:1000px){.teams.teams:not(:has(>:nth-child(5)))>a{padding:0 6px 0 90px;font-size:12.5px;letter-spacing:0}.teams.teams:not(:has(>:nth-child(5)))>a .logo{left:-3px;width:74px;height:74px;--os:74px;--ol:-3px}}
 .lk.lk{padding-left:84px}.lk.lk .logo{top:3px;margin-top:0;width:66px;height:66px;left:8px;-webkit-mask:none;mask:none;--os:66px;--ol:0px}
 /* Player of the Week auch im Banner am Handy am Abzeichen zu erkennen */
 @media(max-width:640px){.inf .stars a.potw .pws{display:flex;position:absolute;left:42px;top:5px}.inf .stars a.potw .pw{display:block;height:20px;margin:0}}
@@ -465,7 +465,7 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 .nwm span+span .logo.logo.logo.logo,.seite+.seite .logo.logo.logo,:is(.mah,.mh,.ms).r.r>.logo.logo.logo,.nfh.nfh.r>.nfo{--gz:calc(var(--os) + var(--ol,0px) - 3px);width:var(--gz)!important;height:auto!important;aspect-ratio:1;left:auto!important;right:3px!important;transform-origin:100% 50%}
 .mks p+p .logo.logo.logo{--gz:calc(var(--os) + var(--ol,0px) - 3px);width:var(--gz)!important;height:auto!important;aspect-ratio:1;left:auto!important;right:3px!important;transform-origin:100% 50%}
 .chl.chl{left:4px}.chl.chl.r{left:auto;right:4px}.chl .logo.logo{transform-origin:0 50%}.chl.r .logo.logo{transform-origin:100% 50%}
-.tkteams.tkteams.tkteams img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);margin:0;scale:min(1,var(--k,1))}
+.tkteams.tkteams.tkteams img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);margin:0;scale:var(--k,1)}
 :is(.nwt,.st-ls) .logo.logo.logo.logo,:is(.mwt,.nwt,.nfk,.tb,.bz,.ms,.mh,.rek .t,.men,.st-ls)>.logo.logo.logo.logo,tr[style]>td>.t>.logo.logo.logo.logo,.mks .logo.logo.logo.logo,.tau button>.logo.logo.logo,.nfgr.nfgr.nfgr>img,.nfh.nfh.nfh>.nfo,.nln.nln.nln .nfo{margin-top:calc(var(--gz)/-2)!important}
 
 /* Hauptbanner: quadratischer Platz je Logo, damit runde und flache Logos gleich gross wirken */

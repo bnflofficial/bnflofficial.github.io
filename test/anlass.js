@@ -75,7 +75,7 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, stan
     bald('kickoff', kick, {symbol: 'kickoff', titel: `Kickoff ${j}`, text: `Week 1 beginnt am ${wt(kick)}.`, href: url('saison', j), knopf: 'Zur Saison'});
     const po = Z.berlin(...Z.nflDo(j, 14)); bald('playoffs', j === jetzt ? po : 0, {symbol: 'playoffs', titel: `Playoffs ${j}`, text: `Die Wild Card Round in Week 14 beginnt am ${wt(po)}.`, href: url('saison', j, 'playoffs'), knopf: 'Zu den Playoffs'}, 3 * TAG);
     const l2 = aus.map(x => ({art: `anlass ${x.symbol}`, key: x.key, name: x.titel, aria: `${x.titel}: ${x.text}`, stil: '', href: x.href, knopf: x.knopf, html: () => terminSzene(x), rang: x.bis ? x.bis - u : DAUER}));
-    const z = TITEL[jetzt]; if (z?.afc && z.bfc && !z.bb) { const ms = Z.berlin(...Z.nflDo(jetzt, 17)); l2.push({art: 'trade duellbanner', key: `finale|${jetzt}`, name: `Finale um ${bowl(jetzt)}`, aria: `${bowl(jetzt)}: ${z.afc} gegen ${z.bfc}`, stil: farbe(z.afc), href: url('saison', jetzt, 'playoffs'), knopf: 'Zu den Playoffs', html: () => duellSzene(z.afc, z.bfc, ms), rang: 0}); }
+    const z = TITEL[jetzt]; if (z?.afc && z.bfc && !z.bb) { const ms = Z.berlin(...Z.nflDo(jetzt, 17)); l2.push({art: 'trade duellbanner', key: `finale|${jetzt}`, name: `Finale um ${bowl(jetzt)}`, aria: `${bowl(jetzt)}: ${z.afc} gegen ${z.bfc}`, stil: `${farbe(z.afc)};${window.BL.farben(jetzt)}`, href: url('saison', jetzt, 'playoffs'), knopf: 'Zu den Playoffs', html: () => duellSzene(z.afc, z.bfc, ms), rang: 0}); }
     return l2.sort((a, b) => a.rang - b.rang);
   }
   // Titel bleiben zwei Wochen im Banner, gerechnet ab dem Dienstag nach der entscheidenden Week
@@ -86,7 +86,7 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, stan
     const ids = [...new Set((SL?.transfers?.[saison] || []).filter(x => x[1] === 'trade').flatMap(x => x[3].flatMap(y => y[1])))], id = (i, zu, von) => ({id: ids[i % ids.length], zu, von}), r = (n, zu, von) => ({j: saison + 1, r: n, o: von, zu, von}), h = (n, ts, teile) => ({n, ids: teile.flatMap(x => x.id || []), ...tradeAnlass({id: 'muster', ms: uhr(), ts, teile})});
     const te = (symbol, titel, text, mit = true) => ({n: titel, art: `anlass ${symbol}`, stil: '', html: () => terminSzene({symbol, titel, text, bis: mit ? bis : 0})});
     return {trades: ids.length ? [h('Trade mit zwei Teams', [t, b], [id(0, t, b), r(3, t, b), id(1, b, t), r(7, b, t)]), h('Trade mit vielen Teilen', [t, b], [id(0, t, b), id(2, t, b), id(3, t, b), r(2, t, b), r(9, t, b), id(1, b, t), id(4, b, t), id(5, b, t), r(4, b, t), r(11, b, t)]), h('Trade mit drei Teams', [t, b, c], [id(0, t, b), r(3, t, c), id(1, b, c), r(7, b, t), id(2, c, t), r(5, c, b)])] : [],
-      finale: {n: 'Finale', art: 'trade duellbanner', stil: farbe(t), html: () => duellSzene(t, gegner, 0)},
+      finale: {n: 'Finale', art: 'trade duellbanner', stil: `${farbe(t)};${window.BL.farben(jetzt)}`, html: () => duellSzene(t, gegner, 0)},
       termine: [te('deadline', 'Trade Deadline', 'Trades sind nur noch wenige Tage möglich.'), te('auf', 'Trades sind offen', 'Das Tradefenster ist geöffnet.', false), te('keeper', 'Keeperday', 'Bis dahin müssen alle Keeper abgegeben sein.'), te('draft', `Draft ${jetzt + 1}`, 'Danach startet das Saison-Tradefenster.'), te('kickoff', `Kickoff ${jetzt + 1}`, 'Week 1 beginnt am Donnerstag.'), te('playoffs', `Playoffs ${jetzt}`, 'Die Wild Card Round beginnt in Week 14.')]};
   };
   return {muster, hole, frisch, liste: () => [...trades().map(tradeAnlass), ...termine()]};
