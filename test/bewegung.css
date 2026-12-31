@@ -46,6 +46,21 @@
 .chp.chp{border-color:color-mix(in srgb,var(--bf2) 60%,#0000)}.chp.offen.offen::before{height:2px;background:linear-gradient(90deg,#0000,var(--bf2) 20%,color-mix(in srgb,var(--bf2),#fff 55%) 50%,var(--bf2) 80%,#0000)}
 .chp .cht0 small{color:color-mix(in srgb,var(--bf2),#fff 25%)!important}
 
+/* ---------- Festlicher Auftritt (feier in app.js): Lichtsaeulen, Aufleuchten am Horizont, langsam schwebendes Gold. Alles liegt hinter den Logos */
+.fei{--l1:color-mix(in srgb,var(--tb,#ffd977),#fff 45%);--l2:#ffd977;position:absolute;inset:0;overflow:hidden;pointer-events:none}.sgs:is(.bowl,.duellbanner) .fei,.chp>.fei{--l1:color-mix(in srgb,var(--bf1),#fff 45%);--l2:var(--bf2)}
+.fei>i{position:absolute;left:var(--x);top:-16px;width:var(--g);height:calc(var(--g)*1.7);border-radius:1px;background:var(--l2);opacity:0}.fei>.g1{background:#fff3c9}.fei>.g2{background:var(--l1)}.fei>.g3{background:linear-gradient(#fff6d8,var(--l2) 60%)}
+.fei>b{position:absolute;left:var(--x);bottom:calc(100% - var(--hz));width:15cqw;height:var(--hz);margin-left:-7.5cqw;opacity:calc(.5 - var(--m)*.07);transform-origin:50% 100%;background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--l1) 72%,#0000) 50%,#0000);-webkit-mask:linear-gradient(#0000,#000 85%);mask:linear-gradient(#0000,#000 85%)}
+.fz>.fei::after{content:"";position:absolute;left:0;right:0;top:calc(var(--hz) - 26cqw);height:52cqw;opacity:0;background:radial-gradient(closest-side,#fffc,color-mix(in srgb,var(--l2) 70%,#0000) 26%,#0000)}
+@media(min-width:641px){.fz>.fei::after{top:calc(var(--hz) - 13cqw);height:26cqw}.fei>b{width:12cqw;margin-left:-6cqw}}
+.sz .fzn b,.chp .cht0>b{background:linear-gradient(#fff 34%,color-mix(in srgb,var(--fg,#ffd977),#fff 8%) 88%);-webkit-background-clip:text;background-clip:text;color:#0000;text-shadow:none}.sgs.bowl .sz .fzn b,.chp .cht0>b{--fg:var(--bf2)}.chp.offen .cht0>b{background:none;color:#fff}
+.chp>.fei{z-index:-1;left:44%}
+@keyframes b-gold{0%{opacity:0;transform:translate3d(0,0,0) rotateX(0)}8%{opacity:.95}80%{opacity:.8}100%{opacity:0;transform:translate3d(var(--w),var(--fall,480px),0) rotateX(1080deg)}}
+@keyframes b-saeule{from{opacity:0;transform:scaleY(0)}}@keyframes b-schimmer{50%{opacity:.14}}
+@keyframes b-glueck{0%{opacity:0;transform:scale(.2,.05)}30%{opacity:1}100%{opacity:0;transform:scale(1.25,1)}}
+:is(.an,.sgd) .fei>i{animation:b-gold var(--t) var(--d) linear infinite}.chp>.fei>i{--fall:190px;animation:b-gold var(--t) calc(var(--d)*.6) linear infinite}
+:is(.an,.sgd) .fei>b{animation:b-saeule 1.5s calc(.75s + var(--m)*.12s) var(--e) backwards,b-schimmer 6s calc(2.6s + var(--i)*.5s) ease-in-out infinite}
+:is(.an,.sgd) .fz>.fei::after{animation:b-glueck 2.2s 1.05s ease-out backwards}
+
 /* ---------- Trade: die Teams stehen in Zeilen uebereinander, dazwischen laeuft ein waagrechter Lichtstreifen */
 .sgs .trz.trz{container-type:size;background:#04050b;--nr:2}.sgs .trz.n3{--nr:3}.sgs .trz.n4{--nr:4}
 .sgs .trz .trs.trs{--z:0;clip-path:none;inset:auto;left:0;right:0;top:calc(100cqh/var(--nr)*var(--z));height:calc(100cqh/var(--nr));background:radial-gradient(70cqw 120% at 14% 100%,color-mix(in srgb,var(--tb),#fff 10%),color-mix(in srgb,var(--tb),#04050b 48%) 50%,#04050b)}.sgs .trz .trs.s1{--z:1}.sgs .trz .trs.s2{--z:2}.sgs .trz .trs.s3{--z:3}.trs.trs::after{display:none}

@@ -30,8 +30,8 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
   function liste() {
     const m = AN.muster(team), l = [], dazu = (g, n, ms, f) => l.push({g, n, ms, f});
     dazu('Start', 'Startanimation', 3600, async b => { const p = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html').getElementById('auftakt'); if (!p || !b.isConnected) return; const a = document.importNode(p, true); await Promise.all([...a.querySelectorAll('.ad img')].map(x => x.decode().catch(() => {}))); b.replaceChildren(a); void a.offsetWidth; a.classList.add('los'); });
-    dazu('Finale und Sieger', m.finale.n, 6500, tafel(m.finale)); SG.muster(team).forEach(x => dazu('Finale und Sieger', x.titel, 5000, tafel(x)));
-    const s = [jetzt, jetzt - 1].map(j => [j, champion(j)]).filter(x => x[1]); s.forEach(([j, h]) => dazu('Finale und Sieger', `Champion-Leiste ${j}`, 4500, b => { b.innerHTML = `<div class="aniw">${h}</div>`; }));
+    dazu('Finale und Sieger', m.finale.n, 6500, tafel(m.finale)); SG.muster(team).forEach(x => dazu('Finale und Sieger', x.titel, 8000, tafel(x)));
+    const s = [jetzt, jetzt - 1].map(j => [j, champion(j)]).filter(x => x[1]); s.forEach(([j, h]) => dazu('Finale und Sieger', `Champion-Leiste ${j}`, 6500, b => { b.innerHTML = `<div class="aniw">${h}</div>`; }));
     m.trades.forEach(x => dazu('Trades', x.n, 6500, tafel(x))); m.termine.forEach(x => dazu('Termine', x.n, 5000, tafel(x)));
     dazu('Banner', 'Road to', 4500, karte(roadTo(false))); infos().forEach(x => dazu('Banner', x.gruppe, 4500, karte(x.html)));
     for (const [n, d, ms] of [['Touchdown', td, 9500], ['Field Goal', fg, 10700], ['Ausfall', aus, 9500]]) { dazu('LED-Anzeige', `${n} im Band`, ms, led(d)); dazu('LED-Anzeige', `${n} im Vollbild`, ms + 900, led(d, true)); }

@@ -18,7 +18,7 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, 
 
   // ---------- Szene: das Team in seinem Licht, dazu der Titel und der Name
   const szene = x => { if (x.html) return x.html(); const bb = x.art === 'bowl';
-    return `<span class="fz sz" style="--a:var(--tb);--b:var(--tb)"><span class="fzi" aria-hidden="true"></span><span class="fzw" aria-hidden="true"></span>${stand(x.t, 's0')}<span class="fzl" aria-hidden="true"></span><span class="fzb${bb ? ' bb' : ''}"><span><img src="${esc(x.bild)}" alt=""><span class="sgx" style="--m:url(${esc(x.bild)})" aria-hidden="true"></span></span></span><span class="fzn"><small>${esc(x.titel)}</small><b style="--n:${x.t.length}">${esc(x.t)}</b></span></span>`; };
+    return `<span class="fz sz" style="--a:var(--tb);--b:var(--tb)"><span class="fzi" aria-hidden="true"></span><span class="fzw" aria-hidden="true"></span>${window.BL.feier(bb ? 40 : 28, 7)}${stand(x.t, 's0')}<span class="fzl" aria-hidden="true"></span><span class="fzb${bb ? ' bb' : ''}"><span><img src="${esc(x.bild)}" alt=""><span class="sgx" style="--m:url(${esc(x.bild)})" aria-hidden="true"></span></span></span><span class="fzn"><small>${esc(x.titel)}</small><b style="--n:${x.t.length}">${esc(x.t)}</b></span></span>`; };
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel
   let liste = [], fertig = false;
