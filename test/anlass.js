@@ -1,7 +1,7 @@
 'use strict';
 // Anlaesse fuer Hauptbanner und Pop-up (sieger.js zeigt sie an): vollzogene Trades und Termine der Liga.
 // Trades kommen live von Sleeper und laufen 48 Stunden. Termine kommen aus den Tradefenstern (tools.js) und der Verwaltung.
-window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wucht, sp, posi, spielerBild, bowl}) => {
+window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, stand, sp, posi, spielerBild, bowl}) => {
   const C = window.Cloud, Z = X.zeit, TAG = 864e5, DAUER = 2 * TAG, VORLAUF = 7 * TAG, HOECHSTENS = 8, saison = Math.max(0, ...Object.keys(SL?.liga || {}).map(Number)), uhr = () => C?.uhr?.() ?? Date.now();
   const wt = ms => new Date(ms).toLocaleDateString('de-DE', {timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long'}), zeit = ms => `${new Date(ms).toLocaleTimeString('de-DE', {timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit'})} Uhr`;
   const teams = Object.keys(T).filter(t => T[t].aktiv).sort(), und = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l.at(-1)}`, gross = t => `img/teams3d/${datei(t)}.webp`;
@@ -32,20 +32,19 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wuch
   };
   const karte = (y, i) => { const [n, p, v] = y.id ? sp(y.id) : [], name = y.id ? (n === y.id ? 'Neuer Spieler' : n) : y.geld ? `${y.geld} $ Budget` : `Runde ${y.r}`, klein = y.id ? `${posi(p)}${p === 'DEF' ? '' : esc(v || '')}` : y.geld ? 'für Waiver' : y.o && y.o !== y.von ? `${y.j}, von ${esc(y.o)}` : `Draft ${y.j}`;
     return `<span class="trk${y.id ? '' : ' pick'}" style="${farbe(y.zu)};--tv:${esc(bg(y.von) || bg(y.zu))};--f:${i}">${y.id ? spielerBild(y.id, p, y.zu).replace(' loading="lazy"', '') : `<span class="trp">${y.geld ? '$' : y.r}</span>`}<span class="trx"><b>${esc(name)}</b><small>${klein}</small></span></span>`; };
-  const seite = (t, i, inhalt) => `<span class="trs s${i}" style="${farbe(t)}" aria-hidden="true"><span class="trl"><img src="${esc(gross(t))}" style="scale:${wucht(t)}" alt=""></span></span>${inhalt}`;
+  const seite = (t, i, inhalt) => `<span class="trs s${i}" style="${farbe(t)}" aria-hidden="true"></span>${inhalt}`;
   // Mehr als 8 Teile je Team: 7 zeigen, den Rest zaehlen
   const karten = (l, i) => (l.length > 8 ? l.slice(0, 7) : l).map((y, k) => karte(y, i + k)).join('') + (l.length > 8 ? `<span class="trk pick trmehr" style="${farbe(l[0].zu)}"><span class="trx"><b>+ ${l.length - 7} weitere</b></span></span>` : '');
   const tauschSzene = x => { const m = Math.min(8, Math.max(...x.ts.map(t => x.teile.filter(y => y.zu === t).length))); let f = 0;
-    return `<span class="trz n${x.ts.length} ${m > 6 ? 'eng' : m > 3 ? 'viel' : ''}" style="--r:${m > 6 ? Math.ceil(m / 2) : m}">${x.ts.map((t, i) => seite(t, i, '')).join('')}<span class="trb" aria-hidden="true"></span>
-      ${x.ts.map((t, i) => `<span class="trc c${i}" style="${farbe(t)}"><span class="trn"><b>${esc(t)}</b><small><i aria-hidden="true">geben ab</i><em>bekommen</em></small></span><span class="tra">${(l => { const h = karten(l, f); f += Math.min(8, l.length); return h; })(x.teile.filter(y => y.zu === t)) || '<span class="trk pick"><span class="trx"><b>Nichts</b></span></span>'}</span></span>`).join('')}
+    return `<span class="trz n${x.ts.length} ${m > 6 ? 'eng' : m > 3 ? 'viel' : ''}" style="--r:${m > 6 ? Math.ceil(m / 2) : m}">${x.ts.map((t, i) => seite(t, i, '')).join('')}<span class="trb" aria-hidden="true"></span>${x.ts.length === 2 ? x.ts.map((t, i) => stand(t, `trg s${i}`)).join('') : ''}
+      ${x.ts.map((t, i) => `<span class="trc c${i}" style="${farbe(t)}"><span class="trn">${stand(t)}<span class="tnx"><b>${esc(t)}</b><small><em>bekommen</em></small></span></span><span class="tra">${(l => { const h = karten(l, f); f += Math.min(8, l.length); return h; })(x.teile.filter(y => y.zu === t)) || '<span class="trk pick"><span class="trx"><b>Nichts</b></span></span>'}</span></span>`).join('')}
       <span class="trm" aria-hidden="true"><svg viewBox="0 0 100 100"><g><path d="M20 42A32 32 0 0 1 76 31M80 58A32 32 0 0 1 24 69"/><path class="sp" d="M84 17v22H62zM16 83V61h22z"/></g></svg><b>Trade</b></span></span>`; };
   const tradeAnlass = x => ({art: 'trade', key: `trade|${x.id}`, name: 'Trade', aria: `Trade zwischen ${und(x.ts)}: ${x.ts.map(t => `${t} bekommen ${und(x.teile.filter(y => y.zu === t).map(y => y.id ? sp(y.id)[0] : y.geld ? `${y.geld} Dollar Budget` : `Runde ${y.r} im Draft ${y.j}`)) || 'nichts'}`).join('; ')}`, stil: farbe(x.ts[0]), href: url('saison', saison, 'transfers'), html: () => tauschSzene(x), knopf: 'Alle Trades'});
 
   // ---------- Duell um den Brezel Bowl, sobald beide Conference Champions feststehen
-  // Wie ein Filmplakat: links und rechts die Teams in ihrem Licht, davor das Logo des Brezel Bowls auf einer Lichtkante
-  const duellSzene = (a, b, ms) => { const bild = `img/bowls3d/${jetzt}.webp`, team = (t, i) => `<span class="fzt s${i}" style="${farbe(t)}" aria-hidden="true"><i></i><img class="fzg" src="${esc(gross(t))}" alt=""><b></b><span><img src="${esc(gross(t))}" style="scale:${wucht(t)}" alt=""></span></span>`,
-    name = (t, i, c) => `<span class="fzn s${i}"><small>${c} Champion</small><b>${esc(t)}</b></span>`;
-    return `<span class="fz">${team(a, 0)}${team(b, 1)}<span class="fzl" aria-hidden="true"></span><span class="fzb"><span class="fzs" aria-hidden="true"></span><img src="${bild}" alt="${esc(bowl(jetzt))}"><span class="sgx" style="--m:url(${bild})" aria-hidden="true"></span></span>${name(a, 0, 'AFC')}${name(b, 1, 'BFC')}${uhr() < ms ? `<span class="anu">${Z.uhrHTML(ms)}</span>` : ''}</span>`; };
+  // Beide Logos stehen gross und frei am Horizont, das Logo des Brezel Bowls hat darunter (am PC dazwischen) seinen eigenen Platz
+  const duellSzene = (a, b, ms) => { const bild = `img/bowls3d/${jetzt}.webp`, name = (t, i, c) => `<span class="fzn s${i}"><small>${c} Champion</small><b>${esc(t)}</b></span>`;
+    return `<span class="fz" style="--a:${esc(bg(a))};--b:${esc(bg(b))}"><span class="fzi" aria-hidden="true"></span><span class="fzw" aria-hidden="true"></span>${stand(a, 's0')}${stand(b, 's1')}<span class="fzl" aria-hidden="true"></span><span class="fzb bb"><span><img src="${bild}" alt="${esc(bowl(jetzt))}"><span class="sgx" style="--m:url(${bild})" aria-hidden="true"></span></span></span>${name(a, 0, 'AFC')}${name(b, 1, 'BFC')}${uhr() < ms ? `<span class="anu">${Z.uhrHTML(ms)}</span>` : ''}</span>`; };
 
   // ---------- Termine: Symbol, Titel, Text und Countdown vor den Logos der Liga
   const linie = (d, k = '') => `<path class="${k}" pathLength="1" d="${d}"/>`;
@@ -57,8 +56,8 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wuch
     kickoff: '<g class="ball"><path d="M60 14c22 12 30 32 30 47s-8 33-30 45c-22-12-30-30-30-45s8-35 30-47z"/><path d="M60 38v46M52 44h16M52 54h16M52 64h16M52 74h16M42 27q18 12 36 0M42 94q18-12 36 0"/></g><path d="M36 114h48"/>',
     playoffs: `${linie('M8 16h26v28H8M8 76h26v28H8M34 30h20v60H34M54 60h12', 'baum')}${linie('M112 16H86v28h26M112 76H86v28h26M86 30H66v60h20', 'baum')}<path class="voll stern" d="M60 43l5.300 11 12 1.5-8.8 8.3 2.3 12L60 70l-10.800 5.8 2.3-12-8.8-8.3 12-1.500z"/>`
   };
-  const lauf = (l, k) => `<span class="anr ${k}">${[...l, ...l].map(t => `<span style="${farbe(t)}">${logo(t, 110)}</span>`).join('')}</span>`;
-  const terminSzene = x => `<span class="ant ${x.symbol}"><span class="anh" aria-hidden="true">${lauf(teams.slice(0, 8), 'a')}${lauf(teams.slice(8), 'b')}</span><span class="anl" aria-hidden="true"></span><svg class="ans" viewBox="0 0 120 120" aria-hidden="true">${ZEICHEN[x.symbol]}</svg><b class="anw">${x.titel.split(' ').map((w, i) => `<i style="--i:${i}">${esc(w)}</i>`).join(' ')}</b><span class="anx">${esc(x.text)}</span>${x.bis ? `<span class="anu">${Z.uhrHTML(x.bis)}</span>` : ''}</span>`;
+  const lauf = (l, k) => `<span class="anr ${k}">${[...l, ...l].map(t => `<span>${stand(t)}</span>`).join('')}</span>`;
+  const terminSzene = x => `<span class="ant ${x.symbol}"><span class="anh" aria-hidden="true">${lauf(teams, 'a')}</span><svg class="ans" viewBox="0 0 120 120" aria-hidden="true">${ZEICHEN[x.symbol]}</svg><b class="anw">${x.titel.split(' ').map((w, i) => `<i style="--i:${i}">${esc(w)}</i>`).join(' ')}</b><span class="anx">${esc(x.text)}</span>${x.bis ? `<span class="anu">${Z.uhrHTML(x.bis)}</span>` : ''}</span>`;
   // Jeder Termin zeigt sein Pop-up einmal beim Start des Banners, die mit "letzter" noch einmal am letzten Tag
   function termine() {
     if (!C || !Z) return []; const u = uhr(), {j, p, l} = Z.phase(u), t = C.termine[j] || {}, f = Object.fromEntries(l.map(x => [x.k, x])), aus = [];

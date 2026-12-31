@@ -52,6 +52,11 @@ const RETRO = {
 const THROWBACK = [{ab: 2026, bild: 'W7', teams: {BOLTS: ['', '#b01212'], STEEL: ['', '#e6d600'], CLAWS: ['', '#2f9aa0', '#4a4a4a'], ...Object.fromEntries(['HAWKS', 'PPE', 'LORDS', 'LION', 'GOTTLOB', 'VIPERS', 'CAPTAINS', 'MINERS', 'OWLS', 'EAGLES', 'HERBEARS', 'WARRIORS', 'CHEESIES'].map(t => [t, []]))}}];
 const satz = s => THROWBACK.findLast(x => Math.floor(s) >= x.ab);
 const datei = t => T[t]?.logo?.match(/([^\/]+)\.png$/)?.[1];
+// Sichtbare Flaeche der Logos in img/teams3d in Prozent [links, oben, rechts, unten]. Damit stehen sie in den Bannern gleich gross am Horizont, bei neuen Logos neu messen
+const FORM = {CAPTAINS: [17, 0, 84, 100], CHEESIES: [8, 21, 93, 80], HAWKS: [4, 0, 97, 100], GOTTLOB: [6, 5, 94, 94], BOLTS: [3, 0, 98, 100], HERBEARS: [10, 3, 92, 98], LION: [2, 6, 99, 90], LORDS: [1, 0, 99, 100], MINERS: [2, 2, 96, 99], OWLS: [1, 16, 100, 85], PPE: [0, 5, 100, 95], CLAWS: [4, 0, 96, 100], STEEL: [1, 1, 98, 99], EAGLES: [2, 6, 100, 97], VIPERS: [0, 15, 100, 85], WARRIORS: [1, 7, 99, 96]};
+const stand = (t, k = '') => { const [l, o, r, u] = (FORM[datei(t)] || [0, 0, 100, 100]).map(x => x / 100), z = x => +x.toFixed(3); return `<span class="lgf ${k}" style="--fw:${z(r - l)};--fh:${z(u - o)};--fx:${z((l + r) / 2)};--fo:${o}" aria-hidden="true"><img src="img/teams3d/${datei(t)}.webp" alt=""></span>`; };
+// Dasselbe fuer alte Saisons: Logos von damals fuellen ihr Bild ganz aus
+const chLogo = (t, k, s) => { const q = /src="([^"]+)"/.exec(logo(t, 300, s))?.[1] || ''; return /teams3d/.test(q) ? stand(t, k) : `<span class="lgf ${k}" style="--fw:1;--fh:1;--fx:.5;--fo:0" aria-hidden="true"><img src="${q}" alt=""></span>`; };
 const wucht = t => GROESSE[datei(t)] || 1;  // Ausgleich, damit flache und runde Logos gleich gross wirken; fuer Logos, die nicht ueber logo() kommen
 // Saison mit Nachkommastelle (2027.07) = Throwback Week dieser Saison
 const wurf = (t, s) => { const b = s % 1 ? satz(s) : 0, x = b && b.teams[datei(t)]; return x && [b.bild, s, ...x]; };
@@ -473,8 +478,8 @@ window.EINSTELLUNGEN?.({S, SL, esc, url, logo, farbe, posi, jetzt, zeige: b => z
 window.WS = window.STARTEN({S, esc, url, logo, farbe, posi, sp, spielerBild, profil, zahl, jetzt, zeige: b => zeige(b)});
 window.MF = window.MATCH({nflTw, S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
-const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wucht, sp, posi, spielerBild, bowl});
-const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, datei, wucht, bowl, roadTo, AN, infos: () => infos()});
+const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, stand, sp, posi, spielerBild, bowl});
+const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, infos: () => infos()});
 // Neues auf der Website: eigene Seite im Reiter Liga (news.js)
 const NEU = window.NEUES({esc});
 S.updates = () => NEU.html();
@@ -523,8 +528,8 @@ S.draft = s => {
 function champion(s) {
   const b = TITEL[s]?.bb, g = [...G, ...O].find(x => x.s === s && BL.finale(x)); if (!b && (!g || s > jetzt)) return '';
   const o = g && (g.a === b ? g.b : g.a), z = gz({s, w: 17}), ziel = g ? url('match', s, g.w, b || g.a) : url('saison', s, 'playoffs');
-  if (!b) return `<a class="chp offen" href="${ziel}" style="${farbe(g.a, z)};--tz:${esc(bg(g.b, z))}"><span class="chl">${logo(g.a, 300, z)}</span><span class="chl r">${logo(g.b, 300, z)}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Finale ${s}</small><b><span>${esc(nameIn(g.a, z))}</span><span>${esc(nameIn(g.b, z))}</span></b></span></a>`;
-  return `<a class="chp" href="${ziel}" style="${farbe(b, z)}" aria-label="${esc(nameIn(b, z))}, Champion ${s}"><span class="chl r">${logo(b, 300, z)}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
+  if (!b) return `<a class="chp offen" href="${ziel}" style="${farbe(g.a, z)};--tz:${esc(bg(g.b, z))}">${chLogo(g.a, 's0', z)}${chLogo(g.b, 's1', z)}${BL.img(s, 'chb')}<span class="cht0"><small>Finale ${s}</small><b><span>${esc(nameIn(g.a, z))}</span><span>${esc(nameIn(g.b, z))}</span></b></span></a>`;
+  return `<a class="chp" href="${ziel}" style="${farbe(b, z)}" aria-label="${esc(nameIn(b, z))}, Champion ${s}">${chLogo(b, 's1', z)}${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
 }
 S.saison = (s, teil = 'tabelle', arg) => {
   s = +s || jetzt; if (!saisons.includes(s)) s = jetzt;
@@ -722,7 +727,7 @@ const wind = (() => {
   function bild(jetzt) {
     lauf = 0; if (aus) return; const da = liste.filter(x => x.da && x.b.isConnected); if (!da.length) return;
     if (jetzt - zuletzt > 30 || still.matches) { zuletzt = jetzt;
-      try { da.forEach(x => { if (x.img.complete && x.img.naturalWidth && !(still.matches && x.fertig)) malen(x, still.matches ? 3 : jetzt / 1000); }); } catch (e) { aus = true; liste.forEach(x => x.b.classList.remove('stoff')); return; } }
+      try { da.forEach(x => { if (x.img.complete && x.img.naturalWidth && !(still.matches && x.fertig)) malen(x, still.matches ? 3 : jetzt / 1600); }); } catch (e) { aus = true; liste.forEach(x => x.b.classList.remove('stoff')); return; } }
     if (!still.matches || da.some(x => !x.fertig)) start();
   }
   const start = () => { if (!lauf && !aus) lauf = requestAnimationFrame(bild); };
@@ -850,7 +855,8 @@ function zeige(behalten) {
   letzteSeite = k; document.querySelector('body > footer').hidden = k !== 'start';  // Fussbereich nur auf der Startseite
   zeigeLive(); wind(); X.nachher(); window.SP?.nachher(); SG.start(); NEU.start();
 }
-addEventListener('hashchange', () => { MENUE.zu(); if (location.hash !== '#inhalt') zeige(); });
+// Seitenwechsel: der neue Inhalt gleitet kurz herein
+addEventListener('hashchange', () => { MENUE.zu(); if (location.hash === '#inhalt') return; const vor = letzteSeite; zeige(); if (vor === letzteSeite) return; main.classList.remove('wechselt'); void main.offsetWidth; main.classList.add('wechselt'); setTimeout(() => main.classList.remove('wechselt'), 480); });
 document.addEventListener('change', e => {
   if (e.target.id === 'draftteam') { DV.team = e.target.value; draftNeu('#draftteam'); }
   if (e.target.id === 'da' || e.target.id === 'db') location.hash = url('duell', document.getElementById('da').value, document.getElementById('db').value);

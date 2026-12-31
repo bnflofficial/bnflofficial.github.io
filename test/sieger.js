@@ -2,7 +2,7 @@
 // Hauptbanner der Startseite: Week, Road to ..., Sieger und Anlaesse im Wechsel, dazu ein Pop-up beim ersten Besuch.
 // Die Infokarten baut app.js (infos), die Knoepfe darunter schalten um. Mehrere Karten einer Gruppe teilen sich einen Knopf.
 // Neue Titel erscheinen von selbst, sobald sie feststehen. Trades und Termine kommen aus anlass.js.
-window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, wucht, bowl, roadTo, AN, infos}) => {
+window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, infos}) => {
   const TAKT = 9000, LANGE = 20000;
   let aktuell = 0, pause = false, uhr = 0, bewegt = 0;  // Der Wechsel laeuft immer von selbst, nur der Pause-Knopf haelt ihn an
 
@@ -15,8 +15,8 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, wucht, bowl, roadT
   };
 
   // ---------- Szene: das Team in seinem Licht, dazu der Titel und der Name
-  const szene = x => { if (x.html) return x.html(); const bild = `img/teams3d/${datei(x.t)}.webp`;
-    return `<span class="fz sz"><span class="fzt" aria-hidden="true"><i></i><img class="fzg" src="${bild}" alt=""><b></b><span><img src="${bild}" style="scale:${wucht(x.t)}" alt=""></span></span><span class="fzl" aria-hidden="true"></span><span class="fzb"><span class="fzs" aria-hidden="true"></span><img src="${esc(x.bild)}" alt=""><span class="sgx" style="--m:url(${esc(x.bild)})" aria-hidden="true"></span></span><span class="fzn"><small>${esc(x.titel)}</small><b style="--n:${x.t.length}">${esc(x.t)}</b></span></span>`; };
+  const szene = x => { if (x.html) return x.html(); const bb = x.art === 'bowl';
+    return `<span class="fz sz" style="--a:var(--tb);--b:var(--tb)"><span class="fzi" aria-hidden="true"></span><span class="fzw" aria-hidden="true"></span>${stand(x.t, 's0')}<span class="fzl" aria-hidden="true"></span><span class="fzb${bb ? ' bb' : ''}"><span><img src="${esc(x.bild)}" alt=""><span class="sgx" style="--m:url(${esc(x.bild)})" aria-hidden="true"></span></span></span><span class="fzn"><small>${esc(x.titel)}</small><b style="--n:${x.t.length}">${esc(x.t)}</b></span></span>`; };
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel
   let liste = [], fertig = false;
@@ -29,8 +29,11 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, wucht, bowl, roadT
   };
   const kasten = () => document.querySelector('.sg');
   const fuelle = i => { const x = liste[i], a = x && !x.info && !x.road && kasten()?.querySelectorAll('.sgi')[i]?.firstElementChild; if (a && !a.firstChild) a.innerHTML = szene(x); };
+  let zuletzt = '', seit = 0;
   function zeig(i, ms) {
     const k = kasten(); if (!k) return; const n = liste.length; aktuell = (i + n) % n; fuelle(aktuell);
+    // Wurde nur die Seite neu gezeichnet, spielt derselbe Banner seinen Auftritt nicht noch einmal ab
+    const key = liste[aktuell].key, alt = key === zuletzt && Date.now() - seit > 5000 && Date.now() - seit < 3e5; if (key !== zuletzt) { zuletzt = key; seit = Date.now(); } k.classList.toggle('ruhe', alt);
     k.querySelectorAll('.sgi').forEach((e, j) => { e.classList.toggle('an', j === aktuell); e.inert = j !== aktuell; });
     k.querySelectorAll('.sgn [data-sg]:not(.sgz)').forEach(b => b.dataset.sg === kurz(liste[aktuell]) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); takt(ms);
   }

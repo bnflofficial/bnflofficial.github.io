@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/liga/BNFL.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/app/app-180.png">
-<link rel="manifest" href="app.webmanifest?v=20261231v">
+<link rel="manifest" href="app.webmanifest?v=20261231w">
 <meta name="apple-mobile-web-app-title" content="BNFL TEST">
 <meta name="theme-color" content="#3a1922">
 <link rel="preload" as="image" href="img/liga3d/BNFL-gross.webp" fetchpriority="high">
@@ -17,56 +17,45 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <style>
 html{background:#000}
-#auftakt{position:fixed;z-index:2147483647;inset:0;display:grid;grid-template:100%/100%;place-items:center;overflow:hidden;cursor:pointer;touch-action:none;--e:cubic-bezier(.32,.72,0,1)}
+#auftakt{position:fixed;z-index:2147483647;inset:0;display:grid;grid-template:100%/100%;place-items:center;overflow:hidden;cursor:pointer;touch-action:none;--e:cubic-bezier(.16,1,.3,1)}
 #auftakt>*{grid-area:1/1}#auftakt img{position:absolute;display:block;width:100%;height:100%;inset:0;max-width:none}
-#auftakt .ah{position:absolute;inset:0;background:#000;transition:opacity .5s ease}
-#auftakt .ag{width:min(150vmin,780px);height:min(150vmin,780px);opacity:0;background:radial-gradient(closest-side at 50% 58%,#1c4dff70,#1238c72e 42%,#0000 72%),radial-gradient(closest-side at 50% 36%,#ff1f3a4d,#0000 46%);transition:opacity .3s}
-#auftakt .at{position:absolute;inset:0;opacity:0;-webkit-mask:radial-gradient(circle farthest-corner,#0005 12%,#000 45%,#0006 100%);mask:radial-gradient(circle farthest-corner,#0005 12%,#000 45%,#0006 100%);transition:opacity .3s}
+#auftakt .ah{position:absolute;inset:0;background:#000;transition:opacity .55s ease}
+#auftakt .at{position:absolute;inset:0;opacity:0;-webkit-mask:linear-gradient(#0003,#000 48%,#0000 62%);mask:linear-gradient(#0003,#000 48%,#0000 62%);transition:opacity .3s}
 #auftakt .at i{position:absolute;inset:min(-300px,-25vmax);background:url(img/liga3d/BNFL-teams.webp) center/400px}
-#auftakt .al{position:relative;width:min(43vw,25vh,220px);aspect-ratio:540/716;transition:transform .68s var(--e),opacity .12s .6s}
-#auftakt .ad{position:absolute;inset:0}
-#auftakt .m{opacity:0}
-#auftakt .w{position:absolute;top:0;bottom:0;left:-60%;width:220%;opacity:0}
-#auftakt .w img{left:27.2727%;width:45.4545%}
-#auftakt .wf{-webkit-mask:linear-gradient(104deg,#000 84%,#0000 99%);mask:linear-gradient(104deg,#000 84%,#0000 99%)}
-#auftakt .wg,#auftakt .wr{-webkit-mask:linear-gradient(104deg,#0000 34%,#000 48%,#000 53%,#0000 63%);mask:linear-gradient(104deg,#0000 34%,#000 48%,#000 53%,#0000 63%)}
-#auftakt .wr{-webkit-mask-image:linear-gradient(104deg,#000 60%,#0000 84%);mask-image:linear-gradient(104deg,#000 60%,#0000 84%)}
-#auftakt .as{position:absolute;left:0;top:calc(100% + 5px);width:100%;height:42%;overflow:hidden;opacity:0;-webkit-mask:linear-gradient(#0000004d,#0000 88%);mask:linear-gradient(#0000004d,#0000 88%);transition:opacity .16s}
-#auftakt .as img{height:238%;transform:scaleY(-1);filter:blur(1.5px)}
-#auftakt.los .ad{animation:afd 1.3s cubic-bezier(.16,1,.3,1) both}
-#auftakt.los .m{animation:afm .45s ease-out forwards}
-#auftakt.los .w{opacity:1}
-#auftakt.los .wr{animation:afr .7s cubic-bezier(.45,0,.2,1) both,afrz .6s .75s ease-out forwards}#auftakt.los .wr img{animation:afri .7s cubic-bezier(.45,0,.2,1) both}
-#auftakt.los .wf{animation:aff .8s .3s cubic-bezier(.45,0,.25,1) both}#auftakt.los .wf img{animation:affi .8s .3s cubic-bezier(.45,0,.25,1) both}
-#auftakt.los .wg{animation:afg .8s .3s cubic-bezier(.45,0,.25,1) both,afg 1.5s 2.4s ease-in-out infinite alternate}#auftakt.los .wg img{animation:afgi .8s .3s cubic-bezier(.45,0,.25,1) both,afgi 1.5s 2.4s ease-in-out infinite alternate}
-#auftakt.los .ag{animation:afh 1.2s .4s cubic-bezier(.2,.7,.2,1) both}
-#auftakt.los .at{animation:aft .6s .1s ease-out both}#auftakt.los .at i{animation:afti 16s linear infinite alternate}
-#auftakt.los .as{animation:afo .7s .65s ease-out both}
-#auftakt.weg{pointer-events:none}#auftakt.weg .ah,#auftakt.weg .al{opacity:0}#auftakt.weg .ag,#auftakt.weg .at,#auftakt.weg .as{animation:none;opacity:0}#auftakt.weg .wg,#auftakt.weg .wr,#auftakt.weg .m{display:none}
-html.auf body>header .marke img{opacity:0}html.aufrein main{animation:afp .7s cubic-bezier(.32,.72,0,1)}
-@keyframes afd{from{transform:perspective(900px) rotateY(-20deg) rotateX(7deg) scale(1.1)}to{transform:perspective(900px)}}
-@keyframes afm{to{opacity:.62}}
-@keyframes afr{from{transform:translateX(-66%)}to{transform:none}}@keyframes afri{from{transform:translateX(145.2%)}to{transform:none}}
-@keyframes aff{from{transform:translateX(-82%)}to{transform:translateX(16%)}}@keyframes affi{from{transform:translateX(180.4%)}to{transform:translateX(-35.2%)}}
-@keyframes afg{from{transform:translateX(-40%)}to{transform:translateX(40%)}}@keyframes afgi{from{transform:translateX(88%)}to{transform:translateX(-88%)}}
-@keyframes afh{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
-@keyframes afrz{to{opacity:.22}}
-@keyframes aft{to{opacity:.13}}@keyframes afti{from{transform:rotate(-12deg)}to{transform:rotate(-12deg) translateX(-90px)}}
-@keyframes afo{to{opacity:1}}
-@keyframes afp{from{opacity:0;transform:translateY(16px) scale(.985)}}
+#auftakt .al{--b:min(46vw,27vh,240px);position:relative;width:var(--b);aspect-ratio:540/716;transition:transform .72s cubic-bezier(.32,.72,0,1),opacity .12s .62s}
+#auftakt .ad{position:absolute;inset:-2% -12% 0;overflow:hidden}#auftakt .ad>div{position:absolute;inset:2% 9.677% 0}
+#auftakt .af{opacity:0}
+#auftakt .ag{position:absolute;left:50%;bottom:0;width:190vmin;height:95vmin;margin-left:-95vmin;opacity:0;background:radial-gradient(50% 100% at 50% 100%,#2f63ff85,#1a3fd438 45%,#0000),radial-gradient(24% 60% at 50% 100%,#ff2f4a52,#0000);transition:opacity .3s}
+#auftakt .ak{position:absolute;left:50%;bottom:-1px;width:min(120vw,1100px);height:2px;margin-left:max(-60vw,-550px);opacity:0;background:linear-gradient(90deg,#0000,#cfdcff 25%,#fff 50%,#cfdcff 75%,#0000);transition:opacity .3s}
+#auftakt .ak::after{content:"";position:absolute;inset:-22px 12%;background:radial-gradient(closest-side,#dfe8ffb0,#7fa0ff40 45%,#0000)}
+#auftakt.los .ak{animation:ak-linie .75s cubic-bezier(.65,0,.2,1) both}
+#auftakt.los .ag{animation:ak-licht 1.1s .3s ease-out both}
+#auftakt.los .at{animation:ak-muster .9s .25s ease-out both}#auftakt.los .at i{animation:ak-zug 18s linear infinite alternate}
+#auftakt.los .ad{animation:ak-uhr 1.3s linear both}
+#auftakt.los .ad>div{animation:ak-auf 1s .22s var(--e) both}
+#auftakt.los .af{animation:ak-farbe .6s .62s ease-out both}
+#auftakt.weg{pointer-events:none}#auftakt.weg .ah,#auftakt.weg .al{opacity:0}#auftakt.weg :is(.ag,.at,.ak){animation:none;opacity:0}#auftakt.weg .ad{overflow:visible}#auftakt.weg .ar{display:none}#auftakt.weg .af{animation:none;opacity:1}#auftakt.weg .ad>div{animation:none}
+html.auf body>header .marke img{opacity:0}html.aufrein main{animation:ak-seite .8s .05s var(--e,cubic-bezier(.16,1,.3,1)) backwards}
+@keyframes ak-linie{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
+@keyframes ak-licht{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes ak-muster{to{opacity:.15}}@keyframes ak-zug{from{transform:rotate(-12deg)}to{transform:rotate(-12deg) translateX(-90px)}}
+@keyframes ak-uhr{from{z-index:0}to{z-index:1}}
+@keyframes ak-auf{from{transform:translateY(103%)}to{transform:none}}
+@keyframes ak-farbe{to{opacity:1}}
+@keyframes ak-seite{from{opacity:0;transform:translateY(22px)}}
 </style>
 </head>
 <body>
-<div id="auftakt" aria-hidden="true"><div class="ah"></div><div class="ag"></div><div class="at"><i></i></div><div class="al"><div class="as"><img src="img/liga3d/BNFL-gross.webp" alt=""></div><div class="ad"><img class="m" src="img/liga3d/BNFL-glanz.webp" alt=""><div class="w wf"><img src="img/liga3d/BNFL-gross.webp" alt="" fetchpriority="high"></div><div class="w wr"><img src="img/liga3d/BNFL-rand.webp" alt=""></div><div class="w wg"><img src="img/liga3d/BNFL-glanz.webp" alt=""><img src="img/liga3d/BNFL-glanz.webp" alt=""></div></div></div></div>
+<div id="auftakt" aria-hidden="true"><div class="ah"></div><div class="at"><i></i></div><div class="al"><div class="ag"></div><div class="ad"><div><img class="ar" src="img/liga3d/BNFL-rand.webp" alt=""><img class="ar" src="img/liga3d/BNFL-glanz.webp" alt="" style="opacity:.4"><img class="af" src="img/liga3d/BNFL-gross.webp" alt="" fetchpriority="high"></div></div><div class="ak"></div></div></div>
 <script>
-// Auftakt: Auf schwarzer Buehne zeichnet Licht erst die Kante des Logos (BNFL-rand), dann ein dunkles Metallrelief (BNFL-glanz), und flutet zuletzt die Farben herein.
+// Auftakt: Auf schwarzer Buehne zieht ein Horizont aus Licht auf. Dahinter steigt das Logo empor, erst nur als leuchtende Kante, dann in voller Farbe, im Hintergrund Ton in Ton die Teamlogos.
 // Bewegt werden nur Ebenen (transform, opacity), so bleibt es fluessig, waehrend die Skripte laden. Er steht vor allem anderen in der Seite und ist deshalb sofort da, waehrend CSS und Skripte noch laden. Sobald die Seite fertig ist,
 // fliegt das Logo an seinen Platz im Kopf. Einmal je Sitzung, nicht beim Aktualisieren und nicht bei der Rueckkehr aus dem Hintergrund. Antippen ueberspringt ihn
 (() => {
-  const d = document.getElementById('auftakt'), h = document.documentElement, KEY = 'bnfl-auftakt' + location.pathname, MIN = 1000, MAX = 9000; let war = true, start = 0, bereit = false, aus = false;
+  const d = document.getElementById('auftakt'), h = document.documentElement, KEY = 'bnfl-auftakt' + location.pathname, MIN = 1150, MAX = 9000; let war = true, start = 0, bereit = false, aus = false;
   try { war = sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, '1'); } catch {}
   if (war || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { d.remove(); return; }
-  const l = d.querySelector('.al'), img = l.querySelector('.wf img'), ende = () => { d.remove(); h.classList.remove('auf', 'aufrein'); };
+  const l = d.querySelector('.al'), img = l.querySelector('.af'), ende = () => { d.remove(); h.classList.remove('auf', 'aufrein'); };
   const weg = () => {
     if (aus) return; aus = true; const z = document.querySelector('body>header .marke img')?.getBoundingClientRect(), a = l.getBoundingClientRect();
     if (start && z?.width && a.width) l.style.transform = `translate(${z.left + z.width / 2 - a.left - a.width / 2}px,${z.top + z.height / 2 - a.top - a.height / 2}px) scale(${z.height / a.height})`; else l.style.opacity = 0;
@@ -77,19 +66,20 @@ html.auf body>header .marke img{opacity:0}html.aufrein main{animation:afp .7s cu
     if (!start || !bereit || aus) return; const um = performance.now() - start, zu = l.querySelector('.ad').getAnimations?.()[0]?.currentTime ?? um;
     zu >= MIN || um > MIN + 1500 ? weg() : requestAnimationFrame(pruef);
   };
-  h.classList.add('auf'); Promise.all([...d.querySelectorAll('.w img')].map(x => x.decode().catch(() => {}))).then(() => { if (aus) return; start = performance.now(); d.classList.add('los'); pruef(); });
+  h.classList.add('auf'); Promise.all([...d.querySelectorAll('.ad img')].map(x => x.decode().catch(() => {}))).then(() => { if (aus) return; start = performance.now(); d.classList.add('los'); pruef(); });
   // Bereit heisst: Der erste Inhalt steht in der Seite und ist einmal gezeichnet
   const schau = () => document.querySelector('main>:not(noscript)') ? requestAnimationFrame(() => { bereit = true; pruef(); }) : aus || requestAnimationFrame(schau); document.addEventListener('DOMContentLoaded', schau);
   setTimeout(weg, MAX); d.addEventListener('click', weg); document.addEventListener('visibilitychange', () => { if (document.hidden) ende(); });
 })();
 </script>
-<link rel="stylesheet" href="stil.css?v=20261231v">
-<link rel="stylesheet" href="handy.css?v=20261231v">
-<link rel="stylesheet" href="bau.css?v=20261231v">
+<link rel="stylesheet" href="stil.css?v=20261231w">
+<link rel="stylesheet" href="handy.css?v=20261231w">
+<link rel="stylesheet" href="bewegung.css?v=20261231w">
+<link rel="stylesheet" href="bau.css?v=20261231w">
 <script>window.TEST=true;(()=>{const P=Storage.prototype;for(const k of ["getItem","setItem","removeItem"]){const f=P[k];P[k]=function(n,...r){return f.call(this,"test2:"+n,...r)}}})()</script>
-<script src="sicher.js?v=20261231v"></script>
-<script src="bild.js?v=20261231v"></script>
-<script src="quelle.js?v=20261231v"></script>
+<script src="sicher.js?v=20261231w"></script>
+<script src="bild.js?v=20261231w"></script>
+<script src="quelle.js?v=20261231w"></script>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 <header>
   <a class="marke" href="#start" aria-label="Brezel National Fantasy League, zur Startseite"><img src="img/liga/BNFL.webp" alt="" width="38" height="48"><span>Brezel National<br>Fantasy League</span></a><span class="test">Test</span>
@@ -107,52 +97,51 @@ html.auf body>header .marke img{opacity:0}html.aufrein main{animation:afp .7s cu
 <main id="inhalt" tabindex="-1"><noscript>Bitte JavaScript aktivieren.</noscript></main>
 <footer hidden><img src="img/liga/BNFL.webp" alt="" width="30" height="38"><p>BNFL, gegründet 2018. <span id="stand"></span></p><a id="konto" href="#anmelden" hidden>Coach-Login</a></footer>
 <dialog id="gross" aria-label="Poster"><button id="zu" type="button">Schließen</button><img alt=""></dialog>
-<script src="themes.js?v=20261231v"></script>
-<script src="neu.js?v=20261231v"></script>
-<script src="../daten.js?v=20261231v"></script>
-<script src="../sleeper.js?v=20261231v"></script>
-<script src="nflteams.js?v=20261231v"></script>
-<script src="drafts.js?v=20261231v"></script>
-<script src="../awards.js?v=20261231v"></script>
-<script src="chance.js?v=20261231v"></script>
-<script src="punktesystem.js?v=20261231v"></script>
-<script src="espnpunkte.js?v=20261231v"></script>
+<script src="themes.js?v=20261231w"></script>
+<script src="neu.js?v=20261231w"></script>
+<script src="../daten.js?v=20261231w"></script>
+<script src="../sleeper.js?v=20261231w"></script>
+<script src="nflteams.js?v=20261231w"></script>
+<script src="drafts.js?v=20261231w"></script>
+<script src="../awards.js?v=20261231w"></script>
+<script src="chance.js?v=20261231w"></script>
+<script src="punktesystem.js?v=20261231w"></script>
+<script src="espnpunkte.js?v=20261231w"></script>
 <script>
 window.CLOUD = {projekt: 'bnfl-test', schluessel: 'AIzaSyCqIYGR1Vfdvp0IYt-pFvSBg-p7VO471Ec', db: 'https://bnfl-test-default-rtdb.europe-west1.firebasedatabase.app'}; // Testdatenbank, siehe Anleitung Testdatenbank.md
 </script>
-<script src="netz.js?v=20261231v"></script>
-<script src="markt.js?v=20261231v"></script>
-<script src="fantasy.js?v=20261231v"></script>
-<script src="cloud.js?v=20261231v"></script>
-<script src="tools.js?v=20261231v"></script>
-<script src="bedingung.js?v=20261231v"></script>
-<script src="angebote.js?v=20261231v"></script>
-<script src="spielerkarte.js?v=20261231v"></script>
-<script src="trade.js?v=20261231v"></script>
-<script src="nfl.js?v=20261231v"></script>
-<script src="check.js?v=20261231v"></script>
-<script src="meins.js?v=20261231v"></script>
-<script src="wissen.js?v=20261231v"></script>
-<script src="lauf.js?v=20261231v"></script>
-<script src="plays.js?v=20261231v"></script>
-<script src="motive.js?v=20261231v"></script>
-<script src="spieltag.js?v=20261231v"></script>
-<script src="einstellungen.js?v=20261231v"></script>
-<script src="match.js?v=20261231v"></script>
-<script src="punkte.js?v=20261231v"></script>
-<script src="kopf.js?v=20261231v"></script>
-<script src="anlass.js?v=20261231v"></script>
-<script src="news.js?v=20261231v"></script>
-<script src="sieger.js?v=20261231v"></script>
-<script src="suche.js?v=20261231v"></script>
-<script src="deutsch.js?v=20261231v"></script>
-<script src="presse.js?v=20261231v"></script>
-<script src="liga.js?v=20261231v"></script>
-<script src="waiver.js?v=20261231v"></script>
-<script src="starten.js?v=20261231v"></script>
-<script src="chat.js?v=20261231v"></script>
-<script src="melder.js?v=20261231v"></script>
-<script src="leiste.js?v=20261231v"></script>
-<script src="auto.js?v=20261231v"></script>
+<script src="netz.js?v=20261231w"></script>
+<script src="markt.js?v=20261231w"></script>
+<script src="fantasy.js?v=20261231w"></script>
+<script src="cloud.js?v=20261231w"></script>
+<script src="tools.js?v=20261231w"></script>
+<script src="bedingung.js?v=20261231w"></script>
+<script src="angebote.js?v=20261231w"></script>
+<script src="spielerkarte.js?v=20261231w"></script>
+<script src="trade.js?v=20261231w"></script>
+<script src="nfl.js?v=20261231w"></script>
+<script src="check.js?v=20261231w"></script>
+<script src="meins.js?v=20261231w"></script>
+<script src="wissen.js?v=20261231w"></script>
+<script src="lauf.js?v=20261231w"></script>
+<script src="plays.js?v=20261231w"></script>
+<script src="spieltag.js?v=20261231w"></script>
+<script src="einstellungen.js?v=20261231w"></script>
+<script src="match.js?v=20261231w"></script>
+<script src="punkte.js?v=20261231w"></script>
+<script src="kopf.js?v=20261231w"></script>
+<script src="anlass.js?v=20261231w"></script>
+<script src="news.js?v=20261231w"></script>
+<script src="sieger.js?v=20261231w"></script>
+<script src="suche.js?v=20261231w"></script>
+<script src="deutsch.js?v=20261231w"></script>
+<script src="presse.js?v=20261231w"></script>
+<script src="liga.js?v=20261231w"></script>
+<script src="waiver.js?v=20261231w"></script>
+<script src="starten.js?v=20261231w"></script>
+<script src="chat.js?v=20261231w"></script>
+<script src="melder.js?v=20261231w"></script>
+<script src="leiste.js?v=20261231w"></script>
+<script src="auto.js?v=20261231w"></script>
 </body>
 </html>

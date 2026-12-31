@@ -72,7 +72,7 @@ window.PLAYS = ({NF, NFLF, esc, sp, zahl, zeige, LB}) => {
   let z0 = 0; function takt(t) {
     requestAnimationFrame(takt); if (t - z0 < 24) return; const dt = Math.min(.1, (t - z0) / 1000); z0 = t; if (document.hidden) return;
     for (const b of Object.values(baender)) { if (!b.sicht || !b.el.isConnected) continue; masse(b); if (!b.maske) continue;
-      if (frei.matches) { if ((b.uhr += dt) > 6) { b.uhr = 0; const n = b.stopp.find(s => s > b.weg); b.weg = n ?? 0; b.neu = true; } } else if (!b.halt) b.weg = (b.weg + dt * 30) % b.lang;
+      if (frei.matches) { if ((b.uhr += dt) > 6) { b.uhr = 0; const n = b.stopp.find(s => s > b.weg); b.weg = n ?? 0; b.neu = true; } } else { b.fahrt = (b.fahrt || 0) + ((b.halt ? 0 : 1) - (b.fahrt || 0)) * Math.min(1, dt * 5); if (b.fahrt > .01) b.weg = (b.weg + dt * 30 * b.fahrt) % b.lang; }  // laeuft weich an und haelt weich
       const s = Math.floor(b.weg); if (s === b.letzt && !b.neu) continue; b.letzt = s; b.neu = false; const x = b.bild; x.fillStyle = '#0b0b12'; x.fillRect(0, 0, b.tafel.width, b.tafel.height); x.imageSmoothingEnabled = false;
       for (let q = -(s % b.lang); q < b.sp; q += b.lang) { const a = Math.max(0, -q), n = Math.min(b.lang - a, b.sp - Math.max(0, q)); if (n > 0) x.drawImage(b.c, a, 0, n, H, (q + a) * b.P, 0, n * b.P, H * b.P); } x.drawImage(b.maske, 0, 0); }
   }

@@ -1,0 +1,144 @@
+/* Alle Bewegungen der Website und die Buehne der Banner. Diese Datei ist das Animationspaket (Ani3).
+   Gemeinsame Sprache: ein Horizont aus Licht, die Logos steigen gross dahinter auf und sind unten von ihm angeschnitten.
+   Kein Logo liegt ueber einem anderen. Bewegt werden nur transform und opacity: animierte Filter bleiben in Safari auf dem iPhone haengen. */
+:root{--e:cubic-bezier(.16,1,.3,1);--ew:cubic-bezier(.65,0,.2,1)}
+
+/* ---------- Logo im Ausschnitt: --W und --H sind das Fenster, app.js liefert die Form des Logos (stand) */
+.lgf.lgf{--c:.2;position:absolute;display:block;overflow:hidden;width:var(--W);height:var(--H)}
+.lgf.lgf>img{--S:min(calc(var(--W)/var(--fw)),calc(var(--H)/(var(--fh)*(1 - var(--c)))));position:absolute;object-fit:contain;max-width:none;max-height:none;min-height:0;border-radius:0;width:var(--S);height:var(--S);left:calc(var(--W)/2 - var(--S)*var(--fx));top:calc(var(--H) - var(--S)*(var(--fo) + var(--fh)*(1 - var(--c))))}
+
+/* ---------- Buehne: Finale und Sieger */
+.sgs .fz{--hz:50cqh;container-type:size;position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#04050b}
+.fzi{position:absolute;inset:0 0 auto;height:var(--hz);background:radial-gradient(48cqw 100% at 25% 100%,color-mix(in srgb,var(--a),#fff 16%),color-mix(in srgb,var(--a),#04050b 45%) 46%,#0000),radial-gradient(48cqw 100% at 75% 100%,color-mix(in srgb,var(--b),#fff 16%),color-mix(in srgb,var(--b),#04050b 45%) 46%,#0000)}
+.sgs .fzw{position:absolute;inset:var(--hz) 0 auto;height:22cqh;opacity:.5;background:linear-gradient(90deg,color-mix(in srgb,var(--a),#04050b 30%),color-mix(in srgb,var(--b),#04050b 30%));-webkit-mask:linear-gradient(#000,#0000);mask:linear-gradient(#000,#0000)}
+.fzl{position:absolute;z-index:2;left:0;right:0;top:var(--hz);height:1.5px;margin-top:-1px;background:linear-gradient(90deg,#0000,#fffb 18%,#fff 50%,#fffb 82%,#0000)}
+.fzl::after{content:"";position:absolute;left:6%;right:6%;top:-16px;height:32px;background:radial-gradient(closest-side,#e6edff8c,#8fb0ff30 45%,#0000)}
+.fz>.lgf{bottom:auto;--W:45cqw;--H:calc(var(--hz) - 76px);top:76px}.fz>.lgf.s0{left:2.5cqw}.fz>.lgf.s1{right:2.5cqw}
+.sgs .fzb{position:absolute;z-index:3;top:calc(var(--hz) + 20px);bottom:12px;left:8cqw;right:8cqw}.sgs .fzb>span{position:absolute;inset:0}
+.sgs .fzb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0;transform:scale(var(--z,1))}.sgs .fzb .sgx{transform:scale(var(--z,1))}.sgs .fzb.bb{--z:1.15}
+.fzn{position:absolute;z-index:4;top:16px;width:47cqw;text-align:center;left:1.5cqw}.fzn.s1{left:auto;right:1.5cqw}
+.fzn small{display:block;font-size:13px;line-height:1.2;font-weight:500;color:#ffffffc4}.fzn b{display:block;margin-top:4px;font-size:min(7.4cqw,30px);line-height:1;color:#fff}
+.sgs .fz .anu{position:absolute;z-index:5;left:0;right:0;bottom:14px;display:flex;justify-content:center}.fz:has(.anu) .fzb{bottom:92px}
+/* Sieger */
+.sgs .sz{--hz:62cqh}.sz .fzi{background:radial-gradient(80cqw 104% at 50% 100%,color-mix(in srgb,var(--tb),#fff 16%),color-mix(in srgb,var(--tb),#04050b 42%) 50%,#0000)}
+.sz>.lgf.s0{left:4cqw;top:18px;--W:92cqw;--H:calc(var(--hz) - 18px)}
+.sgs .sz .fzb{left:5cqw;right:auto;width:30cqw;top:calc(var(--hz) + 14px);bottom:14px}.sgs .sz .fzb.bb{width:40cqw}
+.sz .fzn{left:38cqw;right:4cqw;width:auto;top:var(--hz);bottom:0;display:grid;align-content:center;text-align:left}.sz .bb+.fzn{left:48cqw}.sz .fzn small{font-size:14px}.sz .fzn b{margin-top:6px;font-size:min(10cqw,calc(70cqw/var(--n,8)))}.sz .bb+.fzn b{font-size:min(9cqw,calc(58cqw/var(--n,8)))}
+@media(min-width:641px){
+.sgs .fz{--hz:80cqh}.fz>.lgf{top:22px;--W:31cqw;--H:calc(var(--hz) - 22px)}.fz>.lgf.s0{left:1.6cqw}.fz>.lgf.s1{right:1.6cqw}
+.sgs .fzi{background:radial-gradient(40cqw 100% at 17% 100%,color-mix(in srgb,var(--a),#fff 16%),color-mix(in srgb,var(--a),#04050b 45%) 46%,#0000),radial-gradient(40cqw 100% at 83% 100%,color-mix(in srgb,var(--b),#fff 16%),color-mix(in srgb,var(--b),#04050b 45%) 46%,#0000)}
+.sgs .fzb{left:34.5cqw;right:34.5cqw;top:14px;bottom:14px}.fz>.fzn{top:var(--hz);bottom:0;width:34cqw;left:0;display:grid;align-content:center}.fz>.fzn.s1{left:auto;right:0}.fzn small{font-size:clamp(12px,1.3cqw,17px)}.fzn b{font-size:clamp(20px,3.2cqw,42px)}
+.sgs .sz{--hz:86cqh}.sgs .sz .fzi{background:radial-gradient(64cqw 110% at 24% 100%,color-mix(in srgb,var(--tb),#fff 14%),color-mix(in srgb,var(--tb),#04050b 42%) 48%,#0000)}
+.sz>.lgf.s0{left:2.5cqw;top:20px;--W:35cqw;--H:calc(var(--hz) - 20px)}.sgs .sz .fzb,.sgs .sz .fzb.bb{left:auto;right:3cqw;top:18px;bottom:18px;width:24cqw}.sgs .sz .fzb.bb{width:28cqw}
+.sz>.fzn.fzn,.sz .bb+.fzn.fzn{left:38.5cqw;right:auto;width:30cqw;top:0;bottom:14cqh;text-align:center}.sz .fzn small{font-size:clamp(14px,1.6cqw,20px)}.sz .fzn b,.sz .bb+.fzn b{font-size:min(6cqw,calc(38cqw/var(--n,8)))}}
+/* Glanz: ein Lichtstreif zieht durch die Form */
+.sgs .sgx{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.sgx::before,.chp::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#0000 36%,#ffffffa8 50%,#0000 64%);transform:translateX(-110%)}.chp::after{background:linear-gradient(105deg,#0000 38%,#ffffff33 50%,#0000 62%)}
+
+/* ---------- Trade */
+.sgs .trz{container-type:size;background:#04050b}
+.sgs .trs{background:radial-gradient(56cqw 100cqh at var(--lx) 100%,color-mix(in srgb,var(--tb),#fff 10%),color-mix(in srgb,var(--tb),#04050b 48%) 50%,#04050b)}.trs::after{display:none}
+.sgs .trb{background:linear-gradient(#0000,#fff 22% 78%,#0000)}
+.sgs .trn{display:flex;align-items:center;justify-content:center;gap:12px}.sgs .tnx{min-width:0}.sgs .trn .lgf{position:relative;flex:none;--W:64px;--H:52px;border-bottom:1.5px solid #fffc}
+.sgs .trg{display:none}.sgs .trk::before{display:none}.sgs .trk{box-shadow:0 6px 16px #0008}
+@media(min-width:1000px){.sg .n2:not(.eng) .trn .lgf{display:none}.sg .n2:not(.eng)>.trg{display:block;bottom:0;--W:18cqw;--H:78cqh}.sg .n2>.trg.s0{left:1cqw}.sg .n2>.trg.s1{right:1cqw}
+.sg .n2:not(.eng) .trc{width:24cqw}.sg .n2:not(.eng) .trc.c0{left:20cqw}.sg .n2:not(.eng) .trc.c1{right:20cqw}.sg .n2:not(.eng) .trx b{font-size:18px}.sg .n2:not(.eng) .trm{width:10cqw;height:10cqw;margin:-5cqw}.sg .n2:not(.eng) .trm b{font-size:1.9cqw}}
+@media(max-width:640px){.sgs .trs{background:radial-gradient(100cqw 56cqh at var(--lx) 50%,color-mix(in srgb,var(--tb),#fff 8%),color-mix(in srgb,var(--tb),#04050b 46%) 55%,#04050b)}.sgs .trb{background:linear-gradient(90deg,#0000,#fff 22% 78%,#0000)}.sgs .n2 .trn,.sgs .n3 .trn{align-items:flex-end;justify-content:flex-start;gap:10px}.sgs .trn .lgf{--W:50px;--H:38px}.sgs .tnx{display:flex;align-items:baseline;gap:10px}.sgs .n3 .trn .lgf{--W:34px;--H:26px}}
+
+/* ---------- Termine: unten stehen die Logos der Liga am Horizont und ziehen langsam vorbei */
+.sgs .ant{--sk:104px;padding:12px 16px calc(var(--sk) + 14px);gap:9px;background:radial-gradient(110cqw 90% at 50% 100%,color-mix(in srgb,var(--e1),#04050b 12%),color-mix(in srgb,var(--e2),#04050b 30%) 46%,#04050b)}
+.sgs .anh{inset:auto 0 0;height:var(--sk);transform:none;opacity:1;display:block;z-index:0;overflow:hidden;border-bottom:1.5px solid #fff;-webkit-mask:linear-gradient(90deg,#0000 1%,#000 20% 80%,#0000 99%);mask:linear-gradient(90deg,#0000 1%,#000 20% 80%,#0000 99%)}
+.sgs .anr{height:100%}.sgs .anr>span{flex:none;width:auto;height:auto;margin:0 14px 0 0;border-radius:0;background:none}.sgs .anr .lgf.lgf{position:relative;--c:.26;--W:29cqw;--H:var(--sk)}.sgs .anr .lgf img{margin:0}
+.sgs .anl{display:none}.sgs .ans{width:84px;height:84px;filter:none}.sgs .anw{filter:none;font-size:min(11cqw,44px)}.sgs .anw i{background:none;color:#fff}.sgs .anx{text-shadow:none;font-weight:500;color:#fffffff0}
+@media(min-width:641px){.sgs .ant{--sk:clamp(76px,8.6cqw,108px)}.sgs .anr .lgf.lgf{--W:11cqw}.sgs .ans{width:clamp(64px,8cqw,104px);height:clamp(64px,8cqw,104px)}.sgs .anw{font-size:clamp(32px,5.2cqw,64px)}}
+
+/* ---------- Ablauf der Buehne */
+@keyframes b-da{from{opacity:0}}
+@keyframes b-hoch{from{opacity:0;transform:translateY(22px)}}
+@keyframes b-nah{from{opacity:0;transform:scale(1.14)}}
+@keyframes b-fern{from{opacity:0;transform:scale(.86)}}
+@keyframes b-linie{from{opacity:0;transform:scaleX(0)}}
+@keyframes b-lot{from{opacity:0;transform:scaleY(0)}}
+@keyframes b-auf{from{transform:translateY(104%)}}
+@keyframes b-atem{50%{opacity:.62}}
+@keyframes b-streif{0%{transform:translateX(-110%)}24%,100%{transform:translateX(110%)}}
+@keyframes b-dreh{to{transform:rotate(360deg)}}
+@keyframes b-halb{from{transform:rotate(-180deg)}}
+:is(.an,.sgd) .fzl{animation:b-linie 1.3s var(--ew) backwards}
+:is(.an,.sgd) .fzl::after{animation:b-da 1.6s .7s ease-out backwards,b-atem 7s 2.4s ease-in-out infinite}
+:is(.an,.sgd) :is(.fzi,.fzw){animation:b-da 1.8s .35s ease-out backwards}
+:is(.an,.sgd) .fz>.lgf>img{animation:b-auf 1.9s .5s var(--e) backwards}:is(.an,.sgd) .fz>.lgf.s1>img{animation-delay:.68s}
+:is(.an,.sgd) .fzb>span{animation:b-nah 1.5s 1.25s var(--e) backwards}
+:is(.an,.sgd) .fzn{animation:b-hoch 1.1s 1.05s var(--e) backwards}:is(.an,.sgd) .fzn.s1{animation-delay:1.2s}
+:is(.an,.sgd) .fz .anu{animation:b-hoch 1.1s 1.8s var(--e) backwards}
+:is(.an,.sgd) .sgx::before{animation:b-streif 8s 2.9s ease-in-out infinite}
+/* Trade: die Naht zieht auf, beide Seiten bekommen Licht, aus der Mitte gleiten die Karten auf ihre Seite */
+:is(.an,.sgd) .trb{animation:b-lot 1s var(--ew) backwards}:is(.an,.sgd) .trs{animation:b-da 1.5s .3s ease-out backwards}:is(.an,.sgd) .trs.s1{animation-delay:.42s}
+:is(.an,.sgd) .trm{animation:b-fern 1.2s .55s var(--e) backwards}:is(.an,.sgd) .trm g{transform-origin:50px 50px;animation:b-halb 1.8s .55s var(--e) backwards}
+:is(.an,.sgd) .trz .lgf>img{animation:b-auf 1.5s .6s var(--e) backwards}:is(.an,.sgd) .tnx{animation:b-hoch 1s .7s var(--e) backwards}
+@keyframes b-ausr{from{opacity:0;transform:translateX(13cqw)}}@keyframes b-ausl{from{opacity:0;transform:translateX(-13cqw)}}@keyframes b-ausu{from{opacity:0;transform:translateY(9cqh)}}@keyframes b-auso{from{opacity:0;transform:translateY(-9cqh)}}
+:is(.an,.sgd) .trk{animation:b-ausr 1.2s calc(.95s + var(--f,0)*.09s) var(--e) backwards}:is(.an,.sgd) .c1 .trk{animation-name:b-ausl}:is(.an,.sgd) .n3 .trk{animation-name:b-hoch}
+@media(max-width:640px){:is(.an,.sgd) .n2 .trk{animation-name:b-ausu}:is(.an,.sgd) .n2 .c1 .trk{animation-name:b-auso}}
+/* Termine */
+@keyframes b-zug{to{transform:translateX(-50%)}}
+:is(.an,.sgd) .anh{animation:b-da 1.4s .2s ease-out backwards}:is(.an,.sgd) .anr{animation:b-zug 90s linear infinite}:is(.an,.sgd) .anr .lgf>img{animation:b-auf 1.6s .3s var(--e) backwards}
+:is(.an,.sgd) .ans{animation:b-fern 1.2s .35s var(--e) backwards}:is(.an,.sgd) .anw i{animation:b-hoch 1.1s calc(.6s + var(--i)*.09s) var(--e) backwards}:is(.an,.sgd) .anx{animation:b-hoch 1.1s .85s var(--e) backwards}:is(.an,.sgd) .ant .anu{animation:b-hoch 1.1s 1.05s var(--e) backwards}
+:is(.an,.sgd) .zeiger{animation:b-dreh 60s linear infinite}
+@keyframes b-ring{from{stroke-dasharray:0 1}}:is(.an,.sgd) .rest{animation:b-ring 1.8s .7s var(--ew) backwards}
+@keyframes b-tuer{from{transform:none}}:is(.an,.sgd) .ans :is(.tl,.tr){animation:b-tuer 1.5s .8s var(--ew) backwards}:is(.an,.sgd) .innen{animation:b-da .9s 1.7s ease-out backwards}
+@keyframes b-faecher{from{opacity:0;transform:rotate(calc((1 - var(--i))*15deg))}}:is(.an,.sgd) .ans .kk{transform-origin:60px 110px;animation:b-faecher 1.3s .6s var(--e) backwards}
+@keyframes b-zeichne{from{stroke-dashoffset:1}}:is(.an,.sgd) .zl path{animation:b-zeichne .7s calc(.7s + var(--i)*.22s) var(--ew) backwards}:is(.an,.sgd) .baum{animation:b-zeichne 1.6s .6s var(--ew) backwards}
+:is(.an,.sgd) .stern{transform-origin:60px 60px;animation:b-fern .9s 1.7s var(--e) backwards}
+@keyframes b-ball{from{opacity:0;transform:rotate(-150deg) translateY(-10px)}}:is(.an,.sgd) .ball{animation:b-ball 1.6s .4s var(--e) backwards}
+
+/* ---------- Uebrige Banner */
+.sgi{transform:scale(1.03);transition:opacity .7s ease,transform 1.1s var(--e),visibility 0s .7s}.sgi.an{transform:none;transition:opacity .7s ease,transform 1.1s var(--e)}
+/* Player of the Week: der Spieler steigt auf, das Logo zieht langsam hinter ihm */
+@keyframes b-spieler{from{opacity:0;transform:translateY(16%)}}@keyframes b-hinten{from{opacity:0;translate:9% 0}}
+.sgi.an .pdw>.bf{animation:b-spieler 1.5s .25s var(--e) backwards}.sgi.an .pdl{animation:b-hinten 2.4s .1s var(--e) backwards}.sgi.an .pdk{animation:b-hoch 1s .45s var(--e) backwards}.sgi.an .pdn{animation:b-hoch 1.1s .6s var(--e) backwards}.sgi.an .pdp{animation:b-hoch 1.1s .85s var(--e) backwards}
+/* Road to: Schrift, Linie, dann das Logo */
+.sgi.an .road span{animation:b-hoch 1.2s .15s var(--e) backwards}.sgi.an .road span i{animation:b-linie 1.3s .5s var(--ew) backwards}.sgi.an .road img{animation:b-nah 1.6s .45s var(--e) backwards}
+/* Week, Spieler der Woche, Trades: Inhalte steigen nacheinander auf */
+.sgi.an .inf>*{animation:b-hoch .9s .1s var(--e) backwards}.sgi.an .inf>:nth-child(n+2)>*{animation:b-hoch .9s .22s var(--e) backwards}
+.sgi.an .inf>:nth-child(n+2)>:nth-child(2){animation-delay:.28s}.sgi.an .inf>:nth-child(n+2)>:nth-child(3){animation-delay:.34s}.sgi.an .inf>:nth-child(n+2)>:nth-child(4){animation-delay:.4s}.sgi.an .inf>:nth-child(n+2)>:nth-child(5){animation-delay:.46s}.sgi.an .inf>:nth-child(n+2)>:nth-child(6){animation-delay:.52s}.sgi.an .inf>:nth-child(n+2)>:nth-child(n+7){animation-delay:.58s}
+/* Zeichnet die Seite denselben Banner neu, bleibt er ruhig stehen */
+.sg.ruhe .sgi.an *,.sg.ruhe .sgi.an *::before,.sg.ruhe .sgi.an *::after{animation:none!important}
+/* Champion-Leiste: Teamlogo gross am rechten Rand, von unten angeschnitten */
+.chp>.lgf{right:6px;bottom:0;z-index:0;--W:104px;--H:88px}.chp>.cht0{padding-right:100px}.chp.chp:not(.offen) .cht0 em span{white-space:normal}
+.chp.offen{display:block;min-height:158px;padding:0;background:radial-gradient(50% 74% at 20% 74%,color-mix(in srgb,var(--tb),#fff 8%),#0000),radial-gradient(50% 74% at 80% 74%,color-mix(in srgb,var(--tz),#fff 8%),#0000),#04050b}
+.chp.offen::before{content:"";position:absolute;left:0;right:0;bottom:42px;height:1.5px;background:linear-gradient(90deg,#0000,#fffc 20% 80%,#0000)}
+.chp.offen>.lgf{bottom:42px;right:3%;--W:32%;--W:112px;--H:104px}.chp.offen>.lgf.s0{left:3%;right:auto}
+.chp.offen .chb{position:absolute;left:50%;top:8px;width:112px;height:112px;margin-left:-56px}
+.chp.offen .cht0{position:absolute;inset:auto 0 0;height:42px;padding:0;display:grid;place-items:center}.chp.offen .cht0 b{position:absolute;inset:0;align-items:center;gap:26%;font-size:min(4.6vw,18px);text-align:center}.chp.offen .cht0 small{font-size:12px}
+@media(min-width:760px){.chp:not(.offen)>.lgf{--W:250px;--H:138px;right:22px}.chp>.cht0{padding-right:260px}.chp.offen{min-height:220px}.chp.offen::before,.chp.offen>.lgf{bottom:56px}.chp.offen>.lgf{right:9%;--W:210px;--H:150px}.chp.offen>.lgf.s0{left:9%}.chp.offen .chb{width:168px;height:168px;margin-left:-84px;top:4px}.chp.offen .cht0{height:56px}.chp.offen .cht0 b{font-size:28px}.chp.offen .cht0 small{font-size:16px}}
+.chp>.lgf>img{animation:b-auf 1.5s .2s var(--e) backwards}.chb{animation:b-nah 1.3s .1s var(--e) backwards}.cht0{animation:b-hoch 1.1s .35s var(--e) backwards}.chp::after{animation:b-streif 9s 1.8s ease-in-out infinite}
+
+/* ---------- Keeperday-Show */
+#kshow{background:radial-gradient(90% 60% at 50% 46%,color-mix(in srgb,var(--tb,#4b3bff) 78%,#04050b),#04050b 92%)}#kshow .kst2 .logo{filter:none}
+.ksi>img{animation:b-nah 1.6s .1s var(--e) both}.ksi>h2{animation:b-hoch 1.1s .5s var(--e) both}.ksi>p{animation:b-hoch 1.1s .7s var(--e) both}
+.kst2>.logo{animation:b-nah 1.4s var(--e) both}.kst2>h2{animation:b-hoch 1s .3s var(--e) both}
+@keyframes b-karte{from{opacity:0;transform:translateY(70px) scale(.92)}}.ksk .kk{animation:b-karte 1.1s calc(1s + var(--i)*.9s) var(--e) both}
+
+/* ---------- Bedienung: Menue, Fenster, Seitenwechsel, Wischen, Neuladen */
+@keyframes b-menue{from{opacity:0;transform:translateY(-10px) scale(.97)}}.menue{transform-origin:24px 0;animation:b-menue .32s var(--e)}
+@keyframes b-fenster{from{opacity:0;scale:.965}}@keyframes b-blatt{from{opacity:0;translate:0 9%}}
+dialog[open]{animation:b-fenster .42s var(--e)}dialog.sk[open]{animation:b-blatt .5s var(--e)}dialog:is(#ledbuehne,#kshow)[open]{animation:b-da .5s ease-out}dialog[open]::backdrop{animation:b-da .35s ease-out}
+@keyframes b-seite{from{opacity:0;transform:translateY(12px)}}main.wechselt{animation:b-seite .45s var(--e)}
+@keyframes b-vor{from{opacity:0;transform:translateX(12%)}}@keyframes b-rueck{from{opacity:0;transform:translateX(-12%)}}.st-s.vr .st-b{animation:b-vor .45s var(--e)}.st-s.vl .st-b{animation:b-rueck .45s var(--e)}
+@keyframes b-bereit{40%{transform:scale(1.12)}}#zieh.voll:not(.los) img{animation:b-bereit .45s var(--e)}
+#zieh.los::before,#neuladen.dreht svg{animation:b-dreh 1s cubic-bezier(.5,.15,.5,.85) infinite}
+@keyframes b-puls{50%{opacity:.3;transform:scale(.78)}}.schnell .live::before{animation:b-puls 2s ease-in-out infinite}
+
+/* ---------- Logo-Timeline: Der Balken gibt den Takt vor, app.js wartet auf sein Ende (Name ltllauf nicht aendern) */
+.ltls [aria-current] i i,.ltls .war i i{width:100%;transform-origin:0 50%}@keyframes ltllauf{from{transform:scaleX(0)}to{transform:none}}.ltls [aria-current] i i{animation:ltllauf 3.6s linear forwards}.ltl.pause .ltls i i{animation-play-state:paused}
+.ltlb figure{transition:opacity .8s ease,transform 1.1s var(--e)}
+
+/* ---------- Themes: Schnee, Laub, Enten, Lichterkette */
+@keyframes b-schnee{0%{opacity:0}8%{opacity:1}26%{transform:translate3d(calc(var(--x)*.8),26vh,0)}52%{transform:translate3d(calc(var(--x)*-.35),54vh,0)}78%{transform:translate3d(calc(var(--x)*.6),82vh,0)}92%{opacity:1}100%{opacity:0;transform:translate3d(0,calc(100vh + 24px),0)}}
+.schnee i{animation:b-schnee 22s linear infinite}
+@keyframes b-laub{0%{transform:none}25%{transform:translate3d(var(--x),24vh,0) rotate(calc(var(--d)*.22))}50%{transform:translate3d(calc(var(--x)*-.5),52vh,0) rotate(calc(var(--d)*.45))}75%{transform:translate3d(calc(var(--x)*.8),78vh,0) rotate(calc(var(--d)*.75))}100%{transform:translate3d(0,calc(100vh + 80px),0) rotate(var(--d))}}.schnee.fall i{animation-name:b-laub}
+@keyframes b-flug{25%{transform:translate3d(26vw,calc(var(--y)*.7),0)}50%{transform:translate3d(52vw,var(--y),0)}75%{transform:translate3d(78vw,calc(var(--y)*.4),0)}to{transform:translate3d(calc(100vw + 140px),0,0)}}.schnee.flug i{animation-name:b-flug}
+@keyframes b-fluegel{to{transform:scaleY(.6) translateY(-4px)}}.schnee.flug b{animation:b-fluegel .5s ease-in-out infinite alternate}
+@keyframes b-licht{50%{opacity:.45;transform:scale(.86)}}.xmas .lichter i::after,.t-halloween .lichter i::after{animation:b-licht 5.5s ease-in-out infinite}.lichter i:nth-child(3n+1)::after{animation-delay:-1.8s}.lichter i:nth-child(3n+2)::after{animation-delay:-3.7s}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.ltls [aria-current] i i{animation:ltllauf 3.6s linear forwards!important}.sgi{transition:none;transform:none}}
