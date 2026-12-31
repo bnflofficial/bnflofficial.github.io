@@ -1,11 +1,11 @@
-// Verschickt neue Mitteilungen an die angemeldeten Geraete. Aufruf: node lauf.js <lage.html> <stand.json>
+// Verschickt neue Mitteilungen an die angemeldeten Geraete. Aufruf: node lauf.js <lage.json> <stand.json>
 // Der Schluessel kommt aus dem GitHub-Secret MITTEILUNGEN: base64 von {"v": Absender, "k": Verschluesselung}. Ausgegeben werden nur Anzahlen.
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {oeffne, huelle, ausweis, erlaubt, neues, b64} from './kern.js';
 const DB = 'https://bnfl-test-default-rtdb.europe-west1.firebasedatabase.app', KONTAKT = 'https://bnflofficial.github.io/', [, , datei, merk] = process.argv;
 const sage = t => console.log(`::notice::${t}`), hole = async p => { const r = await fetch(`${DB}/${p}.json`, {signal: AbortSignal.timeout(15000)}); if (!r.ok) throw Error(`Datenbank ${r.status}`); return r.json(); };
-const m = /<script[^>]*id="lage"[^>]*>([\s\S]*?)<\/script>/.exec(readFileSync(datei, 'utf8')); if (!m) { console.log('::warning::Die Lage der Liga war nicht lesbar.'); process.exit(0); }
-const lage = JSON.parse(m[1]), alt = existsSync(merk) ? JSON.parse(readFileSync(merk, 'utf8')) : null, {neu, stand} = neues(lage, alt);
+if (!existsSync(datei)) { console.log('::warning::Die Lage der Liga war nicht lesbar.'); process.exit(0); }
+const lage = JSON.parse(readFileSync(datei, 'utf8')), alt = existsSync(merk) ? JSON.parse(readFileSync(merk, 'utf8')) : null, {neu, stand} = neues(lage, alt);
 sage(`Lage Week ${lage.w}: ${lage.ende.length} Endstaende, ${lage.aus.length} Ausfaelle, ${lage.trade.length} Angebote, ${lage.waiver.length} Waiver. Neu: ${neu.length}.`);
 if (!process.env.MITTEILUNGEN) { sage('Kein Schluessel hinterlegt, es wird nichts verschickt.'); process.exit(0); }
 const K = JSON.parse(Buffer.from(process.env.MITTEILUNGEN.trim(), 'base64').toString('utf8')); let gut = 0, schlecht = 0, geraete = 0;

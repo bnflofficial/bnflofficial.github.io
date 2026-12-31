@@ -29,13 +29,8 @@ jobs:
           restore-keys: mitteilungen-
       # Die Testseite rechnet selbst, dadurch stimmen die Zahlen genau mit der Website ueberein
       - name: Lage der Liga lesen
-        run: |
-          mkdir -p stand
-          for i in 1 2; do
-            timeout 100 google-chrome --headless=new --no-sandbox --disable-gpu --user-data-dir="$RUNNER_TEMP/chrome$i" --virtual-time-budget=45000 --dump-dom 'https://bnflofficial.github.io/test/?lage=1' > lage.html 2> /dev/null || true
-            if grep -q 'id="lage"' lage.html; then break; fi
-          done
+        run: mkdir -p stand && node .github/mitteilungen/lage.js lage.json
       - name: Neue Mitteilungen verschicken
         env:
           MITTEILUNGEN: ${{ secrets.MITTEILUNGEN }}
-        run: node .github/mitteilungen/lauf.js lage.html stand/stand.json
+        run: node .github/mitteilungen/lauf.js lage.json stand/stand.json
