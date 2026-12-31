@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/liga/BNFL.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/app/app-180.png">
-<link rel="manifest" href="app.webmanifest?v=20261231s">
+<link rel="manifest" href="app.webmanifest?v=20261231t">
 <meta name="apple-mobile-web-app-title" content="BNFL TEST">
 <meta name="theme-color" content="#3a1922">
 <link rel="preload" as="image" href="img/liga3d/BNFL-gross.webp" fetchpriority="high">
@@ -72,20 +72,24 @@ html.auf body>header .marke img{opacity:0}html.aufrein main{animation:afp .7s cu
     if (start && z?.width && a.width) l.style.transform = `translate(${z.left + z.width / 2 - a.left - a.width / 2}px,${z.top + z.height / 2 - a.top - a.height / 2}px) scale(${z.height / a.height})`; else l.style.opacity = 0;
     d.classList.add('weg'); h.classList.add('aufrein'); setTimeout(ende, 740);
   };
-  const pruef = () => { if (start && bereit) setTimeout(weg, Math.max(0, MIN + start - performance.now())); };
+  // Gezaehlt wird die Zeit, die wirklich zu sehen war: Solange der Browser mit Laden beschaeftigt ist und nichts zeichnet, steht die Uhr der Animation
+  const pruef = () => {
+    if (!start || !bereit || aus) return; const um = performance.now() - start, zu = l.querySelector('.ad').getAnimations?.()[0]?.currentTime ?? um;
+    zu >= MIN || um > MIN + 1500 ? weg() : requestAnimationFrame(pruef);
+  };
   h.classList.add('auf'); Promise.all([...d.querySelectorAll('.w img')].map(x => x.decode().catch(() => {}))).then(() => { if (aus) return; start = performance.now(); d.classList.add('los'); pruef(); });
   // Bereit heisst: Der erste Inhalt steht in der Seite und ist einmal gezeichnet
   const schau = () => document.querySelector('main>:not(noscript)') ? requestAnimationFrame(() => { bereit = true; pruef(); }) : aus || requestAnimationFrame(schau); document.addEventListener('DOMContentLoaded', schau);
   setTimeout(weg, MAX); d.addEventListener('click', weg); document.addEventListener('visibilitychange', () => { if (document.hidden) ende(); });
 })();
 </script>
-<link rel="stylesheet" href="stil.css?v=20261231s">
-<link rel="stylesheet" href="handy.css?v=20261231s">
-<link rel="stylesheet" href="bau.css?v=20261231s">
+<link rel="stylesheet" href="stil.css?v=20261231t">
+<link rel="stylesheet" href="handy.css?v=20261231t">
+<link rel="stylesheet" href="bau.css?v=20261231t">
 <script>window.TEST=true;(()=>{const P=Storage.prototype;for(const k of ["getItem","setItem","removeItem"]){const f=P[k];P[k]=function(n,...r){return f.call(this,"test2:"+n,...r)}}})()</script>
-<script src="sicher.js?v=20261231s"></script>
-<script src="bild.js?v=20261231s"></script>
-<script src="quelle.js?v=20261231s"></script>
+<script src="sicher.js?v=20261231t"></script>
+<script src="bild.js?v=20261231t"></script>
+<script src="quelle.js?v=20261231t"></script>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 <header>
   <a class="marke" href="#start" aria-label="Brezel National Fantasy League, zur Startseite"><img src="img/liga/BNFL.webp" alt="" width="38" height="48"><span>Brezel National<br>Fantasy League</span></a><span class="test">Test</span>
@@ -103,52 +107,52 @@ html.auf body>header .marke img{opacity:0}html.aufrein main{animation:afp .7s cu
 <main id="inhalt" tabindex="-1"><noscript>Bitte JavaScript aktivieren.</noscript></main>
 <footer hidden><img src="img/liga/BNFL.webp" alt="" width="30" height="38"><p>BNFL, gegründet 2018. <span id="stand"></span></p><a id="konto" href="#anmelden" hidden>Coach-Login</a></footer>
 <dialog id="gross" aria-label="Poster"><button id="zu" type="button">Schließen</button><img alt=""></dialog>
-<script src="themes.js?v=20261231s"></script>
-<script src="neu.js?v=20261231s"></script>
-<script src="../daten.js?v=20261231s"></script>
-<script src="../sleeper.js?v=20261231s"></script>
-<script src="nflteams.js?v=20261231s"></script>
-<script src="drafts.js?v=20261231s"></script>
-<script src="../awards.js?v=20261231s"></script>
-<script src="chance.js?v=20261231s"></script>
-<script src="punktesystem.js?v=20261231s"></script>
-<script src="espnpunkte.js?v=20261231s"></script>
+<script src="themes.js?v=20261231t"></script>
+<script src="neu.js?v=20261231t"></script>
+<script src="../daten.js?v=20261231t"></script>
+<script src="../sleeper.js?v=20261231t"></script>
+<script src="nflteams.js?v=20261231t"></script>
+<script src="drafts.js?v=20261231t"></script>
+<script src="../awards.js?v=20261231t"></script>
+<script src="chance.js?v=20261231t"></script>
+<script src="punktesystem.js?v=20261231t"></script>
+<script src="espnpunkte.js?v=20261231t"></script>
 <script>
 window.CLOUD = {projekt: 'bnfl-test', schluessel: 'AIzaSyCqIYGR1Vfdvp0IYt-pFvSBg-p7VO471Ec', db: 'https://bnfl-test-default-rtdb.europe-west1.firebasedatabase.app'}; // Testdatenbank, siehe Anleitung Testdatenbank.md
 </script>
-<script src="netz.js?v=20261231s"></script>
-<script src="markt.js?v=20261231s"></script>
-<script src="fantasy.js?v=20261231s"></script>
-<script src="cloud.js?v=20261231s"></script>
-<script src="tools.js?v=20261231s"></script>
-<script src="bedingung.js?v=20261231s"></script>
-<script src="angebote.js?v=20261231s"></script>
-<script src="spielerkarte.js?v=20261231s"></script>
-<script src="trade.js?v=20261231s"></script>
-<script src="nfl.js?v=20261231s"></script>
-<script src="check.js?v=20261231s"></script>
-<script src="meins.js?v=20261231s"></script>
-<script src="wissen.js?v=20261231s"></script>
-<script src="lauf.js?v=20261231s"></script>
-<script src="plays.js?v=20261231s"></script>
-<script src="motive.js?v=20261231s"></script>
-<script src="spieltag.js?v=20261231s"></script>
-<script src="einstellungen.js?v=20261231s"></script>
-<script src="match.js?v=20261231s"></script>
-<script src="punkte.js?v=20261231s"></script>
-<script src="kopf.js?v=20261231s"></script>
-<script src="anlass.js?v=20261231s"></script>
-<script src="news.js?v=20261231s"></script>
-<script src="sieger.js?v=20261231s"></script>
-<script src="suche.js?v=20261231s"></script>
-<script src="deutsch.js?v=20261231s"></script>
-<script src="presse.js?v=20261231s"></script>
-<script src="liga.js?v=20261231s"></script>
-<script src="waiver.js?v=20261231s"></script>
-<script src="starten.js?v=20261231s"></script>
-<script src="chat.js?v=20261231s"></script>
-<script src="melder.js?v=20261231s"></script>
-<script src="leiste.js?v=20261231s"></script>
-<script src="auto.js?v=20261231s"></script>
+<script src="netz.js?v=20261231t"></script>
+<script src="markt.js?v=20261231t"></script>
+<script src="fantasy.js?v=20261231t"></script>
+<script src="cloud.js?v=20261231t"></script>
+<script src="tools.js?v=20261231t"></script>
+<script src="bedingung.js?v=20261231t"></script>
+<script src="angebote.js?v=20261231t"></script>
+<script src="spielerkarte.js?v=20261231t"></script>
+<script src="trade.js?v=20261231t"></script>
+<script src="nfl.js?v=20261231t"></script>
+<script src="check.js?v=20261231t"></script>
+<script src="meins.js?v=20261231t"></script>
+<script src="wissen.js?v=20261231t"></script>
+<script src="lauf.js?v=20261231t"></script>
+<script src="plays.js?v=20261231t"></script>
+<script src="motive.js?v=20261231t"></script>
+<script src="spieltag.js?v=20261231t"></script>
+<script src="einstellungen.js?v=20261231t"></script>
+<script src="match.js?v=20261231t"></script>
+<script src="punkte.js?v=20261231t"></script>
+<script src="kopf.js?v=20261231t"></script>
+<script src="anlass.js?v=20261231t"></script>
+<script src="news.js?v=20261231t"></script>
+<script src="sieger.js?v=20261231t"></script>
+<script src="suche.js?v=20261231t"></script>
+<script src="deutsch.js?v=20261231t"></script>
+<script src="presse.js?v=20261231t"></script>
+<script src="liga.js?v=20261231t"></script>
+<script src="waiver.js?v=20261231t"></script>
+<script src="starten.js?v=20261231t"></script>
+<script src="chat.js?v=20261231t"></script>
+<script src="melder.js?v=20261231t"></script>
+<script src="leiste.js?v=20261231t"></script>
+<script src="auto.js?v=20261231t"></script>
 </body>
 </html>
