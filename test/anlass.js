@@ -32,7 +32,7 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wuch
   };
   const karte = (y, i) => { const [n, p, v] = y.id ? sp(y.id) : [], name = y.id ? (n === y.id ? 'Neuer Spieler' : n) : y.geld ? `${y.geld} $ Budget` : `Runde ${y.r}`, klein = y.id ? `${posi(p)}${p === 'DEF' ? '' : esc(v || '')}` : y.geld ? 'für Waiver' : y.o && y.o !== y.von ? `${y.j}, von ${esc(y.o)}` : `Draft ${y.j}`;
     return `<span class="trk${y.id ? '' : ' pick'}" style="${farbe(y.zu)};--tv:${esc(bg(y.von) || bg(y.zu))};--f:${i}">${y.id ? spielerBild(y.id, p, y.zu).replace(' loading="lazy"', '') : `<span class="trp">${y.geld ? '$' : y.r}</span>`}<span class="trx"><b>${esc(name)}</b><small>${klein}</small></span></span>`; };
-  const seite = (t, i, inhalt) => `<span class="trs s${i}" style="${farbe(t)}" aria-hidden="true">${window.MOTIVE?.(t, '', jetzt) || ''}<span class="trl"><img src="${esc(gross(t))}" style="scale:${wucht(t)}" alt=""></span></span>${inhalt}`;
+  const seite = (t, i, inhalt) => `<span class="trs s${i}" style="${farbe(t)}" aria-hidden="true"><span class="trl"><img src="${esc(gross(t))}" style="scale:${wucht(t)}" alt=""></span></span>${inhalt}`;
   // Mehr als 8 Teile je Team: 7 zeigen, den Rest zaehlen
   const karten = (l, i) => (l.length > 8 ? l.slice(0, 7) : l).map((y, k) => karte(y, i + k)).join('') + (l.length > 8 ? `<span class="trk pick trmehr" style="${farbe(l[0].zu)}"><span class="trx"><b>+ ${l.length - 7} weitere</b></span></span>` : '');
   const tauschSzene = x => { const m = Math.min(8, Math.max(...x.ts.map(t => x.teile.filter(y => y.zu === t).length))); let f = 0;
@@ -43,7 +43,7 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, wuch
 
   // ---------- Duell um den Brezel Bowl, sobald beide Conference Champions feststehen
   // Wie ein Filmplakat: links und rechts die Teams in ihrem Licht, davor das Logo des Brezel Bowls auf einer Lichtkante
-  const duellSzene = (a, b, ms) => { const bild = `img/bowls3d/${jetzt}.webp`, team = (t, i) => `<span class="fzt s${i}" style="${farbe(t)}" aria-hidden="true"><i></i><img class="fzg" src="${esc(gross(t))}" alt=""><span><img src="${esc(gross(t))}" style="scale:${wucht(t)}" alt=""></span></span>`,
+  const duellSzene = (a, b, ms) => { const bild = `img/bowls3d/${jetzt}.webp`, team = (t, i) => `<span class="fzt s${i}" style="${farbe(t)}" aria-hidden="true"><i></i><img class="fzg" src="${esc(gross(t))}" alt=""><b></b><span><img src="${esc(gross(t))}" style="scale:${wucht(t)}" alt=""></span></span>`,
     name = (t, i, c) => `<span class="fzn s${i}"><small>${c} Champion</small><b>${esc(t)}</b></span>`;
     return `<span class="fz">${team(a, 0)}${team(b, 1)}<span class="fzl" aria-hidden="true"></span><span class="fzb"><span class="fzs" aria-hidden="true"></span><img src="${bild}" alt="${esc(bowl(jetzt))}"><span class="sgx" style="--m:url(${bild})" aria-hidden="true"></span></span>${name(a, 0, 'AFC')}${name(b, 1, 'BFC')}${uhr() < ms ? `<span class="anu">${Z.uhrHTML(ms)}</span>` : ''}</span>`; };
 
