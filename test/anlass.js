@@ -44,7 +44,7 @@ window.ANLASS = ({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, stan
   // ---------- Duell um den Brezel Bowl, sobald beide Conference Champions feststehen
   // Beide Logos stehen gross und frei am Horizont, das Logo des Brezel Bowls hat darunter (am PC dazwischen) seinen eigenen Platz
   const duellSzene = (a, b, ms) => { const bild = `img/bowls3d/${jetzt}.webp`, name = (t, i, c) => `<span class="fzn s${i}"><small>${c} Champion</small><b>${esc(t)}</b></span>`;
-    return `<span class="fz" style="--a:${esc(bg(a))};--b:${esc(bg(b))}"><span class="fzi" aria-hidden="true"></span><span class="fzw" aria-hidden="true"></span>${window.BL.feier(0, 9)}${stand(a, 's0')}${stand(b, 's1')}<span class="fzl" aria-hidden="true"></span><span class="fzb bb"><span><img src="${bild}" alt="${esc(bowl(jetzt))}"><span class="sgx" style="--m:url(${bild})" aria-hidden="true"></span></span></span>${name(a, 0, 'AFC')}${name(b, 1, 'BFC')}${uhr() < ms ? `<span class="anu">${Z.uhrHTML(ms)}</span>` : ''}</span>`; };
+    return `<span class="fz" style="--a:${esc(bg(a))};--b:${esc(bg(b))}"><span class="fzi" aria-hidden="true"></span><span class="fzw" aria-hidden="true"></span>${window.BL.feier(0, true)}${stand(a, 's0')}${stand(b, 's1')}<span class="fzl" aria-hidden="true"></span><span class="fzb bb"><span><img src="${bild}" alt="${esc(bowl(jetzt))}"></span></span>${name(a, 0, 'AFC')}${name(b, 1, 'BFC')}${uhr() < ms ? `<span class="anu">${Z.uhrHTML(ms)}</span>` : ''}</span>`; };
 
   // ---------- Termine: Symbol, Titel, Text und Countdown vor den Logos der Liga
   const linie = (d, k = '') => `<path class="${k}" pathLength="1" d="${d}"/>`;

@@ -6,7 +6,7 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
 .anik{display:grid;gap:14px}.anik .kopf{margin:0}.anit{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.anit select{min-height:44px}
 .anig{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:8px;margin-top:12px}.anig button{width:100%;min-height:50px;text-align:left;justify-content:flex-start;padding:8px 14px;white-space:normal;line-height:1.15}
 #anib{position:fixed;z-index:2147483000;inset:0;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;overflow:hidden auto;padding:calc(84px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));background:#04050b;box-sizing:border-box}
-#anib.frei{display:none}#anib>.sgd,#anib>.sg,#anib>.aniw{width:min(1240px,100% - 24px);margin:0 auto;box-sizing:border-box}#anib>.aniw .ltl{margin:0}#anib .sg .sgr{box-shadow:none}#anib .updt{margin:0 auto}#anib .sg.sg{--h:452px!important}#anib .sgi>.pdw{height:var(--h)}@media(min-width:641px){#anib .sg.sg{--h:min(480px,36vw + 40px)!important}}#anib a{pointer-events:none}
+#anib.frei{display:none}#anib>.sgd,#anib>.sg,#anib>.aniw{width:min(1240px,100% - 24px);margin:0 auto;box-sizing:border-box}#anib>.aniw .ltl{margin:0}#anib .sg .sgr{box-shadow:none}#anib .updt{margin:0 auto}#anib .sg.sg{--h:452px!important}#anib .sgi>.pdw{height:var(--h)}@media(min-width:641px){#anib .sg.sg{--h:min(480px,36vw + 40px)!important}}#anib a{pointer-events:none}body:has(>#anib:not(.frei)) :is(.schnee i,.schnee b,.lichter i::after){animation-play-state:paused}
 #anib #auftakt{position:absolute;z-index:0;cursor:default}#anib #zieh{position:relative;top:auto;left:auto;translate:none;margin:0 auto;opacity:1;--p:1;scale:2.2}
 #anis{position:fixed;z-index:2147483600;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;color:#fff;background:#0b1024;border-bottom:1px solid #ffffff2e}
 #anis.unten{top:auto;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border:0;border-top:1px solid #ffffff2e}
@@ -18,7 +18,7 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
   let team = teams.includes(window.Cloud?.wer?.team) ? window.Cloud.wer.team : teams.includes('CHEESIES') ? 'CHEESIES' : teams[0];
 
   // ---------- Was es gibt: [Gruppe, Name, Dauer in ms, Funktion]. Die Funktion bekommt die Buehne und gibt zurueck, wie wieder aufgeraeumt wird
-  const tafel = x => b => { b.innerHTML = `<div class="sgd">${SG.tafel(x)}</div>`; };
+  const tafel = x => async b => { const ich = lauf, h = `<div class="sgd">${SG.tafel(x)}</div>`; await SG.vorab(h); if (ich === lauf) b.innerHTML = h; };
   const karte = h => b => { b.innerHTML = `<div class="sg"><div class="sgr"><div class="sgi an">${h}</div></div></div>`; };
   const led = (d, voll) => b => {
     b.classList.add('frei'); const k = document.getElementById('laufband'), zu = k?.classList.contains('zu'); if (zu) k.querySelector('[data-led=klapp]').click();
