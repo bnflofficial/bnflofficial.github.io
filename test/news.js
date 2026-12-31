@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-31', 'Rankings mit Platzierung: je nach Sortierung und Position', '#waiver'],
     ['2026-12-31', 'Alle Animationen ansehen: einzeln oder nacheinander', '#animationen'],
     ['2026-12-31', 'Champions mit Goldregen, Finale mit Lichtsäulen', '#start'],
     ['2026-12-31', 'Trades mit waagrechter Linie, Finale und Champions in den Farben des Bowl-Logos', '#start'],
