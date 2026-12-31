@@ -14,13 +14,11 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, datei, wucht, bowl, roadT
       .filter(x => x[1] && (!AN || AN.frisch({bowl: 17, conf: 16}[x[0]] || 13))).map(([art, t, name, wo, bild]) => ({art, t, name, wo, bild, titel: {bowl: `${wo} Champion`, conf: `${wo} Champion`, rs: `Regular Season Champion ${jetzt}`, div: `${wo} Champion`}[art], key: `${jetzt}|${art}|${wo}|${t}`}));
   };
 
-  // ---------- Szene: das Titel-Logo schlaegt in der Mitte ein, dann fluten Farbe, Teamlogos und Name herein
-  const zuf = (a, b) => a + Math.random() * (b - a);
-  const funken = n => Array.from({length: n}, () => { const w = zuf(0, Math.PI * 2), r = zuf(26, 62); return `<i style="--x:${(Math.cos(w) * r).toFixed(1)}cqw;--y:${(Math.sin(w) * r * .5).toFixed(1)}cqw;--w:${zuf(2, 5.5).toFixed(1)}px;--d:${zuf(1.6, 3.4).toFixed(2)}s;--v:${zuf(.75, 3.6).toFixed(2)}s"></i>`; }).join('');
+  // ---------- Szene: das Titel-Logo wird in der Mitte scharf, dann kommen Teamlogos und Name dazu
   const szene = x => { if (x.html) return x.html(); const bild = `img/teams3d/${datei(x.t)}.webp`, glanz = b => `<span class="sgx" style="--m:url(${esc(b)})"></span>`, seite = s => `<span class="sgv ${s}"><span style="scale:${wucht(x.t)}"><img src="${bild}" alt="">${glanz(bild)}</span></span>`;
     return `<span class="sgc" aria-hidden="true"></span><span class="sgl" aria-hidden="true"></span><span class="sga" aria-hidden="true"></span>${window.MOTIVE?.(x.t, x.art, jetzt) || ''}
     <span aria-hidden="true">${seite('li')}${seite('re')}</span>
-    <span class="sgw" aria-hidden="true"></span><span class="sgw zwei" aria-hidden="true"></span><span class="sgo"><span><img src="${esc(x.bild)}" alt="">${glanz(x.bild)}</span></span><span class="sgk" aria-hidden="true">${funken(x.art === 'bowl' ? 60 : 34)}</span>
+    <span class="sgo"><span><img src="${esc(x.bild)}" alt="">${glanz(x.bild)}</span></span>
     <span class="sgt"><small>${esc(x.titel)}</small><b aria-label="${esc(x.t)}">${[...x.t].map((c, i) => `<i aria-hidden="true" style="--i:${i}">${esc(c)}</i>`).join('')}</b></span>`; };
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel

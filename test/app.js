@@ -519,13 +519,12 @@ S.draft = s => {
   s = +s; const js = X.vorschau ? [X.vorschau, ...draftJahre] : draftJahre; if (!js.includes(s)) s = draftJahre[0];
   return `<section class="band b"><h1>Draft</h1><p>Alle Picks der Liga seit ${draftJahre[draftJahre.length - 1]}, Runde für Runde.</p><nav class="wahl" aria-label="Jahr" style="margin-top:18px">${js.map(x => `<a href="${url('draft', x)}" ${x === s ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav></section><section class="band dband">${s === X.vorschau ? X.draftVorschau(s) : draft(s)}</section>`;
 };
-// Banner ueber den Tabellen: der Champion der Saison mit Konfetti in Teamfarben. Steht der Sieger noch nicht fest, zeigt es das Finale
+// Banner ueber den Tabellen: der Champion der Saison. Steht der Sieger noch nicht fest, zeigt es das Finale
 function champion(s) {
   const b = TITEL[s]?.bb, g = [...G, ...O].find(x => x.s === s && BL.finale(x)); if (!b && (!g || s > jetzt)) return '';
-  const o = g && (g.a === b ? g.b : g.a), z = gz({s, w: 17}), ziel = g ? url('match', s, g.w, b || g.a) : url('saison', s, 'playoffs'), F = ['#ffd977', '#fff', 'var(--tb)', 'var(--tf)'];
+  const o = g && (g.a === b ? g.b : g.a), z = gz({s, w: 17}), ziel = g ? url('match', s, g.w, b || g.a) : url('saison', s, 'playoffs');
   if (!b) return `<a class="chp offen" href="${ziel}" style="${farbe(g.a, z)};--tz:${esc(bg(g.b, z))}"><span class="chl">${logo(g.a, 300, z)}</span><span class="chl r">${logo(g.b, 300, z)}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Finale ${s}</small><b><span>${esc(nameIn(g.a, z))}</span><span>${esc(nameIn(g.b, z))}</span></b></span></a>`;
-  const konf = Array.from({length: 22}, (_, i) => `<i style="left:${(i * 37 + 5) % 98}%;--v:${(i * 53 % 34) / 10}s;--d:${3 + i * 29 % 20 / 10}s;--w:${(i % 2 ? 1 : -1) * (14 + i * 17 % 30)}px;background:${F[i % 4]}"></i>`).join('');
-  return `<a class="chp" href="${ziel}" style="${farbe(b, z)}" aria-label="${esc(nameIn(b, z))}, Champion ${s}"><span class="chl r">${logo(b, 300, z)}</span><span class="chk" aria-hidden="true">${konf}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
+  return `<a class="chp" href="${ziel}" style="${farbe(b, z)}" aria-label="${esc(nameIn(b, z))}, Champion ${s}"><span class="chl r">${logo(b, 300, z)}</span>${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
 }
 S.saison = (s, teil = 'tabelle', arg) => {
   s = +s || jetzt; if (!saisons.includes(s)) s = jetzt;

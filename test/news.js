@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-31', 'Finale um den Brezel Bowl neu inszeniert, ruhigere Animationen in allen Bannern', '#start'],
     ['2026-12-31', 'Neue Startanimation und schnellerer Start', '#start'],
     ['2026-12-31', 'Who should I start? Alle Spieler vergleichen mit Experten, Form und Matchup', '#starten'],
     ['2026-12-31', 'Spielerprofil: Trade, Waiver und Free Agent direkt starten', '#waiver'],

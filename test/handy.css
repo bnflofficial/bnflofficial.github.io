@@ -347,16 +347,14 @@ dialog.sk::backdrop,.pkd::backdrop{opacity:var(--weg,1)}
 @media(pointer:coarse){.skb::before{content:"";position:absolute;z-index:3;top:7px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:#ffffff80;pointer-events:none}.skp,.sko{overscroll-behavior:contain}}
 /* Champion der Saison ueber den Tabellen */
 .chp{position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;min-height:112px;margin:12px 8px;padding:8px 14px;box-sizing:border-box;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(100deg,color-mix(in srgb,var(--tb) 34%,#0b1022),color-mix(in srgb,var(--tb) 72%,#0b1022));box-shadow:inset 0 0 0 1.5px #ffd97780}
-.chp::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff3d 50%,transparent 60%) no-repeat;background-size:240% 100%;background-position:130% 0;animation:chglanz 5.5s 1s ease-in-out infinite}
+.chp::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff3d 50%,transparent 60%) no-repeat;background-size:240% 100%;background-position:130% 0;animation:chglanz 9s 1.4s ease-in-out infinite}
 @keyframes chglanz{0%{background-position:130% 0}38%,100%{background-position:-40% 0}}
 .chl{position:absolute;z-index:-2;top:50%;left:-26px;width:190px;height:190px;margin-top:-88px;opacity:.5;-webkit-mask:linear-gradient(90deg,#000 45%,transparent);mask:linear-gradient(90deg,#000 45%,transparent)}.chl.r{left:auto;right:-26px;-webkit-mask-image:linear-gradient(270deg,#000 45%,transparent);mask-image:linear-gradient(270deg,#000 45%,transparent)}.chl .logo{width:100%;height:100%;object-fit:contain}
-.chp:not(.offen) .chl{opacity:.8;animation:chlogo .9s cubic-bezier(.2,.9,.3,1) backwards}@keyframes chlogo{from{opacity:0;transform:translateX(70px) scale(1.25)}}
-.chb{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 3px 8px #000a);animation:chein .8s cubic-bezier(.2,1.4,.4,1) backwards,chschweb 4s .8s ease-in-out infinite}
-@keyframes chein{from{opacity:0;transform:scale(.3) rotate(-20deg)}}@keyframes chschweb{50%{transform:translateY(-4px) scale(1.03)}}
-.cht0{display:grid;gap:3px;min-width:0;text-shadow:0 1px 5px #000c;animation:chtext .6s .25s ease-out backwards}@keyframes chtext{from{opacity:0;transform:translateX(-18px)}}
+.chp:not(.offen) .chl{opacity:.8;animation:chlogo .9s cubic-bezier(.2,.9,.3,1) backwards}@keyframes chlogo{from{opacity:0;transform:translateX(18px) scale(1.06);filter:blur(10px)}}
+.chb{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 3px 8px #000a);animation:chein .8s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes chein{from{opacity:0;transform:scale(1.2);filter:blur(12px)}}
+.cht0{display:grid;gap:3px;min-width:0;text-shadow:0 1px 5px #000c;animation:chtext .6s .25s ease-out backwards}@keyframes chtext{from{opacity:0;transform:translateY(12px);filter:blur(8px)}}
 .cht0 small{font-size:14px;line-height:1.1;color:#ffd977}.cht0 b{font-size:clamp(25px,7.4vw,44px);line-height:1}.cht0 em{font-style:normal;font-size:13.5px;line-height:1.25}.cht0 em span{display:block;font-size:12.5px;color:#e3e9f8}
-.chk{position:absolute;z-index:-1;inset:0;overflow:hidden}.chk i{position:absolute;top:-14px;width:6px;height:11px;border-radius:1.5px;opacity:0;animation:chfall var(--d) var(--v) linear 4}
-@keyframes chfall{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translate(var(--w),190px) rotate(560deg) rotateX(420deg)}}
 .chp.offen{grid-template-columns:1fr;justify-items:center;gap:0;min-height:124px;text-align:center;background:linear-gradient(90deg,color-mix(in srgb,var(--tb) 62%,#0b1022),#0b1022 50%,color-mix(in srgb,var(--tz) 62%,#0b1022))}.offen .chb{width:72px;height:72px}.offen .cht0{width:100%}.offen .cht0 b{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:clamp(19px,5.4vw,32px)}
 @media(min-width:760px){.chp{margin:12px max(8px,calc(50% - 620px));min-height:150px;padding:10px 26px;gap:26px}.chb{width:128px;height:128px}.chl{width:290px;height:290px;margin-top:-135px}.cht0 small{font-size:18px}.cht0 em{font-size:17px}.cht0 em span{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.chp *,.chp::after{animation:none!important}}
@@ -407,8 +405,8 @@ dialog.sk::backdrop,.pkd::backdrop{opacity:var(--weg,1)}
 .pdk{left:16px;top:14px;display:flex;align-items:center;gap:10px}.pdk img{height:58px;width:auto;filter:drop-shadow(0 0 12px #9b4dffb3)}.pdk small{font-size:15px;color:#e0ccff;text-shadow:0 1px 4px #000}
 .pdn{left:16px;top:84px;right:16px;display:grid;gap:2px;justify-items:start;text-shadow:0 2px 10px #000c}.pdn i{font-style:normal;font-size:20px;line-height:1}.pdn>b{font-size:clamp(34px,10.5cqw,76px);line-height:.98}.pdn small{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
 .pdp{left:16px;right:16px;bottom:14px;display:grid;justify-items:start;gap:4px;text-shadow:0 2px 10px #000,0 0 3px #000}.pdp b{font-size:clamp(50px,14cqw,96px);line-height:.92;color:#ffd977}.pdp small{font-size:14px}
-.sgi.an .pdw>.bf.bko{animation:pdrein .9s cubic-bezier(.2,.9,.3,1) backwards}.sgi.an .pdk img{animation:pdlogo .7s .25s cubic-bezier(.2,1.5,.4,1) backwards}.sgi.an .pdn{animation:pdtext .6s .3s ease-out backwards}.sgi.an .pdp{animation:pdtext .6s .5s ease-out backwards}
-@keyframes pdrein{from{transform:translateX(26%);opacity:0}}@keyframes pdlogo{from{transform:scale(2.4);opacity:0}}@keyframes pdtext{from{transform:translateX(-28px);opacity:0}}
+.sgi.an .pdw>.bf.bko{animation:pdrein .9s cubic-bezier(.2,.9,.3,1) backwards}.sgi.an .pdk img{animation:pdlogo .7s .25s cubic-bezier(.16,1,.3,1) backwards}.sgi.an .pdn{animation:pdtext .6s .3s ease-out backwards}.sgi.an .pdp{animation:pdtext .6s .5s ease-out backwards}
+@keyframes pdrein{from{transform:translateX(5%) scale(1.04);opacity:0;filter:blur(12px)}}@keyframes pdlogo{from{transform:scale(1.2);opacity:0;filter:blur(10px)}}@keyframes pdtext{from{transform:translateY(14px);opacity:0;filter:blur(8px)}}
 @media(min-width:760px){.pdk{left:34px;top:26px}.pdk img{height:84px}.pdk small{font-size:20px}.pdn{left:34px;top:128px}.pdn i{font-size:26px}.pdn small{font-size:18px}.pdp{left:34px;bottom:26px}.pdp small{font-size:18px}.pdw>.bf{right:2cqw;width:min(62cqw,128cqh,640px)}.pdl{right:-6cqw;width:min(66cqw,170cqh)}.pdn>b{font-size:clamp(40px,6.4cqw,76px)}.pdp b{font-size:clamp(56px,8cqw,96px)}}
 @media(prefers-reduced-motion:reduce){.pdw *{animation:none!important}}
 .pdw.pdw.pdw.pdw>span>b::after{display:none!important}
@@ -418,7 +416,7 @@ html{overscroll-behavior-y:contain}
 #zieh{--p:0;position:fixed;z-index:4;left:50%;width:46px;height:46px;translate:-50% 0;opacity:0;pointer-events:none;border-radius:50%;display:grid;place-items:center;background:var(--d2,#141c3e);box-shadow:0 6px 18px #000a}
 #zieh::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd977 calc(var(--p)*1turn),#ffffff2e 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
 #zieh img{height:28px;width:auto;transform:scale(calc(.6 + var(--p)*.4)) rotate(calc((var(--p) - 1)*90deg))}
-#zieh.voll:not(.los) img{animation:ziehda .28s ease-out}@keyframes ziehda{50%{transform:scale(1.28)}}
+#zieh.voll:not(.los) img{animation:ziehda .28s ease-out}@keyframes ziehda{50%{transform:scale(1.1)}}
 #zieh.los::before{background:conic-gradient(#ffd977 .28turn,#ffffff2e 0);animation:dreht .8s linear infinite}
 @media(prefers-reduced-motion:reduce){#zieh img{transform:none;animation:none!important}#zieh.los::before{animation-duration:2s}}
 @media print{#zieh{display:none}}
@@ -471,11 +469,11 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 :is(.nwt,.st-ls) .logo.logo.logo.logo,:is(.mwt,.nwt,.nfk,.tb,.bz,.ms,.mh,.rek .t,.men,.st-ls)>.logo.logo.logo.logo,tr[style]>td>.t>.logo.logo.logo.logo,.mks .logo.logo.logo.logo,.tau button>.logo.logo.logo,.nfgr.nfgr.nfgr>img,.nfh.nfh.nfh>.nfo,.nln.nln.nln .nfo{margin-top:calc(var(--gz)/-2)!important}
 
 /* Hauptbanner: quadratischer Platz je Logo, damit runde und flache Logos gleich gross wirken */
-.sgs .bd.bd .trl{top:41%;width:30cqw;height:30cqw;margin:-15cqw}
+
 .sgs.sgs .sgv,.sgd .sgs.sgs.bowl .sgv{width:26cqw;height:26cqw;margin:-13cqw 0 0 -13cqw}
 @media(max-width:640px){
-.sgs .bd.bd .trl{width:48cqw;height:48cqw;margin:-24cqw;opacity:1}.bd.bd .trs.s0{--lx:30%}.bd.bd .trs.s1{--lx:70%}.bd.bd .trs.s0 .trl{top:20%}.bd.bd .trs.s1 .trl{top:65%}
-.sgs .bd.bd~.bdl,.sgs .bd .bdl.bdl{top:41.5%;width:38cqw;height:31cqw;margin:-15.5cqw -19cqw}.sgs .bd.bd .anu{bottom:16px}.sgs .bdn.bdn.c1{bottom:112px}
+
+
 .sgs.sgs .sgv.li,.sgd .sgs.sgs.bowl .sgv.li{width:150px;height:150px;margin:-75px 0 0 -75px}
 }
 /* LED: Logos und Texte laufen am Rand weich aus */
@@ -534,3 +532,32 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 @media(max-width:759px){.wsl.wsl>li{grid-template-columns:32px 46px minmax(0,1fr) 36px 50px 52px}.wsl .plw small{font-size:9px;letter-spacing:-.02em}}
 @media(max-width:359px){.wsl.wsl>li{grid-template-columns:29px 40px minmax(0,1fr) 24px 44px 48px}.wsl .plw small{font-size:8.5px}}
 @media(max-width:759px){.wsl.wsl>li>.plt .logo.logo{width:44px;height:44px;margin-left:-20px;top:3px}.wsl .wn em{min-width:13px;margin-right:3px}.wsl.wsl .wn>b{font-size:12px}}
+
+/* Finale um den Brezel Bowl: dunkle Buehne, Teamfarben als Licht, davor das Bowl-Logo auf einer Lichtkante */
+.sgs .fz{--ty:37%;--ry:68%;position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#04050b}
+.fzt{position:absolute;inset:0;--x:21%}.fzt.s1{--x:79%}
+.fzt>i{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(48cqw 40cqw at var(--x) var(--ty),color-mix(in srgb,var(--tb),#fff 14%),color-mix(in srgb,var(--tb),#04050b 45%) 46%,#0000 100%)}
+.sgs .fzt .fzg{position:absolute;left:var(--x);top:var(--ty);width:84cqw;height:84cqw;margin:-42cqw;object-fit:contain;opacity:.17;-webkit-mask:linear-gradient(90deg,#000 48%,#0000 62%);mask:linear-gradient(90deg,#000 48%,#0000 62%)}.sgs .fzt.s1 .fzg{-webkit-mask-image:linear-gradient(270deg,#000 48%,#0000 62%);mask-image:linear-gradient(270deg,#000 48%,#0000 62%)}
+.fzt>span{position:absolute;left:var(--x);top:var(--ty);width:21cqw;height:21cqw;margin:-10.5cqw;filter:drop-shadow(0 1.6cqw 2.4cqw #000c)}.sgs .fzt>span img{width:100%;height:100%;object-fit:contain}
+.fz::after{content:"";position:absolute;z-index:1;inset:var(--ry) 0 0;background:linear-gradient(#04050b66,#04050bf2 46%)}
+.fzl{position:absolute;z-index:2;left:0;right:0;top:var(--ry);height:1.5px;background:linear-gradient(90deg,#0000,#fffb 22%,#fff 50%,#fffb 78%,#0000)}.fzl::after{content:"";position:absolute;left:14%;right:14%;top:-3.4cqw;height:6.8cqw;background:radial-gradient(closest-side,#e6edffb8,#8fb0ff40 45%,#0000)}
+.sgs .fzb{position:absolute;z-index:3;left:50%;top:48%;width:32cqw;height:25cqw;margin:-12.5cqw 0 0 -16cqw}.sgs .fzb>img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1.6cqw 2cqw #000d)}
+.fzs{position:absolute;inset:-9cqw;background:radial-gradient(closest-side,#04050be6 30%,#04050b8c 62%,#0000)}
+.fzn{position:absolute;z-index:4;bottom:16px;width:36cqw;text-align:center;left:3%}.fzn.s1{left:auto;right:3%}.fzn small{display:block;font-size:clamp(13px,1.5cqw,18px);font-weight:500;color:#ffffffb8}.fzn b{display:block;margin-top:3px;font-size:clamp(24px,3.7cqw,48px);line-height:1;color:#fff}
+.sgs .fz .anu{position:absolute;z-index:5;left:50%;bottom:20px;transform:translateX(-50%)}
+@media(max-width:640px){.sgs .fz{--ty:29%;--ry:67%}.fzt{--x:26%}.fzt.s1{--x:74%}
+.fzt>i{background:radial-gradient(66cqw 62cqw at var(--x) var(--ty),color-mix(in srgb,var(--tb),#fff 16%),color-mix(in srgb,var(--tb),#04050b 42%) 48%,#0000 100%)}
+.sgs .fzt .fzg{width:150cqw;height:150cqw;margin:-75cqw}.fzt>span{width:50cqw;height:50cqw;margin:-25cqw}
+.sgs .fzb{top:58%;width:58cqw;height:46cqw;margin:-23cqw 0 0 -29cqw}.fzl::after{left:0;right:0;top:-9cqw;height:18cqw}.fzn{width:47cqw;left:2%;bottom:20px}.fzn.s1{right:2%}.fzn b{font-size:clamp(20px,6.9cqw,30px)}
+.fz:has(.anu){--ty:26%;--ry:60%}.fz:has(.anu) .fzb{top:51%}.fz:has(.anu) .fzn{bottom:76px}.sgs .fz .anu{bottom:14px}}
+/* Ablauf: Lichtkante, Teamlicht, Logos werden scharf, Bowl-Logo, Namen. Danach zieht nur noch das grosse Logo im Hintergrund ganz langsam */
+:is(.an,.sgd) .fzl{animation:fzkante 1.4s .1s cubic-bezier(.16,1,.3,1) backwards}@keyframes fzkante{from{opacity:0;transform:scaleX(0)}}
+:is(.an,.sgd) .fzt>i{animation:fzlicht 2.4s .35s cubic-bezier(.2,.6,.2,1) backwards}@keyframes fzlicht{from{opacity:0}}
+:is(.an,.sgd) .fzt>span{animation:fzscharf 1.9s .5s cubic-bezier(.16,1,.3,1) backwards}@keyframes fzscharf{from{opacity:0;transform:scale(1.24);filter:blur(18px) brightness(.25)}}
+:is(.an,.sgd) .fzg{animation:fzlicht 2.6s .8s ease-out backwards,fzzug 26s ease-in-out infinite alternate}@keyframes fzzug{from{transform:scale(1.1)}to{transform:scale(1) translateY(-2%)}}
+:is(.an,.sgd) .fzb{animation:fzscharf 1.8s 1.15s cubic-bezier(.16,1,.3,1) backwards}
+:is(.an,.sgd) .fzn{animation:sgauf 1.2s 1.75s cubic-bezier(.16,1,.3,1) backwards}:is(.an,.sgd) .fz .anu{animation:moan 1s 2.2s backwards}
+@media(prefers-reduced-motion:reduce){.fz *{animation:none!important}}
+/* PC: Karten sind flach, deshalb Titel-Logo und Player of the Week kleiner, damit nichts uebereinander liegt */
+@media(min-width:760px){.pdk.pdk{top:18px}.pdk.pdk img{height:60px}.pdn.pdn{top:92px}.pdn.pdn>b{font-size:clamp(36px,5cqw,62px)}.pdp.pdp{bottom:18px}.pdp.pdp b{font-size:clamp(50px,6cqw,74px)}}
+@media(min-width:641px){.sg .sgs.sgs{--m:33%}.sg .sgs.sgs .sgo{width:26cqw;height:18.5cqw;margin:-9.25cqw 0 0 -13cqw}.sg .sgs.sgs .sgv{width:20cqw;height:20cqw;margin:-10cqw 0 0 -10cqw;top:42%}}
