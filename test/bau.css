@@ -6,3 +6,6 @@ html.bau .test{display:inline-block!important;background:#5a1c29;border-color:#f
 html.bau :is(select,input:not([type=checkbox],[type=radio],[type=range]),textarea){background-color:#3a1922}
 #netz{display:inline-block;margin-left:4px;padding:0 9px;border-radius:99px;background:#ffffff1f;color:#ffd977;white-space:nowrap}#netz.an{color:#8df0b8}
 
+
+/* Seite Mitteilungen */
+.mta{display:grid;gap:6px;max-width:640px}.mta>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 14px;border-radius:12px;background:#ffffff0d}.mta b{display:block;font-size:17px;line-height:1.2}.mta small{color:#ccd0d8;font-size:13px}.mta .esw{flex:none}.mtl{margin:8px 0 0;padding-left:1.4em;display:grid;gap:8px;max-width:640px}

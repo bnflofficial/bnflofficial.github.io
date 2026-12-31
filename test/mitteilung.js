@@ -1,0 +1,83 @@
+'use strict';
+// Mitteilungen aufs Geraet, auch wenn die App zu ist. Hier: Anmeldung des Geraets, Seite #mitteilungen und die Lage der Liga fuer den Versand.
+// Verschickt wird auf dem Server (.github/mitteilungen). Die Adresse des Geraets liegt nur verschluesselt in der Datenbank, oeffnen kann sie allein der Server.
+// push.json enthaelt die oeffentlichen Schluessel: v = Absender der Mitteilungen, k = Verschluesselung. Fehlt die Datei, bleibt alles unsichtbar.
+window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, zeige}) => {
+  const KEY = 'bnfl-push', ARTEN = [['ende', 'Endstand', 'Sobald dein Match vorbei ist'], ['aus', 'Starter fällt aus', 'Wenn ein Starter vor dem Kickoff OUT ist'], ['trade', 'Trade-Angebot', 'Wenn dir jemand einen Trade anbietet'], ['waiver', 'Waiver-Ergebnis', 'Wenn über deinen Antrag entschieden ist']];
+  const lies = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, merke = x => { try { x ? localStorage.setItem(KEY, JSON.stringify(x)) : localStorage.removeItem(KEY); } catch {} };
+  const team = () => window.Cloud?.wer?.team || '', hier = () => location.hash === '#mitteilungen', b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), roh = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const kann = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, apfel = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, alsApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let K = null, N = null, beschaeftigt = false, wahl = lies()?.arten || ARTEN.map(a => a[0]);
+  const neu = () => { if (hier()) zeige(true); };
+
+  // Verschluesselt fuer den Server: eigener Schluessel je Vorgang, ECDH P-256, HKDF, AES-GCM
+  async function packe(o) {
+    const c = crypto.subtle, p = await c.generateKey({name: 'ECDH', namedCurve: 'P-256'}, false, ['deriveBits']), k = await c.importKey('raw', roh(K.k), {name: 'ECDH', namedCurve: 'P-256'}, false, []), g = await c.deriveBits({name: 'ECDH', public: k}, p.privateKey, 256);
+    const a = await c.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('bnfl-push')}, await c.importKey('raw', g, 'HKDF', false, ['deriveKey']), {name: 'AES-GCM', length: 256}, false, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
+    return JSON.stringify({e: b64(await c.exportKey('raw', p.publicKey)), i: b64(iv), d: b64(await c.encrypt({name: 'AES-GCM', iv}, a, new TextEncoder().encode(JSON.stringify(o))))});
+  }
+  const bereit = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, n) => setTimeout(() => n(Error('Die App ist noch nicht bereit. Lade sie einmal neu.')), 9000))]);
+  async function speichere(abo, arten, t, g) {
+    const nr = window.NETZ ? (await NETZ.hole(`coach/${t}`))?.nr ?? '1' : '1', x = await packe({abo: abo.toJSON(), arten, nr: String(nr)}); if (window.NETZ) await NETZ.setze(`push/${t}/${g}`, x); merke({t, g, arten, v: K.v, e: abo.endpoint, z: Date.now()});
+  }
+  async function an() {
+    if (await Notification.requestPermission() !== 'granted') throw Error('Dein Gerät erlaubt keine Mitteilungen. Schalte sie in den Einstellungen des Geräts für diese App ein.');
+    const t = team(), r = await bereit(); let abo = await r.pushManager.getSubscription(); if (abo && b64(abo.options.applicationServerKey || new ArrayBuffer(0)) !== K.v) { await abo.unsubscribe(); abo = null; }
+    abo ??= await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: roh(K.v)});
+    await speichere(abo, wahl, t, lies()?.g || Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(16).padStart(2, '0')).join(''));
+  }
+  async function aus(auchDatenbank) {
+    const x = lies(); merke(null); if (!kann || !x) return; const r = await navigator.serviceWorker.getRegistration(), abo = await r?.pushManager.getSubscription(); await abo?.unsubscribe().catch(() => {});  // ab hier kommt nichts mehr an, auch wenn der Eintrag noch steht
+    if (auchDatenbank && window.NETZ) await NETZ.setze(`push/${x.t}/${x.g}`, null).catch(() => {});
+  }
+  // Beim Oeffnen: Hat das Geraet eine neue Adresse bekommen oder der Server neue Schluessel, wird still neu angemeldet. Nach dem Abmelden bekommt dieses Geraet nichts mehr
+  let geprueft = '';
+  async function abgleich() {
+    const x = lies(); if (!K || !kann || !x || !window.Cloud?.bereit) return; const t = team(); if (geprueft === t) return;
+    if (!t) { if (Cloud.wer === null && abgleich.war) { geprueft = t; await aus(false); neu(); } return; } geprueft = t; if (x.t !== t) { await aus(false); return neu(); }
+    if (Notification.permission !== 'granted') { await aus(true); return neu(); }
+    try { const r = await bereit(), abo = await r.pushManager.getSubscription(); if (!abo || abo.endpoint !== x.e || x.v !== K.v || Date.now() - x.z > 7 * 864e5) await an(); } catch { geprueft = ''; }
+  }
+  setInterval(() => { if (document.hidden) return; if (team()) abgleich.war = true; abgleich().catch(() => {}); }, 4000);
+
+  S.mitteilungen = () => {
+    const t = team(), x = lies(), ein = !!x && x.t === t, m = N ? `<p class="esm${N.s ? ' schlecht' : ''}" role="status">${esc(N.t)}</p>` : ''; N = null;
+    const kopf = text => `<section class="band b"${t ? ` style="${farbe(t)}"` : ''}><h1>Mitteilungen</h1><p>${text}</p>${m}</section>`;
+    if (!K) return kopf('Die Mitteilungen werden gerade eingerichtet.');
+    if (!t) return `${kopf('Melde dich mit deinem Team an, dann bekommst du Mitteilungen auf dieses Gerät.')}<section class="band"><p class="wahl"><a class="knopf voll" href="#anmelden">Anmelden</a></p></section>`;
+    if (apfel && !alsApp) return `${kopf('Auf dem iPhone und iPad gibt es Mitteilungen nur für Apps auf dem Home-Bildschirm.')}<section class="band"><h2>So geht es</h2><ol class="mtl"><li>Öffne diese Seite in Safari und tippe auf Teilen.</li><li>Wähle „Zum Home-Bildschirm“.</li><li>Öffne die App vom Home-Bildschirm, melde dich an und schalte hier die Mitteilungen ein.</li></ol></section>`;
+    if (!kann) return kopf('Dieser Browser kann keine Mitteilungen empfangen.');
+    return `${kopf(ein ? 'Dieses Gerät bekommt Mitteilungen, auch wenn die App geschlossen ist.' : 'Bekomme das Wichtigste zu deinem Team, auch wenn die App geschlossen ist.')}
+      <section class="band"><div class="mta">${ARTEN.map(([k, n, u]) => `<div><span><b>${n}</b><small>${u}</small></span><button type="button" class="esw" role="switch" aria-checked="${wahl.includes(k)}" aria-label="${n}" data-mt="${k}" ${beschaeftigt ? 'disabled' : ''}><i></i></button></div>`).join('')}</div>
+      <p class="wahl">${ein ? `<button type="button" class="knopf" data-mt="probe">Probe anzeigen</button><button type="button" class="knopf" data-mt="weg" ${beschaeftigt ? 'disabled' : ''}>Ausschalten</button>` : `<button type="button" class="knopf voll" data-mt="ein" ${beschaeftigt ? 'disabled' : ''}>${beschaeftigt ? 'Wird eingeschaltet …' : 'Mitteilungen einschalten'}</button>`}</p>
+      <p class="leise">Geprüft wird etwa alle 10 Minuten, eine Mitteilung kann also etwas später kommen. Die Wahl gilt nur für dieses Gerät.${window.NETZ ? '' : ' Am eigenen Rechner gibt es keinen Versand, nur die Probe.'}</p></section>`;
+  };
+  document.addEventListener('click', async e => {
+    const b = e.target.closest?.('[data-mt]'); if (!b || beschaeftigt) return; const k = b.dataset.mt, x = lies();
+    try {
+      if (k === 'probe') return await (await bereit()).showNotification('PROBE', {body: 'SO SEHEN DEINE MITTEILUNGEN AUS.', icon: 'img/app/app-192.png', tag: 'probe', data: {url: '#mitteilungen'}});
+      if (ARTEN.some(a => a[0] === k)) { const vor = wahl; wahl = wahl.includes(k) ? wahl.filter(y => y !== k) : [...wahl, k]; if (!x) return neu(); beschaeftigt = true; neu(); try { const abo = await (await bereit()).pushManager.getSubscription(); if (!abo) throw Error('Schalte die Mitteilungen bitte noch einmal ein.'); await speichere(abo, wahl, x.t, x.g); } catch (f) { wahl = vor; throw f; } }
+      else { beschaeftigt = true; neu(); if (k === 'ein') { await an(); N = {t: 'Mitteilungen sind eingeschaltet.'}; } else { await aus(true); N = {t: 'Mitteilungen sind ausgeschaltet.'}; } }
+    } catch (f) { N = {t: f.message || 'Das hat nicht geklappt.', s: true}; } finally { if (beschaeftigt || N) { beschaeftigt = false; neu(); } }
+  });
+
+  // ---------- Lage der Liga fuer den Versand, mit denselben Zahlen wie auf der Seite. Der Server oeffnet dafuer die Seite mit ?lage=1
+  const RAUS = {Out: 'OUT', IR: 'IR', PUP: 'PUP', DNR: 'OUT', COV: 'OUT', NA: 'OUT', Sus: 'GESPERRT'}, name = id => window.MARKT?.istPick?.(id) ? MARKT.pname(id) : sp(id)[0];
+  function lage() {
+    const M = window.MARKT, D = M?.d, w = NF.stand?.w; if (!D || !w || !NF.geladen(w)) return null;
+    const ende = G.filter(g => g.s === jetzt && g.w >= w - 1 && g.pa > 0 && g.pb > 0).map(g => ({w: g.w, a: g.a, b: g.b, pa: g.pa, pb: g.pb})), aus = [];
+    if (O.some(g => g.s === jetzt)) {
+      if (!LIVE.w || !LIVE.st || !NF.geladen(LIVE.w)) return null; const p = ST.prog(LIVE.w); if (!p.ok) return null;
+      for (const g of O.filter(g => g.s === jetzt && g.w === LIVE.w)) {
+        const st = t => (LIVE.st[t] || []).map(id => ({id, t, g: NF.inWoche(LIVE.w, NF.team(id))})), alle = [...st(g.a), ...st(g.b)];
+        for (const x of alle) if (x.g?.st === 'pre' && RAUS[p.v[x.id]]) aus.push({w: LIVE.w, t: x.t, id: x.id, n: name(x.id), s: RAUS[p.v[x.id]]});
+        if (alle.length && st(g.a).length && st(g.b).length && NF.liste(LIVE.w).some(x => x.st === 'post') && alle.every(x => !x.g || x.g.st === 'post') && LIVE.p[g.a] > 0 && LIVE.p[g.b] > 0) ende.push({w: LIVE.w, a: g.a, b: g.b, pa: LIVE.p[g.a], pb: LIVE.p[g.b]});
+      }
+    }
+    return {z: Date.now(), jahr: jetzt, w, ende, aus, trade: M.trades().filter(x => x.st === 'offen').map(x => ({id: `${D.start}-${x.id}`, z: x.z, von: M.zeig(x.a), an: M.fehlen(x)})), waiver: D.tx.filter(x => x.art === 'waiver' && Date.now() - x.z < 2 * 864e5).map(x => ({z: x.z, t: M.zeig(x.n), rein: name(x.rein), raus: x.raus ? name(x.raus) : '', grund: x.grund || ''}))};
+  }
+  if (new URLSearchParams(location.search).has('lage')) { const i = setInterval(() => { let l = null; try { l = lage(); } catch {} if (!l) return; clearInterval(i); const e = document.createElement('script'); e.type = 'application/json'; e.id = 'lage'; e.textContent = JSON.stringify(l).replace(/</g, '\\u003c'); document.body.append(e); }, 1000); }
+
+  fetch('push.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j?.v && j.k) { K = j; neu(); } }).catch(() => {});
+  return {get da() { return !!K && !!team(); }, lage, packe, _setze: x => { K = x; }};
+};

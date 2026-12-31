@@ -803,7 +803,7 @@ const MENUE = (() => {
   const werfeld = () => {
     const w = Cloud.wer, t = w.team, hier = location.hash, li = (h, n) => `<a href="${h}" ${h === hier ? 'aria-current="page"' : ''}>${n}</a>`;
     return `<div class="mwer"${t ? ` style="${farbe(t)}"` : ''}>${t ? logo(t, 90) : ''}<div><b>${esc(t || 'Commissioner')}</b><small>${!t ? 'Verwaltet die Liga' : FAN.nur ? 'Coach' : t === FAN.HAUPT ? 'Haupt-Commissioner' : FAN.commish() ? 'Coach und Commissioner' : 'Coach'}</small></div></div>
-      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#chat', `${CHATBILD}Chat`)}${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${FAN.nur ? li('#trade', 'Trade') : li(url('trade', 'angebote'), 'Angebote')}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${FAN.nur ? li('#news', 'News') : li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${li('#chat', `${CHATBILD}Chat`)}${FAN.nur ? li('#verwaltung', 'Verwaltung') : li('#einstellungen', 'Einstellungen')}</div>`}
+      ${t ? `<p class="mlt">Mein Team</p><div class="mli">${li('#chat', `${CHATBILD}Chat`)}${li('#aufstellung', 'Aufstellung')}${li('#match', 'Mein Match')}${FAN.nur ? li('#trade', 'Trade') : li(url('trade', 'angebote'), 'Angebote')}${li('#coach', 'Keeper und RKS')}${li(url('team', t), 'Teamseite')}${window.MITT?.da ? li('#mitteilungen', 'Mitteilungen') : ''}${FAN.nur ? li('#news', 'News') : li('#einstellungen', 'Einstellungen')}</div>` : `<div class="mli eins">${li('#chat', `${CHATBILD}Chat`)}${FAN.nur ? li('#verwaltung', 'Verwaltung') : li('#einstellungen', 'Einstellungen')}</div>`}
       <button type="button" class="mab" data-ab="1">Abmelden</button>`; };
   const inhalt = k => {
     if (k === 'woche') return wochenfeld(); if (k === 'wer') return werfeld();
@@ -849,7 +849,7 @@ function zeige(behalten) {
   const licht = (k === 'team' || k === 'kader') && T[p[1]] ? [p[1], p[1]] : k === 'duell' ? [document.getElementById('da').value, document.getElementById('db').value] : [];
   ['--p1', '--p2'].forEach((v, i) => licht[i] ? document.body.style.setProperty(v, T[licht[i]].bg) : document.body.style.removeProperty(v));
   document.querySelectorAll('body > header nav a, .marke').forEach(a => { a.hash.slice(1) === (haupt || k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  { const an = {swoche: k === 'match' || k === 'saison', saufst: k === 'aufstellung' || k === 'starten' || k === 'news', wer: ['chat', 'einstellungen', 'verwaltung', 'coach', 'anmelden'].includes(k)};  // Seiten, die zum Teamsymbol gehoeren, markieren das Symbol statt LIGA
+  { const an = {swoche: k === 'match' || k === 'saison', saufst: k === 'aufstellung' || k === 'starten' || k === 'news', wer: ['chat', 'einstellungen', 'verwaltung', 'coach', 'anmelden', 'mitteilungen'].includes(k)};  // Seiten, die zum Teamsymbol gehoeren, markieren das Symbol statt LIGA
     for (const id in an) { const a = document.getElementById(id); an[id] ? a?.setAttribute('aria-current', 'page') : a?.removeAttribute('aria-current'); } }
   ORT = [k, ...p.slice(1)]; SAISON.knopfText();
   document.title = k === 'start' ? 'BREZEL NATIONAL FANTASY LEAGUE' : `${main.querySelector('h1')?.textContent || ''} | BREZEL NATIONAL FANTASY LEAGUE`.toUpperCase();
@@ -900,6 +900,8 @@ window.LB = window.LAUFBAND({WI, typFarbe: g => TON[typen(g)[0]]?.[0], O, G, DIV
 window.PR = window.PRESSE({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zahl, pkt, vorher, LIVE, TC, NF, zeige: b => zeige(b)});
 window.CHT = window.CHAT({S, T, esc, logo, farbe, nameIn, url, jetzt, zeige: b => zeige(b)});
 window.MP = window.MELDER({jetzt, O, G, X});
+window.MITT = window.MITTEILUNG?.({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, zeige: b => zeige(b)});  // nur v2
+navigator.serviceWorker?.addEventListener('message', e => { if (/^#[a-z0-9-]*$/i.test(e.data?.seite || '')) location.hash = e.data.seite; });  // Mitteilung angetippt
 window.NLG = window.NFLLIGA({SL, NFLF, jetzt, esc, url, logo, farbe, sp, spielerBild, PR, nflLogo: NF.nflLogo, zeige: b => zeige(b)});
 window.SU = window.SUCHE({SL, G, O, T, D, TITEL, RETRO, ANZEIGE, datei, jetzt, saisons, woche, url, esc, logo, farbe, sp, posi, bowl, X, TC, NF});
 window.SP = window.PLAYS({NF, NFLF, esc, sp, zahl, zeige: b => zeige(b), LB});
