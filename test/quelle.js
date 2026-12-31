@@ -47,6 +47,7 @@ window.QUELLE = (() => {
     if (pause[host] > Date.now()) try { return await ersatz(u, host, Error('Pause')); } catch {}  // ohne Kopie doch noch einmal fragen
     const p = echt(u, o); let uhr; try {
       const r = await Promise.race([p, new Promise((_, n) => { uhr = setTimeout(() => n(Error('Zeit')), FRIST); })]); if (!r.ok) { if (r.status < 500 && r.status !== 429 && r.status !== 403) return r; throw Error(r.status); }
+      const rz = +r.headers.get('x-reserve'); if (rz) { const c = await hol(u); if (c && c.z > rz) { if (PLAN.test(u)) veraltet('plan', c.z); return c.r; } if (PLAN.test(u)) veraltet('plan', rz); return r; }  // aus der eigenen Kopie der Website (sicher.js)
       delete pause[host]; if (PLAN.test(u)) frisch('plan'); if (WOCHE.test(u)) { aktuell = false; frisch('punkte'); }
       if (Date.now() - (gelegt[u] || 0) > (PLAN.test(u) ? 6e4 : 6e5)) { gelegt[u] = Date.now(); r.clone().text().then(t => lege(u, t), () => {}); } return r;
     } catch (e) { if (o?.signal?.aborted) throw e; pause[host] = Date.now() + PAUSE; try { return await ersatz(u, host, e); } catch { if (e.message === 'Zeit') return p; throw e; } } finally { clearTimeout(uhr); }
