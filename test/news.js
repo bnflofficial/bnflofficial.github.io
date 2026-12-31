@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-31', 'Neue Startanimation und schnellerer Start', '#start'],
     ['2026-12-31', 'Who should I start? Alle Spieler vergleichen mit Experten, Form und Matchup', '#starten'],
     ['2026-12-31', 'Spielerprofil: Trade, Waiver und Free Agent direkt starten', '#waiver'],
     ['2026-12-31', 'Neue Helme der Defenses: Titans, Jets, Texans, Broncos, Lions, Browns und Commanders', '#waiver'],

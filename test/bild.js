@@ -24,7 +24,11 @@ window.BILD = (() => {
     const r = i.parentNode.getBoundingClientRect(); if (!r.width || r.bottom < -hoch || r.top > hoch * 2) return; const s = seit.get(i);
     if (!s) seit.set(i, Date.now()); else if (offen.has(i) && !sofort) seit.set(i, Date.now()); else if (sofort || Date.now() - s > 9000) { seit.set(i, Date.now()); if (sofort) offen.delete(i); wieder(i); } }); };
   setInterval(() => pruefe(), 3000); const zurueck = () => { if (!document.hidden) setTimeout(() => pruefe(true), 400); }; document.addEventListener('visibilitychange', zurueck); addEventListener('pageshow', e => { if (e.persisted) zurueck(); });
-  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('fotos.js').catch(() => {});
+  if ('serviceWorker' in navigator && isSecureContext) {
+    navigator.serviceWorker.register('fotos.js').catch(() => {});
+    // Bausteine dieser Seite in Ruhe ablegen, sobald alles geladen ist (fotos.js)
+    addEventListener('load', () => setTimeout(() => navigator.serviceWorker.ready.then(r => r.active.postMessage({app: [...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x => x.src || x.href).concat(['fett', 'normal'].map(x => new URL(`schrift/designer-${x}.ttf`, document.baseURI).href))})).catch(() => {}), 2500));
+  }
   // Spielerfotos rund zwei Bildschirme im Voraus laden
   const vor = 'IntersectionObserver' in window ? new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { x.target.firstElementChild?.setAttribute('loading', 'eager'); vor.unobserve(x.target); } }), {rootMargin: '1800px 600px'}) : null;
   const voraus = el => vor && el.querySelectorAll('.bf>img[loading=lazy]').forEach(i => i.closest('dialog') ? i.setAttribute('loading', 'eager') : vor.observe(i.parentNode));  // im Fenster gleich alle
