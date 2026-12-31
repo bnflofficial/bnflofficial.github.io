@@ -3,6 +3,8 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2026-12-31', 'Alle Animationen ansehen: einzeln oder nacheinander', '#animationen'],
+    ['2026-12-31', 'Trades mit waagrechter Linie, alle Logos gleich hoch', '#start'],
     ['2026-12-31', 'Alle Animationen neu: Finale, Sieger, Trades, Startbild und LED-Anzeige', '#start'],
     ['2026-12-31', 'Neue Startanimation und schnellerer Start', '#start'],
     ['2026-12-31', 'Who should I start? Alle Spieler vergleichen mit Experten, Form und Matchup', '#starten'],

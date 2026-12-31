@@ -36,8 +36,8 @@ Object.assign(LANG, ANZEIGE);  // alte Adressen wie #team-STEEL funktionieren we
 const url = (...p) => '#' + p.map(kurz).join('-');
 
 const OHNE_LOGO = ['JETS', 'CARDS'];  // Teams ohne Logo in daten.js: das Logo liegt nur in img/teams2d(-klein)
-// Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (sichtbare Flaeche, flache Logos etwas groesser)
-const GROESSE = {CHEESIES: 1.15, HAWKS: 0.89, STEEL: 0.95, VIPERS: 1.20, CAPTAINS: 1.01, HERBEARS: 0.98, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.89, MINERS: 0.88, BOLTS: 0.96, CLAWS: 0.90, PPE: 1.05, LORDS: 0.94, EAGLES: 1.02, OWLS: 1.23, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96,
+// Optischer Groessenausgleich: Faktor je Logo-Datei, damit runde, flache und eckige Logos gleich gross wirken (seit Ani4 gleiche sichtbare Hoehe, breite Logos ragen seitlich etwas heraus)
+const GROESSE = {CHEESIES: 1.36, HAWKS: 0.9, STEEL: 0.92, VIPERS: 1.24, CAPTAINS: 0.92, HERBEARS: 0.94, LION: 1.05, WARRIORS: 0.98, GOTTLOB: 0.96, MINERS: 0.9, BOLTS: 0.92, CLAWS: 0.9, PPE: 0.98, LORDS: 0.9, EAGLES: 0.97, OWLS: 1.25, RAVENS: 1.00, SAUFEN: 1.04, KUCKUCKE: 1.24, LOB: 1.25, TAMPA: 1.01, BRONCOS: 1.30, TS: 1.08, GRIDDY: 1.30, BRAWLERS: 0.97, JETS: 1.16, CARDS: 0.96,
   'BOLTS-2020': 0.91, 'BOLTS-2023': 1.30, 'BOLTS-2024': 1.30, 'CAPTAINS-2023': 1.25, 'CAPTAINS-2024': 0.96, 'CHEESIES-2018': 1.05, 'CHEESIES-2023': 1.15, 'CLAWS-2024': 1.07, 'CLAWS-2025': 0.96, 'EAGLES-2022': 1.05, 'EAGLES-2023': 1.30, 'GOTTLOB-2018': 0.90, 'HAWKS-2018': 0.88, 'HAWKS-2023': 0.91, 'HERBEARS-2023': 1.02, 'LOB-2020': 1.12, 'LORDS-2023': 0.96, 'MINERS-2018': 0.88, 'MINERS-2023': 0.88, 'PPE-2022': 1.09, 'RAVENS-2019': 1.30, 'RAVENS-2023': 1.03, 'STEEL-2018': 0.98, 'STEEL-2023': 1.20, 'TAMPA-2020': 1.10, 'OWLS-2024': 1.18, 'VIPERS-2025': 1.15,
   'STEEL-W7': 1.01, 'HAWKS-W7': 1.20, 'PPE-W7': 1.18, 'LORDS-W7': 1.08, 'LION-W7': 0.98, 'GOTTLOB-W7': 1.02, 'BOLTS-W7': 1.04, 'CLAWS-W7': 1.26, 'VIPERS-W7': 1.07, 'CAPTAINS-W7': 1.25, 'MINERS-W7': 0.88, 'OWLS-W7': 1.23, 'EAGLES-W7': 1.30, 'HERBEARS-W7': 1.14, 'WARRIORS-W7': 0.99, 'CHEESIES-W7': 1.30};
 // Fruehere Logos je Team: [erste Saison, letzte Saison, damaliger Name, damalige Farbe, damalige Zweitfarbe]. Danach gilt das aktuelle Logo. Datei: TEAM-ersteSaison.png
@@ -483,6 +483,8 @@ const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, stand
 // Neues auf der Website: eigene Seite im Reiter Liga (news.js)
 const NEU = window.NEUES({esc});
 S.updates = () => NEU.html();
+// Alle Animationen zum Abspielen (animationen.js, nur in Version 2 eingebunden)
+if (window.ANI) S.animationen = window.ANI({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl: t => logoTimeline(t), roadTo, infos: () => infos(), LB: () => LB});
 const bestmarken = s => {
   const sg = G.filter(g => g.s === s); if (!sg.length) return ''; const top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
   const sieger = g => esc(nameIn(g.pa > g.pb ? g.a : g.b, s)), verl = g => esc(nameIn(g.pa > g.pb ? g.b : g.a, s));
@@ -740,7 +742,7 @@ const wind = (() => {
 // Dieselbe Liste steht im Aufklappmenue und als Reiter ueber der Seite: eine Ebene, jede Seite genau einmal. Adressen mit Bindestrich gehoeren zu trade.js
 const GRUPPEN = {
   aufstellung: [['aufstellung', 'Aufstellung'], ['starten', 'Start-Hilfe'], ['news', 'News']],
-  teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates']],
+  teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates'], ...(window.ANI ? [['animationen', 'Animationen']] : [])],
   waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-reihenfolge', 'Reihenfolge'], ['trade', 'TRADE'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || x[0] !== 'waiver-antraege').map(x => FAN.nur && x[0] === 'trade-angebote' ? [x[0], 'Bedingungen'] : x)};
 // Reiter der Saison: zuerst die laufende Week, dann die Tabellen (BNFL, Conferences, Divisionen), danach alles andere aus dem Jahr
 const jahrPunkte = s => { const tab = tabS(s), hat = k => tab.some(r => r[k]); return [...(s === jetzt ? [['week', '#match', `Week ${woche}`]] : []), ['tabelle', url('saison', s, 'tabelle'), 'BNFL'], ...(hat('c') ? [['conf', url('saison', s, 'conf'), 'Conference']] : []), ...(hat('d') ? [['div', url('saison', s, 'div'), 'Division']] : []), ...[['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length ? [['draft', 'Draft']] : [])].map(([k, n]) => [k, url('saison', s, k), n])]; };

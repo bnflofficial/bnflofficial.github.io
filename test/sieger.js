@@ -8,10 +8,12 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, 
 
   // ---------- Titel der Saison, der wichtigste zuerst
   const titel = () => {
-    const z = TITEL[jetzt]; if (!z) return []; const d = z.div || {};
+    const z = TITEL[jetzt]; return z ? reihe(z).filter(x => !AN || AN.frisch({bowl: 17, conf: 16}[x.art] || 13)) : [];
+  };
+  const reihe = z => { const d = z.div || {};
     return [['bowl', z.bb, 'Brezel Bowl Champion', bowl(jetzt), `img/bowls3d/${jetzt}.webp`], ['conf', z.afc, 'Conference Champion', 'AFC', 'img/liga3d/AFC.webp'], ['conf', z.bfc, 'Conference Champion', 'BFC', 'img/liga3d/BFC.webp'],
       ['rs', z.rs, 'Regular Season Champion', `Saison ${jetzt}`, 'img/liga3d/RS.webp'], ...['NORTH', 'SOUTH', 'WEST', 'EAST'].map(k => ['div', d[k], 'Division Champion', `Division ${k[0] + k.slice(1).toLowerCase()}`, `img/liga3d/${k}.webp`])]
-      .filter(x => x[1] && (!AN || AN.frisch({bowl: 17, conf: 16}[x[0]] || 13))).map(([art, t, name, wo, bild]) => ({art, t, name, wo, bild, titel: {bowl: `${wo} Champion`, conf: `${wo} Champion`, rs: `Regular Season Champion ${jetzt}`, div: `${wo} Champion`}[art], key: `${jetzt}|${art}|${wo}|${t}`}));
+      .filter(x => x[1]).map(([art, t, name, wo, bild]) => ({art, t, name, wo, bild, titel: {bowl: `${wo} Champion`, conf: `${wo} Champion`, rs: `Regular Season Champion ${jetzt}`, div: `${wo} Champion`}[art], key: `${jetzt}|${art}|${wo}|${t}`}));
   };
 
   // ---------- Szene: das Team in seinem Licht, dazu der Titel und der Name
@@ -27,7 +29,7 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, 
     return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${liste.map(x => `<div class="sgi">${x.road ? roadTo(vorbei) : x.info ? x.html : `<a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a>`}</div>`).join('')}</div>
       <nav class="sgn wahl" aria-label="Banner umschalten">${g.map(n => { const z = liste.filter(x => kurz(x) === n).length; return `<button type="button" data-sg="${esc(n)}">${esc(n)}${z > 1 ? `<i>${z}</i>` : ''}</button>`; }).join('')}<button type="button" class="sgz" data-sg="pause"></button></nav></section>`;
   };
-  const kasten = () => document.querySelector('.sg');
+  const kasten = () => document.querySelector('main .sg');
   const fuelle = i => { const x = liste[i], a = x && !x.info && !x.road && kasten()?.querySelectorAll('.sgi')[i]?.firstElementChild; if (a && !a.firstChild) a.innerHTML = szene(x); };
   let zuletzt = '', seit = 0;
   function zeig(i, ms) {
@@ -62,11 +64,13 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, 
   }
   // Erst zeigen, was schon da ist, dann mit frischen Trades von Sleeper ergaenzen. Frische Anlaesse stehen beim ersten Aufruf vorn
   const keys = l => l.map(x => x.key).join();
-  function frisch() { const k = document.querySelector('.sg') || main()?.querySelector(':scope > .road'), l = karten(); if (!k || keys(l) === keys(liste)) return; const an = liste[aktuell]?.key; k.outerHTML = banner(!!TITEL[jetzt]?.bb); aktuell = Math.max(0, liste.findIndex(x => x.key === an)); if (kasten()) zeig(aktuell); }
+  function frisch() { const k = kasten() || main()?.querySelector(':scope > .road'), l = karten(); if (!k || keys(l) === keys(liste)) return; const an = liste[aktuell]?.key; k.outerHTML = banner(!!TITEL[jetzt]?.bb); aktuell = Math.max(0, liste.findIndex(x => x.key === an)); if (kasten()) zeig(aktuell); }
   const main = () => document.getElementById('inhalt'), da = () => !!document.querySelector('.sg');
   const start = () => { const heim = main()?.querySelector(':scope > .sg, :scope > .road'); if (!heim) return clearTimeout(uhr); if (kasten()) zeig(aktuell);
     Promise.all([AN?.hole(), new Promise(r => setTimeout(r, 900))]).then(() => { frisch(); if (!da() || document.querySelector('dialog[open]')) return; const neu = liste.findIndex(x => !x.info && x.html); if (!fertig && !pause && neu >= 0) { fertig = true; zeig(neu); } popup(liste.filter(x => !x.info && !x.road && !gesehen.has(x.key))); }); };
   // Bleibt die Startseite offen (z. B. als App am Handy), holt sie sich beim Zurueckkommen nach einer Stunde den neuen Stand samt neuen Titeln
   const geladen = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - geladen > 36e5 && document.querySelector('.sg, .road') && !document.querySelector('dialog[open]')) location.reload(); });
-  return {titel, alle, banner, start, popup, vergiss: () => { gesehen.clear(); try { localStorage.removeItem(KEY); } catch {} }};
+  // Fuer die Abspielseite (animationen.js): alle Sieger-Banner mit einem Beispielteam und jede Szene als fertige Tafel
+  const muster = t => reihe({bb: t, afc: t, bfc: t, rs: t, div: {NORTH: t, SOUTH: t, WEST: t, EAST: t}}), tafel = x => `<div class="sgs ${x.art} b${jetzt}" style="${stil(x)}">${szene(x)}</div>`;
+  return {muster, tafel, titel, alle, banner, start, popup, vergiss: () => { gesehen.clear(); try { localStorage.removeItem(KEY); } catch {} }};
 };
