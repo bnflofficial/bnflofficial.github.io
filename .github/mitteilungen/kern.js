@@ -35,6 +35,7 @@ export function meldungen(l) {
   const r = [], dazu = (art, t, key, titel, text, url) => r.push({art, t, key, titel: gross(titel), text: gross(text), url, tag: key.slice(0, 60)});
   for (const g of l.ende) for (const [t, o, p, q] of [[g.a, g.b, g.pa, g.pb], [g.b, g.a, g.pb, g.pa]]) dazu('ende', t, `ende|${l.jahr}|${g.w}|${t}`, `Endstand Week ${g.w}`, `${t} ${z(p)}, ${o} ${z(q)}. ${p > q ? 'Sieg!' : p < q ? 'Niederlage.' : 'Unentschieden.'}`, '#match');
   for (const x of l.aus) dazu('aus', x.t, `aus|${l.jahr}|${x.w}|${x.t}|${x.id}`, `Starter fällt aus`, `${x.n} ist ${x.s}. Prüfe deine Aufstellung.`, '#aufstellung');
+  for (const x of l.td || []) dazu('td', x.t, `td|${l.jahr}|${x.id}`, `${x.fg ? 'Field Goal' : 'Touchdown'} ${x.n}`, `${x.was}. +${z(x.p)} Punkte für ${x.t}.`, '#match');
   for (const x of l.trade) for (const t of x.an) dazu('trade', t, `trade|${x.id}|${t}`, 'Neues Trade-Angebot', `${x.von} bietet dir einen Trade an.`, '#trade-angebote');
   for (const x of l.waiver) dazu('waiver', x.t, `waiver|${x.z}|${x.t}|${x.rein}`, x.grund ? 'Waiver nicht bekommen' : 'Waiver bekommen', x.grund ? `${x.rein}: ${x.grund}` : `${x.rein} ist in deinem Kader${x.raus ? `, dafür geht ${x.raus}` : ''}.`, '#waiver-verlauf');
   return r;

@@ -491,5 +491,5 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
   }
   const beob = new ResizeObserver(() => { if (!buehne) masse(); }); beob.observe(platz); beob.observe(hauptbalken); addEventListener('resize', masse); addEventListener('bnfl-live', () => { bald(); hole(); }); document.addEventListener('visibilitychange', hole);
   baue(); masse(); hole(); const runde = async () => { await hole(); setTimeout(runde, laufend().length ? 5000 : 15000); }; setTimeout(runde, 5000); addEventListener('bnfl-punkte', bald); addEventListener('bnfl-logos', bald); requestAnimationFrame(takt);
-  return {offenTeil, td: d => schlange.unshift({d, z: 0}), werte, ausZug, lies, passt, ton, led: {H, text, breit, pixel, flaeche, leer, maske: lochmaske, GOLD, WEISS, ROT, GRUEN, GRAU}, get tds() { return tds; }, get schau() { return schau?.d; }};
+  return {offenTeil, td: d => schlange.unshift({d, z: 0}), werte, ausZug, lies, passt, ton, led: {H, text, breit, pixel, flaeche, leer, maske: lochmaske, GOLD, WEISS, ROT, GRUEN, GRAU}, get tds() { return tds; }, get alle() { return Object.values(buch).flatMap(b => b.l); }, get schau() { return schau?.d; }};
 };

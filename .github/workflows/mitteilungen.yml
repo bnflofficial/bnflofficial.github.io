@@ -1,4 +1,4 @@
-# Schickt Mitteilungen an die Coaches: Endstand, Ausfaelle, Trade-Angebote, Waiver. Zeiten in UTC.
+# Schickt Mitteilungen an die Coaches: Endstand, Ausfaelle, Touchdowns, Trade-Angebote, Waiver. Zeiten in UTC.
 name: Mitteilungen
 on:
   schedule:
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   senden:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,10 +27,9 @@ jobs:
           path: stand
           key: mitteilungen-${{ github.run_id }}
           restore-keys: mitteilungen-
-      # Die Testseite rechnet selbst, dadurch stimmen die Zahlen genau mit der Website ueberein
-      - name: Lage der Liga lesen
-        run: mkdir -p stand && node .github/mitteilungen/lage.js lage.json
+      # Die Testseite rechnet selbst, dadurch stimmen die Zahlen genau mit der Website ueberein. Waehrend der NFL-Spiele laeuft ein Lauf bis zu 50 Minuten, dann uebernimmt der naechste
       - name: Neue Mitteilungen verschicken
         env:
           MITTEILUNGEN: ${{ secrets.MITTEILUNGEN }}
-        run: node .github/mitteilungen/lauf.js lage.json stand/stand.json
+          RUNDEN: ${{ github.event_name == 'push' && 2 || 1 }}
+        run: mkdir -p stand && node .github/mitteilungen/lauf.js stand/stand.json

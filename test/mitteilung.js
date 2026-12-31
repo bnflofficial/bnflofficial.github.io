@@ -3,7 +3,7 @@
 // Verschickt wird auf dem Server (.github/mitteilungen). Die Adresse des Geraets liegt nur verschluesselt in der Datenbank, oeffnen kann sie allein der Server.
 // push.json enthaelt die oeffentlichen Schluessel: v = Absender der Mitteilungen, k = Verschluesselung. Fehlt die Datei, bleibt alles unsichtbar.
 window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, zeige}) => {
-  const KEY = 'bnfl-push', ARTEN = [['ende', 'Endstand', 'Sobald dein Match vorbei ist'], ['aus', 'Starter fällt aus', 'Wenn ein Starter vor dem Kickoff OUT ist'], ['trade', 'Trade-Angebot', 'Wenn dir jemand einen Trade anbietet'], ['waiver', 'Waiver-Ergebnis', 'Wenn über deinen Antrag entschieden ist']];
+  const KEY = 'bnfl-push', ARTEN = [['td', 'Touchdown und Field Goal', 'Wenn einer deiner Starter punktet'], ['ende', 'Endstand', 'Sobald dein Match vorbei ist'], ['aus', 'Starter fällt aus', 'Wenn ein Starter vor dem Kickoff OUT ist'], ['trade', 'Trade-Angebot', 'Wenn dir jemand einen Trade anbietet'], ['waiver', 'Waiver-Ergebnis', 'Wenn über deinen Antrag entschieden ist']];
   const lies = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, merke = x => { try { x ? localStorage.setItem(KEY, JSON.stringify(x)) : localStorage.removeItem(KEY); } catch {} };
   const team = () => window.Cloud?.wer?.team || '', hier = () => location.hash === '#mitteilungen', b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), roh = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const kann = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, apfel = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, alsApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -50,7 +50,7 @@ window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, 
     return `${kopf(ein ? 'Dieses Gerät bekommt Mitteilungen, auch wenn die App geschlossen ist.' : 'Bekomme das Wichtigste zu deinem Team, auch wenn die App geschlossen ist.')}
       <section class="band"><div class="mta">${ARTEN.map(([k, n, u]) => `<div><span><b>${n}</b><small>${u}</small></span><button type="button" class="esw" role="switch" aria-checked="${wahl.includes(k)}" aria-label="${n}" data-mt="${k}" ${beschaeftigt ? 'disabled' : ''}><i></i></button></div>`).join('')}</div>
       <p class="wahl">${ein ? `<button type="button" class="knopf" data-mt="probe">Probe anzeigen</button><button type="button" class="knopf" data-mt="weg" ${beschaeftigt ? 'disabled' : ''}>Ausschalten</button>` : `<button type="button" class="knopf voll" data-mt="ein" ${beschaeftigt ? 'disabled' : ''}>${beschaeftigt ? 'Wird eingeschaltet …' : 'Mitteilungen einschalten'}</button>`}</p>
-      <p class="leise">Geprüft wird etwa alle 10 Minuten, eine Mitteilung kann also etwas später kommen. Die Wahl gilt nur für dieses Gerät.${window.NETZ ? '' : ' Am eigenen Rechner gibt es keinen Versand, nur die Probe.'}</p></section>`;
+      <p class="leise">Während der NFL-Spiele kommen Mitteilungen meist innerhalb einer Minute, sonst kann es 10 Minuten oder länger dauern. Die Wahl gilt nur für dieses Gerät.${window.NETZ ? '' : ' Am eigenen Rechner gibt es keinen Versand, nur die Probe.'}</p></section>`;
   };
   document.addEventListener('click', async e => {
     const b = e.target.closest?.('[data-mt]'); if (!b || beschaeftigt) return; const k = b.dataset.mt, x = lies();
@@ -61,22 +61,25 @@ window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, 
     } catch (f) { N = {t: f.message || 'Das hat nicht geklappt.', s: true}; } finally { if (beschaeftigt || N) { beschaeftigt = false; neu(); } }
   });
 
-  // ---------- Lage der Liga fuer den Versand, mit denselben Zahlen wie auf der Seite. Der Server oeffnet dafuer die Seite mit ?lage=1
+  // ---------- Lage der Liga fuer den Versand, mit denselben Zahlen wie auf der Seite. Der Server ruft dafuer MITT.lage() auf
   const RAUS = {Out: 'OUT', IR: 'IR', PUP: 'PUP', DNR: 'OUT', COV: 'OUT', NA: 'OUT', Sus: 'GESPERRT'}, name = id => window.MARKT?.istPick?.(id) ? MARKT.pname(id) : sp(id)[0];
+  let zuletzt = 0;  // letzter Moment mit laufendem Spiel. Der Endstand wartet danach zwei Minuten, bis alle Punkte da sind
   function lage() {
     const M = window.MARKT, D = M?.d, w = NF.stand?.w; if (!D || !w || !NF.geladen(w)) return null;
-    const ende = G.filter(g => g.s === jetzt && g.w >= w - 1 && g.pa > 0 && g.pb > 0).map(g => ({w: g.w, a: g.a, b: g.b, pa: g.pa, pb: g.pb})), aus = [];
+    const ende = G.filter(g => g.s === jetzt && g.w >= w - 1 && g.pa > 0 && g.pb > 0).map(g => ({w: g.w, a: g.a, b: g.b, pa: g.pa, pb: g.pb})), aus = [], td = []; let live = false;
     if (O.some(g => g.s === jetzt)) {
       if (!LIVE.w || !LIVE.st || !NF.geladen(LIVE.w)) return null; const p = ST.prog(LIVE.w); if (!p.ok) return null;
+      if (NF.liste(LIVE.w).some(x => x.st === 'in' || x.st === 'pre' && x.d - Date.now() < 15 * 6e4 && Date.now() - x.d < 36e5)) zuletzt = Date.now(); const ruhe = Date.now() - zuletzt; live = ruhe < 15e4;
+      for (const d of window.LB?.alle || []) if (d.wz && Date.now() - d.wz < 20 * 6e4) td.push({id: d.id, t: d.t, n: d.wer.join(' und '), was: d.was, p: d.p, fg: !!d.fg});
+
       for (const g of O.filter(g => g.s === jetzt && g.w === LIVE.w)) {
         const st = t => (LIVE.st[t] || []).map(id => ({id, t, g: NF.inWoche(LIVE.w, NF.team(id))})), alle = [...st(g.a), ...st(g.b)];
         for (const x of alle) if (x.g?.st === 'pre' && RAUS[p.v[x.id]]) aus.push({w: LIVE.w, t: x.t, id: x.id, n: name(x.id), s: RAUS[p.v[x.id]]});
-        if (alle.length && st(g.a).length && st(g.b).length && NF.liste(LIVE.w).some(x => x.st === 'post') && alle.every(x => !x.g || x.g.st === 'post') && LIVE.p[g.a] > 0 && LIVE.p[g.b] > 0) ende.push({w: LIVE.w, a: g.a, b: g.b, pa: LIVE.p[g.a], pb: LIVE.p[g.b]});
+        if (ruhe > 12e4 && alle.length && st(g.a).length && st(g.b).length && NF.liste(LIVE.w).some(x => x.st === 'post') && alle.every(x => !x.g || x.g.st === 'post') && LIVE.p[g.a] > 0 && LIVE.p[g.b] > 0) ende.push({w: LIVE.w, a: g.a, b: g.b, pa: LIVE.p[g.a], pb: LIVE.p[g.b]});
       }
     }
-    return {z: Date.now(), jahr: jetzt, w, ende, aus, trade: M.trades().filter(x => x.st === 'offen').map(x => ({id: `${D.start}-${x.id}`, z: x.z, von: M.zeig(x.a), an: M.fehlen(x)})), waiver: D.tx.filter(x => x.art === 'waiver' && Date.now() - x.z < 2 * 864e5).map(x => ({z: x.z, t: M.zeig(x.n), rein: name(x.rein), raus: x.raus ? name(x.raus) : '', grund: x.grund || ''}))};
+    return {z: Date.now(), jahr: jetzt, w, live, ende, aus, td, trade: M.trades().filter(x => x.st === 'offen').map(x => ({id: `${D.start}-${x.id}`, z: x.z, von: M.zeig(x.a), an: M.fehlen(x)})), waiver: D.tx.filter(x => x.art === 'waiver' && Date.now() - x.z < 2 * 864e5).map(x => ({z: x.z, t: M.zeig(x.n), rein: name(x.rein), raus: x.raus ? name(x.raus) : '', grund: x.grund || ''}))};
   }
-  if (new URLSearchParams(location.search).has('lage')) { const i = setInterval(() => { let l = null; try { l = lage(); } catch {} if (!l) return; clearInterval(i); const e = document.createElement('script'); e.type = 'application/json'; e.id = 'lage'; e.textContent = JSON.stringify(l).replace(/</g, '\\u003c'); document.body.append(e); }, 1000); }
 
   fetch('push.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j?.v && j.k) { K = j; neu(); } }).catch(() => {});
   return {get da() { return !!K && !!team(); }, lage, packe, _setze: x => { K = x; }};
