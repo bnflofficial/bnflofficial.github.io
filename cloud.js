@@ -81,6 +81,8 @@ window.Cloud = (() => {
   C.setzeKeeper = async (s, wahl) => { const t = encodeURIComponent(C.wer.team); await schreibe(`saison/${s}/keeper/${t}`, {json: packe(wahl), uid: sitzung.uid}); await schreibe(`saison/${s}/abgabe/${t}`, {zeit: new Date()}); (C.abgaben[s] ??= {})[C.wer.team] = Date.now(); };
   C.meineKeeper = async s => { try { const x = await dok(`saison/${s}/keeper/${encodeURIComponent(C.wer.team)}`, true); return x?.json ? oeffne(x.json) : null; } catch (e) { if (e.art === 403) return null; throw e; } };  // 403: Auswahl gehoert zu einem frueheren Zugang
   C.alleKeeper = async s => { try { return C.keeper[s] = Object.fromEntries((await liste(`saison/${s}/keeper`)).map(([t, x]) => [t, oeffne(x.json)])); } catch { return null; } };
+  // Geraete fuer Mitteilungen: Der Inhalt ist schon verschluesselt, der Eintrag gehoert dem eigenen Team
+  C.setzePush = async (t, g, x) => x ? schreibe(`push/${g}`, {t, x}) : hole(`${FS}/push/${g}?key=${schluessel}`, {method: 'DELETE', headers: await kopf()}); C.nummer = async t => (await dok(`coach/${encodeURIComponent(t)}`))?.nr ?? '1';
   C.neuePin = async t => { await holeCoaches(); const nr = (nummer[t] || 1) + 1; await schreibe(`coach/${t}`, {seit: null, nr}); nummer[t] = nr; C.vergeben[t] = false; };
   return C;
 })();

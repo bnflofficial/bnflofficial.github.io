@@ -3,7 +3,7 @@
 // Verschickt wird auf dem Server (.github/mitteilungen). Die Adresse des Geraets liegt nur verschluesselt in der Datenbank, oeffnen kann sie allein der Server.
 // push.json enthaelt die oeffentlichen Schluessel: v = Absender der Mitteilungen, k = Verschluesselung. Fehlt die Datei, bleibt alles unsichtbar.
 window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, zeige}) => {
-  const KEY = 'bnfl-push', ARTEN = [['td', 'Touchdown und Field Goal', 'Wenn einer deiner Starter punktet'], ['ende', 'Endstand', 'Sobald dein Match vorbei ist'], ['aus', 'Starter fällt aus', 'Wenn ein Starter vor dem Kickoff OUT ist'], ['trade', 'Trade-Angebot', 'Wenn dir jemand einen Trade anbietet'], ['waiver', 'Waiver-Ergebnis', 'Wenn über deinen Antrag entschieden ist']];
+  const KEY = 'bnfl-push', ARTEN = [['td', 'Touchdown und Field Goal', 'Wenn einer deiner Starter punktet'], ['ende', 'Endstand', 'Sobald dein Match vorbei ist'], ['aus', 'Starter fällt aus', 'Wenn ein Starter vor dem Kickoff OUT ist'], ['trade', 'Trade-Angebot', 'Wenn dir jemand einen Trade anbietet'], ['waiver', 'Waiver-Ergebnis', 'Wenn über deinen Antrag entschieden ist']].filter(a => !window.FAN?.nur || a[0] !== 'trade');  // v1 liest nur aus Sleeper, dort sind Angebote nicht sichtbar
   const lies = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, merke = x => { try { x ? localStorage.setItem(KEY, JSON.stringify(x)) : localStorage.removeItem(KEY); } catch {} };
   const team = () => window.Cloud?.wer?.team || '', hier = () => location.hash === '#mitteilungen', b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), roh = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const kann = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, apfel = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, alsApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -17,8 +17,10 @@ window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, 
     return JSON.stringify({e: b64(await c.exportKey('raw', p.publicKey)), i: b64(iv), d: b64(await c.encrypt({name: 'AES-GCM', iv}, a, new TextEncoder().encode(JSON.stringify(o))))});
   }
   const bereit = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, n) => setTimeout(() => n(Error('Die App ist noch nicht bereit. Lade sie einmal neu.')), 9000))]);
+  // Ablage: v2 in der Testdatenbank, v1 in der Hauptdatenbank, am eigenen Rechner nirgends
+  const lege = (t, g, x) => window.NETZ ? NETZ.setze(`push/${t}/${g}`, x) : Cloud.setzePush ? Cloud.setzePush(t, g, x) : Promise.resolve(), nummer = async t => String((window.NETZ ? (await NETZ.hole(`coach/${t}`))?.nr : await Cloud.nummer?.(t)) ?? '1');
   async function speichere(abo, arten, t, g) {
-    const nr = window.NETZ ? (await NETZ.hole(`coach/${t}`))?.nr ?? '1' : '1', x = await packe({abo: abo.toJSON(), arten, nr: String(nr)}); if (window.NETZ) await NETZ.setze(`push/${t}/${g}`, x); merke({t, g, arten, v: K.v, e: abo.endpoint, z: Date.now()});
+    await lege(t, g, await packe({abo: abo.toJSON(), arten, nr: await nummer(t)})); merke({t, g, arten, v: K.v, e: abo.endpoint, z: Date.now()});
   }
   async function an() {
     if (await Notification.requestPermission() !== 'granted') throw Error('Dein Gerät erlaubt keine Mitteilungen. Schalte sie in den Einstellungen des Geräts für diese App ein.');
@@ -28,7 +30,7 @@ window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, 
   }
   async function aus(auchDatenbank) {
     const x = lies(); merke(null); if (!kann || !x) return; const r = await navigator.serviceWorker.getRegistration(), abo = await r?.pushManager.getSubscription(); await abo?.unsubscribe().catch(() => {});  // ab hier kommt nichts mehr an, auch wenn der Eintrag noch steht
-    if (auchDatenbank && window.NETZ) await NETZ.setze(`push/${x.t}/${x.g}`, null).catch(() => {});
+    if (auchDatenbank) await lege(x.t, x.g, null).catch(() => {});
   }
   // Beim Oeffnen: Hat das Geraet eine neue Adresse bekommen oder der Server neue Schluessel, wird still neu angemeldet. Nach dem Abmelden bekommt dieses Geraet nichts mehr
   let geprueft = '';
@@ -50,7 +52,7 @@ window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, 
     return `${kopf(ein ? 'Dieses Gerät bekommt Mitteilungen, auch wenn die App geschlossen ist.' : 'Bekomme das Wichtigste zu deinem Team, auch wenn die App geschlossen ist.')}
       <section class="band"><div class="mta">${ARTEN.map(([k, n, u]) => `<div><span><b>${n}</b><small>${u}</small></span><button type="button" class="esw" role="switch" aria-checked="${wahl.includes(k)}" aria-label="${n}" data-mt="${k}" ${beschaeftigt ? 'disabled' : ''}><i></i></button></div>`).join('')}</div>
       <p class="wahl">${ein ? `<button type="button" class="knopf" data-mt="probe">Probe anzeigen</button><button type="button" class="knopf" data-mt="weg" ${beschaeftigt ? 'disabled' : ''}>Ausschalten</button>` : `<button type="button" class="knopf voll" data-mt="ein" ${beschaeftigt ? 'disabled' : ''}>${beschaeftigt ? 'Wird eingeschaltet …' : 'Mitteilungen einschalten'}</button>`}</p>
-      <p class="leise">Während der NFL-Spiele kommen Mitteilungen meist innerhalb einer Minute, sonst kann es 10 Minuten oder länger dauern. Die Wahl gilt nur für dieses Gerät.${window.NETZ ? '' : ' Am eigenen Rechner gibt es keinen Versand, nur die Probe.'}</p></section>`;
+      <p class="leise">Während der NFL-Spiele kommen Mitteilungen meist innerhalb einer Minute, sonst kann es 10 Minuten oder länger dauern. Die Wahl gilt nur für dieses Gerät.${window.NETZ || Cloud.setzePush ? '' : ' Am eigenen Rechner gibt es keinen Versand, nur die Probe.'}</p></section>`;
   };
   document.addEventListener('click', async e => {
     const b = e.target.closest?.('[data-mt]'); if (!b || beschaeftigt) return; const k = b.dataset.mt, x = lies();
@@ -65,7 +67,7 @@ window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, 
   const RAUS = {Out: 'OUT', IR: 'IR', PUP: 'PUP', DNR: 'OUT', COV: 'OUT', NA: 'OUT', Sus: 'GESPERRT'}, name = id => window.MARKT?.istPick?.(id) ? MARKT.pname(id) : sp(id)[0];
   let zuletzt = 0;  // letzter Moment mit laufendem Spiel. Der Endstand wartet danach zwei Minuten, bis alle Punkte da sind
   function lage() {
-    const M = window.MARKT, D = M?.d, w = NF.stand?.w; if (!D || !w || !NF.geladen(w)) return null;
+    const M = window.MARKT, D = M?.d, w = NF.stand?.w; if (M && !D || !w || !NF.geladen(w)) return null;
     const ende = G.filter(g => g.s === jetzt && g.w >= w - 1 && g.pa > 0 && g.pb > 0).map(g => ({w: g.w, a: g.a, b: g.b, pa: g.pa, pb: g.pb})), aus = [], td = []; let live = false;
     if (O.some(g => g.s === jetzt)) {
       if (!LIVE.w || !LIVE.st || !NF.geladen(LIVE.w)) return null; const p = ST.prog(LIVE.w); if (!p.ok) return null;
@@ -78,7 +80,7 @@ window.MITTEILUNG = ({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, 
         if (ruhe > 12e4 && alle.length && st(g.a).length && st(g.b).length && NF.liste(LIVE.w).some(x => x.st === 'post') && alle.every(x => !x.g || x.g.st === 'post') && LIVE.p[g.a] > 0 && LIVE.p[g.b] > 0) ende.push({w: LIVE.w, a: g.a, b: g.b, pa: LIVE.p[g.a], pb: LIVE.p[g.b]});
       }
     }
-    return {z: Date.now(), jahr: jetzt, w, live, ende, aus, td, trade: M.trades().filter(x => x.st === 'offen').map(x => ({id: `${D.start}-${x.id}`, z: x.z, von: M.zeig(x.a), an: M.fehlen(x)})), waiver: D.tx.filter(x => x.art === 'waiver' && Date.now() - x.z < 2 * 864e5).map(x => ({z: x.z, t: M.zeig(x.n), rein: name(x.rein), raus: x.raus ? name(x.raus) : '', grund: x.grund || ''}))};
+    return {z: Date.now(), jahr: jetzt, w, live, ende, aus, td, trade: !M ? [] : M.trades().filter(x => x.st === 'offen').map(x => ({id: `${D.start}-${x.id}`, z: x.z, von: M.zeig(x.a), an: M.fehlen(x)})), waiver: !M ? [] : D.tx.filter(x => x.art === 'waiver' && x.rein && Date.now() - x.z < 8 * 864e5).map(x => ({z: x.z, t: M.zeig(x.n), rein: name(x.rein), raus: x.raus ? name(x.raus) : '', grund: x.grund || ''}))};
   }
 
   fetch('push.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j?.v && j.k) { K = j; neu(); } }).catch(() => {});

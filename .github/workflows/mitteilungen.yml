@@ -27,9 +27,9 @@ jobs:
           path: stand
           key: mitteilungen-${{ github.run_id }}
           restore-keys: mitteilungen-
-      # Die Testseite rechnet selbst, dadurch stimmen die Zahlen genau mit der Website ueberein. Waehrend der NFL-Spiele laeuft ein Lauf bis zu 50 Minuten, dann uebernimmt der naechste
+      # Die Seiten rechnen selbst, dadurch stimmen die Zahlen genau mit der Website ueberein. Waehrend der NFL-Spiele laeuft ein Lauf bis zu 50 Minuten, dann uebernimmt der naechste
       - name: Neue Mitteilungen verschicken
         env:
           MITTEILUNGEN: ${{ secrets.MITTEILUNGEN }}
           RUNDEN: ${{ github.event_name == 'push' && 2 || 1 }}
-        run: mkdir -p stand && node .github/mitteilungen/lauf.js stand/stand.json
+        run: mkdir -p stand && node .github/mitteilungen/lauf.js stand
