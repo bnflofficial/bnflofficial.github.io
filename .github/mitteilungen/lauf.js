@@ -40,7 +40,7 @@ async function sende(s, neu, stand) {
 async function betreue(s) {  // eine Seite von Anfang bis Ende
   const merk = `${ordner}/${s.n}.json`; let runden = 0, l = null, anzahl = 0; s.gut = s.schlecht = 0; await oeffneSeite(s);
   for (;;) {
-    const x = await liesLage(s, runden ? 30000 : 90000); runden++;
+    let x = await liesLage(s, runden ? 30000 : 45000); if (!x) { await s.frage("location.replace(location.pathname + '?neu=' + Date.now())"); await warte(3000); x = await liesLage(s, 60000); } runden++;  // klemmt die Seite oder war sie noch alt: einmal neu laden
     if (x) { l = x; const {neu, stand} = neues(l, existsSync(merk) ? JSON.parse(readFileSync(merk, 'utf8')) : null); anzahl += neu.length;
       if (K) try { if (neu.length) await sende(s, neu, stand); writeFileSync(merk, JSON.stringify(stand)); } catch (e) { warne(`${s.n}: ${e.message}, neuer Versuch in der naechsten Runde`); } }  // Stand bleibt alt, damit nichts verloren geht
     if (runden >= mindest && !(K && l?.live) || Date.now() - beginn > ENDE) break; await warte(20000);
