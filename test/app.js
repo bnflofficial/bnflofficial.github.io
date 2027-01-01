@@ -492,7 +492,7 @@ S.updates = () => NEU.html();
 // Alle Animationen zum Abspielen (animationen.js, nur in Version 2 eingebunden)
 if (window.ANI) S.animationen = window.ANI({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl: t => logoTimeline(t), roadTo, infos: () => infos(), LB: () => LB});
 // Schriftpakete zum Ausprobieren (schrift.js, nur in Version 2 eingebunden)
-if (window.SCHRIFT) S.schrift = () => SCHRIFT.seite();
+if (window.SCHRIFT) { S.schrift = () => SCHRIFT.seite(); SCHRIFT.namen([...Object.keys(T), ...Object.values(SL?.roster || {}).flatMap(x => Object.values(x)), ...Object.values(NAMEN).flatMap(x => Object.values(x)), ...Object.values(RETRO).flat().map(r => r[2]), 'NORTH', 'SOUTH', 'WEST', 'EAST']); }
 const bestmarken = s => {
   const sg = G.filter(g => g.s === s); if (!sg.length) return ''; const top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
   const sieger = g => esc(nameIn(g.pa > g.pb ? g.a : g.b, s)), verl = g => esc(nameIn(g.pa > g.pb ? g.b : g.a, s));

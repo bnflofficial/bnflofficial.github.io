@@ -1,16 +1,22 @@
-/* Schriftpaket 2: Poppins fuer Ueberschriften, Inter fuer alles andere, normale Gross- und Kleinschreibung. Aktiv, solange data-schrift="2" am html-Element steht (schrift.js) */
+/* Schriftpaket 2: Poppins fuer Ueberschriften, Inter fuer alles andere, normale Gross- und Kleinschreibung. Paket 3 ist die Mischung und baut darauf auf. Die Wahl steht als data-schrift am html-Element (schrift.js) */
 @font-face{font-family:Inter;src:url(schrift/inter.woff2) format("woff2");font-weight:100 900;font-display:swap;size-adjust:94%}
 @font-face{font-family:Poppins;src:url(schrift/poppins-600.woff2) format("woff2");font-weight:100 600;font-display:swap;size-adjust:94%}
 @font-face{font-family:Poppins;src:url(schrift/poppins-700.woff2) format("woff2");font-weight:700;font-display:swap;size-adjust:94%}
 @font-face{font-family:Poppins;src:url(schrift/poppins-800.woff2) format("woff2");font-weight:800 900;font-display:swap;size-adjust:94%}
 @font-face{font-family:InterZ;src:url(schrift/inter.woff2) format("woff2");font-weight:100 900;font-display:swap;size-adjust:80%}
-html[data-schrift="2"] body{font-family:Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
-html[data-schrift="2"] :is(*,::before,::after,::placeholder){text-transform:none!important}
-html[data-schrift="2"] *::before,html[data-schrift="2"] *::after,html[data-schrift="2"] *::placeholder{text-transform:none!important}
-html[data-schrift="2"] :is(h1,h2,h3,.marke){font-family:Poppins,Inter,sans-serif;letter-spacing:-.01em}
+html:not([data-schrift="1"]) body{font-family:Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
+html:not([data-schrift="1"]) :is(*,::before,::after,::placeholder){text-transform:none!important}
+html:not([data-schrift="1"]) *::before,html:not([data-schrift="1"]) *::after,html:not([data-schrift="1"]) *::placeholder{text-transform:none!important}
+html:not([data-schrift="1"]) :is(h1,h2,h3,.marke){font-family:Poppins,Inter,sans-serif;letter-spacing:-.01em}
 /* Grosse Zahlen mit fester Zeilenhoehe: etwas kleiner, damit nichts angeschnitten wird */
-html[data-schrift="2"] .gz{font-family:InterZ,sans-serif}html[data-schrift="2"] :is(td,div,p,button)>b{letter-spacing:-.012em}
+html:not([data-schrift="1"]) .gz{font-family:InterZ,sans-serif}html:not([data-schrift="1"]) :is(td,div,p,button)>b{letter-spacing:-.012em}
+/* Paket 3: Teamnamen, Banner und Ueberschriften in der alten Schrift und in Grossbuchstaben */
+html[data-schrift="3"] :is(h1,h2,h3,.marke,.tn,.tnA,.sgi,.sgs,.road,.chp,.sgd,.fran .gz,.gzt .gz){font-family:Designer,Bahnschrift,sans-serif;letter-spacing:.015em}
+html[data-schrift="3"] :is(h1,h2,h3,.marke,.tn,.tnA,.sgi,.sgs,.road,.chp,.sgd),html[data-schrift="3"] :is(h1,h2,h3,.marke,.tn,.sgi,.sgs,.road,.chp,.sgd) :is(*,#\0){text-transform:uppercase!important}
+html[data-schrift="3"] .tnA>:is(i,b,small,em,span):not(.tnA){font-family:Inter,sans-serif;letter-spacing:0;text-transform:none!important}html[data-schrift="3"] :is(.sgi,.sgs,.road,.chp,.sgd) .tnA>:is(i,b,small,em,span){font-family:inherit;text-transform:uppercase!important}
 /* Auswahlseite */
 .swl{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.swl button{display:block;width:100%;padding:14px 16px;border:2px solid #ffffff1f;border-radius:14px;background:#ffffff0d;color:inherit;font:inherit;text-align:left;cursor:pointer}.swl button[aria-checked=true]{border-color:#2ea36b;background:#2ea36b24}
 .swl b{display:block;font-size:18px}.swl small{display:block;color:#ccd0d8;font-size:13px}.swl span{display:block;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff1f}.swl strong{display:block;font-size:22px;line-height:1.2}.swl em{font-style:normal;font-size:15px}
 html[data-schrift] [data-probe="1"],html[data-schrift] [data-probe="1"] *{font-family:Designer,sans-serif;text-transform:uppercase!important}html[data-schrift] [data-probe="2"],html[data-schrift] [data-probe="2"] *{font-family:Inter,sans-serif;text-transform:none!important}html[data-schrift] [data-probe="2"] strong{font-family:Poppins,sans-serif}
+html[data-schrift] [data-probe="3"],html[data-schrift] [data-probe="3"] *{font-family:Inter,sans-serif;text-transform:none!important}html[data-schrift] [data-probe="3"] u{font-family:Designer,sans-serif}.swl u{text-decoration:none}
+html[data-schrift] [data-probe="2"] u{font-family:Poppins,sans-serif!important}
