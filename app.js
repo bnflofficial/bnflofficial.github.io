@@ -491,6 +491,8 @@ const NEU = window.NEUES({esc});
 S.updates = () => NEU.html();
 // Alle Animationen zum Abspielen (animationen.js, nur in Version 2 eingebunden)
 if (window.ANI) S.animationen = window.ANI({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl: t => logoTimeline(t), roadTo, infos: () => infos(), LB: () => LB});
+// Schriftpakete (schrift.js). Die Auswahlseite gibt es nur in Version 2, in Version 1 ist das Paket fest
+if (window.SCHRIFT) { if (!SCHRIFT.fest) S.schrift = () => SCHRIFT.seite(); SCHRIFT.namen([...Object.keys(T), ...Object.values(SL?.roster || {}).flatMap(x => Object.values(x)), ...Object.values(NAMEN).flatMap(x => Object.values(x)), ...Object.values(RETRO).flat().map(r => r[2]), 'NORTH', 'SOUTH', 'WEST', 'EAST']); }
 const bestmarken = s => {
   const sg = G.filter(g => g.s === s); if (!sg.length) return ''; const top = sg.reduce((m, g) => Math.max(g.pa, g.pb) > Math.max(m.pa, m.pb) ? g : m), eng = sg.reduce((m, g) => Math.abs(g.pa - g.pb) < Math.abs(m.pa - m.pb) ? g : m), hoch = sg.reduce((m, g) => Math.abs(g.pa - g.pb) > Math.abs(m.pa - m.pb) ? g : m);
   const sieger = g => esc(nameIn(g.pa > g.pb ? g.a : g.b, s)), verl = g => esc(nameIn(g.pa > g.pb ? g.b : g.a, s));
@@ -748,8 +750,8 @@ const wind = (() => {
 // Dieselbe Liste steht im Aufklappmenue und als Reiter ueber der Seite: eine Ebene, jede Seite genau einmal. Adressen mit Bindestrich gehoeren zu trade.js
 const GRUPPEN = {
   aufstellung: [['aufstellung', 'Aufstellung'], ['starten', 'Start-Hilfe'], ['news', 'News']],
-  teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates'], ...(window.ANI ? [['animationen', 'Animationen']] : [])],
-  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-reihenfolge', 'Reihenfolge'], ['trade', 'TRADE'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || x[0] !== 'waiver-antraege').map(x => FAN.nur && x[0] === 'trade-angebote' ? [x[0], 'Bedingungen'] : x)};
+  teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates'], ...(window.ANI ? [['animationen', 'Animationen']] : []), ...(window.SCHRIFT && !SCHRIFT.fest ? [['schrift', 'Schrift']] : [])],
+  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-reihenfolge', 'Reihenfolge'], ['trade', 'Trade'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || x[0] !== 'waiver-antraege').map(x => FAN.nur && x[0] === 'trade-angebote' ? [x[0], 'Bedingungen'] : x)};
 // Reiter der Saison: zuerst die laufende Week, dann die Tabellen (BNFL, Conferences, Divisionen), danach alles andere aus dem Jahr
 const jahrPunkte = s => { const tab = tabS(s), hat = k => tab.some(r => r[k]); return [...(s === jetzt ? [['week', '#match', `Week ${woche}`]] : []), ['tabelle', url('saison', s, 'tabelle'), 'BNFL'], ...(hat('c') ? [['conf', url('saison', s, 'conf'), 'Conference']] : []), ...(hat('d') ? [['div', url('saison', s, 'div'), 'Division']] : []), ...[['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length ? [['draft', 'Draft']] : [])].map(([k, n]) => [k, url('saison', s, k), n])]; };
 const jahrReiter = (s, an) => { const l = jahrPunkte(s); if (!l.some(x => x[0] === an)) an = 'tabelle'; return `<nav class="unter" aria-label="Saison ${s}">${l.map(([k, h, n]) => `<a href="${h}" ${k === an ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
