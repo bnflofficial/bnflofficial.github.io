@@ -84,6 +84,6 @@ window.SPIELERKARTE = H => {
     if (!def) person(i).then(y => { if (!y) return; const e = q('[data-person]'), z = [];
       if (+y.height) z.push(['Größe', `${zahl(y.height * .0254, 2)} m`]); if (+y.weight) z.push(['Gewicht', `${Math.round(y.weight * .4536)} kg`]); if (y.years_exp != null) z.push(['NFL-Jahr', y.years_exp + 1]);
       e.insertAdjacentHTML('beforeend', z.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')); if (y.team && y.number != null) q('[data-nr]').textContent = `#${y.number}`; });
-    window.NF?.vorschau().then(() => { const y = H.naechst(x), p = q('[data-naechst]'); if (y && p) { p.innerHTML = `<span>Nächstes Spiel</span><b>${y.lang}</b><em>${y.gegen}</em>`; p.hidden = false; } }, () => {});
+    window.NF?.vorschau().then(() => { const y = H.naechst(x), p = q('[data-naechst]'); if (y && p) { p.innerHTML = `<div><span>Nächstes Spiel</span><b>${y.lang}</b></div><em style="--nf:${y.nf}">${NF.nflLogo(y.nk)}<small>${y.gegen.split(" ")[0]}</small>${y.nk}</em>`; p.hidden = false; } }, () => {});
   };
 };

@@ -66,12 +66,14 @@ const gz = g => g.w === 7 && satz(g.s) ? g.s + .07 : g.s, tz7 = s => s === jetzt
 const damals = (t, s) => s && (wurf(t, s) || RETRO[datei(t)]?.find(r => Math.floor(s) <= r[1])) || 0;  // 0: es gilt das aktuelle Logo
 const bg = (t, s) => damals(t, s)[3] || T[t]?.bg;
 [...G, ...O].forEach(g => { g.na = damals(g.a, gz(g))[2] || g.na; g.nb = damals(g.b, gz(g))[2] || g.nb; });
+// Breite des sichtbaren Logos samt Ausgleich, gemessen vom Rand der Datei: damit endet jedes Logo vor dem Namen (--gz in handy.css)
+const kr = n => { const [l, , r] = FORM[n] || [0, 0, 100]; return +((GROESSE[n] || 1) * Math.max(r, 100 - l) / 100).toFixed(3); };
 function logo(t, px = 28, s = 0, flach = false) {  // s = Saison: dann das Logo aus diesem Jahr; flach: immer 2D
   const x = T[t]; if (!x) return '';
   const r = damals(t, s), f = datei(t) || (OHNE_LOGO.includes(t) ? t : ''), name = r ? `${f}-${r[0]}` : f;
   if (f) {  // 3D nur fuer das aktuelle Logo aktiver Teams, fruehere Logos und ehemalige Teams in 2D, in der Logo-Timeline alles in 2D
     const art = !r && x.aktiv && !flach ? 'teams3d' : 'teams2d', d = name + (flach && r[0] === 'W7' ? 'F' : ''), klein = `img/${art}-klein/${d}.webp`, src = px > 110 ? `img/${art}/${d}.webp` : klein;  // W7F: Throwback flach gezeichnet
-    return `<img class="logo" src="${esc(src)}" style="--k:${GROESSE[name] || 1}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(klein)}'">`;
+    return `<img class="logo" src="${esc(src)}" style="--k:${GROESSE[name] || 1};--kr:${kr(name)}" alt="" width="${px}" height="${px}" onerror="this.onerror=null;this.src='${esc(klein)}'">`;
   }
   return `<svg class="logo" viewBox="0 0 100 112" width="${px}" height="${px}" aria-hidden="true"><path d="M50 3 95 16v44c0 25-21 40-45 49C26 100 5 85 5 60V16Z" fill="${esc(x.bg)}" stroke="${esc(x.fg)}" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-size="33" font-weight="700" fill="${esc(x.fg)}">${esc(x.k)}</text></svg>`;
 }

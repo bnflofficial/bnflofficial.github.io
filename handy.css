@@ -458,9 +458,9 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 .bank .nt.nt.nt{padding:0 4px;border-radius:4px;background:#0b1230cc;text-shadow:none}
 
 /* Logos nie am linken Rand abschneiden (Gegenstueck rechts genauso): sie beginnen innen und wachsen zur Mitte hin */
-:is(.nwm,.nwt,.st-ls) .logo.logo.logo,:is(.mwt,.nwm,.nwt,.nfk,.tvq,.tb,.bz:not(.x),.ms:not(.r),.mah:not(.r),.mh:not(.r),.rek .t,.men,.tvw,.st-ls)>.logo.logo.logo,.seite:not(.seite+.seite) .logo.logo,.teams.teams.teams>a>.logo,tr[style]>td>.t>.logo.logo.logo,.mks p:first-child .logo.logo,.mks span:first-child>.logo.logo,.tau button>.logo.logo,.nfgr.nfgr>img,.nfh.nfh:not(.r)>.nfo,.nln.nln .nfo{--gz:calc(var(--os) + var(--ol,0px) - 3px);width:var(--gz)!important;height:auto!important;aspect-ratio:1;left:3px!important;right:auto!important;transform-origin:0 50%}
-.nwm span+span .logo.logo.logo.logo,.seite+.seite .logo.logo.logo,:is(.mah,.mh,.ms).r.r>.logo.logo.logo,.nfh.nfh.r>.nfo{--gz:calc(var(--os) + var(--ol,0px) - 3px);width:var(--gz)!important;height:auto!important;aspect-ratio:1;left:auto!important;right:3px!important;transform-origin:100% 50%}
-.mks p+p .logo.logo.logo{--gz:calc(var(--os) + var(--ol,0px) - 3px);width:var(--gz)!important;height:auto!important;aspect-ratio:1;left:auto!important;right:3px!important;transform-origin:100% 50%}
+:is(.nwm,.nwt,.st-ls) .logo.logo.logo,:is(.mwt,.nwm,.nwt,.nfk,.tvq,.tb,.bz:not(.x),.ms:not(.r),.mah:not(.r),.mh:not(.r),.rek .t,.men,.tvw,.st-ls)>.logo.logo.logo,.seite:not(.seite+.seite) .logo.logo,.teams.teams.teams>a>.logo,tr[style]>td>.t>.logo.logo.logo,.mks p:first-child .logo.logo,.mks span:first-child>.logo.logo,.tau button>.logo.logo,.nfgr.nfgr>img,.nfh.nfh:not(.r)>.nfo,.nln.nln .nfo{--gz:min(calc(var(--os) + var(--ol,0px) - 3px),calc((var(--pl,999px) - 9px)/var(--kr,1)));width:var(--gz)!important;height:auto!important;aspect-ratio:1;left:3px!important;right:auto!important;transform-origin:0 50%}
+.nwm span+span .logo.logo.logo.logo,.seite+.seite .logo.logo.logo,:is(.mah,.mh,.ms).r.r>.logo.logo.logo,.nfh.nfh.r>.nfo{--gz:min(calc(var(--os) + var(--ol,0px) - 3px),calc((var(--pl,999px) - 9px)/var(--kr,1)));width:var(--gz)!important;height:auto!important;aspect-ratio:1;left:auto!important;right:3px!important;transform-origin:100% 50%}
+.mks p+p .logo.logo.logo{--gz:min(calc(var(--os) + var(--ol,0px) - 3px),calc((var(--pl,999px) - 9px)/var(--kr,1)));width:var(--gz)!important;height:auto!important;aspect-ratio:1;left:auto!important;right:3px!important;transform-origin:100% 50%}
 .chl.chl{left:4px}.chl.chl.r{left:auto;right:4px}.chl .logo.logo{transform-origin:0 50%}.chl.r .logo.logo{transform-origin:100% 50%}
 .tkteams.tkteams.tkteams img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);margin:0;scale:var(--k,1)}
 :is(.nwt,.st-ls) .logo.logo.logo.logo,:is(.mwt,.nwt,.nfk,.tb,.bz,.ms,.mh,.rek .t,.men,.st-ls)>.logo.logo.logo.logo,tr[style]>td>.t>.logo.logo.logo.logo,.mks .logo.logo.logo.logo,.tau button>.logo.logo.logo,.nfgr.nfgr.nfgr>img,.nfh.nfh.nfh>.nfo,.nln.nln.nln .nfo{margin-top:calc(var(--gz)/-2)!important}
@@ -585,3 +585,35 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 .sgd:has(.pob){width:min(94vw,max(300px,calc((100dvh - 150px)*.8)),640px)}.sgd .sgs.pob.pob{display:block;width:min(100%,calc((100dvh - 150px)*.8));margin-inline:auto;height:auto;min-height:0;cursor:default}.sgd .sgs.pob>img{width:100%;height:auto}.sgd .pob .pon{display:none}
 .sgd:has(.pob) .sgu{gap:8px;margin-top:10px}.sgd:has(.pob) .sgu .knopf{white-space:nowrap}
 .sgd>.pob{animation:b-nah 1s var(--e) backwards}.sgi.an .pob>img{animation:b-da .9s ease-out backwards}
+
+/* Logos und Text ueberdecken sich nie: --pl (Platz bis zum Namen) und --kr (wie breit das Logo wirklich ist, aus logo() in app.js) begrenzen in der Regel --gz weiter oben die Groesse */
+:is(tr[style]>td>.t,.rek .t,.tb,.bz,.lk,.fran .wer>.t)>.logo.logo.logo.logo{-webkit-mask:none!important;mask:none!important}
+@media(max-width:800px){tr[style]>td>.t.t{--pl:52px}}
+.bz.bz{--pl:60px}.nfk{--pl:210px}@media(max-width:760px){.nfk{--pl:146px}.nfk.nfk p{font-size:16px}}
+/* Kopf des Matches: am Handy steht das Logo ueber dem Namen, sonst aussen daneben */
+.mh.mh>.logo.logo{opacity:1}.mh.verl>.logo.logo{opacity:.72}
+@media(min-width:760px){.mh.mh{--pl:42%}.mh.mh>span{padding-left:42%}.mh.mh.r>span{padding-left:74px;padding-right:42%}}
+@media(max-width:759px){.st-b .mk.mk.mk{height:154px}.st-b .mk.mk.mk:has(.mei){height:174px}
+ .st-b .mh.mh.mh>.logo.logo.logo.logo.logo{--os:77px;--ol:0px;top:7px;margin-top:0!important}
+ .st-b .mh.mh.mh>span{display:flex;flex-direction:column;justify-content:flex-end;height:100%;box-sizing:border-box}.st-b .mh.mh.mh strong{margin:3px 0 0}}
+/* Ruhmeshalle: ganzes Logo ueber dem Namen */
+.tk.tk{height:116px;padding-bottom:9px}.tk.tk .logo{width:64px;height:64px;margin-left:-32px;top:5px;-webkit-mask:none;mask:none}
+@media(max-width:800px){.titel td[data-l] .tk.tk{height:136px}.titel td[data-l] .tk.tk .logo{top:25px}}
+/* Rekorde mit mehreren Teams: Logos oben, Namen darunter */
+.rek li>div:has(>.mehr){height:82px}.rek .mehr.mehr>span:first-child{inset:3px 0 auto;height:52px}.rek .mehr .logo.logo{top:1px;width:50px;height:50px;margin-left:-25px;-webkit-mask:none;mask:none}.rek li>div:has(>.mehr) .rz{align-self:center}
+/* Spieler der Woche: Logo und Bild unter dem Namen */
+.stars.stars a{min-height:136px}.stars.stars small .logo{width:92px;height:92px;right:-12px;bottom:-24px}.stars.stars a>.bf:not(.def){width:min(54%,112px)}
+.inf .stars.stars a{min-height:70px}.inf .stars.stars small .logo{width:78px;height:78px;right:-14px;bottom:-18px}.inf .stars.stars a>.bf:not(.def){width:86px}
+.seite.seite{min-height:146px}
+/* NFL-Statistiken: NFL-Logo laeuft vor dem Text aus */
+.nsk.nsk .nfo{-webkit-mask:linear-gradient(270deg,#000 35%,#0000 82%);mask:linear-gradient(270deg,#000 35%,#0000 82%);width:88px;height:88px;margin-top:-44px;right:66px}.nsk.nsk .eins .nfo{width:128px;height:128px;margin-top:-64px;right:-20px;-webkit-mask:none;mask:none}
+/* Spielerkarte: naechster Gegner mit Logo in seiner Farbe */
+.skn.skn{align-items:center;flex-wrap:nowrap;gap:10px;padding:6px 6px 6px 12px}.skn.skn>div{min-width:0}.skn.skn span,.skn.skn b{display:block;line-height:1.25}.skn.skn span{font-size:12px}.skn.skn b{font-size:14.5px}
+.skn.skn em{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 13px 0 9px;border-radius:9px;color:#fff;font-size:21px;font-weight:800;line-height:1;background:linear-gradient(90deg,color-mix(in srgb,var(--nf) 86%,#fff),color-mix(in srgb,var(--nf) 80%,#0b1020));box-shadow:inset 0 0 0 1px #ffffff70;text-shadow:0 0 4px #000a}.skn em small{font-size:13px;font-weight:700;color:#ffffffd9}
+.skn em .nfo.nfo{position:static;width:42px;height:42px!important;min-height:0!important;margin:0;filter:drop-shadow(0 0 1px #fffc)}
+.nsk.nsk .eins .nfo{width:112px;height:112px;margin-top:-56px;right:-24px}.nsk small i>.logo{margin-right:calc(4px + (var(--k,1) - 1)*18px)}
+@media(max-width:759px){.st-b .mk.mk.mk:has(.st-j){height:206px}}
+@container (max-width:480px){.baum:not(.do) .bz.bz.bz,.bz.bz.bz{--pl:50px}}
+@media(max-width:759px){.nsk.nsk li:not(.eins) .nfo{opacity:.13}.pl.pl.pl>li>.plt .logo.logo{translate:2px 0}}
+.nwm.nwm span{height:144px}
+@media(max-width:759px){.pl.pl.pl>li>.plt .logo.logo{width:42px;height:42px;margin-left:-17px;top:7px}}
