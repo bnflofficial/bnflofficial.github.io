@@ -537,3 +537,15 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 .mta{display:grid;gap:6px;max-width:640px}.mta>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 14px;border-radius:12px;background:#ffffff0d}.mta b{display:block;font-size:17px;line-height:1.2}.mta small{color:#ccd0d8;font-size:13px}.mta .esw{flex:none}.mtl{margin:8px 0 0;padding-left:1.4em;display:grid;gap:8px;max-width:640px}
 /* Kleine Tablets, 701 bis 759 px: Match-Kopf wie auf dem Handy nach aussen ausgerichtet, damit das Logo in der Mitte nichts verdeckt */
 @media(min-width:700.02px) and (max-width:759px){.st-b .mh.mh>span{display:flex;flex-direction:column;height:100%;box-sizing:border-box;text-align:left}.st-b .mh.mh.r>span{text-align:right}}
+/* Match-Kacheln (Banner Week, Week-Auswahl): Der Platz vor dem Namen richtet sich nach der Logogroesse. 1.22 ist der groesste Faktor in GROESSE (app.js) */
+.mwt.mwt.mwt{--lg:54px;--la:6px;padding-left:calc(3px + var(--lg)*1.22 + var(--la))}.mwt.mwt>.logo.logo.logo.logo{--gz:var(--lg)}
+.inm .mwt.mwt.mwt{--lg:72px}.inm.gross .mwt.mwt.mwt{--lg:118px;--la:9px}
+@media(max-width:1000px){.inm.gross .mwt.mwt.mwt{--lg:96px}}
+@media(max-width:640px){.inm .mwt.mwt.mwt,.inm.gross .mwt.mwt.mwt{--lg:30px;--la:4px}}
+@media(max-width:480px){.mwt.mwt.mwt{--lg:31px;--la:4px}}@media(max-width:379px){.mwt.mwt.mwt,.inm .mwt.mwt.mwt,.inm.gross .mwt.mwt.mwt{--lg:27px;--la:3px}}
+/* Ruhmeshalle und aehnliche Kacheln: alle Textzeilen liegen vor dem Logo */
+.tk>:not(.logo){position:relative;z-index:2}.tk>small{color:#fff;text-shadow:0 0 3px #000,0 1px 4px #000,0 0 8px #000c}
+/* Lange Teamnamen im Banner Week nie abkuerzen: Tablet quer zwei statt vier Matches je Reihe, auf schmalen Handys etwas enger */
+@media(min-width:900.02px) and (max-width:1239px){.ing:not(.drei)>.inm{grid-column:span 6}}@media(max-width:940px){.ing.drei>.inm{grid-column:span 6}}
+@media(max-width:379px){.inm .mwt.mwt.mwt{gap:2px;padding-right:5px}.inm.inm .mwt.mwt b{font-size:13.5px}}
+@media(max-width:359px){.inm.inm .mwt.mwt i{font-size:9.5px}.inm.inm .mwt.mwt b{font-size:12.5px}}
