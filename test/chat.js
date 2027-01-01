@@ -56,7 +56,7 @@ window.CHAT = ({S, T, esc, logo, farbe, nameIn, url, jetzt, zeige}) => {
   }, 1000);
   const gleich = () => { if (art !== 'rt') for (const k in Q) if (Q[k].fehler !== 'zu') Q[k].naechst = 0; };
   addEventListener('hashchange', () => { if (hier()) { unten = true; wahl = ''; gleich(); } else document.documentElement.classList.remove('tippt'); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && hier()) gleich(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const k in Q) zu(k); } else if (hier()) gleich(); });
 
   // ---------- Anzeige
   const berlin = (z, o) => new Date(z).toLocaleString('de-DE', {timeZone: 'Europe/Berlin', ...o}), tag = z => berlin(z, {day: 'numeric', month: 'numeric', year: 'numeric'}), uhr = z => berlin(z, {hour: '2-digit', minute: '2-digit'});

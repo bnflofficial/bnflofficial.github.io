@@ -22,13 +22,16 @@ window.NETZ = (() => {
     if (p === '/' && !teil) S = d || {}; else if (teil) for (const x in d) S = lege(S, `${p}/${x}`, d[x]); else { if (/^\/(markt|liga)$/.test(p) && d && S[k]?.n > d.n) return; S = lege(S, p, d); }
     da = true; gemeldet(); zeigeStand(); for (const x of k ? [k] : teil ? Object.keys(d) : ['liga', 'com', 'markt', 'auf']) verteile(x);
   }
+  let ruht = 0;
   function verbinde() {
     quelle?.close(); letzt = Date.now(); quelle = new EventSource(`${db}/live.json`); quelle.addEventListener('put', e => nimm(e, false)); quelle.addEventListener('patch', e => nimm(e, true));
     quelle.addEventListener('keep-alive', () => { letzt = Date.now(); }); quelle.onopen = zeigeStand; quelle.onerror = zeigeStand;
   }
   // Die Datenbank meldet sich alle 30 Sekunden. Bleibt das aus (Handy war im Schlaf, Netz weg), neu verbinden
   const pruefe = () => { if (!quelle) return; if (!document.hidden && (quelle.readyState === 2 || Date.now() - letzt > 75000)) verbinde(); zeigeStand(); };
-  setInterval(pruefe, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden && quelle) { if (Date.now() - letzt > 35000) verbinde(); pruefe(); } }); addEventListener('online', verbinde);
+  setInterval(pruefe, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden && quelle) { if (Date.now() - letzt > 35000) verbinde(); pruefe(); } }); addEventListener('online', () => { if (!document.hidden) verbinde(); });
+  // Der Server laesst je Browser nur sechs Verbindungen zu, geteilt von allen Tabs. Ein Tab im Hintergrund gibt seine frei, beim Zurueckkommen verbindet pruefe() neu
+  setInterval(() => { if (!document.hidden) ruht = 0; else if (da && !reihe.length && ++ruht > 2 && quelle?.readyState !== 2) quelle?.close(); }, 1500);
 
   // ---------- Senden
   async function fuehre(o) {

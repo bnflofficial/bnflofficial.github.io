@@ -21,24 +21,24 @@ window.DRAFTRAUM = ({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBil
   const LOK = o => { const d = lies(); for (const p in o) { const m = /^draft\/([^/]+)\/p\/(\w+)$/.exec(p); if (m && o[p] && (d.draft[m[1]]?.p?.[m[2]] || d.draft[m[1]]?.b?.n !== m[2])) throw Object.assign(Error('Dieser Pick ist schon vergeben.'), {art: 401}); } for (const p in o) lege(d, p, sv(o[p])); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { throw Error('Der Speicher dieses Browsers ist voll oder gesperrt.'); } ausBrowser(); };
   async function schreib(id, o) {
     if (lokal(id)) return LOK(o); if (!ich()) throw Error('Melde dich zuerst als Coach an.'); const a = new AbortController(), t = setTimeout(() => a.abort(), 12000); let r;
-    try { r = await fetch(`${rt}/.json?auth=${encodeURIComponent(await C.marke())}`, {method: 'PATCH', body: JSON.stringify(o), signal: a.signal}); } catch { throw Error('Keine Verbindung. Versuche es noch einmal.'); } finally { clearTimeout(t); }
+    try { r = await fetch(`${rt}/.json?auth=${encodeURIComponent(await C.marke())}`, {method: 'PATCH', body: JSON.stringify(o), signal: a.signal}); } catch { throw Error('Keine Verbindung. Ist die App noch in einem anderen Fenster offen, schließe es und versuche es noch einmal.'); } finally { clearTimeout(t); }
     if (!r.ok) throw Object.assign(Error(r.status === 401 || r.status === 403 ? 'Das hat die Datenbank nicht angenommen.' : 'Das hat nicht geklappt. Versuche es noch einmal.'), {art: r.status});
   }
   const ausBrowser = () => { const d = lies(); if (!rt) L = d.drafts; if (raum && lokal(raum)) { D = d.draft[raum] || null; neu(); } else if (hier() && !raum) male(); };
   addEventListener('storage', e => { if (e.key?.endsWith(KEY)) ausBrowser(); });
   // Stehende Verbindung zu einem Zweig der Datenbank. Die Datenbank meldet sich alle 30 Sekunden, bleibt das aus, wird neu verbunden
-  function horch(pfad, gib) {
-    let q, o = {}, letzt = 0, ende = false, war = false; const auf = () => {
+  function horch(pfad, gib, bleib = () => false) {  // bleib: auch im Hintergrund verbunden bleiben. Sonst gibt ein Tab im Hintergrund die Verbindung frei, der Server laesst je Browser nur sechs zu
+    let q, o = {}, letzt = 0, ende = false, war = false, ruht = 0; const auf = () => {
       q?.close(); letzt = Date.now(); q = new EventSource(`${rt}/${pfad}.json`); const nimm = teil => e => { letzt = Date.now(); war = true; const {path: p, data: d} = JSON.parse(e.data); if (teil) for (const k in d) o = lege(o, `${p}/${k}`, d[k]); else o = lege(o, p, d); gib(o); };
       q.addEventListener('put', nimm(false)); q.addEventListener('patch', nimm(true)); q.addEventListener('keep-alive', () => { letzt = Date.now(); }); q.addEventListener('cancel', () => gib(null)); q.onerror = () => { if (q.readyState === 2 && !war) { letzt = Date.now() + 20000; gib(null); } };
     };
-    const t = setInterval(() => { if (!document.hidden && (q.readyState === 2 && Date.now() - letzt > 8000 || Date.now() - letzt > 75000)) auf(); }, 4000), wach = () => { if (!document.hidden && Date.now() - letzt > 35000) auf(); }; document.addEventListener('visibilitychange', wach); addEventListener('online', auf); auf();
+    const t = setInterval(() => { if (document.hidden && war && !bleib() && ++ruht > 1) q.close(); else if (!document.hidden && (q.readyState === 2 && Date.now() - letzt > 8000 || Date.now() - letzt > 75000)) auf(); }, 4000), wach = () => { if (document.hidden) { ruht = 0; return; } if (q.readyState === 2 || Date.now() - letzt > 35000) auf(); }; document.addEventListener('visibilitychange', wach); addEventListener('online', auf); auf();
     return {get an() { return q.readyState === 1; }, zu: () => { ende = true; clearInterval(t); document.removeEventListener('visibilitychange', wach); removeEventListener('online', auf); q.close(); }};
   }
   function listeAuf() { if (!rt) { L = lies().drafts; return; } listenRohr ??= horch('drafts', o => { listeDa = true; zu = o ? '' : 'zu'; L = o || {}; male(); }); NZ.kann() && NZ.uhr(); }
   function raumAuf(id) {
     if (raum === id) return; rohr?.zu(); rohr = null; raum = id; D = null; folgeVon = null; gemeldet = ''; qLokal = null; if (!id) return;
-    if (lokal(id)) { D = lies().draft[id] || null; if (D?.st === 'laeuft' && D.b && id[0] === 'L') LOK({[`draft/${id}/b/z`]: JETZT}); } else rohr = horch(`draft/${id}`, o => { if (raum !== id) return; D = o && o.v ? o : o ? false : null; if (!o) zu = 'zu'; neu(); });
+    if (lokal(id)) { D = lies().draft[id] || null; if (D?.st === 'laeuft' && D.b && id[0] === 'L') LOK({[`draft/${id}/b/z`]: JETZT}); } else rohr = horch(`draft/${id}`, o => { if (raum !== id) return; D = o && o.v ? o : o ? false : null; if (!o) zu = 'zu'; neu(); }, () => D?.st === 'laeuft');
   }
 
   // ---------- Spieler: ADP der naechsten Saison von Sleeper (Liga mit 1 QB und IDP), dazu der Wert aus dem BNFL-Ranking
