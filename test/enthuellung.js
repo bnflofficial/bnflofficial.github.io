@@ -1,9 +1,9 @@
 'use strict';
-// Enthuellung eines neuen Bowl-Logos: Bis "um" steht auf der Startseite das Tuch mit Countdown, dann faellt es. Wer die Seite danach zum
+// Enthuellung eines neuen Bowl-Logos: Vor "ab" ist nichts davon zu sehen. Von da bis "um" steht auf der Startseite das Tuch mit Countdown, dann faellt es. Wer die Seite danach zum
 // ersten Mal oeffnet (bis "ende"), sieht die Enthuellung als Pop-up. Das Logo selbst liegt vorher nirgends auf der Website.
 // Die 3D-Szene steht in tuch.js und wird erst geladen, wenn sie gebraucht wird.
 window.EH = (() => {
-  const S = 2027, UM = Date.parse('2027-02-01T20:00:00+01:00'), ENDE = Date.parse('2027-09-01T00:00:00+02:00'), KARTE = 14 * 864e5, KEY = `enthuellt-${S}`, V = (document.currentScript?.src || '').split('?')[1];
+  const S = 2027, AB = Date.parse('2027-01-20T00:00:00+01:00'), UM = Date.parse('2027-02-01T20:00:00+01:00'), ENDE = Date.parse('2027-09-01T00:00:00+02:00'), KARTE = 14 * 864e5, KEY = `enthuellt-${S}`, V = (document.currentScript?.src || '').split('?')[1];
   document.head.insertAdjacentHTML('beforeend', `<style>
 .ehb{position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:var(--h);box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px 34px;padding:22px clamp(16px,3.4vw,46px);border:0;border-radius:var(--r);color:#fff;font:inherit;text-align:left;background:radial-gradient(56% 74% at 29% 56%,#1b2560,#0a0e26 58%,#04050b)}
 .ehb::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:21%;height:1.5px;background:linear-gradient(90deg,#0000,#8fa0ff8c 12% 46%,#0000)}
@@ -28,7 +28,7 @@ dialog.ehp{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-wid
   // ---------- Karte im Hauptbanner: erst das Tuch mit Countdown, danach zwei Wochen lang das neue Logo zum Antippen
   const karte = () => bild ? `<button type="button" class="ehb da" data-eh="zeig"><img src="${bild}" alt="Logo ${name()}"><span class="eht"><p>Das neue Logo ist da</p><h2>${name()}</h2><p>Antippen und die Enthüllung noch einmal ansehen</p></span></button>`
     : `<div class="ehb"><img src="img/enthuellung/tuch.webp" alt="Das Logo ist noch unter einem Tuch verborgen"><div class="eht"><p>Das neue Logo kommt</p><h2>${name()}</h2><div class="ehc" role="timer" aria-label="Countdown bis zur Enthüllung">${feld()}</div><p>${datum()}</p></div></div>`;
-  const karten = () => uhr() > UM + KARTE ? [] : [{info: true, key: `info|eh|${bild ? 1 : 0}`, gruppe: 'Neues Logo', html: karte()}];
+  const karten = () => uhr() < AB || uhr() > UM + KARTE ? [] : [{info: true, key: `info|eh|${bild ? 1 : 0}`, gruppe: 'Neues Logo', html: karte()}];
   // ---------- Enthuellung als ganze Seite. logo: Adresse des Bildes, titel: Text darunter
   const hole = () => window.TUCH ? Promise.resolve() : new Promise((ok, nein) => { const s = document.createElement('script'); s.src = 'tuch.js' + (V ? '?' + V : ''); s.onload = ok; s.onerror = () => { s.remove(); nein(Error('tuch.js fehlt')); }; document.head.append(s); });
   async function zeige(logo, titel, danach) {
@@ -44,7 +44,9 @@ dialog.ehp{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-wid
   // ---------- Nach dem Termin: Logo suchen, bis es online ist, dann einmal je Geraet zeigen
   const gibt = u => new Promise(ok => { const i = new Image(); i.onload = () => ok(u); i.onerror = () => ok(''); i.src = u; });
   async function suche() { if (bild || uhr() < sucht) return; sucht = uhr() + 30000; const q = `?e=${Math.floor(uhr() / 6e4)}`, u = await gibt(`img/bowls3d/${S}.webp${q}`) || await gibt(`img/bowls3d/${S}.png${q}`); if (u) { bild = u; neu(); } }
+  let frueh = false;
   function takt() {
+    if (uhr() < AB) { frueh = true; return; } if (frueh) { frueh = false; neu(); }
     if (offen()) { if (uhr() < ENDE) suche(); if (bild && !gesehen && !laeuft && uhr() < ENDE && !document.hidden && !document.querySelector('dialog[open]')) { gesehen = true; try { localStorage.setItem(KEY, '1'); } catch {} zeige(bild, bowl(S)); } return; }
     const r = rest(); document.querySelectorAll('.ehc').forEach(c => c.querySelectorAll('b').forEach((b, i) => { const x = zwei(r[i]); if (b.textContent !== x) b.textContent = x; }));
   }

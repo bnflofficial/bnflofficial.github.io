@@ -471,7 +471,8 @@ const TC = window.TC = window.TRADE({profil, pktKlick, jetzt, spielerBild, draft
 window.NF = window.NFLPLAN({matches: [...G, ...O].filter(g => g.s === jetzt), pktKlick, profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
 window.AUFCHECK = window.CHECK({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
-const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0), tuch = window.EH?.S === s && !EH.offen(); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="${tuch ? 'img/enthuellung/tuch' : `img/bowls3d/${s}`}.webp" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
+// Der Bowl der naechsten Saison erscheint erst ab dem 20. Januar, bis dahin bleibt alles bei der laufenden Saison
+const roadTo = vorbei => { const s = jetzt + (vorbei && (window.Cloud?.uhr?.() || Date.now()) >= Date.parse(`${jetzt + 1}-01-20T00:00:00+01:00`) ? 1 : 0), tuch = window.EH?.S === s && !EH.offen(); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="${tuch ? 'img/enthuellung/tuch' : `img/bowls3d/${s}`}.webp" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
 window.PK = window.PUNKTE({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz});
 // Aufstellungen mit Gegner, Feldposition und Projection fuer Match, Aufstellung und Teamseite: steht in spieltag.js
