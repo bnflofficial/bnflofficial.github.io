@@ -35,7 +35,13 @@ window.DRAFTRAUM = ({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBil
     const t = setInterval(() => { if (document.hidden && war && !bleib() && ++ruht > 1) q.close(); else if (!document.hidden && (q.readyState === 2 && Date.now() - letzt > 8000 || Date.now() - letzt > 75000)) auf(); }, 4000), wach = () => { if (document.hidden) { ruht = 0; return; } if (q.readyState === 2 || Date.now() - letzt > 35000) auf(); }; document.addEventListener('visibilitychange', wach); addEventListener('online', auf); auf();
     return {get an() { return q.readyState === 1; }, zu: () => { ende = true; clearInterval(t); document.removeEventListener('visibilitychange', wach); removeEventListener('online', auf); q.close(); }};
   }
-  function listeAuf() { if (!rt) { L = lies().drafts; return; } listenRohr ??= horch('drafts', o => { listeDa = true; zu = o ? '' : 'zu'; L = o || {}; male(); }); NZ.kann() && NZ.uhr(); }
+  // Im Raum reicht es, alle paar Sekunden nachzusehen, wer beigetreten ist. Das spart je Tab eine stehende Verbindung
+  let plHolt = false, plZeit = 0; async function plaetze() {
+    if (!rt || !raum || lokal(raum) || listenRohr || plHolt) return; const r = raum; plHolt = true; plZeit = Date.now(); const a = new AbortController(), t = setTimeout(() => a.abort(), 9000);
+    try { const a1 = await fetch(`${rt}/drafts/${r}.json`, {cache: 'no-store', signal: a.signal}); if (!a1.ok) throw a1.status; const o = await a1.json(); if (r === raum && !listenRohr) { const alt = JSON.stringify(L[r]?.s || {}); L = {...L, [r]: o || {}}; const erst = !listeDa; listeDa = true; if (erst || alt !== JSON.stringify(o?.s || {})) neu(); } } catch {} finally { clearTimeout(t); plHolt = false; }
+  }
+  setInterval(() => { if (D && Date.now() - plZeit > (D.st === 'warte' ? 4000 : D.st === 'ende' ? 60000 : 12000) && !(document.hidden && D.st !== 'laeuft')) plaetze(); }, 1000);
+  function listeAuf(im) { if (!rt) { L = lies().drafts; return; } if (im) { listenRohr?.zu(); listenRohr = null; } else listenRohr ??= horch('drafts', o => { listeDa = true; zu = o ? '' : 'zu'; L = o || {}; male(); }); NZ.kann() && NZ.uhr(); }
   function raumAuf(id) {
     if (raum === id) return; rohr?.zu(); rohr = null; raum = id; D = null; folgeVon = null; gemeldet = ''; qLokal = null; if (!id) return;
     if (lokal(id)) { D = lies().draft[id] || null; if (D?.st === 'laeuft' && D.b && id[0] === 'L') LOK({[`draft/${id}/b/z`]: JETZT}); } else rohr = horch(`draft/${id}`, o => { if (raum !== id) return; D = o && o.v ? o : o ? false : null; if (!o) zu = 'zu'; neu(); }, () => D?.st === 'laeuft');
@@ -97,7 +103,7 @@ window.DRAFTRAUM = ({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBil
   }
   // Laeuft in jedem offenen Raum: Der erste Anwesende traegt faellige Picks ein, die anderen springen nach ein paar Sekunden ein
   function treibe() {
-    const a = akt(); if (!a || D.st !== 'laeuft' || sperre || !POOL || !mein() || !D.b.z) return; const solo = raum[0] === 'L', bot = D.art !== 'echt' && !sitz(a.t), auto = !!D.au?.[a.t]; if (!solo && !listeDa) return;
+    const a = akt(); if (!a || D.st !== 'laeuft' || sperre || !POOL || !mein() || !D.b.z) return; const solo = raum[0] === 'L', bot = D.art !== 'echt' && !sitz(a.t), auto = !!D.au?.[a.t]; if (!solo && !listeDa) return; if (!solo && NZ && !NZ.uhrDa()) { NZ.uhr(); return; }
     const um = bot || auto ? D.b.z + (solo ? 380 : 1200) : D.b.r ? D.b.z + D.b.r + 400 : Infinity; let platz = 0;
     if (!solo && !(a.t === mein() && !bot)) { const l = Object.entries(D.da || {}).filter(x => uhr() - x[1] < 50000).map(x => x[0]).sort((p, q) => (q === D.v) - (p === D.v) || p.localeCompare(q)); platz = l.indexOf(mein()); if (platz < 0) platz = l.length + 1; }
     if (uhr() < um + platz * 2500 || Date.now() - (versucht[a.k] || 0) < 3000) return; versucht[a.k] = Date.now(); const id = waehleAuto(a.t, bot); if (!id) return; sperre = true; pick(id, true).catch(() => {}).finally(() => { sperre = false; });
@@ -216,7 +222,7 @@ window.DRAFTRAUM = ({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBil
   }
   const c0 = () => chef() ? '<p class="wahl drweg"><button type="button" class="knopf" data-drl="weg">Draft löschen</button></p>' : '';
   function tick() {
-    const e = $('#dru'); if (!e || !D?.b) return; const r = D.b.r, rest = !r ? null : D.b.z ? Math.max(0, D.b.z + r - uhr()) : r, s = rest == null ? '' : Math.ceil(rest / 1000), t = rest == null ? '' : D.st === 'pause' ? 'Pause' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (e.textContent !== t) e.textContent = t; e.classList.toggle('eng', rest != null && rest < 10000 && D.st === 'laeuft'); e.parentNode.style.setProperty('--z', r ? Math.min(1, rest / (D.r || r)) : 0);
+    const e = $('#dru'); if (!e || !D?.b) return; const r = D.b.r, rest = !r ? null : D.b.z ? Math.min(r, Math.max(0, D.b.z + r - uhr())) : r, s = rest == null ? '' : Math.ceil(rest / 1000), t = rest == null ? '' : D.st === 'pause' ? 'Pause' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (e.textContent !== t) e.textContent = t; e.classList.toggle('eng', rest != null && rest < 10000 && D.st === 'laeuft'); e.parentNode.style.setProperty('--z', r ? Math.min(1, rest / (D.r || r)) : 0);
   }
   // Neuer Stand: Hinweis, wenn man selbst dran ist, auch auf anderen Seiten der Website
   let gemeldet = '', titel = '', warSt = ''; function neu() {
@@ -230,7 +236,7 @@ window.DRAFTRAUM = ({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBil
   setInterval(() => { if (!D) return; tick(); treibe(); lebe(); }, 250); setInterval(() => { if (D && hier() && !document.hidden) { leiste(); if (D.st === 'warte') male(); } }, 5000); breit.addEventListener('change', () => male()); document.addEventListener('visibilitychange', () => { leiste(); if (!document.hidden) male(); });
 
   S.draftraum = id => {
-    listeAuf(); ladePool(); id = id && /^[ELM]\w{3,12}$/.test(id) ? id : ''; if (id) raumAuf(id); else if (raum && (lokal(raum) || !D || D.st === 'ende' || !dabei())) raumAuf('');
+    id = id && /^[ELM]\w{3,12}$/.test(id) ? id : ''; listeAuf(id && !lokal(id)); ladePool(); if (id) { raumAuf(id); if (!L[id]) plaetze(); } else if (raum && (lokal(raum) || !D || D.st === 'ende' || !dabei())) raumAuf('');
     return id ? `<h1 class="nur">Draft Room</h1><div id="dr" data-id="${esc(id)}"><div id="drwa"></div><div id="drk"></div><ol id="drst" aria-label="Reihenfolge"></ol><nav id="drn" class="wahl" aria-label="Bereiche"></nav>
       <div class="drfl"><section id="drp" aria-label="Spieler"><div class="drf"><input type="search" id="drsu" placeholder="Spieler, Team" aria-label="Spieler suchen" value="${esc(V.such)}"><select id="drso" aria-label="Sortierung"><option value="adp">Nach ADP</option><option value="wert" ${V.sort === 'wert' ? 'selected' : ''}>Nach Ranking</option></select></div><div id="drpo" class="wahl"></div><ul id="drl"></ul></section>
       <section id="dra"></section><section id="drch"><ol id="drc" aria-live="polite"></ol><form id="drcf"><input id="drct" maxlength="300" autocomplete="off" placeholder="Nachricht an alle im Draft" aria-label="Nachricht"><button class="knopf voll">Senden</button></form></section></div><div id="drle"></div></div>` : '<div id="dr" data-id=""><div id="drlo"></div></div>';
@@ -249,7 +255,7 @@ window.DRAFTRAUM = ({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBil
     if (d.drl) return tu(b, () => d.drl === 'start' || D.art === 'echt' ? leite(d.drl) : LEITE[d.drl]()); if (d.drk) return tu(b, () => keeperWahl(d.drk, 'k')); if (d.drrk) return tu(b, () => keeperWahl(d.drrk, 'r'));
     if (d.drm) return tu(b, async () => { const x = plan(D); x.auto = false; tausch(x.l, zwei(d.drm)); await schreib(raum, {[`draft/${raum}/e`]: JSON.stringify(x), ...(D.v === mein() ? {} : {[`draft/${raum}/v`]: mein()})}); });
     const a = d.dra; if (a === 'neu') { V.neu = !V.neu; return male(); } if (a === 'mehr') { V.mehr += 80; return male(); } if (a === 'echt') return tu(b, () => anlegen('echt'));
-    if (a === 'rein' || a === 'raus') return tu(b, async () => { const m = mein(); await schreib(raum, {[`drafts/${raum}/s/${m}`]: a === 'rein' ? JETZT : null}); if (lokal(raum)) ausBrowser(); herz = 0; neu(); });
+    if (a === 'rein' || a === 'raus') return tu(b, async () => { const m = mein(); await schreib(raum, {[`drafts/${raum}/s/${m}`]: a === 'rein' ? JETZT : null}); if (lokal(raum)) ausBrowser(); else { plHolt = false; await plaetze(); } herz = 0; neu(); });
     if (a === 'auto') return tu(b, () => schreib(raum, {[`draft/${raum}/au/${mein()}`]: D.au?.[mein()] ? null : true}));
     if (a === 'link') return tu(b, async () => { const u = `${location.origin}${location.pathname}#draftraum-${raum}`; if (navigator.share) { try { await navigator.share({title: 'BNFL Draft Room', url: u}); } catch {} } else { await navigator.clipboard.writeText(u); melde('<b>Der Link ist kopiert.</b>'); } });
   });
@@ -262,6 +268,6 @@ window.DRAFTRAUM = ({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBil
   });
   addEventListener('hashchange', () => { if (!hier()) { leiste(); if (raum && (lokal(raum) || !dabei())) raumAuf(''); } });
   // Wer in einem laufenden Draft dabei ist, bekommt den Hinweis auch auf den anderen Seiten
-  setTimeout(() => { if (raum || !rt) return; let id = ''; try { id = localStorage.getItem(MERK) || ''; } catch {} if (id) { listeAuf(); ladePool(); raumAuf(id); } }, 6000);
+  setTimeout(() => { if (raum || !rt) return; let id = ''; try { id = localStorage.getItem(MERK) || ''; } catch {} if (id) { listeAuf(!lokal(id)); ladePool(); raumAuf(id); plaetze(); } }, 6000);
   return {laeuft: () => L['E' + J], get D() { return D; }, get L() { return L; }, get folge() { return folge; }, kader};
 };
