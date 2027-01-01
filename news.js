@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2027-01-01', 'Spielerprofil im Glasstil mit Teamlogo im Kopf', '#waiver'],
     ['2027-01-01', 'Drei neue Poster in der Ruhmeshalle, Brezel Bowl IX auch im Banner', '#ruhmeshalle'],
     ['2027-01-01', 'Start-Hilfe: Expertenrang jetzt mit Position, z. B. RB 1st oder WR 2nd', '#starten'],
     ['2027-01-01', 'Neue Kleinbuchstaben für die BNFL-Schrift, Teamnamen bleiben groß', '#match'],

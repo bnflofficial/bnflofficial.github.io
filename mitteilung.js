@@ -54,13 +54,14 @@ window.MITTEILUNG = ({S, SL, O, G, T, X, LIVE, NF, jetzt, esc, sp, zahl, farbe, 
     if (!kann) return kopf('Dieser Browser kann keine Mitteilungen empfangen.');
     return `${kopf(ein ? 'Dieses Gerät bekommt Mitteilungen, auch wenn die App geschlossen ist.' : 'Bekomme das Wichtigste zu deinem Team, auch wenn die App geschlossen ist.')}
       <section class="band"><div class="mta">${ARTEN.map(([k, n, u]) => `<div><span><b>${n}</b><small>${u}</small></span><button type="button" class="esw" role="switch" aria-checked="${wahl.includes(k)}" aria-label="${n}" data-mt="${k}" ${beschaeftigt ? 'disabled' : ''}><i></i></button></div>`).join('')}</div>
-      <p class="wahl">${ein ? `<button type="button" class="knopf" data-mt="probe">Probe anzeigen</button><button type="button" class="knopf" data-mt="weg" ${beschaeftigt ? 'disabled' : ''}>Ausschalten</button>` : `<button type="button" class="knopf voll" data-mt="ein" ${beschaeftigt ? 'disabled' : ''}>${beschaeftigt ? 'Wird eingeschaltet …' : 'Mitteilungen einschalten'}</button>`}</p>
-      <p class="leise">Während der NFL-Spiele kommen Mitteilungen meist innerhalb einer Minute, sonst kann es 10 Minuten oder länger dauern. News und Termine kommen nur zwischen 8 und 23 Uhr. Die Wahl gilt nur für dieses Gerät.${window.NETZ || Cloud.setzePush ? '' : ' Am eigenen Rechner gibt es keinen Versand, nur die Probe.'}</p></section>`;
+      <p class="wahl">${ein ? `<button type="button" class="knopf" data-mt="probe">Probe anzeigen</button>${window.NETZ || Cloud.setzePush ? '<button type="button" class="knopf" data-mt="server">Test vom Server</button>' : ''}<button type="button" class="knopf" data-mt="weg" ${beschaeftigt ? 'disabled' : ''}>Ausschalten</button>` : `<button type="button" class="knopf voll" data-mt="ein" ${beschaeftigt ? 'disabled' : ''}>${beschaeftigt ? 'Wird eingeschaltet …' : 'Mitteilungen einschalten'}</button>`}</p>
+      <p class="leise">Während der NFL-Spiele kommen Mitteilungen meist innerhalb einer Minute, sonst nach 1 bis 3 Minuten. Zwischen 0 und 8 Uhr kann es länger dauern. News und Termine kommen nur zwischen 8 und 23 Uhr. Die Wahl gilt nur für dieses Gerät.${window.NETZ || Cloud.setzePush ? '' : ' Am eigenen Rechner gibt es keinen Versand, nur die Probe.'}</p></section>`;
   };
   document.addEventListener('click', async e => {
     const b = e.target.closest?.('[data-mt]'); if (!b || beschaeftigt) return; const k = b.dataset.mt, x = lies();
     try {
       if (k === 'probe') return await (await bereit()).showNotification('PROBE', {body: 'SO SEHEN DEINE MITTEILUNGEN AUS.', icon: 'img/app/app-192.png', tag: 'probe', data: {url: '#mitteilungen'}});
+      if (k === 'server') { await klingel('', true); N = {t: 'Test angefordert. Schließe jetzt die App, die Mitteilung kommt meist nach 1 bis 3 Minuten.'}; return; }
       if (ARTEN.some(a => a[0] === k)) { const vor = wahl; wahl = wahl.includes(k) ? wahl.filter(y => y !== k) : [...wahl, k]; if (!x) return neu(); beschaeftigt = true; neu(); try { const abo = await (await bereit()).pushManager.getSubscription(); if (!abo) throw Error('Schalte die Mitteilungen bitte noch einmal ein.'); await speichere(abo, wahl, x.t, x.g); } catch (f) { wahl = vor; throw f; } }
       else { beschaeftigt = true; neu(); if (k === 'ein') { await an(); N = {t: 'Mitteilungen sind eingeschaltet.'}; } else { await aus(true); N = {t: 'Mitteilungen sind ausgeschaltet.'}; } }
     } catch (f) { N = {t: f.message || 'Das hat nicht geklappt.', s: true}; } finally { if (beschaeftigt || N) { beschaeftigt = false; neu(); } }
@@ -68,12 +69,12 @@ window.MITTEILUNG = ({S, SL, O, G, T, X, LIVE, NF, jetzt, esc, sp, zahl, farbe, 
 
   // ---------- Klingel fuer den Chat: Der Server darf Nachrichten nicht lesen. Deshalb hinterlegt das sendende Geraet im eigenen Team einen verschluesselten Zettel: wem es wann geschrieben hat, nie was
   const KL = 'bnfl-klingel';
-  async function klingel(an) {
+  async function klingel(an, test) {  // test: bittet den Server um eine echte Mitteilung an die Geraete des eigenen Teams
     const t = team(); if (!K || !t || !(window.NETZ || Cloud.setzePush)) return;
     try {
       let x = null; try { x = JSON.parse(localStorage.getItem(KL)); } catch {} if (x?.t !== t) x = {t, g: Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''), l: {}};
-      const z = Cloud.uhr(); x.l = {...Object.fromEntries(Object.entries(x.l).filter(([, y]) => z - y < 6 * 36e5)), [an || '']: z}; localStorage.setItem(KL, JSON.stringify(x)); await lege(t, x.g, await packe({kl: x.l}));
-    } catch {}  // die Nachricht selbst ist schon gesendet
+      const z = Cloud.uhr(); x.l = {...Object.fromEntries(Object.entries(x.l).filter(([, y]) => z - y < 6 * 36e5)), ...(test ? {} : {[an || '']: z})}; if (test) x.pr = z; localStorage.setItem(KL, JSON.stringify(x)); await lege(t, x.g, await packe({kl: x.l, ...(x.pr ? {pr: x.pr} : {})}));
+    } catch (e) { if (test) throw Error('Der Test ging nicht raus. Prüfe die Verbindung und versuche es noch einmal.'); }  // die Nachricht selbst ist schon gesendet
   }
 
   // ---------- Lage der Liga fuer den Versand, mit denselben Zahlen wie auf der Seite. Der Server ruft dafuer MITT.lage() auf

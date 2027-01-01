@@ -10,12 +10,13 @@ on:
     paths: ['.github/mitteilungen/**', '.github/workflows/mitteilungen.yml']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: mitteilungen
 jobs:
   senden:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,9 +29,10 @@ jobs:
           path: stand
           key: mitteilungen-${{ github.run_id }}
           restore-keys: mitteilungen-
-      # Die Seiten rechnen selbst, dadurch stimmen die Zahlen genau mit der Website ueberein. Waehrend der NFL-Spiele laeuft ein Lauf bis zu 50 Minuten, dann uebernimmt der naechste
+      # Die Seiten rechnen selbst, dadurch stimmen die Zahlen genau mit der Website ueberein. Tagsueber und waehrend der NFL-Spiele laeuft ein Lauf bis zu 80 Minuten, dann uebernimmt der naechste
       - name: Neue Mitteilungen verschicken
         env:
           MITTEILUNGEN: ${{ secrets.MITTEILUNGEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           RUNDEN: ${{ github.event_name == 'push' && 2 || 1 }}
         run: mkdir -p stand && node .github/mitteilungen/lauf.js stand

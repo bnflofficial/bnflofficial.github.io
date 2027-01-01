@@ -619,3 +619,19 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 @media(max-width:759px){.pl.pl.pl>li>.plt .logo.logo{width:42px;height:42px;margin-left:-17px;top:7px}}
 @media(max-width:359px){.pl.pl.pl:not(.wsl)>li>.plt .logo.logo{width:30px;height:30px;margin-left:-11px;top:9px}}
 @media(min-width:760px){.pl.pl.pl:not(.wsl)>li>.plt .logo.logo{width:78px;height:78px;margin-left:-39px;top:4px}}
+/* Spielerfenster im Glasstil: eine durchgehende Scheibe in der Teamfarbe, darauf helle Glasflaechen mit Lichtkante. Die Seite dahinter bleibt weich sichtbar */
+dialog.sk::backdrop{background:#04060f80}
+.skb.skb{--gk:#ffffff2e;--gf:linear-gradient(#ffffff24,#ffffff0d);--gl:inset 0 1px 0 #ffffff3d;--sb:color-mix(in srgb,var(--tr,var(--tb,#46548a)) 36%,var(--d2,#111936));border-color:#ffffff42;background:linear-gradient(#ffffff1a,#fff0 90px),linear-gradient(color-mix(in srgb,var(--tr,var(--tb,#46548a)) 82%,transparent),color-mix(in srgb,var(--tr,var(--tb,#46548a)) 34%,transparent) 300px,color-mix(in srgb,var(--tr,var(--tb,#46548a)) 20%,transparent)),color-mix(in srgb,var(--d2,#111936) 74%,transparent);box-shadow:inset 0 1px 0 #ffffff66,0 30px 80px #0009}
+.skb>.skk{background:none}.skk>.bf.bf{left:22px;bottom:36px;width:220px}
+@media(min-width:760px){.skk>.skr h2{margin-right:160px}}.skb>.skk>.nl{left:auto;right:42px;top:52px;width:150px;height:150px;opacity:.6;-webkit-mask:none;mask:none}.skb>.skk>.nl .logo.logo{width:150px!important;height:150px!important;min-height:0!important;max-height:none}
+.skk>.skf{left:12px;bottom:10px;width:240px;min-height:48px;padding:5px 12px 4px;border-radius:15px;border:1px solid var(--gk);background:linear-gradient(#ffffff33,#ffffff12),color-mix(in srgb,var(--sb) 58%,transparent);box-shadow:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.skk{grid-template-columns:254px minmax(0,1fr)}.skk>.skr{padding-left:16px}
+.skb>.skt{gap:2px;margin:10px 14px 0;padding:3px;border:1px solid var(--gk);border-radius:99px;background:#0000002e}.skb>.skt button{min-height:38px;margin:0;border:1px solid #0000;border-radius:99px}.skb>.skt button[aria-selected=true]{border-color:var(--gk);background:linear-gradient(#ffffff42,#ffffff1f);box-shadow:var(--gl)}
+.skb :is(.skd div,.skv li,.skn.skn){border:1px solid var(--gk);background:var(--gf);box-shadow:var(--gl);border-radius:14px}.skb .skd{gap:7px}
+.skb .skj button,.skb .skw.skw{border-color:var(--gk);background:var(--gf);box-shadow:var(--gl)}.skb .skj button[aria-pressed=true]{background:linear-gradient(#ffffff52,#ffffff2b)}
+.skb .skg li i{border-radius:6px 6px 2px 2px;background:linear-gradient(#ffffffd9,color-mix(in srgb,var(--tr,#7f8bff) 45%,#ffffff8c));box-shadow:inset 0 1px 0 #fff}
+.skb>.ska{border-top:1px solid var(--gk);background:linear-gradient(#ffffff21,#ffffff0a),color-mix(in srgb,var(--sb) 60%,transparent);box-shadow:var(--gl);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}.skb>.ska .knopf{border-color:#ffffff52;background:linear-gradient(#ffffff3d,#ffffff1a);box-shadow:var(--gl)}
+.skb>.skx{border-color:#ffffff5c;background:linear-gradient(#ffffff3d,#ffffff17),#0b102066;box-shadow:var(--gl);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.skb .sko thead th,.skb .sko tbody th{background:var(--sb)}.skb .sko :is(th,td).neu{border-left-color:#0000;background-clip:padding-box}
+@media(max-width:759px){.skb>.skk>.nl{display:none}.skk{grid-template-columns:154px minmax(0,1fr)}.skk>.bf.bf{left:8px;bottom:32px;width:146px}.skk>.skf{left:8px;bottom:6px;width:146px;min-height:42px;padding:3px 6px 2px;border-radius:13px}.skk>.skr{padding-left:10px}.skb>.skt{margin:8px 8px 0;padding:3px}.skb>.skt button{min-height:38px}}
+@media(max-width:359px){.skk{grid-template-columns:138px minmax(0,1fr)}.skk>.bf.bf{width:128px}.skk>.skf{width:128px}.skk>.skr{padding-left:4px}}
