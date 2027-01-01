@@ -30,9 +30,9 @@ export async function ausweis(endpoint, k, kontakt, jetzt = Date.now()) {
 export const erlaubt = u => { try { const x = new URL(u); return x.protocol === 'https:' && !x.port && !x.username && /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/.test(x.hostname); } catch { return false; } };
 
 // Alle Meldungen aus der Lage der Liga. key bleibt gleich, solange es dieselbe Meldung ist
-const z = n => n.toFixed(2).replace('.', ','), gross = s => s.toUpperCase();
+const z = n => n.toFixed(2).replace('.', ','), klar = s => String(s || "").replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|quot|apos|lt|gt|nbsp));/gi, (a, d, h, n) => n ? {amp: "&", quot: "\"", apos: "'", lt: "<", gt: ">", nbsp: " "}[n.toLowerCase()] : String.fromCodePoint(Math.min(d ? +d : parseInt(h, 16), 0x10ffff)));
 export function meldungen(l) {
-  const r = [], dazu = (art, t, key, titel, text, url) => r.push({art, t, key, titel: gross(titel), text: gross(text), url, tag: key.slice(0, 60)});
+  const r = [], dazu = (art, t, key, titel, text, url) => r.push({art, t, key, titel, text, url, tag: key.slice(0, 60)});
   for (const g of l.ende) for (const [t, o, p, q] of [[g.a, g.b, g.pa, g.pb], [g.b, g.a, g.pb, g.pa]]) dazu('ende', t, `ende|${l.jahr}|${g.w}|${t}`, `Endstand Week ${g.w}`, `${t} ${z(p)}, ${o} ${z(q)}. ${p > q ? 'Sieg!' : p < q ? 'Niederlage.' : 'Unentschieden.'}`, '#match');
   for (const x of l.aus) dazu('aus', x.t, `aus|${l.jahr}|${x.w}|${x.t}|${x.id}`, `Starter fällt aus`, `${x.n} ist ${x.s}. Prüfe deine Aufstellung.`, '#aufstellung');
   for (const x of l.td || []) dazu('td', x.t, `td|${l.jahr}|${x.id}`, `${x.fg ? 'Field Goal' : 'Touchdown'} ${x.n}`, `${x.was}. +${z(x.p)} Punkte für ${x.t}.`, '#match');
@@ -45,8 +45,8 @@ export function meldungen(l) {
   for (const x of l.bald || []) { dazu('bald', x.t, `bald|${x.k}|${x.t}`, x.titel, x.text, x.url); r.at(-1).ruhig = true; }
   // News: Faellt ein Starter aus, kommt das schon als eigene Mitteilung. Grosse NFL-News zum eigenen Spieler entfallen, wenn er schon in den Team-News steht
   const aus = new Set(l.aus.map(x => `${x.t}|${x.id}`)), eigen = new Set((l.news || []).map(x => `${x.t}|${x.id}`));
-  for (const x of l.news || []) { dazu('news', x.t, `news|${x.id}|${x.z}`, `News zu ${x.n}`, x.en, '#news'); Object.assign(r.at(-1), {ruhig: true, z: x.z, en: x.en, tag: `news|${x.id}`, statt: aus.has(`${x.t}|${x.id}`) && x.art === 'Fitness' ? 'aus' : ''}); }
-  for (const x of l.nfl || []) for (const t of teams.keys()) { dazu('nfl', t, `nfl|${x.k}|${x.z}|${t}`, `NFL: ${x.n}`, x.en || x.text, x.t === t ? '#news' : '#nfl'); Object.assign(r.at(-1), {ruhig: true, z: x.z, en: x.en, tag: `nfl|${x.k}`.slice(0, 60), statt: x.id && eigen.has(`${t}|${x.id}`) ? 'news' : ''}); }
+  for (const x of l.news || []) { dazu('news', x.t, `news|${x.id}|${x.z}`, `News zu ${x.n}`, klar(x.en), '#news'); Object.assign(r.at(-1), {ruhig: true, z: x.z, en: x.en && klar(x.en), tag: `news|${x.id}`, statt: aus.has(`${x.t}|${x.id}`) && x.art === 'Fitness' ? 'aus' : ''}); }
+  for (const x of l.nfl || []) for (const t of teams.keys()) { dazu('nfl', t, `nfl|${x.k}|${x.z}|${t}`, `NFL: ${x.n}`, klar(x.en || x.text), x.t === t ? '#news' : '#nfl'); Object.assign(r.at(-1), {ruhig: true, z: x.z, en: x.en && klar(x.en), tag: `nfl|${x.k}`.slice(0, 60), statt: x.id && eigen.has(`${t}|${x.id}`) ? 'news' : ''}); }
   return r;
 }
 // Zettel der Geraete zum Chat: {von, an, z}, an = '' ist der Liga-Chat. Eine falsch gehende Uhr wird auf jetzt begrenzt

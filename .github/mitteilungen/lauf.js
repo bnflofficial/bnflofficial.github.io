@@ -34,7 +34,7 @@ async function chat(s) {
 // Nur was verschickt wird, wird uebersetzt. Klappt das nicht, bleibt es Englisch
 async function uebersetze(s, neu) {
   const en = [...new Set(neu.map(x => x.en).filter(Boolean))].slice(0, 40); if (!en.length) return; const t = await s.frage(`window.MITT.deutsch(${JSON.stringify(en)}).then(JSON.stringify)`, 20000), l = t ? JSON.parse(t) : en;
-  for (const x of neu) if (x.en) x.text = String(l[en.indexOf(x.en)] || x.en).slice(0, 220).toUpperCase();
+  for (const x of neu) if (x.en) x.text = String(l[en.indexOf(x.en)] || x.en).slice(0, 220);
 }
 // Wartet schon ein neuer Lauf, etwa nach einer Aenderung, hoert dieser auf und gibt seinen Stand weiter
 let geprueft = 0, wartet = false;

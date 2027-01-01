@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2027-01-01', 'Mitteilungen aufs Handy: Touchdowns, Endstände, Chat, News und Termine', '#mitteilungen'],
     ['2027-01-01', 'Spielerprofil im Glasstil mit Teamlogo im Kopf', '#waiver'],
     ['2027-01-01', 'Draft Room: Mock Drafts solo oder mit anderen Coaches', '#draftraum'],
     ['2027-01-01', 'Drei neue Poster in der Ruhmeshalle, Brezel Bowl IX auch im Banner', '#ruhmeshalle'],

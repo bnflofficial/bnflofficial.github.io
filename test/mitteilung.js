@@ -60,7 +60,7 @@ window.MITTEILUNG = ({S, SL, O, G, T, X, LIVE, NF, jetzt, esc, sp, zahl, farbe, 
   document.addEventListener('click', async e => {
     const b = e.target.closest?.('[data-mt]'); if (!b || beschaeftigt) return; const k = b.dataset.mt, x = lies();
     try {
-      if (k === 'probe') return await (await bereit()).showNotification('PROBE', {body: 'SO SEHEN DEINE MITTEILUNGEN AUS.', icon: 'img/app/app-192.png', tag: 'probe', data: {url: '#mitteilungen'}});
+      if (k === 'probe') return await (await bereit()).showNotification('Probe', {body: 'So sehen deine Mitteilungen aus.', icon: 'img/app/app-192.png', tag: 'probe', data: {url: '#mitteilungen'}});
       if (k === 'server') { await klingel('', true); N = {t: 'Test angefordert. Schließe jetzt die App, die Mitteilung kommt meist nach 1 bis 3 Minuten.'}; return; }
       if (ARTEN.some(a => a[0] === k)) { const vor = wahl; wahl = wahl.includes(k) ? wahl.filter(y => y !== k) : [...wahl, k]; if (!x) return neu(); beschaeftigt = true; neu(); try { const abo = await (await bereit()).pushManager.getSubscription(); if (!abo) throw Error('Schalte die Mitteilungen bitte noch einmal ein.'); await speichere(abo, wahl, x.t, x.g); } catch (f) { wahl = vor; throw f; } }
       else { beschaeftigt = true; neu(); if (k === 'ein') { await an(); N = {t: 'Mitteilungen sind eingeschaltet.'}; } else { await aus(true); N = {t: 'Mitteilungen sind ausgeschaltet.'}; } }
