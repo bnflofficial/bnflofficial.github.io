@@ -635,3 +635,5 @@ dialog.sk::backdrop{background:#04060f80}
 .skb .sko thead th,.skb .sko tbody th{background:var(--sb)}.skb .sko :is(th,td).neu{border-left-color:#0000;background-clip:padding-box}
 @media(max-width:759px){.skb>.skk>.nl{display:none}.skk{grid-template-columns:154px minmax(0,1fr)}.skk>.bf.bf{left:8px;bottom:32px;width:146px}.skk>.skf{left:8px;bottom:6px;width:146px;min-height:42px;padding:3px 6px 2px;border-radius:13px}.skk>.skr{padding-left:10px}.skb>.skt{margin:8px 8px 0;padding:3px}.skb>.skt button{min-height:38px}}
 @media(max-width:359px){.skk{grid-template-columns:138px minmax(0,1fr)}.skk>.bf.bf{width:128px}.skk>.skf{width:128px}.skk>.skr{padding-left:4px}}
+/* Commissioner-Login steht oben auf der Login-Seite, am Handy in voller Breite */
+.lcom.lcom{margin:10px 0 0;justify-content:flex-start}@media(max-width:640px){.lcom button{width:100%}}
