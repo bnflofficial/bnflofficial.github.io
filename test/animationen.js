@@ -26,7 +26,9 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
     return () => { clearTimeout(u); document.querySelector('#ledbuehne[open]>button')?.click(); if (zu) k.querySelector('[data-led=klapp]').click(); };
   };
   const td = {id: 'muster', p: 12.4, wer: ['Christian Watson'], was: '54 Yd Pass', z: 1}, fg = {id: 'muster', p: 4, wer: ['Tyler Bass'], was: '48 Yd Field Goal', z: 1, fg: true}, aus = {meld: true, kopf: 'OUT', art: 'aus', name: 'Beispiel Spieler', text: 'Kehrt nicht zurück, Knie'};
-  const theme = k => b => { b.classList.add('frei'); window.THEMA?.setze(k); return () => window.THEMA?.setze(''); };
+  // Theme zum Testen: Die Auswahl bleibt auf allen Seiten, bis die App neu geladen oder wieder Automatisch gewaehlt wird. aus = Standard ohne Theme
+  const THEMEN = [['aus', 'Standard'], ['xmas', 'Weihnachten'], ['halloween', 'Halloween'], ['germany', 'Germany Game'], ['thanksgiving', 'Thanksgiving'], ['throwback', 'Throwback Week']]; let wahlT = '';
+  const theme = k => b => { b.classList.add('frei'); window.THEMA?.setze(k); return () => window.THEMA?.setze(wahlT); };
   function liste() {
     const m = AN.muster(team), l = [], dazu = (g, n, ms, f) => l.push({g, n, ms, f});
     dazu('Start', 'Startanimation', 3600, async b => { const p = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html').getElementById('auftakt'); if (!p || !b.isConnected) return; const a = document.importNode(p, true); await Promise.all([...a.querySelectorAll('.ad img')].map(x => x.decode().catch(() => {}))); b.replaceChildren(a); void a.offsetWidth; a.classList.add('los'); });
@@ -39,7 +41,7 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
     const ids = [...new Set(m.trades.flatMap(x => x.ids || []))].filter(i => ['QB', 'RB', 'WR', 'TE'].includes(sp(i)[1]));
     if (ids.length > 2) dazu('Shows', 'Keeperday-Show', 11500, b => { b.classList.add('frei'); X.show(jetzt + 1, {[team]: {k: ids.slice(0, 3)}}); return () => document.querySelector('#kshow [data-ks=zu]')?.click(); });
     const lt = [team, ...teams].find(t => ltl(t)); if (lt) dazu('Shows', 'Logo-Timeline', 11000, b => { b.innerHTML = `<div class="aniw">${ltl(lt)}</div>`; });
-    for (const [k, n] of [['xmas', 'Weihnachten'], ['halloween', 'Halloween'], ['germany', 'Germany Game'], ['thanksgiving', 'Thanksgiving'], ['throwback', 'Throwback Week']]) dazu('Themes', n, 7000, theme(k));
+    for (const [k, n] of THEMEN) dazu('Themes', n, 7000, theme(k));
     dazu('Bedienung', 'Seitenwechsel', 3600, b => { b.classList.add('frei'); const h = document.getElementById('inhalt'), f = () => { h.classList.remove('wechselt'); void h.offsetWidth; h.classList.add('wechselt'); }; f(); const u = setInterval(f, 1200); return () => { clearInterval(u); h.classList.remove('wechselt'); }; });
     dazu('Bedienung', 'Fenster', 3600, b => { b.classList.add('frei'); const d = document.createElement('dialog'); d.className = 'sk'; d.innerHTML = '<div style="height:100%;box-sizing:border-box;display:grid;place-items:center;border-radius:24px;background:#141c3a;border:1px solid #ffffff38"><h2>So öffnet sich ein Fenster</h2></div>'; document.body.append(d); d.showModal(); return () => { d.close(); d.remove(); }; });
     dazu('Bedienung', 'Neu laden', 3600, b => { b.innerHTML = '<div id="zieh" class="voll los"><img src="img/liga/BNFL.webp" alt=""></div>'; });
@@ -59,7 +61,9 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
     let r; try { r = await x.f(buehne); } catch (e) { console.warn('Animation', x.n, e); } if (ich !== lauf) return r?.(); raeume = r || null;
     haus();
 
-    balken(x.ms); if (alle && !pause) uhr = setTimeout(() => i < L.length - 1 ? (i++, spiele()) : schluss(), x.ms);
+    document.documentElement.style.overflow = buehne.className === 'frei' ? '' : 'hidden';
+    // Einzeln abgespielt schliesst sich der Abspieler danach von selbst, sonst laege er weiter ueber der Seite
+    balken(x.ms); if (alle && !pause) uhr = setTimeout(() => i < L.length - 1 ? (i++, spiele()) : schluss(), x.ms); else if (!alle) uhr = setTimeout(schluss, x.ms + 1500);
   }
   function schluss() { if (!buehne) return; weg(); buehne.remove(); leiste.remove(); buehne = leiste = null; clearInterval(takt); removeEventListener('keydown', taste, true); document.documentElement.style.overflow = ''; }
   function tu(a) {
@@ -68,14 +72,14 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
   }
   const taste = e => { const a = {ArrowRight: 'weiter', ArrowLeft: 'zurueck', Escape: 'zu'}[e.key]; if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); tu(a); };
   function start(n, nacheinander) {
-    if (buehne) return; L = liste(); i = Math.max(0, Math.min(n, L.length - 1)); alle = nacheinander; pause = false; buehne = document.createElement('div'); buehne.id = 'anib'; leiste = document.createElement('div'); leiste.id = 'anis'; leiste.setAttribute('role', 'toolbar'); leiste.setAttribute('aria-label', 'Animationen abspielen');
-    leiste.addEventListener('click', e => { const b = e.target.closest('[data-ani]'); e.stopPropagation(); if (b) tu(b.dataset.ani); }); document.body.append(buehne, leiste); document.documentElement.style.overflow = 'hidden'; takt = setInterval(haus, 250); addEventListener('keydown', taste, true); spiele();
+    schluss(); L = liste(); i = Math.max(0, Math.min(n, L.length - 1)); alle = nacheinander; pause = false; buehne = document.createElement('div'); buehne.id = 'anib'; leiste = document.createElement('div'); leiste.id = 'anis'; leiste.setAttribute('role', 'toolbar'); leiste.setAttribute('aria-label', 'Animationen abspielen');
+    leiste.addEventListener('click', e => { const b = e.target.closest('[data-ani]'); e.stopPropagation(); if (b) tu(b.dataset.ani); }); buehne.addEventListener('click', schluss); document.body.append(buehne, leiste); takt = setInterval(haus, 250); addEventListener('keydown', taste, true); spiele();
   }
   addEventListener('hashchange', () => { if (buehne && location.hash !== '#animationen') schluss(); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-anis]'); if (b) start(b.dataset.anis === 'alle' ? 0 : +b.dataset.anis, b.dataset.anis === 'alle'); });
-  document.addEventListener('change', e => { if (e.target.id === 'aniteam') team = e.target.value; });
+  document.addEventListener('change', e => { if (e.target.id === 'aniteam') team = e.target.value; if (e.target.id === 'anitheme') window.THEMA?.setze(wahlT = e.target.value); });
 
   return () => { const l = liste(), g = [...new Set(l.map(x => x.g))];
-    return `<section class="band anik"><h1>Animationen</h1><p>${l.length} Animationen zum Ansehen, einzeln oder alle nacheinander. Alles sind Beispiele.</p><div class="anit"><button type="button" class="knopf voll" data-anis="alle">Alle abspielen</button><label>Team <select id="aniteam">${teams.map(t => `<option ${t === team ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+    return `<section class="band anik"><h1>Animationen</h1><p>${l.length} Animationen zum Ansehen, einzeln oder alle nacheinander. Alles sind Beispiele.</p><div class="anit"><button type="button" class="knopf voll" data-anis="alle">Alle abspielen</button><label>Team <select id="aniteam">${teams.map(t => `<option ${t === team ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label><label>Theme <select id="anitheme">${[['', 'Automatisch'], ...THEMEN].map(([k, n]) => `<option value="${k}" ${k === wahlT ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div><p class="leise">Das gewählte Theme gilt auf allen Seiten, bis du die App neu lädst.</p>
       ${g.map(n => `<div><h2>${esc(n)}</h2><div class="anig">${l.map((x, k) => x.g === n ? `<button type="button" class="knopf" data-anis="${k}">${esc(x.n)}</button>` : '').join('')}</div></div>`).join('')}</section>`; };
 };
