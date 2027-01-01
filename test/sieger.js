@@ -16,17 +16,23 @@ window.SIEGER = ({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, 
       .filter(x => x[1]).map(([art, t, name, wo, bild]) => ({art, t, name, wo, bild, titel: {bowl: `${wo} Champion`, conf: `${wo} Champion`, rs: `Regular Season Champion ${jetzt}`, div: `${wo} Champion`}[art], key: `${jetzt}|${art}|${wo}|${t}`}));
   };
 
+  // ---------- Poster: je Saison eins, laeuft im Banner mit und oeffnet sich einmal je Geraet als Pop-up. Endet wie der Brezel Bowl zwei Wochen nach dem Finale
+  const POSTER = {2026: ['2026-duell', 17]};
+  const poster = () => { const [d, w] = POSTER[jetzt] || [], z = TITEL[jetzt] || {}; if (!d || AN && !AN.frisch(w)) return [];
+    const seite = (k, t) => t ? `<span class="pon"><small>${k} Champion</small><b>${esc(t)}</b></span>` : '<span></span>';
+    return [{art: 'pob', key: `poster|${d}`, name: 'Poster', aria: `Poster zum ${bowl(jetzt)}`, gross: `img/poster/${d}.jpg`, stil: `${farbe(z.afc)};--a:var(--tb);--b:${/--tb:([^;]+)/.exec(farbe(z.bfc))?.[1] || '#222'};${window.BL.farben(jetzt)}`, knopf: 'Zur Galerie', href: '#ruhmeshalle', html: () => `${seite('AFC', z.afc)}<img src="img/poster/${d}.jpg" alt="Poster zum ${esc(bowl(jetzt))}">${seite('BFC', z.bfc)}`}]; };
+
   // ---------- Szene: das Team in seinem Licht, dazu der Titel und der Name
   const szene = x => { if (x.html) return x.html(); const bb = x.art === 'bowl';
     return `<span class="fz sz" style="--a:var(--tb);--b:var(--tb)"><span class="fzi" aria-hidden="true"></span><span class="fzw" aria-hidden="true"></span>${window.BL.feier(bb ? 26 : 18, true)}${stand(x.t, 's0')}<span class="fzl" aria-hidden="true"></span><span class="fzb${bb ? ' bb' : ''}"><span><img src="${esc(x.bild)}" alt=""></span></span><span class="fzn"><small>${esc(x.titel)}</small><b style="--n:${x.t.length}">${esc(x.t)}</b></span></span>`; };
 
   // ---------- Banner: Road to ... und alle Sieger im Wechsel
   let liste = [], fertig = false;
-  const alle = () => [...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t) + (x.art === 'bowl' ? `;${window.BL.farben(jetzt)}` : ''), kurz = x => x.gruppe || (x.art === 'trade' ? 'Trade' : x.t ? 'Sieger' : x.name),
-    karten = () => { const i = infos(), an = AN?.liste() || [], w = i.filter(x => x.key === 'info|week'); return [...w, ...an, {road: true, key: 'road', gruppe: 'Road to', aria: 'Road to'}, ...titel(), ...i.filter(x => !w.includes(x))]; }, ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
+  const alle = () => [...poster(), ...(AN?.liste() || []), ...titel()], stil = x => x.stil ?? farbe(x.t) + (x.art === 'bowl' ? `;${window.BL.farben(jetzt)}` : ''), kurz = x => x.gruppe || (x.art === 'trade' ? 'Trade' : x.t ? 'Sieger' : x.name),
+    karten = () => { const i = infos(), an = [...poster(), ...(AN?.liste() || [])], w = i.filter(x => x.key === 'info|week'); return [...w, ...an, {road: true, key: 'road', gruppe: 'Road to', aria: 'Road to'}, ...titel(), ...i.filter(x => !w.includes(x))]; }, ansage = x => x.aria || `${x.name} ${jetzt}: ${x.t}, ${x.wo}`;
   const banner = vorbei => {
     liste = karten(); aktuell %= liste.length; const g = [...new Set(liste.map(kurz))];
-    return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${liste.map(x => `<div class="sgi">${x.road ? roadTo(vorbei) : x.info ? x.html : `<a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a>`}</div>`).join('')}</div>
+    return `<section class="sg" aria-roledescription="Karussell" aria-label="Aktuelles aus der BNFL"><div class="sgr">${liste.map(x => `<div class="sgi">${x.road ? roadTo(vorbei) : x.info ? x.html : x.gross ? `<button type="button" class="sgs ${x.art}" style="${stil(x)}" data-gross="${x.gross}" aria-label="${esc(ansage(x))} vergrößern"></button>` : `<a class="sgs ${x.art} b${jetzt}" style="${stil(x)}" href="${x.href || url('team', x.t)}" aria-label="${esc(ansage(x))}"></a>`}</div>`).join('')}</div>
       <nav class="sgn wahl" aria-label="Banner umschalten">${g.map(n => { const z = liste.filter(x => kurz(x) === n).length; return `<button type="button" data-sg="${esc(n)}">${esc(n)}${z > 1 ? `<i>${z}</i>` : ''}</button>`; }).join('')}<button type="button" class="sgz" data-sg="pause"></button></nav></section>`;
   };
   const kasten = () => document.querySelector('main .sg');

@@ -576,3 +576,12 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 /* Start-Hilfe: Expertenrang mit Position, z. B. RB 6th */
 .wsl .wex b{white-space:nowrap}.wsl .wex :is(i,u){font-size:.66em;font-style:normal;text-decoration:none;text-transform:none;opacity:.85}.wsl .wex i{margin-right:3px}.wsl .wex u{margin-left:1px}
 @media(max-width:374px){.wsl .wex.wex i{margin-right:1px}.wsl .wex.wex :is(i,u){font-size:.58em}.wsl.wsl.wsl>li>.plt .logo.logo{width:36px;height:36px;margin-left:-20px;top:7px}}
+/* Poster im Hauptbanner und als Pop-up (sieger.js): ganz zu sehen, daneben auf breiten Bildschirmen die beiden Teams */
+.sgs.pob.pob{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%;height:100%;margin:0;padding:0;font:inherit;text-align:center;cursor:zoom-in;border-color:color-mix(in srgb,var(--bf2) 60%,#0000);background:linear-gradient(90deg,color-mix(in srgb,var(--a),#04050b 25%),#04050b 50%,color-mix(in srgb,var(--b),#04050b 25%))}
+.sgs.pob>img{display:block;grid-column:2;width:auto;height:100%;max-height:none;aspect-ratio:4/5;object-fit:contain;border-radius:0;min-height:0}
+.sg .sgs.pob>img{height:374px;-webkit-mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000)}
+.pob .pon{display:block;padding:0 10px;min-width:0}.pob .pon small{display:block;font-size:clamp(12px,1.3cqw,17px);color:color-mix(in srgb,var(--bf2),#fff 25%)}.pob .pon b{display:block;margin-top:6px;font-size:clamp(18px,3.4cqw,42px);line-height:1;color:#fff}
+@media(max-width:640px){.sg .sgs.pob.pob{display:block}.sg .sgs.pob>img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;-webkit-mask:none;mask:none}.sg .pob .pon{display:none}}
+.sgd:has(.pob){width:min(94vw,max(300px,calc((100dvh - 150px)*.8)),640px)}.sgd .sgs.pob.pob{display:block;width:min(100%,calc((100dvh - 150px)*.8));margin-inline:auto;height:auto;min-height:0;cursor:default}.sgd .sgs.pob>img{width:100%;height:auto}.sgd .pob .pon{display:none}
+.sgd:has(.pob) .sgu{gap:8px;margin-top:10px}.sgd:has(.pob) .sgu .knopf{white-space:nowrap}
+.sgd>.pob{animation:b-nah 1s var(--e) backwards}.sgi.an .pob>img{animation:b-da .9s ease-out backwards}
