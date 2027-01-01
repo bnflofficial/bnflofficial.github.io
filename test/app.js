@@ -471,7 +471,7 @@ const TC = window.TC = window.TRADE({profil, pktKlick, jetzt, spielerBild, draft
 window.NF = window.NFLPLAN({matches: [...G, ...O].filter(g => g.s === jetzt), pktKlick, profil, LIVE, zahl, S, SL, NFLF, jetzt, esc, url, logo, farbe, sp, posi, spielerBild, uniq, bowl, zeige: b => zeige(b)});
 window.AUFCHECK = window.CHECK({pktKlick, profil, LIVE, zahl, S, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zeige: b => zeige(b)});
 // Banner "Road to" mit dem Logo des naechsten Brezel Bowls; nach dem Finale zeigt er schon den folgenden
-const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="img/bowls3d/${s}.webp" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
+const roadTo = vorbei => { const s = jetzt + (vorbei ? 1 : 0), tuch = window.EH?.S === s && !EH.offen(); return `<a class="road b${s}" href="${url('saison', jetzt, 'playoffs')}" aria-label="Road to ${bowl(s)}"><span>Road to<i></i></span><img src="${tuch ? 'img/enthuellung/tuch' : `img/bowls3d/${s}`}.webp" alt="${bowl(s)}" onerror="this.outerHTML='<b>${bowl(s)}</b>'"></a>`; };
 // Wechselnder Hauptbanner mit den Siegern der Saison und Pop-ups dazu: steht in sieger.js
 window.PK = window.PUNKTE({SL, LIVE, jetzt, esc, farbe, sp, posi, spielerBild, zahl, gz});
 // Aufstellungen mit Gegner, Feldposition und Projection fuer Match, Aufstellung und Teamseite: steht in spieltag.js
@@ -489,6 +489,7 @@ window.WS = window.STARTEN({S, esc, url, logo, farbe, posi, sp, spielerBild, pro
 window.MF = window.MATCH({nflTw, S, siegt, zeige: b => zeige(b), pktKlick, profil, SL, G, O, jetzt, esc, url, logo, farbe, nameIn, vorher, runde, sp, posi, spielerBild, pkt, zahl, twVon, mitte, schild, pickText, TAG, LIVE, gz});
 // Trades und Termine fuer Banner und Pop-up: steht in anlass.js
 const AN = window.ANLASS({SL, X, T, TITEL, jetzt, esc, url, logo, farbe, bg, datei, stand, sp, posi, spielerBild, bowl});
+window.EH?.start({esc, bowl, neu: () => { if (!document.querySelector('dialog[open]') && document.querySelector('main .sg')) zeige(true); }});
 const SG = window.SG = window.SIEGER({TITEL, jetzt, esc, url, logo, farbe, stand, bowl, roadTo, AN, infos: () => infos()});
 // Neues auf der Website: eigene Seite im Reiter Liga (news.js)
 const NEU = window.NEUES({esc});

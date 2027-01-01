@@ -15,6 +15,7 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
 #anis#anis#anis button{position:relative!important;inset:auto!important;width:44px!important;height:44px!important;margin:0!important;transform:none!important;translate:none!important;opacity:1!important}#anis>i{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#fff;transform-origin:0 50%;transform:scaleX(0)}</style>`);
   const teams = Object.keys(T).filter(t => T[t].aktiv).sort(), IK = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`, warte = ms => new Promise(r => setTimeout(r, ms));
   const ICON = {zurueck: ['Zurück', '<path d="M18 5v14L8 12zM5 5v14"/>'], neu: ['Noch einmal', '<path d="M20 11.5A8 8 0 1 0 18 17.300M20.500 5.500v6h-6"/>'], halt: ['Pause', '<path d="M8 5v14M16 5v14"/>'], los: ['Abspielen', '<path d="M7 5v14l11-7z"/>'], weiter: ['Weiter', '<path d="M6 5v14l10-7zM19 5v14"/>'], zu: ['Schließen', '<path d="M5 5l14 14M19 5 5 19"/>']};
+  const chef = () => window.Cloud?.wer?.rolle === 'admin' || !!window.FAN && !FAN.nur && FAN.commish() && window.Cloud?.wer?.team === FAN.HAUPT; let eigen = '';
   let team = teams.includes(window.Cloud?.wer?.team) ? window.Cloud.wer.team : teams.includes('CHEESIES') ? 'CHEESIES' : teams[0];
 
   // ---------- Was es gibt: [Gruppe, Name, Dauer in ms, Funktion]. Die Funktion bekommt die Buehne und gibt zurueck, wie wieder aufgeraeumt wird
@@ -42,6 +43,9 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
     if (ids.length > 2) dazu('Shows', 'Keeperday-Show', 11500, b => { b.classList.add('frei'); X.show(jetzt + 1, {[team]: {k: ids.slice(0, 3)}}); return () => document.querySelector('#kshow [data-ks=zu]')?.click(); });
     const lt = [team, ...teams].find(t => ltl(t)); if (lt) dazu('Shows', 'Logo-Timeline', 11000, b => { b.innerHTML = `<div class="aniw">${ltl(lt)}</div>`; });
     for (const [k, n] of THEMEN) dazu('Themes', n, 7000, theme(k));
+    // Nur fuer den Commissioner und mit einem alten Logo als Platzhalter, damit vorher nichts verraten wird
+    if (window.EH && chef()) { const probe = (u, t) => b => { b.classList.add('frei'); let zu = null, weg = false; window.EH.zeige(u, t, () => { if (!weg) schluss(); }).then(f => { zu = f; if (weg) f?.(); }); return () => { weg = true; zu?.(); }; };
+      dazu('Enthüllung', 'Tuch fällt (Platzhalter)', 11000, probe(`img/bowls3d/${jetzt - 2}.webp`, 'Beispiel')); if (eigen) dazu('Enthüllung', 'Mit eigenem Bild', 11000, probe(eigen, 'Eigenes Bild')); }
     dazu('Bedienung', 'Seitenwechsel', 3600, b => { b.classList.add('frei'); const h = document.getElementById('inhalt'), f = () => { h.classList.remove('wechselt'); void h.offsetWidth; h.classList.add('wechselt'); }; f(); const u = setInterval(f, 1200); return () => { clearInterval(u); h.classList.remove('wechselt'); }; });
     dazu('Bedienung', 'Fenster', 3600, b => { b.classList.add('frei'); const d = document.createElement('dialog'); d.className = 'sk'; d.innerHTML = '<div style="height:100%;box-sizing:border-box;display:grid;place-items:center;border-radius:24px;background:#141c3a;border:1px solid #ffffff38"><h2>So öffnet sich ein Fenster</h2></div>'; document.body.append(d); d.showModal(); return () => { d.close(); d.remove(); }; });
     dazu('Bedienung', 'Neu laden', 3600, b => { b.innerHTML = '<div id="zieh" class="voll los"><img src="img/liga/BNFL.webp" alt=""></div>'; });
@@ -77,9 +81,9 @@ window.ANI = ({T, SL, jetzt, esc, sp, AN, SG, X, NEU, champion, ltl, roadTo, inf
   }
   addEventListener('hashchange', () => { if (buehne && location.hash !== '#animationen') schluss(); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-anis]'); if (b) start(b.dataset.anis === 'alle' ? 0 : +b.dataset.anis, b.dataset.anis === 'alle'); });
-  document.addEventListener('change', e => { if (e.target.id === 'aniteam') team = e.target.value; if (e.target.id === 'anitheme') window.THEMA?.setze(wahlT = e.target.value); });
+  document.addEventListener('change', e => { if (e.target.id === 'aniteam') team = e.target.value; if (e.target.id === 'anibild' && e.target.files[0]) { if (eigen) URL.revokeObjectURL(eigen); eigen = URL.createObjectURL(e.target.files[0]); const n = liste().findIndex(x => x.n === 'Mit eigenem Bild'); if (n >= 0) start(n, false); } if (e.target.id === 'anitheme') window.THEMA?.setze(wahlT = e.target.value); });
 
   return () => { const l = liste(), g = [...new Set(l.map(x => x.g))];
     return `<section class="band anik"><h1>Animationen</h1><p>${l.length} Animationen zum Ansehen, einzeln oder alle nacheinander. Alles sind Beispiele.</p><div class="anit"><button type="button" class="knopf voll" data-anis="alle">Alle abspielen</button><label>Team <select id="aniteam">${teams.map(t => `<option ${t === team ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label><label>Theme <select id="anitheme">${[['', 'Automatisch'], ...THEMEN].map(([k, n]) => `<option value="${k}" ${k === wahlT ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div><p class="leise">Das gewählte Theme gilt auf allen Seiten, bis du die App neu lädst.</p>
-      ${g.map(n => `<div><h2>${esc(n)}</h2><div class="anig">${l.map((x, k) => x.g === n ? `<button type="button" class="knopf" data-anis="${k}">${esc(x.n)}</button>` : '').join('')}</div></div>`).join('')}</section>`; };
+      ${g.map(n => `<div><h2>${esc(n)}</h2><div class="anig">${l.map((x, k) => x.g === n ? `<button type="button" class="knopf" data-anis="${k}">${esc(x.n)}</button>` : '').join('')}</div>${n === 'Enthüllung' ? '<p class="leise">Diesen Bereich siehst nur du als Commissioner. Ein eigenes Bild bleibt auf deinem Gerät und wird nicht hochgeladen.</p><label>Eigenes Bild <input type="file" id="anibild" accept="image/*"></label>' : ''}</div>`).join('')}</section>`; };
 };
