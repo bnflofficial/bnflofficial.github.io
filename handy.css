@@ -614,6 +614,8 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 .nsk.nsk .eins .nfo{width:112px;height:112px;margin-top:-56px;right:-24px}.nsk small i>.logo{margin-right:calc(4px + (var(--k,1) - 1)*18px)}
 @media(max-width:759px){.st-b .mk.mk.mk:has(.st-j){height:206px}}
 @container (max-width:480px){.baum:not(.do) .bz.bz.bz,.bz.bz.bz{--pl:50px}}
-@media(max-width:759px){.nsk.nsk li:not(.eins) .nfo{opacity:.13}.pl.pl.pl>li>.plt .logo.logo{translate:2px 0}}
+@media(max-width:759px){.nsk.nsk li:not(.eins) .nfo{opacity:.13}.pl.pl.pl>li>.plt .logo.logo{translate:2px 0}.pl.pl.pl:not(.wsl)>li>.plt .logo.logo{translate:-4px 0}}
 .nwm.nwm span{height:144px}
 @media(max-width:759px){.pl.pl.pl>li>.plt .logo.logo{width:42px;height:42px;margin-left:-17px;top:7px}}
+@media(max-width:359px){.pl.pl.pl:not(.wsl)>li>.plt .logo.logo{width:30px;height:30px;margin-left:-11px;top:9px}}
+@media(min-width:760px){.pl.pl.pl:not(.wsl)>li>.plt .logo.logo{width:78px;height:78px;margin-left:-39px;top:4px}}
