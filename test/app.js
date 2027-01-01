@@ -534,7 +534,7 @@ S.start = () => `<h1 class="nur">BNFL</h1>${MEINS.html()}${SG.banner(!!TITEL[jet
 
 S.draft = s => {
   s = +s; const js = X.vorschau ? [X.vorschau, ...draftJahre] : draftJahre; if (!js.includes(s)) s = draftJahre[0];
-  return `<section class="band b"><h1>Draft</h1><p>Alle Picks der Liga seit ${draftJahre[draftJahre.length - 1]}, Runde für Runde.</p><nav class="wahl" aria-label="Jahr" style="margin-top:18px">${js.map(x => `<a href="${url('draft', x)}" ${x === s ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav></section><section class="band dband">${s === X.vorschau ? X.draftVorschau(s) : draft(s)}</section>`;
+  return `<section class="band b"><h1>Draft</h1><p>Alle Picks der Liga seit ${draftJahre[draftJahre.length - 1]}, Runde für Runde.</p><p class="wahl"><a class="knopf voll" href="#draftraum">Zum Draft Room</a></p><nav class="wahl" aria-label="Jahr" style="margin-top:18px">${js.map(x => `<a href="${url('draft', x)}" ${x === s ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav></section><section class="band dband">${s === X.vorschau ? X.draftVorschau(s) : draft(s)}</section>`;
 };
 // Banner ueber den Tabellen: der Champion der Saison. Steht der Sieger noch nicht fest, zeigt es das Finale
 function champion(s) {
@@ -753,7 +753,7 @@ const wind = (() => {
 const GRUPPEN = {
   aufstellung: [['aufstellung', 'Aufstellung'], ['starten', 'Start-Hilfe'], ['news', 'News']],
   teams: [['teams', 'Teams'], ['regeln', 'Regeln'], ['rekorde', 'Rekorde'], ['ruhmeshalle', 'Ruhmeshalle'], ['duell', 'Duell'], ['instagram', 'Instagram'], ['updates', 'Updates'], ...(window.ANI ? [['animationen', 'Animationen']] : []), ...(window.SCHRIFT && !SCHRIFT.fest ? [['schrift', 'Schrift']] : [])],
-  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-reihenfolge', 'Reihenfolge'], ['trade', 'Trade'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draft', 'Draft'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || x[0] !== 'waiver-antraege').map(x => FAN.nur && x[0] === 'trade-angebote' ? [x[0], 'Bedingungen'] : x)};
+  waiver: [['waiver', 'Players'], ['waiver-antraege', 'My Waiver'], ['waiver-reihenfolge', 'Reihenfolge'], ['trade', 'Trade'], ['trade-angebote', 'Angebote'], ['waiver-verlauf', 'Verlauf'], ['draftraum', 'Draft Room'], ['draft', 'Draftboard'], ['keeperday', 'Keeperday']].filter(x => !FAN.nur || x[0] !== 'waiver-antraege').map(x => FAN.nur && x[0] === 'trade-angebote' ? [x[0], 'Bedingungen'] : x)};
 // Reiter der Saison: zuerst die laufende Week, dann die Tabellen (BNFL, Conferences, Divisionen), danach alles andere aus dem Jahr
 const jahrPunkte = s => { const tab = tabS(s), hat = k => tab.some(r => r[k]); return [...(s === jetzt ? [['week', '#match', `Week ${woche}`]] : []), ['tabelle', url('saison', s, 'tabelle'), 'BNFL'], ...(hat('c') ? [['conf', url('saison', s, 'conf'), 'Conference']] : []), ...(hat('d') ? [['div', url('saison', s, 'div'), 'Division']] : []), ...[['spiele', 'Spiele'], ['playoffs', 'Playoffs'], ...(X.hatChance(s) ? [['chance', 'Playoff-Chance']] : []), ...(X.hatRKS(s) ? [['rks', 'RKS']] : []), ...(SL?.liga[s] ? [['transfers', 'Transfers']] : []), ...(draftVon(s).length ? [['draft', 'Draft']] : [])].map(([k, n]) => [k, url('saison', s, k), n])]; };
 const jahrReiter = (s, an) => { const l = jahrPunkte(s); if (!l.some(x => x[0] === an)) an = 'tabelle'; return `<nav class="unter" aria-label="Saison ${s}">${l.map(([k, h, n]) => `<a href="${h}" ${k === an ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
@@ -902,6 +902,7 @@ window.THEMA?.spiele([...G, ...O]); window.THEMA?.beiWechsel((neu, alt) => { if 
 window.WI = window.WISSEN({D, G, O, T, SL, LIVE, TITEL, jetzt, bowl, zahl, nameIn, sp, url});
 window.LB = window.LAUFBAND({WI, typFarbe: g => TON[typen(g)[0]]?.[0], O, G, DIV, LIVE, NF, jetzt, bg: t => bg(t, tz7(jetzt)), logo: (t, px) => logo(t, px, tz7(jetzt)), sp, zahl, bowl, TITEL, X, SG, url, ladeStat});
 window.PR = window.PRESSE({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, sp, posi, spielerBild, zahl, pkt, vorher, LIVE, TC, NF, zeige: b => zeige(b)});
+window.DRR = window.DRAFTRAUM({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBild, nameIn, url, jetzt, zeige: b => zeige(b)});
 window.CHT = window.CHAT({S, T, esc, logo, farbe, nameIn, url, jetzt, zeige: b => zeige(b)});
 window.MP = window.MELDER({jetzt, O, G, X});
 window.MITT = window.MITTEILUNG?.({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, zeige: b => zeige(b)});  // Mitteilungen aufs Geraet

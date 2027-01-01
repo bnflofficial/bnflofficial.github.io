@@ -224,12 +224,17 @@ window.TOOLS = A => {
     const da = [...r].filter(t => aktive.includes(t)); const ganz = [...da, ...aktive.filter(t => !da.includes(t))]; return uniq(ganz).length === aktive.length && da.length >= aktive.length - 4 ? ganz : null;
   }
   X.reihenfolge = reihenfolge;
-  X.draftVorschau = s => {
-    const {keeperday: kd, draft} = termine(s), vorbei = kd && C.uhr() >= kd, k = C.keeper[s]; if (vorbei && !k) holeKeeper(s).then(() => { if (C.keeper[s] && location.hash.startsWith('#draft')) zeige(true); });
+  // Grundlage fuer Draftboard und Draft Room: Reihenfolge, getauschte Picks, Keeper und gestrichene Picks
+  X.draftPlan = s => {
+    const {keeperday: kd, draft} = termine(s), vorbei = kd && C.uhr() >= kd, k = C.keeper[s]; if (vorbei && !k) holeKeeper(s).then(() => { if (C.keeper[s] && /^#draft/.test(location.hash)) zeige(true); });
     const fest = reihenfolge(s), l = fest || [...aktive].sort(), besitz = {}; for (const [y, r, von, an] of SL.picks || []) if (y === s) besitz[r + von] = an;
     // Nach dem Keeperday getauschte Spieler stehen beim neuen Team
     const wo = {}; for (const [t, x] of Object.entries(SL.kader)) x.flat().forEach(id => wo[id] = t); const ke = Object.fromEntries(l.map(t => [t, []])), rk = {}, weg = {};
     if (k) for (const [t, w] of Object.entries(k)) { w.k.forEach(id => ke[wo[id] || t]?.push(id)); if (w.r) { rk[t] = w.r; const p = rks().find(x => x.id === w.r && x.t === t)?.pick; if (p?.r) weg[p.r + (fest && p.l.length > 1 ? [...p.l].sort((a, b) => l.indexOf(b) - l.indexOf(a))[0] : p.l[0])] = w.r; } }
+    return {fest: !!fest, l, besitz, ke, rk, weg, k, kd, draft};
+  };
+  X.draftVorschau = s => {
+    const {fest, l, besitz, ke, rk, weg, k, kd, draft} = X.draftPlan(s);
     const kz = (id, c, r) => `<div class="dz d${esc(sp(id)[1])}" style="grid-column:${c + 1};${farbe(l[c])}"><b>${esc(sp(id)[0])}</b><span>${esc(sp(id)[1])}${NK(id)}<i>${r ? 'RKS' : 'K'}</i></span></div>`, reihen = Math.max(3, ...l.map(t => ke[t].length)), leer = (c, x) => `<div class="dz frei" style="grid-column:${c + 1}">${x}</div>`;
     const keeperZeilen = k ? Array.from({length: reihen}, (_, i) => l.map((t, c) => ke[t][i] ? kz(ke[t][i], c) : leer(c, '<span>Frei</span>')).join('')).join('') + (Object.keys(rk).length ? `<div class="dab"><span>Rookie Keeper Spot</span></div>${l.map((t, c) => rk[t] ? kz(rk[t], c, true) : leer(c, '')).join('')}` : '') : '';
     const runden = Array.from({length: 15}, (_, i) => i + 1).map(r => l.map((t, c) => { const an = besitz[r + t] || t, x = weg[r + t]; return `<div class="dz frei${an !== t ? ' neu' : ''}${x ? ' weg' : ''}" style="grid-column:${c + 1};${farbe(an)}" ${x ? `title="Gestrichen für ${esc(sp(x)[0])} (RKS)"` : ''}><em>${r}${fest ? '.' + String(c + 1).padStart(2, '0') : ''}</em>${x ? '<span>RKS</span>' : an !== t ? `<small>${logo(an, 22)}${esc(an)}</small>` : ''}</div>`; }).join('')).join('');
