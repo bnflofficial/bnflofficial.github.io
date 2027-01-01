@@ -1,8 +1,9 @@
-# Schickt Mitteilungen an die Coaches: Endstand, Ausfaelle, Touchdowns, Trade-Angebote, Waiver. Zeiten in UTC.
+# Schickt Mitteilungen an die Coaches: Endstand, Ausfaelle, Touchdowns, Trade-Angebote, Waiver, Chat, Termine, News. Zeiten in UTC.
 name: Mitteilungen
 on:
   schedule:
     - cron: '4,14,24,34,44,54 * * 1,9-12 *'
+    - cron: '11,41 * * 2-8 *'
   workflow_dispatch:
   push:
     branches: [main]

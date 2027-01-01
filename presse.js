@@ -159,16 +159,16 @@ window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, s
       aus.push({meld: true, id: `trade-${glatt(n)}`, wer: n, t: '', nfl: true, name: n, q: an, href: '#nfl', kopf: 'Trade', art: 'trade', text: kurz(`${mit ? `Mit ${mit} von` : 'Von'} ${T2(von, m[2])} zu ${T2(an, m[2])}${dafuer ? ` für ${gegenwert(dafuer)}` : ''}`, 150).replace(' …', '...'), z: Date.parse(y.date)});
     } return aus;
   }
-  async function ligaNews(j) {
+  async function ligaNews(j, roh) {
     const titel = (j?.articles || []).filter(a => a.type === 'HeadlineNews' && !a.premium && Date.parse(a.published) > Date.now() - NEU).map(a => {
       const h = String(a.headline).trim(), c = a.categories || [], draft = /\b(NFL draft|mock draft|draft (?:pick|class|order|board|prospect)s?|draft|top[- ]\d+ pick|1st[- ]round|first[- ]round|combine)\b/i.test(h) && !/fantasy|dynasty|undrafted|best ball/i.test(h), trade = /\b(trade[sd]?|trading|acquir\w+)\b/i.test(h) && !/fantasy|dynasty/i.test(h); if (!draft && !trade) return null;
       const n = c.filter(y => y.type === 'athlete' && y.description).map(y => y.description).find(y => h.includes(y) || h.includes(y.replace(/ (Jr|Sr|I{2,3})\.?$/, '').split(' ').pop())) || '', q = TEAMID[c.find(y => y.type === 'team' && c.some(z => z.type === 'league' && z.description === 'NFL') && Object.values(NAME32).some(([o, m]) => y.description === `${o} ${m}`))?.teamId] || '';
       return {meld: true, id: `liga-${h}`, wer: n, t: '', nfl: true, name: n || (q ? NAME32[q].join(' ') : trade ? 'NFL Trade' : 'NFL Draft'), q, href: '#nfl', kopf: trade ? 'Trade' : 'Draft', art: trade ? 'trade' : 'draft', en: h.replace(/^Sources?: /, ''), text: h, z: Date.parse(a.published)}; }).filter(Boolean);
     const amtlich = await hole('https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions?limit=100').then(x => trades((x.transactions || []).filter(y => Date.parse(y.date) > Date.now() - NEU))).catch(() => []), je = new Set();
     // Meldet beides denselben Trade, gewinnt die amtliche Liste, denn dort steht auch der Gegenwert
-    const l = [...amtlich, ...titel].filter(y => { const k = y.wer ? y.art + glatt(y.wer) : y.id; return !je.has(k) && je.add(k); }).sort((a, b) => b.z - a.z).slice(0, 9); await deutsch(l.filter(y => y.en), 150); return l;
+    const l = [...amtlich, ...titel].filter(y => { const k = y.wer ? y.art + glatt(y.wer) : y.id; return !je.has(k) && je.add(k); }).sort((a, b) => b.z - a.z).slice(0, 9); if (!roh) await deutsch(l.filter(y => y.en), 150); return l;
   }
-  async function extra(t, nur) {
+  async function extra(t, nur, roh) {  // roh: ohne Uebersetzung
     // Meldungen zum Einsatz in einem Spiel, das schon vorbei ist, interessieren nicht mehr
     const vorbei = y => { const k = NF.team(y.id), g = k && NF.stand && NF.inWoche(NF.stand.w, k); return y.art === 'Fitness' && g?.st === 'post' && y.d < +g.d + 36e5; };
     const wem = besitzVon(nur), eigen = async () => { if (!TEAMS.includes(t) || nur && !nur.has(t)) return []; const je = new Set(), l = (await meldungen(`led-${t}`, spieler(t), 60)).filter(y => !y.lang && y.art !== 'Video' && y.art !== 'Leistung' && y.d > Date.now() - NEU && !vorbei(y)).sort((a, b) => b.d - a.d).filter(y => !je.has(y.id) && je.add(y.id)).slice(0, 6); return deutsch(l.map(y => ({meld: true, id: y.id, t, name: sp(y.id)[0], href: url('news', t), kopf: 'Dein Team', art: 'mein', en: y.h, text: ersterSatz(y.h), z: y.d}))); };
@@ -177,12 +177,19 @@ window.PRESSE = ({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, nameIn, s
       const l = (j.articles || []).filter(a => a.type === 'HeadlineNews' && !a.premium && Date.parse(a.published) > Date.now() - NEU).map(a => {
         const c = a.categories || [], n = c.filter(y => y.type === 'athlete' && y.description).map(y => y.description).find(y => a.headline.includes(y) || a.headline.includes(y.replace(/ (Jr|Sr|I{2,3})\.?$/, '').split(' ').pop())); if (!n) return null;
         const id = vonName(n) || ''; if (nur && !wem[id]) return null; const e = E?.get(glatt(n))?.[0]; return {meld: true, id: id || n, t: wem[id] || '', nfl: !wem[id], name: n, q: wem[id] ? '' : e?.v || TEAMID[c.find(y => y.type === 'team')?.teamId] || '', href: wem[id] ? url('news', wem[id]) : '#nfl', kopf: 'NFL', art: 'nfl', en: a.headline.replace(/season-ending ([\w' ]*?)surgery/i, '$1surgery and is out for the season').replace(/^Sources?: /, ''), text: a.headline, z: Date.parse(a.published), r: (wem[id] ? 3 : e?.p ? 1 : 0) + (ernst.test(a.headline) ? 2 : 0)}; }).filter(y => y && !je.has(y.id) && je.add(y.id)).sort((a, b) => b.r - a.r || b.z - a.z).slice(0, 6);
-      return deutsch(l, 150);
+      return roh ? l : deutsch(l, 150);
     };
-    holen.catch(() => {}); await lade().catch(() => {}); const [a, b, c] = await Promise.all([eigen().catch(() => []), gross().catch(() => []), holen.catch(() => null).then(ligaNews).catch(() => [])]), schon = new Set(c.map(y => y.en).filter(Boolean)), weg = new Set(c.filter(y => y.wer && y.art === 'trade').map(y => glatt(y.wer)));
+    holen.catch(() => {}); await lade().catch(() => {}); const [a, b, c] = await Promise.all([eigen().catch(() => []), gross().catch(() => []), holen.catch(() => null).then(j => ligaNews(j, roh)).catch(() => [])]), schon = new Set(c.map(y => y.en).filter(Boolean)), weg = new Set(c.filter(y => y.wer && y.art === 'trade').map(y => glatt(y.wer)));
     return {eigen: a, gross: b.filter(y => !schon.has(y.en) && !(/\btrade/i.test(y.en) && weg.has(glatt(y.name)))), liga: c};
   }
+  // Fuer die Mitteilungen aufs Geraet: frische News zu allen Spielern der BNFL-Teams und die grossen der NFL, noch auf Englisch. Uebersetzt wird erst, was wirklich verschickt wird
+  async function frisch(alter = 12 * 36e5) {
+    await lade(5 * 6e4); const ab = Date.now() - alter, wem = besitz(), je = new Set(), ids = Object.keys(wem).map(id => [id, finde(id)?.d || 0]).filter(x => x[1] > ab).sort((a, b) => b[1] - a[1]).slice(0, 40).map(x => x[0]); delete N.push;
+    const l = ids.length ? (await meldungen('push', ids, 80)).filter(y => !y.lang && y.art !== 'Video' && y.art !== 'Leistung' && y.d > ab).sort((a, b) => b.d - a.d).filter(y => !je.has(y.id) && je.add(y.id)) : [], e = await extra('', null, true);
+    return {news: l.map(y => ({id: y.id, t: wem[y.id], n: sp(y.id)[0], art: y.art, en: y.h, z: y.d})), nfl: [...e.liga.filter(y => y.art === 'trade'), ...e.gross.filter(y => y.r > 1)].filter(y => y.z > ab).map(y => ({id: y.nfl ? '' : y.id, t: y.t || '', n: y.name, ...(y.en ? {en: y.en} : {text: y.text}), k: y.id, z: y.z}))};
+  }
+  const aufDeutsch = l => deutsch(l.map(en => ({en, text: en})), 170).then(r => r.map(y => y.text));
   // Spieler eines Teams mit Meldungen seit einem Zeitpunkt, fuer die Mitteilungspunkte
   const seit = (t, z) => spieler(t).filter(id => neu(id) && finde(id).d > z).length;
-  return {neu, seit, fenster, lade, led, imSpiel, extra, trades, nachricht, vonName, match, get da() { return !!E; }};
+  return {frisch, aufDeutsch, neu, seit, fenster, lade, led, imSpiel, extra, trades, nachricht, vonName, match, get da() { return !!E; }};
 };

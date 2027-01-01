@@ -85,7 +85,7 @@ window.CHAT = ({S, T, esc, logo, farbe, nameIn, url, jetzt, zeige}) => {
   }
   async function sende() {
     const t = $('#cht'), x = t?.value.trim().slice(0, MAX), r = raum; if (!x || sendet) return; sendet = true; knopf(); const id = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz234567'[b % 32]).join(''), m = {t: ich(), ...(r ? {an: r} : {}), x, uid: C.uid?.() || 'probe'}, k = r ? 'post' : 'liga';
-    try { await DB.sende(id, m); entwurf[r] = ''; if (raum === r) { if ($('#cht')) $('#cht').value = ''; if ($('#chf')) $('#chf').textContent = ''; unten = true; } if (art === 'rt') { if (!Q[k].M.has(id)) nimm(k, [{...m, id, z: Date.now(), u: Date.now()}]); } else { Q[k].naechst = 0; await hole(k); } }
+    try { await DB.sende(id, m); window.MITT?.klingel(r); entwurf[r] = ''; if (raum === r) { if ($('#cht')) $('#cht').value = ''; if ($('#chf')) $('#chf').textContent = ''; unten = true; } if (art === 'rt') { if (!Q[k].M.has(id)) nimm(k, [{...m, id, z: Date.now(), u: Date.now()}]); } else { Q[k].naechst = 0; await hole(k); } }
     catch (e) { const f = $('#chf'); if (f && raum === r) f.textContent = e.message === 'zu' ? 'Senden nicht erlaubt. Der Chat ist noch nicht freigeschaltet oder dein Login ist abgelaufen.' : 'Nicht gesendet. Prüfe die Verbindung und versuche es noch einmal.'; }
     sendet = false; knopf(); $('#cht')?.focus({preventScroll: true});
   }

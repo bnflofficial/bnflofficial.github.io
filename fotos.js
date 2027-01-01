@@ -41,7 +41,7 @@ self.addEventListener('fetch', e => {
   })());
 });
 // ---------- Mitteilungen: kommen vom Server auch bei geschlossener App an. Antippen oeffnet die passende Seite
-self.addEventListener('push', e => { let x = {}; try { x = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(x.titel || 'BNFL', {body: x.text || '', icon: 'img/app/app-192.png', badge: 'img/app/app-192.png', lang: 'de', tag: x.tag || undefined, data: {url: x.url || ''}})); });
+self.addEventListener('push', e => { let x = {}; try { x = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(x.titel || 'BNFL', {body: x.text || '', icon: 'img/app/app-192.png', badge: 'img/app/app-192.png', lang: 'de', tag: x.tag || undefined, renotify: !!x.tag, data: {url: x.url || ''}})); });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const h = /^#[a-z0-9-]*$/i.test(e.notification.data?.url || '') ? e.notification.data.url : '', ziel = new URL(`./${h}`, self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(async l => { const s = self.registration.scope, c = l.find(x => x.url.startsWith(s) && !x.url.startsWith(`${s}test/`)); if (!c) return self.clients.openWindow(ziel); await c.focus().catch(() => {}); c.postMessage({seite: h}); }));

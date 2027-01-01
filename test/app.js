@@ -907,7 +907,7 @@ window.PR = window.PRESSE({S, SL, G, O, T, jetzt, woche, esc, url, logo, farbe, 
 window.DRR = window.DRAFTRAUM({S, T, SL, X, TC, esc, logo, farbe, posi, nt, sp, spielerBild, nameIn, url, jetzt, zeige: b => zeige(b)});
 window.CHT = window.CHAT({S, T, esc, logo, farbe, nameIn, url, jetzt, zeige: b => zeige(b)});
 window.MP = window.MELDER({jetzt, O, G, X});
-window.MITT = window.MITTEILUNG?.({S, SL, O, G, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, zeige: b => zeige(b)});  // Mitteilungen aufs Geraet
+window.MITT = window.MITTEILUNG?.({S, SL, O, G, T, X, LIVE, NF, jetzt, esc, sp, zahl, farbe, logo, url, runde, zeige: b => zeige(b)});  // Mitteilungen aufs Geraet
 navigator.serviceWorker?.addEventListener('message', e => { if (/^#[a-z0-9-]*$/i.test(e.data?.seite || '')) location.hash = e.data.seite; });  // Mitteilung angetippt
 window.NLG = window.NFLLIGA({SL, NFLF, jetzt, esc, url, logo, farbe, sp, spielerBild, PR, nflLogo: NF.nflLogo, zeige: b => zeige(b)});
 window.SU = window.SUCHE({SL, G, O, T, D, TITEL, RETRO, ANZEIGE, datei, jetzt, saisons, woche, url, esc, logo, farbe, sp, posi, bowl, X, TC, NF});

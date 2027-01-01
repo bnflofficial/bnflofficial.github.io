@@ -38,10 +38,24 @@ export function meldungen(l) {
   for (const x of l.td || []) dazu('td', x.t, `td|${l.jahr}|${x.id}`, `${x.fg ? 'Field Goal' : 'Touchdown'} ${x.n}`, `${x.was}. +${z(x.p)} Punkte für ${x.t}.`, '#match');
   for (const x of l.trade) for (const t of x.an) dazu('trade', t, `trade|${x.id}|${t}`, 'Neues Trade-Angebot', `${x.von} bietet dir einen Trade an.`, '#trade-angebote');
   for (const x of l.waiver) dazu('waiver', x.t, `waiver|${x.z}|${x.t}|${x.rein}`, x.grund ? 'Waiver nicht bekommen' : 'Waiver bekommen', x.grund ? `${x.rein}: ${x.grund}` : `${x.rein} ist in deinem Kader${x.raus ? `, dafür geht ${x.raus}` : ''}.`, '#waiver-verlauf');
+  // Chat: Wer seitdem selbst in das Gespraech geschrieben hat, hat die Nachricht schon gesehen
+  const jetzt = l.z || Date.now(), teams = new Map(l.teams || []), links = u => /^#[a-z0-9-]*$/i.test(u || '') ? u : '#chat', zuletzt = (von, an) => Math.max(0, ...(l.chat || []).filter(x => x.von === von && x.an === an).map(x => x.z));
+  for (const x of l.chat || []) if (jetzt - x.z < 6 * 36e5) for (const t of x.an ? [x.an] : teams.keys()) if (t !== x.von && teams.has(t) && teams.has(x.von) && zuletzt(t, x.an ? x.von : '') < x.z) { dazu('chat', t, `chat|${x.von}|${t}|${x.an ? 1 : 0}|${x.z}`, x.an ? `Nachricht von ${x.von}` : 'Liga-Chat', x.an ? `${x.von} hat dir geschrieben.` : `${x.von} hat in den Liga-Chat geschrieben.`, x.an ? links(teams.get(x.von)) : '#chat'); r.at(-1).tag = x.an ? `chat|${x.von}` : 'chat'; }
+  for (const x of l.bald || []) { dazu('bald', x.t, `bald|${x.k}|${x.t}`, x.titel, x.text, x.url); r.at(-1).ruhig = true; }
+  // News: Faellt ein Starter aus, kommt das schon als eigene Mitteilung. Grosse NFL-News zum eigenen Spieler entfallen, wenn er schon in den Team-News steht
+  const aus = new Set(l.aus.map(x => `${x.t}|${x.id}`)), eigen = new Set((l.news || []).map(x => `${x.t}|${x.id}`));
+  for (const x of l.news || []) { dazu('news', x.t, `news|${x.id}|${x.z}`, `News zu ${x.n}`, x.en, '#news'); Object.assign(r.at(-1), {ruhig: true, z: x.z, en: x.en, tag: `news|${x.id}`, statt: aus.has(`${x.t}|${x.id}`) && x.art === 'Fitness' ? 'aus' : ''}); }
+  for (const x of l.nfl || []) for (const t of teams.keys()) { dazu('nfl', t, `nfl|${x.k}|${x.z}|${t}`, `NFL: ${x.n}`, x.en || x.text, x.t === t ? '#news' : '#nfl'); Object.assign(r.at(-1), {ruhig: true, z: x.z, en: x.en, tag: `nfl|${x.k}`.slice(0, 60), statt: x.id && eigen.has(`${t}|${x.id}`) ? 'news' : ''}); }
   return r;
 }
+// Zettel der Geraete zum Chat: {von, an, z}, an = '' ist der Liga-Chat. Eine falsch gehende Uhr wird auf jetzt begrenzt
+export const klingeln = (von, kl, jetzt = Date.now()) => kl && typeof kl === 'object' ? Object.entries(kl).slice(0, 40).filter(([, z]) => Number.isFinite(z) && z < jetzt + 10 * 6e4).map(([an, z]) => ({von, an, z})) : [];
+const stunde = ms => +new Intl.DateTimeFormat('de-DE', {timeZone: 'Europe/Berlin', hour: 'numeric', hourCycle: 'h23'}).formatToParts(ms).find(x => x.type === 'hour').value, HOECHSTENS = {news: 4, nfl: 3};
 // Vergleich mit dem letzten Lauf. Ohne Stand oder nach mehr als sechs Stunden Pause wird nur gemerkt, nichts gesendet
 export function neues(l, stand, jetzt = Date.now()) {
-  const alle = meldungen(l), frisch = stand && jetzt - stand.z < 6 * 36e5, da = stand?.da || {}, neu = frisch ? alle.filter(x => !da[x.key]) : [];
-  const m = Object.fromEntries(Object.entries(da).filter(([, t]) => jetzt - t < 21 * 864e5)); for (const x of alle) m[x.key] ??= jetzt; return {neu, stand: {z: jetzt, da: m, tot: stand?.tot || []}};
+  const nacht = stunde(jetzt) >= 23 || stunde(jetzt) < 8, kennt = new Set(stand?.arten || []), erst = x => (x.art === 'news' || x.art === 'nfl') && !kennt.has(x.art);
+  // Nachts warten News und Termine bis 8 Uhr. Beim allerersten Mal werden News nur gemerkt, sonst kaeme alles auf einmal
+  const alle = meldungen(l).filter(x => !(nacht && x.ruhig) || erst(x)), frisch = stand && jetzt - stand.z < 6 * 36e5, da = stand?.da || {}, offen = alle.filter(x => !da[x.key] && !erst(x) && (frisch || stand && (x.art === 'chat' || x.art === 'bald'))), zahl = {};
+  const neu = offen.sort((a, b) => !!a.z - !!b.z || (b.z || 0) - (a.z || 0)).filter(x => !HOECHSTENS[x.art] || (zahl[x.art + x.t] = (zahl[x.art + x.t] || 0) + 1) <= HOECHSTENS[x.art]);
+  const m = Object.fromEntries(Object.entries(da).filter(([, t]) => jetzt - t < 21 * 864e5)); for (const x of alle) m[x.key] ??= jetzt; return {neu, stand: {z: jetzt, da: m, tot: stand?.tot || [], arten: [...new Set([...kennt, ...['news', 'nfl'].filter(k => l[k])])]}};
 }
