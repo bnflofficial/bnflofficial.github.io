@@ -549,3 +549,18 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 @media(min-width:900.02px) and (max-width:1239px){.ing:not(.drei)>.inm{grid-column:span 6}}@media(max-width:940px){.ing.drei>.inm{grid-column:span 6}}
 @media(max-width:379px){.inm .mwt.mwt.mwt{gap:2px;padding-right:5px}.inm.inm .mwt.mwt b{font-size:13.5px}}
 @media(max-width:359px){.inm.inm .mwt.mwt i{font-size:9.5px}.inm.inm .mwt.mwt b{font-size:12.5px}}
+/* Logo und Text beruehren sich nie, auch beim breitesten Logo (Faktor 1.22): Verlauf im Spielerfenster, Trade-Kopf und Trade-Vergleich, NFL-Spielplan, Players auf schmalen Handys */
+.skv.skv li{grid-template-columns:62px minmax(0,1fr) auto}.skb .skv.skv .logo.logo{left:9px;width:54px!important;height:54px!important}
+.tvh.tvh .tvq{padding-left:107px}.tvw.tvw{grid-template-columns:72px minmax(0,1fr) repeat(3,92px)}
+@media(max-width:759px){.tvh.tvh .tvq{padding-left:66px}.tvh.tvh .tvq .logo.logo{--os:52px}.tvw.tvw{grid-template-columns:56px minmax(0,1fr) repeat(3,58px)}}
+@media(max-width:380px){.nfh.nfh:not(.r){padding-left:67px}.nfh.nfh.r{padding-right:67px}}
+@media(max-width:374px){.pl.pl.pl>li>.plt .logo.logo{width:46px;height:46px;margin-left:-21px;top:4px}}
+@media(max-width:359px){.tvh.tvh .tvq{padding-left:55px}.tvh.tvh .tvq .logo.logo{--os:43px}.tvw.tvw{grid-template-columns:54px minmax(0,1fr) repeat(3,50px)}.pl.pl.pl>li>.plt .logo.logo{width:38px;height:38px;margin-left:-18px;top:6px}}
+/* NFL-Spielplan am Handy: lange Spielernamen und BNFL-Teams auf der Bank ganz zeigen */
+@media(max-width:560px){.nf2.nf2 .nfl .bank:not(.mp1)>span:not(.bf){padding:11px 0 0}.nf2.nf2 .nfl .bank:not(.mp1) b{font-size:12px;letter-spacing:-.02em}.nf2.nf2 .nfl .bank:not(.mp1) small{letter-spacing:-.03em}}
+/* Nominierungen mit Abzeichen: Spielername nie abkuerzen */
+@media(min-width:481px){.twj.twj :is(.potw,.bbmvp) a{gap:5px;padding-inline:10px}.twj.twj .pw{height:26px}}
+/* Teams auf kleinen Tablets zu zweit je Reihe: Pokale liegen nie auf der Bilanz, lange Namen passen */
+@media(min-width:760px) and (max-width:959px){.teams.teams:not(:has(>:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:481px){.tw.tw li{gap:4px;padding-inline:0;font-size:12px;letter-spacing:-.03em}.tw.tw li .nt{font-size:9.5px}.tw.tw li .pos{min-width:21px;padding-inline:3px;font-size:9.5px}.tw.tw li.potw{padding-inline:2px;gap:3px;font-size:11.5px;letter-spacing:-.03em}.tw.tw li.potw .nt{font-size:9px}.tw.tw .pw{height:15px}}
+@media(max-width:374px){.wsl.wsl.wsl .wn>b{font-size:11.5px;letter-spacing:-.03em}.st-b .st-m.st-m .st-w.st-w small{font-size:10px;letter-spacing:-.02em}}
