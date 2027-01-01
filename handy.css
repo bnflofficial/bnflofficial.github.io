@@ -535,3 +535,5 @@ html.ledboden #leiste#leiste#leiste{bottom:var(--band,0px);border-radius:18px 18
 
 /* Seite Mitteilungen */
 .mta{display:grid;gap:6px;max-width:640px}.mta>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 14px;border-radius:12px;background:#ffffff0d}.mta b{display:block;font-size:17px;line-height:1.2}.mta small{color:#ccd0d8;font-size:13px}.mta .esw{flex:none}.mtl{margin:8px 0 0;padding-left:1.4em;display:grid;gap:8px;max-width:640px}
+/* Kleine Tablets, 701 bis 759 px: Match-Kopf wie auf dem Handy nach aussen ausgerichtet, damit das Logo in der Mitte nichts verdeckt */
+@media(min-width:700.02px) and (max-width:759px){.st-b .mh.mh>span{display:flex;flex-direction:column;height:100%;box-sizing:border-box;text-align:left}.st-b .mh.mh.r>span{text-align:right}}
