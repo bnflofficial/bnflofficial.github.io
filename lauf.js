@@ -333,7 +333,7 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     wandZeile(x, g.a, g.na || g.a, z[0], f(0), l, o + 11, b, u); wandZeile(x, g.b, g.nb || g.b, z[1], f(1), l, o + 11 + u + vs, b, h - 11 - u - vs); if (vs) { x.fillStyle = '#0d0e1a'; x.fillRect(l, o + 11 + u, b, vs); const my = o + 11 + u; if (!info) mitteVS(x, zusatz(g.a).b, zusatz(g.b).b, l + 4, fl ? my + 13 : my + 1, b - 8, fl, my + 1); else { const c = pixel(fl); if (c) x.drawImage(c, l + Math.round((b - 32) / 2), my + 1); } }
     x.fillStyle = k ? misch(k, .5) : '#2a2d48'; x.fillRect(l, o + 11, 1, h - 11); x.fillRect(l + b - 1, o + 11, 1, h - 11); x.fillRect(l, o + h - 1, b, 1);
   }
-  const umbruch = (t, b) => t.split(' ').reduce((l, w) => { const z = l.length ? `${l[l.length - 1]} ${w}` : w; if (l.length && breit(z) > b) l.push(w); else l.splice(-1, 1, z); return l; }, []);
+  const umbruch = (t, b) => (String(t).match(/(?:Week )?\S+/g) || ['']).reduce((l, w) => { const z = l.length ? `${l[l.length - 1]} ${w}` : w; if (l.length && breit(z) > b) l.push(w); else l.splice(-1, 1, z); return l; }, []);
   function wandInfo(x, zeilen, bildT, farbe, l, o, b, h) {  // Termin, Titel, NFL-Spiel oder Touchdown: Logo oben, Zeilen darunter
     farbe(x, l, o, b, h); zeilen = zeilen.flatMap(z => umbruch(z[0], b - 6).map(t => [t, z[1], z[2]])); const c = bildT && pixel(bildT), g = zeilen.map(([t, , max]) => passend(t, b - 6, max || 1)), hoch = g.reduce((s, v) => s + 7 * v + 3, 0) - 3, mitLogo = !!bildT && hoch + 32 <= h; let y = o + Math.max(1, Math.round((h - hoch - (mitLogo ? 32 : 0)) / 2));
     if (mitLogo) { if (c) x.drawImage(c, Math.round(l + b / 2 - 15), y); y += 32; } zeilen.forEach(([t, f], i) => { mittig(x, t, l + b / 2, y, f, g[i]); y += 7 * g[i] + 3; });
@@ -358,7 +358,10 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
   // Die Tafeln ziehen als endloses Band durch: quer nach links, hochkant nach oben. Unten laufen Touchdowns, Ausfaelle und News
   let zug = null, zugWeg = 0, tickWeg = 0, zugAlt = -1, tickAlt = -1, sprung = 0;
   function baueZug() {
-    const {c, r, w, t} = wp, hoch = c === 1, k = tafeln.slice(), dazu = info ? [[kopfBlock]] : [[kopfBlock], ...sicht().tds.slice(0, 6).map(d => [tdBlock, d])]; if (!hoch) for (let i = 0; k.length % r && i < dazu.length; i++) k.push(dazu[i]);  // freier Platz in der letzten Spalte
+    const {c, r, w, t} = wp, hoch = c === 1, k = tafeln.slice(), dazu = info ? [[kopfBlock]] : [[kopfBlock], ...sicht().tds.slice(0, 6).map(d => [tdBlock, d])];
+    // Geht die Anzahl nicht auf, setzen Rekorde oder NFL-Spiele eine Runde aus, statt schwarze Felder zu lassen oder doppelt zu stehen
+    if (info && !hoch && Math.floor(k.length / r) >= c) for (let i = k.length - 1; i >= 0 && k.length % r; i--) if (k[i][0] === wissenBlock || k[i][0] === nflBlock) k.splice(i, 1);
+    if (!hoch) for (let i = 0; k.length % r && i < dazu.length; i++) k.push(dazu[i]); const voll = k.length; if (!hoch && Math.ceil(voll / r) > c) for (let i = 0; k.length % r; i++) k.push(k[(voll >> 1) + i]);  // freier Platz in der letzten Spalte
     const W = Math.ceil((w + LU) / c) - LU, T = Math.ceil((t + LU) / r) - LU, n = Math.ceil(k.length / (hoch ? 1 : r)), z = hoch ? leer(w, n * (T + LU)) : leer(n * (W + LU), t), x = z.getContext('2d'); wandArt(W, T);
     k.forEach((y, i) => { const q = hoch ? i : i % r, s = hoch ? 0 : Math.floor(i / r); x.save(); x.beginPath(); x.rect(s * (W + LU), q * (T + LU), W, T); x.clip(); wandTafel(x, y, s * (W + LU), q * (T + LU), W, T); x.restore(); });
     zug = {z, hoch, lang: hoch ? z.height : z.width, schritt: (hoch ? T : W) + LU, steht: k.length < 2};
@@ -382,7 +385,9 @@ window.LAUFBAND = ({typFarbe, O, G, DIV, LIVE, NF, jetzt, bg, logo, sp, zahl, bo
     if (fg && s.t < FLUG) { const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'); fgGrund(x, s.d.t, b, h, .45); maleFlug(x, s.d, s.t, l, o, w, t, true); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster(); s.stand = -1; return; }
     const i = s.d.meld ? 2 : s.t < (fg ? FGTEXT : 2.6) ? takt4(fg ? s.t - FLUG : s.t) : 2; if (i === s.stand && !neuMalen) return; s.stand = i; neuMalen = false;
     const {b, h, l, o, w, t} = wp, z = leer(b, h), x = z.getContext('2d'), d = s.d, c = pixel(d.t), a = i === 1 ? 1 : .4; verlauf(misch(bg(d.t), a), misch(bg(d.t), a * .5))(x, 0, 0, b, h);
-    const zeilen = i < 2 ? [[fg ? 'FIELD GOAL' : 'TOUCHDOWN', i ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : d.meld ? [[d.kopf, MF[d.art], 8], [nameN(d), WEISS, 5], [d.t, GOLD, 4], ...umbruch(d.text, (w - 8) / 2).map(v => [v, GRAU, 2])] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], [wer(d), WEISS, 4], [d.was, GRAU, 3]], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
+    // Lange Namen und Spielzuege brechen um: hochkant so gross wie moeglich auf hoechstens drei Zeilen, quer erst, wenn eine Zeile nicht reicht
+    const teil = (v, q, m) => { for (let k = t > w ? m : 1; k > 1; k--) { const u = umbruch(v, (w - 8) / k); if (u.length < 4 && u.every(y => breit(y, k) <= w - 8)) return u.map(y => [y, q, k]); } const u = umbruch(v, w - 8); return u.map(y => [y, q, u.length > 1 ? 1 : m]); };
+    const zeilen = i < 2 ? [[fg ? 'FIELD GOAL' : 'TOUCHDOWN', i ? WEISS : GOLD, 9], [d.t, WEISS, 5]] : d.meld ? [[d.kopf, MF[d.art], 8], ...teil(nameN(d), WEISS, 5), [d.t, GOLD, 4], ...teil(d.text, GRAU, 2)] : [[d.t, GOLD, 5], ['+' + zahl(d.p), GRUEN, 7], ...teil(wer(d), WEISS, 4), ...teil(d.was, GRAU, 3)], hz = y => 7 * y + 6; let g = zeilen.map(([v, , m]) => passend(v, w - 8, m)); while (g.some(v => v > 1) && g.reduce((q, v) => q + hz(v), 34) > t) g = g.map(v => Math.max(1, v - 1));
     const hoch = g.reduce((q, v) => q + hz(v), 0), f = Math.max(1, Math.floor((t - hoch - 6) / 30)), mit = Math.min(f, Math.floor(w / 40)); let y = o + Math.max(2, Math.round((t - hoch - 30 * mit) / 2)); x.imageSmoothingEnabled = false; if (c) x.drawImage(c, Math.round(l + w / 2 - 15 * mit), y, 30 * mit, 30 * mit); y += 30 * mit + 6;
     zeilen.forEach(([v, q], n) => { if (i < 2) mittig(x, v, l + w / 2 + g[n], y + g[n], '#000000', g[n]); mittig(x, v, l + w / 2, y, q, g[n]); y += hz(g[n]); }); grund(); bild.drawImage(z, 0, 0, b * P, h * P); raster();
   }
