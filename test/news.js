@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2027-01-01', 'Start-Hilfe: Expertenrang jetzt mit Position, z. B. RB 1st oder WR 2nd', '#starten'],
     ['2027-01-01', 'Neue Kleinbuchstaben für die BNFL-Schrift, umschalten unter Liga, Schrift', '#schrift'],
     ['2026-12-31', 'NFL-Spielplan zeigt nur noch Spieler von Teams, die in der Week ein Match haben', '#nfl'],
     ['2026-12-31', 'Rankings mit Platzierung: je nach Sortierung und Position', '#waiver'],
