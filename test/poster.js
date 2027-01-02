@@ -5,7 +5,7 @@
 window.PO = (() => {
   const C = window.Cloud, KEY = 'bnfl-poster', LAGER = 'bnfl-poster', KANTE = 1600, MAX = 420000, FRISCH = 14 * 864e5, lies = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   let l = lies(), z = 0, S, esc, zeige, jetzt, bowl, wahl = null, bild = null, text = '', art = '';
-  const url = {}, holt = {}, chef = () => C.wer?.rolle === 'admin' || !!window.FAN && !FAN.nur && !!C.wer && FAN.commish(), setze = x => { l = x; try { localStorage.setItem(KEY, JSON.stringify(x)); } catch {} };
+  const url = {}, holt = {}, chef = () => C.wer?.rolle === 'admin' || C.wer?.team === 'CHEESIES' || !!window.FAN && !FAN.nur && !!C.wer && FAN.commish(), setze = x => { l = x; try { localStorage.setItem(KEY, JSON.stringify(x)); } catch {} };
   const hier = () => /^#poster$/.test(location.hash), neu = () => { if (!document.querySelector('dialog[open]') && !wahl && (hier() || /^#ruhmeshalle/.test(location.hash) || /^(#start)?$/.test(location.hash))) zeige(true); };
   async function lade(alt = 3e5) { if (!C.bereit || !C.holeInhalt || Date.now() - z < alt) return; z = Date.now(); try { const x = await C.holeInhalt('poster') || [], war = JSON.stringify(l); if (Array.isArray(x) && JSON.stringify(x) !== war) { setze(x); neu(); } } catch { z = 0; } }
   // Bild holen: erst vom Geraet, sonst aus der Datenbank
