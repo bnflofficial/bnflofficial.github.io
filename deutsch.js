@@ -95,10 +95,10 @@ window.DEUTSCH = (() => {
 
   // ---------- Anzeige: erst wenn eine Meldung zu sehen ist, wird sie uebersetzt. Das spart Anfragen
   const kurz = (s, n = 230) => s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n)) + ' …', esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const setze = (e, t, l) => { e.textContent = kurz(t); e.lang = l; e.classList.remove('wart'); };
+  const setze = (e, t, l) => { e.textContent = kurz(t, +e.dataset.n || undefined); e.lang = l; e.classList.remove('wart'); };
   const blick = new IntersectionObserver(l => l.forEach(x => { if (!x.isIntersecting) return; const e = x.target, en = e.dataset.rep; blick.unobserve(e); if (sprache === 'de') text(en).then(t => { if (sprache === 'de' && e.dataset.rep === en) setze(e, t, t === en ? 'en' : 'de'); }); }), {rootMargin: '120px'});
   let bald = 0; const suche = () => { bald ||= setTimeout(() => { bald = 0; document.querySelectorAll('.rep.wart').forEach(e => blick.observe(e)); }, 30); };
-  const zeig = en => { const t = sprache === 'de' ? sofort(en) : en; if (!t) suche(); return `<span class="rep${t ? '' : ' wart'}" data-rep="${esc(en)}" lang="${t && sprache === 'de' ? 'de' : 'en'}">${esc(kurz(t || en))}</span>`; };
+  const zeig = (en, n) => { const t = sprache === 'de' ? sofort(en) : en; if (!t) suche(); return `<span class="rep${t ? '' : ' wart'}" data-rep="${esc(en)}"${n ? ` data-n="${n}"` : ''} lang="${t && sprache === 'de' ? 'de' : 'en'}">${esc(kurz(t || en, n))}</span>`; };
   const knopf = () => `<span class="rspr" role="group" aria-label="Sprache der Meldungen">${[['de', 'DE', 'Deutsch'], ['en', 'EN', 'Englisch']].map(([k, n, a]) => `<button type="button" data-rspr="${k}" aria-pressed="${sprache === k}" aria-label="${a}">${n}</button>`).join('')}</span>`;
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-rspr]'); if (!b || b.dataset.rspr === sprache) return; sprache = b.dataset.rspr; merke(WAHL, sprache);
