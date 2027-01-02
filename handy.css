@@ -357,7 +357,7 @@ dialog.sk::backdrop,.pkd::backdrop{opacity:var(--weg,1)}
 
 /* Liga-Chat */
 .cht{position:fixed;z-index:2;left:max(8px,50vw - 460px);right:max(8px,50vw - 460px);bottom:calc(var(--tabs) + 6px);display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--d2,#111a38) 93%,transparent);border:1px solid #ffffff26}
-.mitband:not(.bandoben) .cht{bottom:calc(var(--band,0px) + var(--tabs) + 6px)}.tippt #leiste,.tippt #laufband,.tippt .lichter{display:none!important}
+.mitband:not(.bandoben) .cht{bottom:calc(var(--band,0px) + var(--tabs) + 6px)}html.tippt,.tippt body{height:100%;min-height:0!important;overflow:hidden;overscroll-behavior:none}.tippt #leiste,.tippt #laufband,.tippt .lichter{display:none!important}
 #chl{margin:0;padding:10px 10px 12px;list-style:none;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;outline-offset:-3px}#chl>:first-child{margin-top:auto}
 .cht-t{align-self:center;margin:12px 0 6px;padding:3px 12px;border-radius:12px;background:#ffffff17;font-size:12.5px;line-height:1.4;color:#d5def4}.cht-i{align-self:center;margin:auto 0;padding:14px;text-align:center;font-size:15px;color:#d5def4}
 .cht-m{display:grid;grid-template-columns:38px minmax(0,1fr);gap:7px;align-items:end;margin-top:10px;max-width:86%;align-self:flex-start}.cht-m.folgt{margin-top:3px}.cht-l .logo{display:block;width:38px;height:38px;object-fit:contain}
