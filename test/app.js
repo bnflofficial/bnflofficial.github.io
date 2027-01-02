@@ -541,12 +541,24 @@ S.draft = s => {
   s = +s; const js = X.vorschau ? [X.vorschau, ...draftJahre] : draftJahre; if (!js.includes(s)) s = draftJahre[0];
   return `<section class="band b"><h1>Draft</h1><p>Alle Picks der Liga seit ${draftJahre[draftJahre.length - 1]}, Runde für Runde.</p><p class="wahl"><a class="knopf voll" href="#draftraum">Zum Draft Room</a></p><nav class="wahl" aria-label="Jahr" style="margin-top:18px">${js.map(x => `<a href="${url('draft', x)}" ${x === s ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav></section><section class="band dband">${s === X.vorschau ? X.draftVorschau(s) : draft(s)}</section>`;
 };
+// Teamfarbe als Schrift: gleicher Farbton, nur so weit aufgehellt, bis er auf dem dunklen Banner gut lesbar ist
+const schriftTon = (hex, grund) => {
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), lum = c => c.map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((a, x, i) => a + x * [.2126, .7152, .0722][i], 0);
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return '#fff';
+  const c = rgb(hex), hi = Math.max(...c), lo = Math.min(...c), v = hi - lo, n = [11, 16, 34], g = lum(rgb(grund).map((x, i) => x * .2 + n[i] / 255 * .8));
+  const h = v ? (hi === c[0] ? (c[1] - c[2]) / v + 6 : hi === c[1] ? (c[2] - c[0]) / v + 2 : (c[0] - c[1]) / v + 4) % 6 : 0, s = v ? .92 : 0;
+  for (let l = v ? .4 : .8; l < 1; l += .02) {
+    const a = s * Math.min(l, 1 - l), f = k => { const m = (k + h * 2) % 12; return l - a * Math.max(-1, Math.min(m - 3, 9 - m, 1)); }, x = [f(0), f(8), f(4)];
+    if ((lum(x) + .05) / (g + .05) >= 4.3) return `rgb(${x.map(y => Math.round(y * 255)).join(',')})`;
+  }
+  return '#fff';
+};
 // Banner ueber den Tabellen: der Champion der Saison. Steht der Sieger noch nicht fest, zeigt es das Finale
 function champion(s) {
   const b = TITEL[s]?.bb, g = [...G, ...O].find(x => x.s === s && BL.finale(x)); if (!b && (!g || s > jetzt)) return '';
   const o = g && (g.a === b ? g.b : g.a), z = gz({s, w: 17}), ziel = g ? url('match', s, g.w, b || g.a) : url('saison', s, 'playoffs');
   if (!b) return `<a class="chp offen" href="${ziel}" style="${farbe(g.a, z)};${BL.farben(s)}--tb:var(--bf1);--tz:var(--bf1)">${chLogo(g.a, 's0', z)}${chLogo(g.b, 's1', z)}${BL.img(s, 'chb')}<span class="cht0"><small>Finale ${s}</small><b><span>${esc(nameIn(g.a, z))}</span><span>${esc(nameIn(g.b, z))}</span></b></span></a>`;
-  return `<a class="chp" href="${ziel}" style="${farbe(b, z)};${BL.farben(s)}--tb:var(--bf1)" aria-label="${esc(nameIn(b, z))}, Champion ${s}">${feier(10)}${chLogo(b, 's1', z)}${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
+  return `<a class="chp" href="${ziel}" style="${farbe(b, z)};${BL.farben(s)}--tb:var(--bf1);--ts:${schriftTon(bg(b, z), /#\w{6}/.exec(BL.farben(s))[0])}" aria-label="${esc(nameIn(b, z))}, Champion ${s}">${feier(10)}${chLogo(b, 's1', z)}${BL.img(s, 'chb')}<span class="cht0"><small>Champions ${s}</small><b>${esc(nameIn(b, z))}</b><em>${bowl(s)}${g && !g.offen && o ? ` <span>${pkt(g.a === b ? g.pa : g.pb, s)} : ${pkt(g.a === b ? g.pb : g.pa, s)} gegen ${esc(nameIn(o, z))}</span>` : ''}</em></span></a>`;
 }
 S.saison = (s, teil = 'tabelle', arg) => {
   s = +s || jetzt; if (!saisons.includes(s)) s = jetzt;

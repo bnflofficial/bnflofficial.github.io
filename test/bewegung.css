@@ -174,4 +174,13 @@ dialog[open]{animation:b-fenster .42s var(--e)}dialog.sk[open]{animation:b-blatt
 @keyframes b-fluegel{to{transform:scaleY(.6) translateY(-4px)}}.schnee.flug b{animation:b-fluegel .5s ease-in-out infinite alternate}
 @keyframes b-licht{50%{opacity:.45;transform:scale(.86)}}.xmas .lichter i::after,.t-halloween .lichter i::after{animation:b-licht 5.5s ease-in-out infinite}.lichter i:nth-child(3n+1)::after{animation-delay:-1.8s}.lichter i:nth-child(3n+2)::after{animation-delay:-3.7s}
 
+/* Champion der Saison: grosses Teamlogo faehrt von rechts herein, Schrift in der Teamfarbe */
+@keyframes b-rein{from{transform:translateX(112%)}}
+.chp:not(.offen){background:linear-gradient(90deg,color-mix(in srgb,var(--bf1) 20%,#0b1022) 40%,color-mix(in srgb,var(--bf1) 78%,#0b1022))}
+.chp.chp:not(.offen) .cht0 small{color:var(--ts)!important}
+.chp:not(.offen) .cht0>b{width:max-content;background:linear-gradient(color-mix(in srgb,var(--ts),#fff 12%) 30%,var(--ts) 86%);-webkit-background-clip:text;background-clip:text}
+.chp:not(.offen)>.lgf{--c:.12;--H:clamp(94px,20vw,165px);right:-14px;animation:b-rein 1.5s .25s var(--e) backwards}.chp:not(.offen)>.lgf>img{animation:none}
+@media(max-width:519px){.chp:not(.offen){gap:10px;padding-left:10px;min-height:124px}.chp:not(.offen) .chb{width:84px;height:84px}.chp:not(.offen)>.cht0{padding-right:134px}}
+@media(min-width:520px) and (max-width:759px){.chp:not(.offen){min-height:calc(22.6vw + 8px)}.chp:not(.offen) .chb{width:112px;height:112px}}
+@media(min-width:760px){.chp:not(.offen){min-height:196px}.chp:not(.offen) .chb{width:156px;height:156px}.chp:not(.offen)>.lgf{right:14px}.chp:not(.offen)>.cht0{padding-right:280px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.ltls [aria-current] i i{animation:ltllauf 3.6s linear forwards!important}.sgi{transition:none;transform:none}}
