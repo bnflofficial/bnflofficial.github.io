@@ -5,12 +5,13 @@ window.MEIN = ({X, TC, G, O, jetzt, woche, esc, url, logo, farbe, nameIn, liveB,
   const da = () => document.getElementById('meins'); let stand = '', holt = false;
   const feld = (h, klein, gross, stufe = '', extra = '') => `<a href="${h}" class="${stufe}" ${extra}><small>${klein}</small><b>${gross}</b></a>`;
   function match(t) {
-    const g = [...O, ...G].find(g => g.s === jetzt && g.w === woche && (g.a === t || g.b === t)); if (!g) return ''; const o = g.a === t ? g.b : g.a;
-    return feld('#match', `${window.BL.logo(g)}Week ${woche} gegen`, `${esc(nameIn(o, jetzt))}<i class="mev">${liveB(g, t)}<span>:</span>${liveB(g, o)}</i>`, 'mm');
+    const g = [...O, ...G].find(g => g.s === jetzt && g.w === woche && (g.a === t || g.b === t)), y = window.TESTW?.spiel(t, woche);
+    const f = (g, h, n) => { if (!g) return ''; const o = g.a === t ? g.b : g.a; return feld(h, `${window.BL.logo(g)}${n} gegen`, `${esc(nameIn(o, jetzt))}<i class="mev">${liveB(g, t)}<span>:</span>${liveB(g, o)}</i>`, 'mm'); };
+    return f(g, '#match', `Week ${woche}`) + f(y, '#testwoche', 'Testwoche');
   }
   function aufstellung(t) {
     const k = window.AUFCHECK?.kurz(t); if (!k) return feld('#aufstellung', 'Aufstellung', '…'); if (k.aus) return '';
-    const spielt = [...O, ...G].some(g => g.s === jetzt && g.w === k.w && (g.a === t || g.b === t)), x = !spielt ? ['Kein Match', ''] : k.rot ? [`${k.rot} ${k.rot === 1 ? 'Problem' : 'Probleme'}`, 'rot'] : k.gelb ? [`${k.gelb} fraglich`, 'gelb'] : k.offen ? ['Alles bereit', 'gut'] : ['Alles gespielt', ''];
+    const spielt = [...O, ...G].some(g => g.s === jetzt && g.w === k.w && (g.a === t || g.b === t)) || window.TESTW?.spiel(t, k.w), x = !spielt ? ['Kein Match', ''] : k.rot ? [`${k.rot} ${k.rot === 1 ? 'Problem' : 'Probleme'}`, 'rot'] : k.gelb ? [`${k.gelb} fraglich`, 'gelb'] : k.offen ? ['Alles bereit', 'gut'] : ['Alles gespielt', ''];
     return feld(url('aufstellung', k.w), `Aufstellung Week ${k.w}`, x[0], x[1]);
   }
   function waiver(t) {

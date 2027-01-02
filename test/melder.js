@@ -7,7 +7,7 @@ window.MELDER = ({jetzt, O, G, X}) => {
   const wort = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
   // Aufstellung der laufenden Week, nur wenn das Team auch spielt
   function aufstellung(t) {
-    const k = window.AUFCHECK?.kurz(t); if (!k || k.aus || ![...O, ...G].some(g => g.s === jetzt && g.w === k.w && (g.a === t || g.b === t))) return {};
+    const k = window.AUFCHECK?.kurz(t); if (!k || k.aus || ![...O, ...G].some(g => g.s === jetzt && g.w === k.w && (g.a === t || g.b === t)) && !window.TESTW?.spiel(t, k.w)) return {};
     return {rot: k.rot, gelb: k.gelb};
   }
   // Keeper: gelb in den letzten zwei Wochen vor dem Keeperday, solange nichts abgegeben ist

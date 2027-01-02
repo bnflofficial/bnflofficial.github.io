@@ -24,7 +24,7 @@ window.MATCH = ({nflTw, S, siegt, zeige, pktKlick, profil, SL, G, O, jetzt, esc,
     return `<div class="st-m ${art} ${o.klasse || 'start'}${o.sieg ? ' vorn' : ''}${o.top === id ? ' top' : ''}" style="${farbe(t, gz(g))}">${spielerBild(id, q, t)}<span class="st-n${q !== 'DEF' && n.split(' ').slice(1).join(' ').length > (g.offen && heute && ST.verl(id, g.w) ? 6 : 9) ? ' lang' : ''}"><b${profil(id)}>${n === id ? 'Spieler' : q === 'DEF' ? `<span class="dv">${esc(n.split(' ').slice(0, -1).join(' '))} </span>${esc(n.split(' ').pop())}` : ST.name(id)}${g.offen && heute ? ST.verlL(id, g.w) : ''}</b><small>${posi(ART(q))}${NK(id, g.s, g.w)}${tw ? schild(tw) || '<i class="mtw" title="Team of the Week">TOTW</i>' : ''}</small></span>${ST.wert(id, t, g.w, p, g.s, !!g.offen)}<span class="st-l"${heute && g.offen ? ` data-stl="${esc(id)}|${g.w}"` : ''}>${heute ? ST.lage(id, g.w) : ''}</span></div>`;
   };
   const zeilen = (g, A, B, n, platz, o) => Array.from({length: n}, (_, i) => { const x = A[i], y = B[i], d = x && y && (!g.offen || x[1] && y[1]) ? x[1] - y[1] : 0, p = platz?.[i]; return `<li>${seite(g, g.a, x, 'l', {...o, platz: p, tw: o.ta, sieg: d > 0})}<span class="st-p">${o.klasse === 'ir' ? ST.kreuz : p ? posi(p) : ''}</span>${seite(g, g.b, y, 'r', {...o, platz: p, tw: o.tb, sieg: d < 0})}</li>`; }).join('');
-  const titel = g => g.typ === 'PO' ? runde(g.s, g.w, g.typ) || 'Playoffs' : g.typ === 'DO' ? 'Draftoff' : 'Regular Season';
+  const titel = g => g.typ === 'PO' ? runde(g.s, g.w, g.typ) || 'Playoffs' : g.typ === 'DO' ? 'Draftoff' : g.typ === 'TEST' ? 'Testwoche, zählt nicht mit' : 'Regular Season';
 
   // Wie viele Starter schon gespielt haben, gerade spielen oder noch kommen. ESPN ist schneller, Sleeper dient als Ersatz
   function einsaetze(g, t, x) {
@@ -63,9 +63,9 @@ window.MATCH = ({nflTw, S, siegt, zeige, pktKlick, profil, SL, G, O, jetzt, esc,
 
 
   // ---------- Seite #match-Saison-Week-Team
-  const stand = {}, key = g => [g.s, g.w, g.a].join('|'), adresse = g => url('match', g.s, g.w, g.a), hier = () => /^#match(-|$)/.test(location.hash); let offen = null, zuletzt = '', richtung = 0;
-  const alle = [...G, ...O], woche = (s, w) => alle.filter(g => g.s === s && g.w === w).sort((a, b) => (b.typ === 'PO') - (a.typ === 'PO'));
-  const heute = () => { const t = window.Cloud?.wer?.team, m = woche(jetzt, window.WOCHE); return m.find(g => g.a === t || g.b === t) || m[0] || alle[0]; };
+  const stand = {}, key = g => [g.s, g.w, g.a, g.typ === 'TEST' ? 't' : ''].join('|'), test = g => g.typ === 'TEST', adresse = g => test(g) ? url('testwoche', g.a) : url('match', g.s, g.w, g.a), hier = () => /^#(match|testwoche)(-|$)/.test(location.hash); let offen = null, zuletzt = '', richtung = 0;
+  const alle = [...G, ...O], woche = (s, w) => alle.filter(g => g.s === s && g.w === w).sort((a, b) => (b.typ === 'PO') - (a.typ === 'PO')), nachbarn = g => test(g) ? window.TESTW.spiele() : woche(g.s, g.w);  // Testwoche: eigene Liste, nie im Spielplan
+  const heute = () => { const t = window.Cloud?.wer?.team, m = woche(jetzt, window.WOCHE); return m.find(g => g.a === t || g.b === t) || window.TESTW?.spiel(t) || m[0] || alle[0]; };
   addEventListener('bnfl-aufstellung', e => { const x = stand[`${jetzt}|${e.detail.w}`]; if (x) x.z = 0; });
   async function hol(g) {
     const k = `${g.s}|${g.w}`, x = stand[k] ??= {z: 0, d: null};  // ein Abruf gilt fuer alle Matches der Week
@@ -74,22 +74,23 @@ window.MATCH = ({nflTw, S, siegt, zeige, pktKlick, profil, SL, G, O, jetzt, esc,
     try { if (SL?.liga[g.s]) { x.d = await lade(g) || x.d; x.fertig = !g.offen; } } catch {} x.l = false; x.da = true; if (offen && `${offen.s}|${offen.w}` === k && hier()) zeige(true); bannerNeu();
   }
   // Banner ueber der Aufstellung: Gegner, Spielstand und je Starter ein Kaestchen (gespielt, live, offen). Ein Tipp oeffnet das Match
-  const spielFuer = (t, w) => alle.find(g => g.s === jetzt && g.w === w && (g.a === t || g.b === t)); let bWer = null, bAlt = '';
+  const spielFuer = (t, w) => alle.find(g => g.s === jetzt && g.w === w && (g.a === t || g.b === t)) || window.TESTW?.spiel(t, w); let bWer = null, bAlt = '';
   function bannerHtml(t, g) {
     const x = stand[`${g.s}|${g.w}`]?.d || ausDatei(g), o = g.a === t ? g.b : g.a, p = y => g.offen ? x?.t[y]?.punkte || (LIVE.w === g.w && LIVE.p?.[y]) || 0 : y === g.a ? g.pa : g.pb, da = !g.offen || p(t) > 0 || p(o) > 0, txt = y => da ? zahl(p(y)) : '–';
     const half = (y, k, z) => { const [n, l] = einsaetze(g, y, x); return [`<span class="mah ${k}${da && p(y) > p(z) ? ' vorn' : ''}" style="${farbe(y)}">${logo(y, 160)}<b>${esc(nameIn(y, jetzt))}</b><strong${g.offen ? ` data-stg="${esc(y)}|${g.w}"` : ''}>${txt(y)}</strong>${l.length ? kaestchen(l) : ''}</span>`, `${nameIn(y, jetzt)} ${txt(y)}${l.length ? `, ${n.post + n.in} von ${l.length} Spielern waren im Einsatz` : ''}`]; }, [ha, la] = half(t, 'l', o), [hb, lb] = half(o, 'r', t);
-    return `<a class="mbn" href="${adresse(g)}" aria-label="${esc(`Week ${g.w}: ${la}. ${lb}. Zum Match`)}">${ha}${hb}<small${window.BL.finale(g) ? ' class="mitbowl"' : ''}>${window.BL.logo(g)}Week ${g.w}</small></a>`;
+    return `<a class="mbn" href="${adresse(g)}" aria-label="${esc(`Week ${g.w}: ${la}. ${lb}. Zum Match`)}">${ha}${hb}<small${window.BL.finale(g) ? ' class="mitbowl"' : ''}>${window.BL.logo(g)}${test(g) ? 'Test, ' : ''}Week ${g.w}</small></a>`;
   }
   function banner(t, w) { const g = spielFuer(t, w) || spielFuer(t, window.NF?.stand?.w); bWer = g ? [t, g] : null; if (!g) return ''; hol(g); return bAlt = bannerHtml(t, g); }
   function bannerNeu() { const e = document.querySelector('.mbn'); if (!e || !bWer) return; const h = bannerHtml(...bWer); if (h !== bAlt) { bAlt = h; e.outerHTML = h; } }
-  S.match = (s, w, a) => {
-    const g = alle.find(g => g.s === +s && g.w === +w && (g.a === a || g.b === a)) || woche(+s, +w)[0] || heute(); offen = g; const k = key(g), l = woche(g.s, g.w), i = l.indexOf(g), leiste = document.querySelector('.st-ls'), links = leiste?.dataset.w === `${g.s}|${g.w}` && zuletzt === k ? leiste.scrollLeft : null;
+  S.match = (s, w, a) => zeichne(alle.find(g => g.s === +s && g.w === +w && (g.a === a || g.b === a)) || +s === jetzt && window.TESTW?.spiel(a, w) || woche(+s, +w)[0] || heute());
+  const zeichne = g => {
+    offen = g; const k = key(g), l = nachbarn(g), i = l.indexOf(g), leiste = document.querySelector('.st-ls'), links = leiste?.dataset.w === `${g.s}|${g.w}${test(g) ? '|t' : ''}` && zuletzt === k ? leiste.scrollLeft : null;
     hol(g); const L = stand[`${g.s}|${g.w}`], x = {d: L.d || ausDatei(g), da: L.da}, ws = [...new Set(alle.filter(y => y.s === g.s).map(y => y.w))].sort((a, b) => a - b), wi = ws.indexOf(g.w), zurW = w => { const m = woche(g.s, w), n = m.find(y => [y.a, y.b].includes(g.a)) || m[0]; return adresse(n); }, laeuft = window.NF?.stand && g.s === jetzt ? y => LIVE.st && window.NF.liste(g.w).some(n => n.st === 'in' && [...(LIVE.st[y.a] || []), ...(LIVE.st[y.b] || [])].some(id => { const t = window.NF.team(id); return t && (n.a.k === t || n.h.k === t); })) : () => false;
     const chip = y => { const p = t => y.offen ? g.s === jetzt ? `<b data-stg="${esc(t)}|${y.w}">${LIVE.w === y.w && LIVE.p?.[t] > 0 ? zahl(LIVE.p[t]) : '–'}</b>` : '<b>–</b>' : `<b>${pkt(t === y.a ? y.pa : y.pb, y.s)}</b>`; return `<a href="${adresse(y)}" data-mw ${y === g ? 'aria-current="page"' : ''} aria-label="${esc(y.a)} gegen ${esc(y.b)}">${[y.a, y.b].map(t => `<span style="${farbe(t, gz(y))}"${!y.offen && siegt(y, t) > 0 ? ' class="s"' : ''}>${logo(t, 90, gz(y))}${p(t)}</span>`).join('')}${y.offen && laeuft(y) ? '<i>Live</i>' : ''}</a>`; };
     const pfeil = (y, z) => y ? `<a class="knopf" href="${adresse(y)}" data-mw>${z < 0 ? '‹ ' : ''}${esc(nameIn(y.a, gz(y)))} – ${esc(nameIn(y.b, gz(y)))}${z > 0 ? ' ›' : ''}</a>` : '<span></span>', neu = zuletzt && zuletzt !== k; zuletzt = k;
     requestAnimationFrame(() => { const e = document.querySelector('.st-ls'), c = e?.querySelector('[aria-current]'); if (c) e.scrollLeft = links ?? c.offsetLeft - (e.clientWidth - c.offsetWidth) / 2; });
-    const html = `<section class="band st-s${neu && richtung ? richtung > 0 ? ' vr' : ' vl' : ''}"><div class="st-o">${wi > 0 ? `<a href="${zurW(ws[wi - 1])}" data-mw aria-label="Week ${ws[wi - 1]}">‹</a>` : '<span></span>'}<h1><button type="button" class="st-wk" data-wochen aria-haspopup="dialog" aria-label="Week ${g.w}, Saison ${g.s}, andere Week wählen">Week ${g.w} <small>Saison ${g.s}</small><i aria-hidden="true"></i></button></h1>${wi < ws.length - 1 ? `<a href="${zurW(ws[wi + 1])}" data-mw aria-label="Week ${ws[wi + 1]}">›</a>` : '<span></span>'}</div>
-      <nav class="st-ls" data-w="${g.s}|${g.w}" aria-label="Matches der Week">${l.map(chip).join('')}</nav><div class="st-b">${kopf(g, x.d)}${koerper(g, x.d, x.da || !SL?.liga[g.s])}</div>
+    const html = `<section class="band st-s${neu && richtung ? richtung > 0 ? ' vr' : ' vl' : ''}"><div class="st-o">${test(g) ? `<span></span><h1>Testwoche <small>Week ${g.w}</small></h1><span></span>` : `${wi > 0 ? `<a href="${zurW(ws[wi - 1])}" data-mw aria-label="Week ${ws[wi - 1]}">‹</a>` : '<span></span>'}<h1><button type="button" class="st-wk" data-wochen aria-haspopup="dialog" aria-label="Week ${g.w}, Saison ${g.s}, andere Week wählen">Week ${g.w} <small>Saison ${g.s}</small><i aria-hidden="true"></i></button></h1>${wi < ws.length - 1 ? `<a href="${zurW(ws[wi + 1])}" data-mw aria-label="Week ${ws[wi + 1]}">›</a>` : '<span></span>'}`}</div>
+      <nav class="st-ls" data-w="${g.s}|${g.w}${test(g) ? '|t' : ''}" aria-label="Matches der Week">${l.map(chip).join('')}</nav><div class="st-b">${kopf(g, x.d)}${koerper(g, x.d, x.da || !SL?.liga[g.s])}</div>
       <div class="st-u">${pfeil(l[i - 1], -1)}<a class="knopf voll" href="${url('duell', g.a, g.b)}">Direktes Duell</a>${pfeil(l[i + 1], 1)}</div></section>`; richtung = 0; return html;
   };
   // Tipp auf die Week: Fenster mit allen Weeks der Saison. Im eigenen Match folgt es dem eigenen Team, sonst dem links gezeigten
@@ -105,12 +106,12 @@ window.MATCH = ({nflTw, S, siegt, zeige, pktKlick, profil, SL, G, O, jetzt, esc,
   document.addEventListener('click', e => { if (e.target.closest('[data-wochen]')) wochen(); });
   // Wechsel zwischen den Matches ersetzt die Adresse, damit Zurueck wieder dorthin fuehrt, wo man herkam
   const geh = g => { location.hash = adresse(g); }, wechsel = (h, r = 0) => { richtung = r; history.replaceState(history.state, '', h); zeige(true); };
-  const schritt = n => { if (!offen) return; const l = woche(offen.s, offen.w), y = l[l.indexOf(offen) + n]; if (y) wechsel(adresse(y), n); };
-  document.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; const w = e.target.closest('a[data-mw]'); if (w && hier()) { e.preventDefault(); const l = offen ? woche(offen.s, offen.w).map(adresse) : [], h = w.getAttribute('href'), n = l.indexOf(h) - l.indexOf(adresse(offen)); return wechsel(h, l.includes(h) ? Math.sign(n) : 0); }
+  const schritt = n => { if (!offen) return; const l = nachbarn(offen), y = l[l.indexOf(offen) + n]; if (y) wechsel(adresse(y), n); };
+  document.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; const w = e.target.closest('a[data-mw]'); if (w && hier()) { e.preventDefault(); const l = offen ? nachbarn(offen).map(adresse) : [], h = w.getAttribute('href'), n = l.indexOf(h) - l.indexOf(adresse(offen)); return wechsel(h, l.includes(h) ? Math.sign(n) : 0); }
     const a = e.target.closest('a[data-m]'), g = a && spielVon(a.dataset.m); if (g) { e.preventDefault(); a.closest('dialog')?.close(); geh(g); } });
   document.addEventListener('keydown', e => { if (!hier() || document.querySelector('dialog[open]') || e.target.closest?.('input,select,textarea,.st-ls') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') schritt(-1); if (e.key === 'ArrowRight') schritt(1); });
   let t0 = null; document.addEventListener('touchstart', e => { t0 = hier() && e.touches.length === 1 && e.target.closest('.st-b') && !document.querySelector('dialog[open]') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive: true});
   document.addEventListener('touchend', e => { if (!t0) return; const x = e.changedTouches[0].clientX - t0[0], y = e.changedTouches[0].clientY - t0[1]; t0 = null; if (Math.abs(x) > 70 && Math.abs(x) > Math.abs(y) * 2) schritt(x < 0 ? 1 : -1); }, {passive: true});
   setInterval(() => { if (document.hidden) return; if (offen?.offen && hier()) hol(offen); else if (bWer?.[1].offen && document.querySelector('.mbn')) { hol(bWer[1]); bannerNeu(); } }, 10000);
-  return {banner, geh, lade, ausDatei, spielVon};
+  return {banner, zeichne, geh, lade, ausDatei, spielVon};
 };

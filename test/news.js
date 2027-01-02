@@ -3,6 +3,7 @@
 // Neue Eintraege kommen nach oben: [Datum JJJJ-MM-TT, Text, Seite oder leer]. Gezeigt wird, was auf die Tafel passt und hoechstens zwei Wochen alt ist
 window.NEUES = ({esc}) => {
   const LISTE = window.NEUES.liste = [
+    ['2027-01-02', 'Testwoche: zufällige Paarungen mit echten Live-Punkten vom NFL-Spieltag', '#testwoche'],
     ['2027-01-02', 'Viel mehr Spieler-News: alle Meldungen aus Sleeper, mit Einschätzung zum Aufklappen', '#news'],
     ['2027-01-01', 'Mitteilungen aufs Handy: Touchdowns, Endstände, Chat, News und Termine', '#mitteilungen'],
     ['2027-01-01', 'Spielerprofil im Glasstil mit Teamlogo im Kopf', '#waiver'],

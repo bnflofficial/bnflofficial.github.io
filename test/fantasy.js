@@ -165,7 +165,7 @@ window.FAN = (() => {
     merke(d); for (const n in TEAM) { const t = stamm(TEAM[n]); for (const w in d[t]) if (JSON.stringify(d[t][w].st) !== JSON.stringify(alt[t]?.[w]?.st)) dispatchEvent(new CustomEvent('bnfl-aufstellung', {detail: {t: TEAM[n], w: +w, st: stand(TEAM[n], +w) || d[t][w].st}})); }
   }
   if (NZ) { NZ.bei('liga', bauLiga); NZ.bei('com', bauLiga); NZ.bei('auf', bauAuf); }
-  return {probe, hinweis: leiste, bauAuf, namen: x => { TEAM = x; if (NZ?.da) bauAuf(); }, HAUPT, ARTEN, PLATZ, PSTD, GRUND, E, aendere, eigen, haupt, istCom, commish, modus, setzeModus, ab, ergebnis,
+  return {probe, echt: holeEcht, statistik: (w, neu) => { if (neu) delete statL[w]; return statistik(w); }, hinweis: leiste, bauAuf, namen: x => { TEAM = x; if (NZ?.da) bauAuf(); }, HAUPT, ARTEN, PLATZ, PSTD, GRUND, E, aendere, eigen, haupt, istCom, commish, modus, setzeModus, ab, ergebnis,
     // Echte Starter, auch waehrend der Probekader laeuft: zuletzt gespeicherte Aufstellung bis Week w
     starter: (t, w) => { const a = lies()[stamm(t)] || {}, k = Object.keys(a).map(Number).filter(x => x <= w).sort((x, y) => y - x)[0]; return a[k]?.st || stand(t, w) || []; },
     // Startaufstellungen aus Sleeper merken. aufNeu verwirft vorher alle eigenen
