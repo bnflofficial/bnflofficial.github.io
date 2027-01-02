@@ -79,9 +79,16 @@ window.CHAT = ({S, T, esc, logo, farbe, nameIn, url, jetzt, zeige}) => {
   }
   const knopf = () => { const t = $('#cht'), b = $('[data-chsend]'), z = $('#chz'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 132) + 'px'; b.disabled = sendet || !t.value.trim(); const r = MAX - t.value.length; z.textContent = r <= 80 ? `Noch ${r} Zeichen` : ''; };
   // Der Chat fuellt genau den Platz zwischen Kopf und Menue. Bei offener Tastatur treten Menue, LED-Anzeige und Gespraechsreihe zurueck
+  // Das iPhone schiebt sonst die ganze Seite hoch, um das Textfeld zu zeigen, und meldet den Versatz dabei ungenau. Deshalb steht das Feld schon ueber der Tastatur,
+  // bevor sie aufgeht (vor: bis wann diese Annahme gilt), und die Seite dahinter ist solange fest. Masse zaehlen von oben, nicht vom unteren Rand
+  const HK = 'bnfl-tastatur', grob = matchMedia('(any-pointer:coarse)').matches, apfel = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; let vor = 0, voll = 0, breit = 0;
+  const lage = () => innerWidth > innerHeight ? 'q' : 'h', frei = () => { let x = {}; try { x = JSON.parse(localStorage.getItem(HK)) || {}; } catch {} const h = x[lage()]; return h > 120 && h < voll - 80 ? h : Math.round(voll * (lage() === 'h' ? .5 : .4)); };
+  const merkeFrei = h => { try { const x = JSON.parse(localStorage.getItem(HK)) || {}; if (x[lage()] !== h) { x[lage()] = h; localStorage.setItem(HK, JSON.stringify(x)); } } catch {} };
   function passe() {
-    const e = $('.cht'); if (!e) return; const v = window.visualViewport, t = $('#cht'), tippt = document.activeElement === t && !!v && v.height * v.scale < innerHeight - 80, k = $('body>header').getBoundingClientRect(); document.documentElement.classList.toggle('tippt', tippt);
-    const band = getComputedStyle(document.documentElement).getPropertyValue('--band') || '0px', oben = document.documentElement.matches('.bandoben:not(.ledspitze)'); e.style.top = tippt ? `${Math.max(v.offsetTop + 6, k.bottom + 6)}px` : `calc(${Math.round(k.bottom + 14)}px + ${oben ? band : '0px'})`; e.style.bottom = tippt ? `${Math.max(0, innerHeight - v.offsetTop - v.height) + 6}px` : ''; const l = $('#chl'); if (unten && l) l.scrollTop = l.scrollHeight;
+    const e = $('.cht'); if (!e) { document.documentElement.classList.remove('tippt'); return; } const v = window.visualViewport, t = $('#cht'), an = !!t && document.activeElement === t, hoch = v ? v.height * v.scale : innerHeight; if (!grob || !an || breit !== innerWidth) { breit = innerWidth; voll = innerHeight; } else voll = Math.max(voll, innerHeight);
+    const echt = an && !!v && hoch < voll - 80; if (echt) { vor = 0; if (v.scale < 1.02) merkeFrei(Math.round(v.height)); } const tippt = echt || Date.now() < vor; document.documentElement.classList.toggle('tippt', tippt); if (tippt && (scrollY || echt && v.offsetTop > 1 && v.scale < 1.02)) scrollTo({left: 0, top: 0, behavior: 'instant'});
+    const k = $('body>header').getBoundingClientRect();
+    const band = getComputedStyle(document.documentElement).getPropertyValue('--band') || '0px', oben = document.documentElement.matches('.bandoben:not(.ledspitze)'); const ab = echt ? Math.max(0, v.offsetTop, v.pageTop - scrollY) : 0, o = Math.max(ab, k.bottom) + 6; e.style.top = tippt ? `${o}px` : `calc(${Math.round(k.bottom + 14)}px + ${oben ? band : '0px'})`; e.style.bottom = tippt ? 'auto' : ''; e.style.height = tippt ? `${Math.max(110, ab + (echt ? v.height : frei()) - 6 - o)}px` : ''; const l = $('#chl'); if (unten && l) l.scrollTop = l.scrollHeight;
   }
   async function sende() {
     const t = $('#cht'), x = t?.value.trim().slice(0, MAX), r = raum; if (!x || sendet) return; sendet = true; knopf(); const id = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz234567'[b % 32]).join(''), m = {t: ich(), ...(r ? {an: r} : {}), x, uid: C.uid?.() || 'probe'}, k = r ? 'post' : 'liga';
@@ -105,6 +112,19 @@ window.CHAT = ({S, T, esc, logo, farbe, nameIn, url, jetzt, zeige}) => {
     if (e.target.closest('[data-chalt]')) { const l = $('#chl'), h = l.scrollHeight, n = liste(raum).length; e.target.disabled = true; unten = false; try { for (let i = 0; i < 5 && !q.alles && liste(raum).length === n; i++) { const x = await DB.alt(k, Math.min(...[...q.M.values()].map(y => y.z))); if (x.length < SEITE) q.alles = true; nimm(k, x); } male(); l.scrollTop += l.scrollHeight - h; } catch { e.target.disabled = false; } return; }
     if (e.target.closest('.cht-b a')) return; const n = m && wahl !== m.dataset.chm ? m.dataset.chm : ''; if (n !== wahl) { wahl = n; male(); }
   });
+  // Senden laesst die Tastatur offen: Das Textfeld bleibt markiert
+  document.addEventListener('mousedown', e => { if (e.target.closest?.('[data-chsend]')) e.preventDefault(); });
+  let tipp = null, y0 = 0; document.addEventListener('touchstart', e => { const f = e.touches[0]; y0 = f.clientY; tipp = apfel && e.touches.length === 1 && e.target.id === 'cht' && document.activeElement !== e.target ? [f.clientX, f.clientY, Date.now()] : null; }, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (!tipp) return; const [x, y, z] = tipp, f = e.changedTouches[0]; tipp = null; if (Math.hypot(f.clientX - x, f.clientY - y) > 10 || Date.now() - z > 450 || !e.cancelable) return;
+    e.preventDefault(); const t = $('#cht'); vor = Date.now() + 900; passe(); t.focus({preventScroll: true}); t.setSelectionRange(t.value.length, t.value.length); setTimeout(passe, 950);
+  }, {passive: false});
+  // Solange getippt wird, rollt nur die Nachrichtenliste (oder ein langes Textfeld), nie die Seite dahinter
+  document.addEventListener('touchmove', e => {
+    if (!document.documentElement.classList.contains('tippt') || !e.cancelable || e.touches.length > 1) return; const r = e.target.closest?.('#chl,#cht'), d = e.touches[0].clientY - y0;
+    if (!r || r.scrollHeight <= r.clientHeight + 2 || d > 0 && r.scrollTop <= 0 || d < 0 && r.scrollTop + r.clientHeight >= r.scrollHeight - 1) e.preventDefault();
+  }, {passive: false});
+  document.addEventListener('focusout', e => { if (e.target.id === 'cht') vor = 0; });
   for (const [o, n] of [[window, 'resize'], [window.visualViewport, 'resize'], [window.visualViewport, 'scroll'], [document, 'focusin']]) o?.addEventListener(n, passe); document.addEventListener('focusout', () => setTimeout(passe, 60)); setInterval(() => { if (hier() && !document.hidden) passe(); }, 1000);
   return {neu};
 };
